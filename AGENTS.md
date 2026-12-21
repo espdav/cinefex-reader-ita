@@ -59,8 +59,8 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 
 ### Immediate next actions
 
-1. Run a real browser Reader View regression on article 1: confirm the Italian title/byline render once, paragraphs follow source order, every caption remains inside its original figure, and original images are unchanged. The renderer was updated to preserve the sequence of source paragraphs and figures; this still needs runtime verification.
-2. Continue with the second article's final Reader View regression and then reconcile both articles against the manifest. Keep issue 1 `in_progress` and `verified:false` until both articles pass the source-to-translation and reader checks.
+1. Use the user's human confirmation that both Italian articles open and are readable as the Reader View rendering check; do not spend time building a separate browser automation pipeline.
+2. Finish the source-to-translation editorial audit for both articles, especially completeness and correct caption-to-image association. Keep issue 1 `in_progress` and `verified:false` until this content audit is complete.
 3. Treat page 5 as image-only; do not create a translation record for it. Do not invent separate page 13 or 30 records: their content is grouped under source pages 12 and 31 respectively.
 
 ### Progress log
@@ -284,8 +284,8 @@ At minimum:
   and, when Reader View code or data structures change:
   `python3 scripts/reader-view/build.py --check`
   `python3 -m unittest discover -s scripts/reader-view -p 'test_*.py'`
-- Test the affected article in the actual reader in Italian and English. Verify text flow, figure placement, caption placement, page navigation, and no regression to the English view.
-- Test Italian search with translated words from the changed pages. Verify the result cards and page results still match the English reader's layout and behavior.
+- Perform a practical human check in the actual reader when a change affects presentation. A user confirmation that the relevant article opens and is readable is sufficient for basic rendering; do not introduce costly browser automation unless a specific defect cannot otherwise be diagnosed. For content completion, still compare all source text and captions against the Italian records.
+- Test Italian search with translated words from the changed pages when search code or indexed content changes. Verify the result cards and page results still match the English reader's layout and behavior.
 
 Do not make unrelated refactors while translating unless required to unblock or correct the translation workflow.
 
@@ -333,4 +333,4 @@ An issue is done only when:
 - The manifest says `completed` and `verified: true` only after this audit.
 
 The entire library is done only when the same definition is satisfied for every issue in the catalog.
-- **2026-12-21:** Added an automated alternative to an in-session browser: GitHub Actions installs headless Chromium, runs package/build/unit validations, serves the static site locally, and smoke-tests both Italian Reading Mode articles for localized headings/bylines, translated page-section coverage, figure/caption structure, and JavaScript runtime errors. Await the workflow result before changing issue 1 to completed/verified.
+- **2026-12-21:** The user confirmed that both Italian articles open and are readable in the Reader View. This human check is sufficient for basic rendering verification; no dedicated headless-browser workflow is needed. The separate GitHub Actions workflow and smoke-test script introduced for that purpose have been removed to avoid unnecessary maintenance and resource use. Issue 1 remains in progress until the editorial completeness and caption/image mapping audit is finished.
