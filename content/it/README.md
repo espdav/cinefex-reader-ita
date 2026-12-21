@@ -1,19 +1,15 @@
-# Corpus italiano Cinefex
+# Dati della traduzione italiana
 
-Questa directory contiene gli artefatti di traduzione italiana del corpus OCR. Gli originali inglesi in `assets/data/search/text/` restano immutati.
+Questa directory contiene i record JSON della Vista lettura italiana, organizzati per fascicolo e pagina, e il manifest tecnico.
 
-## Regole
+## Struttura
 
-- Un fascicolo è `completed` solo quando ogni pagina testuale dell'OCR è stata tradotta integralmente.
-- Conservare esattamente numero, ordine e struttura delle pagine e la chiamata `CinefexSearchData.register`.
-- Non tradurre nomi propri, titoli di opere o crediti quando la traduzione altererebbe l'identificazione; tradurre invece testo editoriale, intestazioni, didascalie e sommari.
-- Verificare sintassi JavaScript, conteggio delle pagine e assenza di testo inglese editoriale residuo prima di marcare un fascicolo come verificato.
-- Non sovrascrivere mai i file originali inglesi.
+- manifest.json registra la copertura tecnica e lo stato di verifica dei fascicoli.
+- issues/<numero>/pages/<pagina>.json contiene il testo editoriale tradotto e le didascalie associate alle figure.
+- I riferimenti alle fonti e i relativi controlli d'integrità sono documentati in READINGVIEW_SOURCES.md e nei metadati del singolo fascicolo.
 
-## Stato
+I dati originali inglesi e le immagini non vengono sostituiti dai record italiani. La struttura applicativa e il comportamento del Reader sono descritti nel README principale.
 
-Il manifesto `manifest.json` elenca tutti i 172 fascicoli e i rispettivi file di destinazione. Al momento nessun fascicolo è dichiarato integralmente tradotto. Aggiornare lo stato solo dopo la verifica completa.
+## Regole di progetto
 
-## Formato destinazione
-
-`assets/data/search/it/text/{numero}.js`, con chiave di registrazione `it/text/{numero}`. Il corpus italiano dovrà essere collegato al motore di ricerca solo dopo che il relativo fascicolo e gli indici lessicali italiani sono disponibili.
+Le regole vincolanti per fonti, completezza, didascalie, manifest e verifica sono esclusivamente in AGENTS.md, in particolare RL-05–RL-13. Questo README descrive soltanto la collocazione dei dati e non mantiene uno stato duplicato delle traduzioni.

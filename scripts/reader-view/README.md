@@ -1,3 +1,5 @@
+> **Ambito e limite:** questa guida descrive i formati e gli strumenti di costruzione del Reader View. Non autorizza nuove estrazioni OCR, trascrizioni da immagini o l'uso di scansioni come fonte editoriale per le traduzioni. Per le traduzioni Cinefex si applicano le regole di [AGENTS.md](../../AGENTS.md), RL-05–RL-10. Il proofreading documentato qui opera sui testi e sui mapping già presenti nel repository.
+
 # Reader view tools
 
 The reviewed layouts are in `data/`, with one JSON file per issue. They contain the paragraph order, photo placement, source references and text corrections used by Reader view. The builder writes these into each issue’s `reading.js` file.
@@ -31,7 +33,7 @@ You can export the text fragments used by reconstructed articles for review:
 python3 scripts/reader-view/proofread.py export review.json --issues 11,12,15,16
 ```
 
-Each entry records its article, source page and original text. Edit the `text` value after checking the page image. Keep the other fields as they are. Leave out `--issues` to export all reconstructed articles.
+Each entry records its article, source page and original text. Edit the `text` value only when a correction is supported by the already-authorized source text for that article. Keep the other fields as they are; do not reconstruct text from page images. Leave out `--issues` to export all reconstructed articles.
 
 Check the corrections, then apply them:
 
@@ -41,7 +43,7 @@ python3 scripts/reader-view/proofread.py apply review.json
 python3 scripts/reader-view/build.py
 ```
 
-The tool checks that each fragment still matches the exported version. Corrections are stored in the layout files as replacements against the source text. The search index and original magazine files stay unchanged. After rebuilding, open the affected articles and check the wording, paragraph breaks and nearby photographs.
+The tool checks that each fragment still matches the exported version. Corrections are stored in the layout files as replacements against the source text. The search index and original magazine files stay unchanged. After rebuilding, run the prescribed technical checks and inspect the affected Reader View layout; do not use images to generate or transcribe editorial text.
 
 Review files contain article text. Keep them in your working folder and delete them when you have finished with them.
 
@@ -52,9 +54,9 @@ Review files contain article text. Keep them in your working folder and delete t
 - `indexed` takes text from the search index. Blocks describe paragraphs, headings and photographs. Each text part identifies a page and character range, with any reviewed corrections alongside it.
 - `mank` retains the paragraph mapping for the first Reader view article, in issue 172.
 
-Gallery placement and paragraph order have been reviewed against the magazine pages. Edit those choices in `data/` and rebuild. Character positions use JavaScript’s UTF-16 indexing, which the proofreading tool handles automatically.
+Gallery placement and paragraph order are stored in the reviewed layouts. Edit those choices in `data/` only when authorized source data supports the change, then rebuild. Character positions use JavaScript’s UTF-16 indexing, which the proofreading tool handles automatically.
 
-The OCR tools are documented in [../indexing](../indexing/README.md). Running OCR again can change the page text and invalidate existing positions. Keep a copy of the reviewed layouts, update the affected mappings, then run the builder’s check before publishing.
+The OCR tools are documented in [../indexing](../indexing/README.md). Running OCR again can change the page text and invalidate existing positions. Do not rerun OCR for the Italian translation workflow. Preserve existing indexed text and mappings; if an authorized source-text change is made for a separate indexing maintenance task, update affected mappings and run the builder’s check before publishing.
 
 ## Checks
 

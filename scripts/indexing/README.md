@@ -1,3 +1,5 @@
+> **Ambito e limite:** questo README descrive strumenti e dati del sistema di indicizzazione, inclusi strumenti storici di OCR. La loro presenza non autorizza a usarli per ricostruire o tradurre contenuti Cinefex. Per il lavoro editoriale italiano prevalgono le regole di [AGENTS.md](../../AGENTS.md), in particolare RL-05–RL-09: non eseguire nuovo OCR né trascrivere scansioni o immagini. Le procedure seguenti servono alla manutenzione tecnica dell'indice esistente, non sono un metodo alternativo di acquisizione delle fonti.
+
 # Extra indexing for Browse
 
 `assets/data/index-extra.js` (generated) adds four things to the Browse page. The reader works the same without it.

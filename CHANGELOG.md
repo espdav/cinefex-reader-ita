@@ -1,54 +1,121 @@
 # CHANGELOG — Cinefex Reader italiano
 
-## 21 dicembre 2026 · Riorganizzazione della ROADMAP
+Registro storico, in ordine cronologico inverso, delle modifiche effettivamente introdotte. Ogni commit ha una voce distinta con identificativo completo, motivo, file interessati e dettagli. Lo stato aperto resta nella [ROADMAP.md](ROADMAP.md); i dati tecnici di copertura restano nel [manifest](content/it/manifest.json).
 
-- Ristrutturata la ROADMAP sul modello operativo ADESSO / PROSSIMO / PIÙ AVANTI, con riepilogo di codici, stati, priorità, sequenza temporale e dipendenze.
-- Allineato lo stato dell'articolo 3 del fascicolo 2 alle traduzioni registrate: attività completata; resta aperta la verifica complessiva del fascicolo.
-- Distinti i criteri di completamento delle attività dalle condizioni temporali che ne stabiliscono l'ordine.
-- Precisato in AGENTS.md che ogni attività della ROADMAP deve indicare quando è prevista e da quali attività dipende.
+**Nota sugli identificativi:** l'hash di un commit dipende dal contenuto del commit stesso e non può essere inserito nel medesimo contenuto senza creare un riferimento circolare. La voce del commit corrente viene quindi completata con il suo hash integrale nel successivo aggiornamento documentale. Le voci storiche precedenti al registro per commit sono conservate in fondo.
 
-## 21 dicembre 2026 · Revisione editoriale articolo 3
+## Riepilogo
 
-- Precisata nella pagina 59 la descrizione di Epsilon 9 come antenna spaziale, in accordo con il testo originale.
-- Riconciliato l'elenco delle pagine del fascicolo 2 nel manifest, mantenendo identificatori unici e ordinamento numerico.
+- Il registro dettagliato per commit inizia con la riorganizzazione documentale del 21 dicembre 2026.
+- Le voci storiche precedenti sono conservate senza riscriverne il contenuto; gli hash non registrati all'epoca non vengono inventati.
+- Ultimo commit identificato prima di questa revisione: 762d99fe4abd413c66bf35de68791ffc687dd628.
 
-## 21 dicembre 2026 · Fascicolo 2, articolo 3 — traduzione completata
+## Registro per commit
 
-- Tradotte integralmente le pagine sorgente 68 e 71, incluse tutte le didascalie testuali.
-- Completata la traduzione editoriale dell'articolo *Star Trekking at Apogee with John Dykstra*: tutte le 12 sezioni native (50, 51, 52, 55, 56, 59, 60, 63, 64, 67, 68 e 71) hanno ora i rispettivi record italiani.
-- Aggiornato il manifest; il fascicolo 2 resta `in_progress` e `verified: false` in attesa dell'audit complessivo e della verifica Reader View finale.
+## 21 dicembre 2026 · Riorganizzazione della ROADMAP e ordine operativo
 
-## 21 dicembre 2026 · Fascicolo 2, articolo 3 — terza tranche
+**Commit:** 762d99fe4abd413c66bf35de68791ffc687dd628  
+**Perché:** rendere immediatamente leggibili priorità, sequenza di esecuzione e dipendenze, distinguendo il lavoro attivo da quello successivo e futuro.
 
-- Tradotte integralmente le pagine sorgente 64 e 67, comprese tutte le didascalie testuali.
-- Aggiornati i record JSON e il manifest; l'articolo 3 resta in lavorazione.
+**File e modifiche**
+- ROADMAP.md: introdotta la struttura ADESSO / PROSSIMO / PIÙ AVANTI, con riepilogo di stato, priorità, momento di esecuzione, fascicolo e dipendenze; aggiunti criteri verificabili per ogni attività.
+- ROADMAP.md: riconosciuto come concluso il lavoro di traduzione dell'articolo 3 del fascicolo 2; mantenuta separata la verifica finale del fascicolo.
+- AGENTS.md: precisato che ogni attività della roadmap deve indicare quando si svolge e da quali attività dipende.
+- CHANGELOG.md: registrata la riorganizzazione documentale.
 
-## 21 dicembre 2026 · Fascicolo 2, articolo 3 — seconda tranche
+**Verifiche:** confrontata la roadmap con lo stato delle traduzioni e con i file del repository.
 
-- Tradotte integralmente le pagine sorgente 59, 60 e 63, incluse tutte le didascalie testuali.
-- Aggiornati i record JSON e il manifest; l'articolo 3 resta in lavorazione.
+## 21 dicembre 2026 · Revisione editoriale e manifest del fascicolo 2
 
-## 21 dicembre 2026 · Fascicolo 2, articolo 3 — prima tranche
+**Commit:** 5bb02283cadc12191a4d3d41a1d0b892f98b1c6a  
+**Perché:** correggere una descrizione non fedele alla fonte e riallineare i riferimenti tecnici alle pagine italiane realmente presenti.
 
-- Inventariate le 12 sezioni native dell'articolo *Star Trekking at Apogee with John Dykstra*.
-- Tradotte integralmente le pagine sorgente 50, 51, 52, 55 e 56, incluse tutte le didascalie presenti.
-- Aggiunti i record italiani e aggiornato il manifest; il fascicolo 2 resta in corso e non verificato.
+**File e modifiche**
+- content/it/issues/2/pages/059.json: sostituito «stazione spaziale fluttuante» con «antenna spaziale fluttuante», coerentemente con la descrizione di Epsilon 9 nella fonte nativa.
+- content/it/manifest.json: riconciliato l'elenco delle pagine tradotte del fascicolo 2, mantenendo identificatori unici e ordinamento numerico.
+- ROADMAP.md: portata RD-02 a IN CORSO, perché la traduzione dell'articolo 3 era terminata e restava l'audit del fascicolo.
+- Controlli: verificati i riferimenti unici del manifest e la presenza dei record indicati.
 
-## 21 dicembre 2026 · Chiarimento degli stati documentali
+## 21 dicembre 2026 · Fascicolo 2, articolo 3 — completamento delle pagine 68 e 71
 
-- Precisato che la data di AGENTS.md viene aggiornata a ogni commit, senza inserirvi cronologia o stato.
-- Definiti gli stati e le priorità ammessi per le attività della ROADMAP.
-- Corretto lo stato dell'attività sul terzo articolo del fascicolo 2: è da fare, non ancora in corso.
+**Commit:** 29a7e2a8b28d529a57c9a9a1e628139b02eb63b8  
+**Perché:** completare le ultime sezioni mancanti dell'intervista e portare a termine la copertura editoriale dell'articolo.
 
-Registro cronologico delle attività effettivamente completate nel repository. Le voci più recenti sono in cima. Lo stato corrente e le attività ancora aperte sono in [ROADMAP.md](ROADMAP.md); i dati tecnici di copertura sono in [content/it/manifest.json](content/it/manifest.json). Le fonti native sono catalogate in [READINGVIEW_SOURCES.md](READINGVIEW_SOURCES.md).
+**File e modifiche**
+- content/it/issues/2/pages/068.json e 071.json: aggiunti i testi italiani completi e tutte le didascalie testuali delle due pagine.
+- content/it/manifest.json: aggiunti i riferimenti 68 e 71.
+- ROADMAP.md: chiusa RD-01 e lasciata aperta la verifica complessiva del fascicolo 2.
+- Controlli: confronto strutturale con le sezioni native; conteggio dei paragrafi e delle didascalie mantenuto rispetto alla fonte.
 
-## 21 dicembre 2026 · Riorganizzazione della documentazione
+## 21 dicembre 2026 · Fascicolo 2, articolo 3 — pagine 64 e 67
 
-- Separati i ruoli di AGENTS.md, CHANGELOG.md e ROADMAP.md.
-- Trasferita qui la cronologia operativa precedentemente contenuta in AGENTS.md, mantenendone le voci storiche.
-- Spostato in ROADMAP.md lo stato corrente e il lavoro ancora da svolgere.
-- Introdotti i codici permanenti RL-xx per le regole e RD-xx per le attività della roadmap.
-- Stabilito l'aggiornamento congiunto dei tre documenti in ogni commit.
+**Commit:** cc8ab96b247101de8f1969c19f409a6379bc597c  
+**Perché:** proseguire la traduzione integrale dell'intervista mantenendo l'allineamento tra fonte, record pagina e manifest.
+
+**File e modifiche**
+- content/it/issues/2/pages/064.json e 067.json: aggiunte le traduzioni editoriali e le didascalie delle due sezioni.
+- content/it/manifest.json: aggiunti i riferimenti alle pagine 64 e 67.
+- CHANGELOG.md: registrata la terza tranche dell'articolo.
+- Controlli: verificata la corrispondenza delle sezioni e delle didascalie con il contenuto nativo.
+
+## 21 dicembre 2026 · Fascicolo 2, articolo 3 — pagine 59, 60 e 63
+
+**Commit:** 58d225df3c3f220848ed687e62c2a50c19e54563  
+**Perché:** estendere la traduzione alle sezioni successive dell'intervista senza alterare la struttura del Reader View.
+
+**File e modifiche**
+- content/it/issues/2/pages/059.json, 060.json e 063.json: aggiunti i testi editoriali italiani e le didascalie corrispondenti.
+- content/it/manifest.json: aggiunti i tre riferimenti pagina.
+- CHANGELOG.md: registrata la seconda tranche.
+- Controlli: confrontati conteggi e associazioni delle didascalie con le sezioni native; la pagina 59 è stata successivamente corretta nel commit 5bb02283cadc12191a4d3d41a1d0b892f98b1c6a.
+
+## 21 dicembre 2026 · Fascicolo 2, articolo 3 — pagine 50, 51, 52, 55 e 56
+
+**Commit:** b21437eaba2512d5f3259e8af2823260f3455997  
+**Perché:** avviare la traduzione integrale dell'articolo dopo la validazione della sua fonte nativa.
+
+**File e modifiche**
+- content/it/issues/2/pages/050.json, 051.json, 052.json, 055.json e 056.json: creati i record italiani per le prime cinque sezioni tradotte, con titolo e byline nella pagina 50.
+- content/it/manifest.json: registrate le pagine tradotte.
+- ROADMAP.md: portata RD-01 a IN CORSO.
+- Controlli: verificata la struttura dei record e il mantenimento delle didascalie nelle rispettive figure.
+
+## 21 dicembre 2026 · Chiarimento delle regole documentali
+
+**Commit:** 438fd96f9dffaac88ca25c1d66ec82059e5630c0  
+**Perché:** eliminare ambiguità sugli stati della roadmap e rendere esplicito l'aggiornamento documentale coordinato.
+
+**File e modifiche**
+- AGENTS.md: chiarita la gestione della data e l'obbligo di aggiornamento dei documenti principali a ogni commit.
+- ROADMAP.md: corretto lo stato di RD-01 in DA FARE, perché la traduzione non era ancora iniziata in quel momento.
+- CHANGELOG.md: registrati i chiarimenti sulle regole e sugli stati.
+- Controlli: confrontata la sequenza degli stati con la cronologia dei commit successivi.
+
+## 21 dicembre 2026 · Riorganizzazione iniziale della documentazione
+
+**Commit:** cbd9f7cf77adac90d0300f070d69848cdd2e26f3  
+**Perché:** separare regole permanenti, lavoro futuro e cronologia, evitando che AGENTS.md diventasse un registro di avanzamento.
+
+**File e modifiche**
+- AGENTS.md: ridotto da documento operativo misto a insieme di regole e rimandi; introdotti i codici RL-xx.
+- ROADMAP.md: creato come sede dello stato e delle attività ancora da svolgere, con codici RD-xx.
+- CHANGELOG.md: creato per conservare la cronologia trasferita da AGENTS.md.
+- Controlli: verificata la presenza dei tre documenti e la separazione iniziale delle rispettive responsabilità.
+
+## Commit corrente — hash da registrare nel successivo aggiornamento
+
+**Data:** 21 dicembre 2026  
+**Perché:** rendere le regole documentali applicabili a tutti i Markdown e rimuovere istruzioni locali obsolete o in conflitto con il flusso autorizzato.
+
+**File e modifiche**
+- AGENTS.md: ampliati RL-14–RL-18 e aggiunta RL-21 per definire responsabilità univoche, formato di ciascun documento, registrazione per commit, risoluzione del vincolo dell'hash e audit di tutti i Markdown.
+- ROADMAP.md: rimossa l'attività RD-01 ormai conclusa; RD-02 non dipende più da un'attività completata e la roadmap contiene soltanto lavoro aperto o futuro.
+- content/it/README.md: sostituita la descrizione obsoleta del vecchio corpus OCR con la struttura attuale dei record di traduzione per fascicolo e il manifest.
+- scripts/indexing/README.md: chiarito che le istruzioni OCR descrivono strumenti storici di indicizzazione e non autorizzano nuovo OCR per la traduzione Cinefex.
+- scripts/reader-view/README.md: chiarito che il proofreading lavora sul testo già ricostruito e sui mapping esistenti; non autorizza trascrizioni da immagini o nuovo OCR.
+- CHANGELOG.md: introdotto il registro distinto per commit, con motivazioni, file e dettagli.
+
+**Controlli:** confrontato l'inventario dei Markdown tracciati; riviste le istruzioni locali che potevano contraddire AGENTS.md; controllati i collegamenti interni modificati.
 
 ## Cronologia precedente
 
@@ -120,3 +187,4 @@ Registro cronologico delle attività effettivamente completate nel repository. L
 - **2026-12-21:** Removed the obsolete `content/TRANSLATION_STATUS.md` pointer file. `AGENTS.md` remains the sole human-readable progress and handoff document; `content/it/manifest.json` remains the machine-readable tracker.
 
 - **2026-12-21:** Added this mandatory per-commit status and handoff contract. Reorganized the repository overview in `README.md` so it documents application architecture and usage rather than translation progress. No editorial translations were added in this documentation change.
+
