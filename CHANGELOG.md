@@ -6,7 +6,7 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Riepilogo
 
-- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit ab21cf52f737f16123bd6a7a25988cc4d843b781 è stata riconciliata manualmente: 13 commit, ognuno con una voce distinta.
+- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit 614ac7446e7918062449d829ac9b7b41aa14670d è stata riconciliata manualmente: 14 commit, ognuno con una voce distinta.
 - Ogni voce spiega la motivazione, i file e le modifiche, oltre agli esiti CI realmente osservati; gli esiti sono collegati ai run ufficiali GitHub.
 - I rapporti automatici e i relativi file sono stati rimossi. Il CHANGELOG viene scritto dall'agente; scripts/verify-changelog.py ne controlla soltanto l'integrità.
 - Le voci storiche anteriori al commit-base restano conservate.
@@ -16,13 +16,27 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 ## Commit corrente — hash da registrare nel successivo aggiornamento
 
 **Data:** 21 dicembre 2026  
-**Perché:** registrare l'identificativo definitivo del commit che ha rimosso l'automazione e aggiornare lo stato del suo workflow Pages. Questo è un aggiornamento documentale manuale, senza modifiche applicative.
+**Perché:** correggere il trattamento dei collegamenti negli articoli Reader View: il renderer conservava soltanto gli URL HTTP(S) e trasformava in testo semplice i collegamenti interni usati dal formato editoriale, rendendoli non cliccabili. La correzione è condivisa e vale per inglese e italiano.
 
 **File e modifiche**
-- AGENTS.md: precisata la procedura per i commit documentali di sincronizzazione che non devono interrompere un test browser in corso.
-- CHANGELOG.md: registrato il commit ab21cf52... e aggiornato lo stato dei run 50906072646 e 50907710518.
+- assets/js/reader-content.js: conservati i link `mailto:`, `ns://Page/`, `ns://Video/` e `reader://state/`; gli schemi interni vengono inoltrati al router del lettore, mentre i link esterni HTTP(S) continuano ad aprirsi in una nuova scheda.
+- assets/js/reader.js: esposto il router interno per consentire al Reader View di riutilizzare la navigazione già presente nel lettore a pagine.
+- issues/*/index.html: aggiornati i cache key dei due script condivisi in tutti i 172 fascicoli, così il browser carica la correzione.
+- scripts/verify-reader-view.py: aggiornato il controllo statico al nuovo cache key.
+- AGENTS.md, ROADMAP.md e CHANGELOG.md: documentati il comportamento atteso e il lavoro di verifica ancora aperto.
 
-**Controlli:** il run 50907710518 aveva superato il controllo CHANGELOG e la verifica statica Reader View; al momento dell'aggiornamento stava installando le dipendenze browser. Nessun esito del test end-to-end o del deploy ancora disponibile.
+**Controlli:** aggiornati i riferimenti cache in 172/172 pagine issue; controllo statico e test browser globale da eseguire nella CI del commit. Non è stata eseguita una verifica browser locale.
+
+## 21 dicembre 2026 · Sincronizzazione manuale della cronologia
+
+**Commit:** 614ac7446e7918062449d829ac9b7b41aa14670d  
+**Perché:** completare la registrazione del commit di ripristino del CHANGELOG manuale e aggiornare la procedura affinché un aggiornamento documentale di solo esito CI non interrompa il test browser in corso.
+
+**File e modifiche**
+- AGENTS.md: chiarita l'eccezione `[skip ci]` per sincronizzazioni esclusivamente documentali di esiti CI già osservati.
+- CHANGELOG.md: registrato il commit `ab21cf52f737f16123bd6a7a25988cc4d843b781` e aggiornato il resoconto del run Pages 50907710518.
+
+**GitHub Actions:** il run [50907710518](https://github.com/espdav/cinefex-reader-ita/actions/runs/50907710518) risultava ancora `in_progress` all'ultima consultazione; il test browser era in corso e non era attestato alcun deploy.
 
 ## 21 dicembre 2026 · Ripristino del CHANGELOG manuale e rimozione dell'automazione
 

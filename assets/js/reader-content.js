@@ -87,8 +87,16 @@
       }
       let result;
       if (inlineTags.has(tag) || blockTags.has(tag) || ['ol', 'ul'].includes(tag)) result = document.createElement(tag);
-      else if (tag === 'a' && /^https?:\/\//i.test(node.getAttribute('href') || '')) {
-        result = document.createElement('a'); result.href = node.getAttribute('href'); result.target = '_blank'; result.rel = 'noopener noreferrer';
+      else if (tag === 'a') {
+        const href = node.getAttribute('href') || '';
+        if (/^https?:\/\//i.test(href)) {
+          result = document.createElement('a'); result.href = href; result.target = '_blank'; result.rel = 'noopener noreferrer';
+        } else if (/^(?:mailto:|ns:\/\/(?:Page|Video)\/|reader:\/\/state\/)/i.test(href)) {
+          result = document.createElement('a'); result.href = href; result.dataset.readerRoute = 'true';
+          result.addEventListener('click', event => { event.preventDefault(); window.CinefexReaderRoute?.(href); });
+        } else if (/^#[\w.-]+$/.test(href)) {
+          result = document.createElement('a'); result.href = href;
+        } else result = document.createElement('span');
       } else result = document.createElement(['page', 'div'].includes(tag) ? 'div' : 'span');
       if (tag === 'page') result.className = 'article-source-page';
       if (node.classList.contains('footer')) result.className = 'article-credit';

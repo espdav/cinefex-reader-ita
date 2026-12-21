@@ -32,10 +32,11 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 **Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** tutti i 172 fascicoli e i 786 articoli configurati.
 
-L'audit statico precedente controllava le configurazioni, ma non eseguiva i renderer né caricava gli articoli nel browser. Il test end-to-end deve verificare il caricamento effettivo in inglese e italiano; i singoli fallimenti devono essere corretti alla fonte e il rilascio deve essere bloccato finché restano errori.
+L'audit statico precedente controllava le configurazioni, ma non eseguiva i renderer né caricava gli articoli nel browser. Il test end-to-end deve verificare il caricamento effettivo in inglese e italiano; i singoli fallimenti devono essere corretti alla fonte e il rilascio deve essere bloccato finché restano errori. L'audit comprende anche i collegamenti editoriali: il renderer non deve eliminare gli schemi interni `ns://Page/`, `ns://Video/` e `reader://state/`, né i collegamenti `mailto:`.
 
 **Fatto quando**
 - [ ] Ogni articolo configurato viene aperto in Reader View in inglese e italiano.
+- [ ] I collegamenti editoriali supportati vengono conservati e instradati correttamente in entrambe le lingue.
 - [ ] Ogni errore è classificato per fascicolo, articolo, lingua e fase.
 - [ ] Tutti i guasti applicativi riproducibili sono corretti senza alterare fonti editoriali o immagini originali.
 - [ ] Il controllo statico verifica i cache key distribuiti e il test browser completo passa in CI prima del deploy.
