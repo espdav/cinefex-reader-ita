@@ -6,7 +6,7 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Riepilogo
 
-- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit c5dadd7de3aec3bc3bd86bcd1b4418a7a2b2fdd1 è stata riconciliata manualmente: 15 commit, ognuno con una voce distinta.
+- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit 4be2daa9bc07ee001823451219918af46eb47c43 è stata riconciliata manualmente: 16 commit, ognuno con una voce distinta.
 - Ogni voce spiega la motivazione, i file e le modifiche, oltre agli esiti CI realmente osservati; gli esiti sono collegati ai run ufficiali GitHub.
 - I rapporti automatici e i relativi file sono stati rimossi. Il CHANGELOG viene scritto dall'agente; scripts/verify-changelog.py ne controlla soltanto l'integrità.
 - Le voci storiche anteriori al commit-base restano conservate.
@@ -16,13 +16,25 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 ## Commit corrente — hash da registrare nel successivo aggiornamento
 
 **Data:** 21 dicembre 2026  
-**Perché:** completare l'invalidazione della cache dello script che instrada i collegamenti Reader View. Il primo aggiornamento aveva modificato il riferimento in 99 pagine; altre 73 usavano un identificativo cache differente e una pagina ne usava un terzo, quindi non avrebbero necessariamente scaricato la versione corretta.
+**Perché:** sincronizzare manualmente la cronologia dopo il fix dei collegamenti, registrare i due commit applicativi e correggere la duplicazione delle voci provvisorie introdotta durante l'aggiornamento. Questo commit è esclusivamente documentale e non deve interrompere il test browser in corso.
 
 **File e modifiche**
-- issues/*/index.html: uniformato `reader.js` a `?v=inline2` nelle restanti 73 pagine, oltre alla pagina con `display1`, completando l'invalidazione su tutti i 172 fascicoli.
-- CHANGELOG.md: registrato il commit precedente e il relativo run CI.
+- AGENTS.md: verificate le regole permanenti; nessuna nuova regola necessaria.
+- ROADMAP.md: mantenuto RD-09 aperto finché il test browser e la verifica dei collegamenti non saranno conclusi.
+- CHANGELOG.md: registrati gli hash completi di c5dadd7 e 4be2daa, corretti gli esiti CI e mantenuta una sola voce provvisoria per il commit corrente.
 
-**Controlli:** copertura dei cache key verificata sui 172 file index.html; il nuovo test statico e browser deve essere confermato dalla CI di questo commit.
+**Controlli:** verificata la cronologia GitHub e i run 50908985794 (cancelled) e 50909078573 (in_progress). Nessun esito browser o deploy viene dichiarato come riuscito.
+
+## 21 dicembre 2026 · Completamento dell'invalidazione cache del router Reader View
+
+**Commit:** 4be2daa9bc07ee001823451219918af46eb47c43  
+**Perché:** l'aggiornamento precedente aveva cambiato il cache key di `reader.js` soltanto nelle 99 pagine che usavano `inline1`. Le altre 73 pagine mantenevano identificativi differenti e avrebbero potuto continuare a caricare la versione precedente del router.
+
+**File e modifiche**
+- issues/*/index.html: aggiornato `reader.js` a `inline2` nelle 73 pagine residue (72 con `index2`, una con `display1`); insieme alle 99 già aggiornate, tutte le 172 pagine ora richiedono la versione corretta.
+- CHANGELOG.md: registrato il commit precedente e il run CI associato.
+
+**GitHub Actions:** run [50909078573](https://github.com/espdav/cinefex-reader-ita/actions/runs/50909078573) in `in_progress` all'ultima consultazione. Il test browser globale non ha ancora un esito; il deploy non è attestato.
 
 ## 21 dicembre 2026 · Correzione dei collegamenti interni nel Reader View
 
@@ -36,21 +48,7 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - scripts/verify-reader-view.py: aggiornato il controllo del cache key Reader View.
 - AGENTS.md e ROADMAP.md: specificato che i collegamenti interni supportati devono restare attivi e verificati in entrambe le lingue.
 
-**GitHub Actions:** run [50908985794](https://github.com/espdav/cinefex-reader-ita/actions/runs/50908985794) avviato per il commit e ancora `pending` all'ultima consultazione; nessun esito di test o deploy è quindi attestato.
-
-## Commit corrente — hash da registrare nel successivo aggiornamento
-
-**Data:** 21 dicembre 2026  
-**Perché:** correggere il trattamento dei collegamenti negli articoli Reader View: il renderer conservava soltanto gli URL HTTP(S) e trasformava in testo semplice i collegamenti interni usati dal formato editoriale, rendendoli non cliccabili. La correzione è condivisa e vale per inglese e italiano.
-
-**File e modifiche**
-- assets/js/reader-content.js: conservati i link `mailto:`, `ns://Page/`, `ns://Video/` e `reader://state/`; gli schemi interni vengono inoltrati al router del lettore, mentre i link esterni HTTP(S) continuano ad aprirsi in una nuova scheda.
-- assets/js/reader.js: esposto il router interno per consentire al Reader View di riutilizzare la navigazione già presente nel lettore a pagine.
-- issues/*/index.html: aggiornati i cache key dei due script condivisi in tutti i 172 fascicoli, così il browser carica la correzione.
-- scripts/verify-reader-view.py: aggiornato il controllo statico al nuovo cache key.
-- AGENTS.md, ROADMAP.md e CHANGELOG.md: documentati il comportamento atteso e il lavoro di verifica ancora aperto.
-
-**Controlli:** aggiornati i riferimenti cache in 172/172 pagine issue; controllo statico e test browser globale da eseguire nella CI del commit. Non è stata eseguita una verifica browser locale.
+**GitHub Actions:** run [50908985794](https://github.com/espdav/cinefex-reader-ita/actions/runs/50908985794) `cancelled` dopo la push del commit successivo; il test browser non è terminato e non è attestato alcun deploy.
 
 ## 21 dicembre 2026 · Sincronizzazione manuale della cronologia
 
@@ -307,20 +305,20 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - CHANGELOG.md: creato per conservare la cronologia trasferita da AGENTS.md.
 - Controlli: verificata la presenza dei tre documenti e la separazione iniziale delle rispettive responsabilità.
 
-## Commit corrente — hash da registrare nel successivo aggiornamento
+## 21 dicembre 2026 · Regole documentali Markdown non ridondanti
 
-**Data:** 21 dicembre 2026  
+**Commit:** 0e6683daa68b91236ea372f0db5515a140de10ac  
 **Perché:** rendere le regole documentali applicabili a tutti i Markdown e rimuovere istruzioni locali obsolete o in conflitto con il flusso autorizzato.
 
 **File e modifiche**
-- AGENTS.md: ampliati RL-14–RL-18 e aggiunta RL-21 per definire responsabilità univoche, formato di ciascun documento, registrazione per commit, risoluzione del vincolo dell'hash e audit di tutti i Markdown.
-- ROADMAP.md: rimossa l'attività RD-01 ormai conclusa; RD-02 non dipende più da un'attività completata e la roadmap contiene soltanto lavoro aperto o futuro.
-- content/it/README.md: sostituita la descrizione obsoleta del vecchio corpus OCR con la struttura attuale dei record di traduzione per fascicolo e il manifest.
-- scripts/indexing/README.md: chiarito che le istruzioni OCR descrivono strumenti storici di indicizzazione e non autorizzano nuovo OCR per la traduzione Cinefex.
-- scripts/reader-view/README.md: chiarito che il proofreading lavora sul testo già ricostruito e sui mapping esistenti; non autorizza trascrizioni da immagini o nuovo OCR.
+- AGENTS.md: ampliati RL-14–RL-18 e aggiunta RL-21 per definire responsabilità univoche, formato dei documenti, registrazione per commit, risoluzione del vincolo dell'hash e audit di tutti i Markdown.
+- ROADMAP.md: rimossa l'attività RD-01 conclusa e mantenute soltanto le attività aperte o future.
+- content/it/README.md: sostituita la descrizione obsoleta del vecchio corpus OCR con la struttura attuale dei record e il manifest.
+- scripts/indexing/README.md: chiarito che le istruzioni OCR descrivono strumenti storici e non autorizzano nuovo OCR per la traduzione.
+- scripts/reader-view/README.md: chiarito che il proofreading usa testi e mapping già ricostruiti, senza trascrizioni da immagini.
 - CHANGELOG.md: introdotto il registro distinto per commit, con motivazioni, file e dettagli.
 
-**Controlli:** confrontato l'inventario dei Markdown tracciati; riviste le istruzioni locali che potevano contraddire AGENTS.md; controllati i collegamenti interni modificati.
+**Controlli:** confrontato l'inventario dei Markdown tracciati; riviste le istruzioni locali e i collegamenti interni modificati.
 
 ## Cronologia precedente
 
