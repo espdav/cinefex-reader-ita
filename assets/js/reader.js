@@ -1,3 +1,4 @@
+(()=>{if(document.getElementById('cinefexI18nLoader'))return;const link=document.createElement('link');link.rel='stylesheet';link.href='../../assets/css/i18n.css?v=2';document.head.append(link);const script=document.createElement('script');script.id='cinefexI18nLoader';script.src='../../assets/js/i18n.js?v=3';document.body.append(script)})();
 'use strict';
 const $=id=>document.getElementById(id),data=window.ISSUE,byId=new Map(data.pages.map((p,i)=>[p.ref,i]));
 let frame=$('page');
