@@ -10,7 +10,7 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 - **Loader:** `assets/js/reading-view.js` cerca prima `issues/<n>/assets/<filename>` e solo se non è disponibile tenta `article.source`. La verifica byte length/CRC32 continua a impedire l'uso di contenuti diversi da quelli dichiarati.
 - **CI:** rimossi Playwright, Chromium, server HTTP di test, test browser globale e preparazione/download automatico delle fonti. Restano audit statico Reader View e test Python pertinenti.
 - **Script rimossi:** `scripts/test-reader-browser.py`, `scripts/prepare-readingview-sources.py`, il relativo test di preparazione e il validatore di riconciliazione completa del CHANGELOG.
-- **Cache:** aggiornare `reading-view.js` nei fascicoli dal 4 in avanti; gli indici dei fascicoli 1–3 restano intatti perché verificati dall'utente.
+- **Cache:** aggiornato il riferimento a `reading-view.js` nei fascicoli dal 4 al 172; gli indici dei fascicoli 1–3 restano intatti perché verificati dall'utente.
 - **Documentazione:** AGENTS definisce upload manuale, priorità locale, fallback originale e registro operativo sintetico. La ROADMAP non considera più Playwright o download automatici come criteri.
 
 ## Contesto storico

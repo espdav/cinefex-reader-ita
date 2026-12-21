@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo | Dipende da |
 |---|---|---|---|---|---:|---|
 | **ADESSO** | | | | | | |
-| RD-09 | Ripristinare e verificare il caricamento di tutti gli articoli Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 1–172 | Fonti caricate manualmente nel fork |
+| RD-09 | Ripristinare il caricamento Reader View nei fascicoli non verificati | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 4–172 | Fonti caricate manualmente nel fork |
 | RD-02 | Audit e verifica finale del fascicolo 2 | IN CORSO | 🔴 ALTA | Ora; prima di avviare il fascicolo 3 | 2 | Traduzioni dei tre articoli presenti |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Tradurre il fascicolo 3 | DA FARE | 🔴 ALTA | Subito dopo la chiusura verificata del fascicolo 2 | 3 | RD-02 |
@@ -28,9 +28,9 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ## ADESSO
 
-### RD-09 · Ripristinare e verificare il caricamento di tutti gli articoli Reader View
+### RD-09 · Ripristinare il caricamento Reader View nei fascicoli non verificati
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** tutti i 172 fascicoli e i 786 articoli configurati.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** fascicoli 4–172; i fascicoli 1–3 restano esclusi perché verificati dall'utente.
 
 Il Reader View carica prima il file HTML presente nel fork (`issues/<n>/assets/`) e usa come seconda fonte esclusivamente l'URL originale già dichiarato in `issues/<n>/reading.js`. I file vengono caricati manualmente; non si correggono automaticamente URL esterni e non si scaricano fonti in CI. I collegamenti editoriali interni (`ns://Page/`, `ns://Video/`, `reader://state/`) e `mailto:` restano supportati. I fascicoli 1–3 sono stati verificati dall'utente e non vanno modificati.
 
