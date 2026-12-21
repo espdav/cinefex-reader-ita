@@ -1,5 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
+## 22 dicembre 2026 · 00:50 CET · Chiarimento del perimetro Reader View nella ROADMAP
+
+- RD-09 ora separa la verifica del loader e dei collegamenti dalla raccolta delle fonti: lo switch è già confermato funzionante su tutti i 172 fascicoli e non resta un'attività aperta.
+- Esplicitata la strategia per gruppi: fascicolo 4 già caricato e validato; fascicoli 5–10 in RD-04; issue 11–40 basati esclusivamente sul testo indicizzato esistente secondo RL-06; issue 41–172 con preparazione progressiva delle fonti in RD-08.
+- RD-04 ristretto ai fascicoli 5–10: 13 file nativi ancora da caricare e validare (8 per 5–7 e 5 per 8–10). Nessuna modifica alle fonti o al codice applicativo.
+
 ## 22 dicembre 2026 · 00:43 CET · Allineamento della documentazione alle fonti locali e ai controlli attuali
 
 - Aggiornato `README.md`: chiarita la priorità del ReadingView HTML locale del fork, il fallback all'URL originale esatto, il caricamento manuale delle fonti e la natura storica dei rapporti in `docs/`.

@@ -13,11 +13,11 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo | Dipende da |
 |---|---|---|---|---|---:|---|
 | **ADESSO** | | | | | | |
-| RD-09 | Ripristinare il caricamento Reader View nei fascicoli non verificati | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 4–172 | Fonti caricate manualmente nel fork |
+| RD-09 | Verificare loader e collegamenti del Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 4–172, secondo la strategia delle fonti | Fix condiviso già implementato |
 | RD-02 | Audit e verifica finale del fascicolo 2 | IN CORSO | 🔴 ALTA | Ora; prima di avviare il fascicolo 3 | 2 | Traduzioni dei tre articoli presenti |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Tradurre il fascicolo 3 | DA FARE | 🔴 ALTA | Subito dopo la chiusura verificata del fascicolo 2 | 3 | RD-02 |
-| RD-04 | Recuperare e validare le fonti native 4–10 | DA FARE | 🔴 ALTA | In parallelo a RD-03, senza rallentarlo | 4–10 | URL e impronte nel catalogo fonti |
+| RD-04 | Recuperare e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | In parallelo a RD-03, senza rallentarlo | 5–10 | URL e impronte nel catalogo fonti |
 | RD-06 | Verificare visivamente i badge di traduzione | DA FARE | 🟠 MEDIA | Al prossimo ciclo di verifica UI | — | Renderer badge già implementato |
 | **PIÙ AVANTI** | | | | | | |
 | RD-05 | Tradurre il fascicolo 11 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 11 | RD-03; corpus indicizzato |
@@ -28,20 +28,21 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ## ADESSO
 
-### RD-09 · Completare il ripristino e la verifica del Reader View nei fascicoli non verificati
+### RD-09 · Verificare loader e collegamenti del Reader View
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** fascicoli 4–172; le verifiche browser confermate finora riguardano il fascicolo 3 (switch) e il fascicolo 4 (articoli), non l'intero intervallo.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** fascicoli 4–172, applicando la strategia della fonte prevista per ciascun gruppo.
 
-La procedura tecnica è stata ripristinata: lo switch Page / Fit text / Reader view è creato dal modulo condiviso `assets/js/reading-view.js`; per ogni articolo nativo il loader prova prima `issues/<n>/assets/<basename-di-source>` e usa solo come fallback l'URL originale esatto nel campo `source` di `issues/<n>/reading.js`. I file nativi si caricano manualmente e byte length/CRC32 devono corrispondere a `sourceBytes` e `sourceCrc`. Non si correggono automaticamente URL esterni e non si scaricano fonti in CI. Se cambia lo script condiviso, aggiornare il cache key negli indici interessati; in caso di switch assente, controllare prima gli errori di parsing JavaScript e verificare poi nel browser con cache invalidata. I collegamenti editoriali interni (`ns://Page/`, `ns://Video/`, `reader://state/`) e `mailto:` restano supportati.
+La priorità locale-prima è già implementata: per gli articoli con fonte nativa il loader prova prima `issues/<n>/assets/<basename-di-source>` e usa soltanto come fallback l'URL originale esatto in `issues/<n>/reading.js`. I file nativi sono caricati manualmente e verificati tramite byte length e CRC32. Questa procedura riguarda gli articoli che dichiarano fonti native, non tutti i fascicoli indistintamente: per gli issue 11–40 si usa il testo indicizzato già presente nel fork secondo RL-06; non si cercano né si caricano ReadingView nativi. Il fascicolo 4 è già caricato e validato; i caricamenti nativi mancanti 5–10 sono gestiti da RD-04 e quelli 41–172 da RD-08.
+
+Lo switch Page / Fit text / Reader view è stato confermato dall'utente funzionante su tutti i 172 fascicoli: non è un controllo ancora aperto e la sua logica non va modificata senza una nuova anomalia riproducibile. Restano da verificare i collegamenti editoriali interni (`ns://Page/`, `ns://Video/`, `reader://state/`) e `mailto:` nei casi pertinenti, oltre ai controlli statici e ai test Python previsti da RL-13. Nessun download automatico delle fonti, correzione automatica degli URL esterni o test browser automatizzato.
 
 **Fatto quando**
-- [x] Il loader prova prima `issues/<n>/assets/<basename-di-source>` e usa l'URL originale `source` soltanto se il file locale non è disponibile.
-- [ ] Le fonti native presenti nei fascicoli 4–172 sono validate rispetto a `sourceBytes` e `sourceCrc`.
+- [x] Il loader prova prima il file HTML locale e usa l'URL originale `source` soltanto se il file locale manca o non è raggiungibile.
+- [x] Il funzionamento dello switch Page / Fit text / Reader view è stato confermato su tutti i fascicoli; non ripetere il test né modificarne la logica senza una nuova anomalia.
 - [x] Nessun download automatico o correzione degli URL esterni è presente nella pipeline.
 - [ ] I collegamenti editoriali interni e `mailto:` sono verificati nei casi pertinenti.
 - [ ] Le verifiche statiche e i test Python pertinenti passano sullo stato corrente.
-- [x] Il browser conferma il ripristino dello switch nel fascicolo 3 e il caricamento degli articoli nel fascicolo 4; resta da verificare il resto dell'ambito.
-- [x] Il cache key del fascicolo 3 è stato invalidato dopo il fix del modulo condiviso.
+
 ### RD-02 · Audit e verifica finale del fascicolo 2
 
 **Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** adesso; precede l'avvio del fascicolo 3 · **Fascicolo:** 2 · **Dipende da:** traduzioni dei tre articoli presenti.
@@ -70,11 +71,11 @@ Le fonti native del fascicolo 3 risultano già presenti e validate. Prima di tra
 - [ ] Creati e validati i record italiani e aggiornato il manifest.
 - [ ] Superati i controlli tecnici e la verifica browser consolidata a fine fascicolo.
 
-### RD-04 · Recuperare e validare le fonti native dei fascicoli 4–10
+### RD-04 · Recuperare e validare le fonti native dei fascicoli 5–10
 
-**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** in parallelo alla traduzione del fascicolo 3, solo se il recupero non la rallenta; ogni fonte va validata prima della rispettiva traduzione · **Fascicoli:** 4–10.
+**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** in parallelo alla traduzione del fascicolo 3, solo se il recupero non la rallenta; ogni fonte va validata prima della rispettiva traduzione · **Fascicoli:** 5–10. Il fascicolo 4 è già stato caricato manualmente, validato e confermato funzionante: non rientra in questa attività.
 
-Usare esclusivamente gli URL esatti dichiarati nei rispettivi issues/<n>/reading.js. Link e metadati attesi sono catalogati in [READINGVIEW_SOURCES.md](READINGVIEW_SOURCES.md).
+Usare esclusivamente gli URL esatti dichiarati nei rispettivi issues/<n>/reading.js. Link e metadati attesi sono catalogati in [READINGVIEW_SOURCES.md](READINGVIEW_SOURCES.md). Per gli issue 5–7 restano 8 file; per gli issue 8–10 restano 5 HTML, per un totale di 13 file.
 
 **Fatto quando**
 - [ ] Recuperati tutti i file previsti nei percorsi issues/<n>/assets/.
