@@ -60,11 +60,13 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Immediate next actions
 
 1. Complete the source-to-Reader View regression checks for *Creating an Alien Ambience*, including the localized article title/byline and caption placement.
-2. Continue the first-article audit against all 25 native `<page>` sections. Source pages 4, 6–8, 12, 14–16, 18, 29, and 31 have now had their prose/caption coverage and key mappings checked; continue with pages 19–28 and 32–33.
+2. Continue the first-article audit against all 25 native `<page>` sections. Source pages 4, 6–8, 12, 14–16, 18, 29, and 31 have now had their prose/caption coverage and key mappings checked; continue with pages 19–28 and 32–33. Page 32's opening question, which was missing from the Italian record, has now been restored.
 3. Treat page 5 as image-only; do not create a translation record for it. Do not invent separate page 13 or 30 records: their content is grouped under source pages 12 and 31 respectively.
 4. Keep issue 1 `in_progress` and `verified:false` until both articles pass the complete source-to-translation audit and reader checks.
 
 ### Progress log
+
+- **2026-12-21:** Checked source-page paragraph and caption counts across the remaining first-article section (pages 19, 20, 22–24, 26–28, 32, and 33). Found a missing opening interviewer question on source page 32 (`With your motion control system?`), which had been omitted while the answer and remaining interview were present. Restored the question at the start of page 32's Italian translation and set the record to `full_page_translation`; its two caption entries remain present. The other inspected records have matching prose/caption counts, but their final semantic review is still pending. Next: continue sentence-level checks on pages 19–28 and verify the end matter on pages 32–33. Issue 1 remains in progress and unverified.
 
 - **2026-12-21:** Audited the next first-article section against native HTML. Page 15's thirteen editorial paragraphs are represented in Italian; page 16's three prose paragraphs and four caption entries match the source (the caption groups include images labelled p16 and p17 within the same source page element); page 18 is caption-only and its single caption is translated. Normalized page 15 and 16 to `full_page_translation` and page 18 to `caption_translation`. Next: continue with source pages 19–28 and 32–33, checking text and caption-to-image order. Issue 1 remains in progress and unverified.
 
