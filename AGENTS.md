@@ -14,7 +14,7 @@ Never create a commit that changes other files while leaving `AGENTS.md` untouch
 
 ## 0B. Source discovery permissions — mandatory
 
-**The user authorizes retrieving authoritative native Reading View HTML from the exact external source locators declared in this fork's `issues/<n>/reading.js`.** The previous repository-only restriction is revoked. This does not authorize unrelated repositories, third-party forks, Wayback Machine, OCR, scans, or image transcription. Prefer each article's exact `source` URL; do not substitute another source.
+**The user authorizes retrieving authoritative native Reading View HTML from the exact external source locators declared in this fork's `issues/<n>/reading.js`.** The previous repository-only restriction is revoked. This does not authorize unrelated repositories, third-party forks, new OCR runs, scans, or image transcription. For issues 11–40, reuse the already reconstructed/indexed text committed in this fork as specified in Section 2B; do not run OCR again. Prefer each article's exact `source` URL; do not substitute another source.
 
 External retrieval is standard when a native ReadingView file is absent locally. Record exact URL, retrieval date, expected/actual byte length, and expected/actual CRC32. Store recovered files at `issues/<n>/assets/<article-id>.ReadingView.html`. If autonomous retrieval fails, record the exact blocker and do not begin translation for that article. Then tell the user the exact declared `source` URL(s) from which the missing ReadingView file(s) must be retrieved, together with the required destination path(s) under `issues/<n>/assets/`. The user may download the files and create/upload the `assets/` directory and ReadingView files directly on GitHub. Once the user confirms the upload, fetch the files from this fork, verify byte length and CRC32 against `reading.js`, and only then inventory and translate. Do not leave the user with a generic statement that retrieval failed: always provide the actionable exact URLs and filenames. The fork remains the canonical project repository; recovered files and translations must be committed there.
 
@@ -44,7 +44,7 @@ Current repository state (last reconciled 2026-12-21):
 - Issues 1–3: **8 native ReadingView HTML files present**; all 8 pass the byte-length and CRC32 checks declared by their respective `reading.js`.
 - Issues 4–7: **10 native HTML files pending upload/retrieval**; use the exact direct links in `READINGVIEW_SOURCES.md`.
 - Issues 8–10: **5 native HTML files** with direct download links in `READINGVIEW_SOURCES.md`; not yet present in the fork.
-- Issues 11–40: indexed entries only; no native ReadingView `source` locators are declared.
+- Issues 11–40: indexed entries only; no native ReadingView `source` locators are declared. Use the existing reconstructed text corpus in this fork under Section 2B; no native-source recovery is required.
 - Issues 41–172: ZIP download links are catalogued in `READINGVIEW_SOURCES.md`; per-article source metadata and fingerprints remain in each issue's `reading.js`. Native HTML assets are not yet present in the fork.
 
 For a newly discovered article, update `READINGVIEW_SOURCES.md` with its exact locator and integrity metadata, and update this section only with the resulting issue-level state/count. After upload, fetch the file from this fork and verify both byte length and CRC32 before marking it present/verified. If retrieval fails, give the user the exact locator and destination from `READINGVIEW_SOURCES.md`.
@@ -74,7 +74,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 - Catalog size: **172 issues**.
 - `content/it/manifest.json`: `completed_issues = 1`.
 - Issues with translation work registered in the manifest: **issue 1** and **issue 2**.
-- **Issue 1 is completed and verified** (`completed_issues = 1`). Issue 2 is in progress and unverified; its first native article is fully translated, while articles 2 and 3 remain in progress/not started.
+- **Issue 1 is completed and verified** (`completed_issues = 1`). Issue 2 is in progress and unverified; articles 1 and 2 are fully translated, while article 3 remains to be translated.
 
 ### Issue 1
 
@@ -105,7 +105,7 @@ The full source-download reference is `READINGVIEW_SOURCES.md`; it is the single
 - Issues 1–3: 8/8 native HTML files present and integrity-verified.
 - Issues 4–7: 10 native HTML files still missing; exact download instructions are in `READINGVIEW_SOURCES.md`.
 - Issues 8–10: 5 direct native HTML downloads catalogued; files not yet uploaded.
-- Issues 11–40: no native ReadingView source URLs declared (indexed-only).
+- Issues 11–40: no native ReadingView source URLs declared; use the existing indexed/reconstructed text in this fork under Section 2B.
 - Issues 41–172: per-issue ZIP downloads catalogued; inspect the corresponding `reading.js` for article-level source URLs and fingerprints. Files remain to be retrieved, validated, and added under `issues/<n>/assets/`.
 
 ### Immediate next actions
@@ -113,8 +113,9 @@ The full source-download reference is `READINGVIEW_SOURCES.md`; it is the single
 1. Issue 1 is complete and verified; do not repeat its audit without a concrete defect.
 2. Issue 2: articles 1 and 2 are translated; translate article 3 (*Star Trekking at Apogee with John Dykstra*), then complete the issue-wide audit.
 3. Issue 3: all three native sources are present and verified. Begin its source-page inventory after issue 2 is complete, preserving the one-issue-at-a-time priority.
-4. For missing sources in later issues, consult `READINGVIEW_SOURCES.md` for links and per-issue `reading.js` for article-level metadata. Do not duplicate those URLs/checksums here.
-5. Apply Section 2A before translating any issue.
+4. For issues 11–40, follow Section 2B and translate from the existing reconstructed text in the fork; do not search for native ReadingView files or run OCR.
+5. For missing native sources in other issues, consult `READINGVIEW_SOURCES.md` for download links and each issue's `reading.js` for article metadata. Do not duplicate URLs/checksums here.
+6. Apply Section 2A before translating issues with native ReadingView sources.
 
 ### Progress log
 
@@ -193,6 +194,19 @@ Entries below are historical chronology, not the current handoff. If an older en
 - **2026-12-21:** Removed the obsolete `content/TRANSLATION_STATUS.md` pointer file. `AGENTS.md` remains the sole human-readable progress and handoff document; `content/it/manifest.json` remains the machine-readable tracker.
 
 - **2026-12-21:** Added this mandatory per-commit status and handoff contract. Reorganized the repository overview in `README.md` so it documents application architecture and usage rather than translation progress. No editorial translations were added in this documentation change.
+
+## 2B. Indexed/reconstructed text workflow — issues 11–40
+
+Issues 11–40 do not have official native ReadingView HTML files or declared native ReadingView `source` URLs. The Reader View in this fork already reconstructs each article from its existing indexed page-text corpus and the article/page mappings. **Use that already committed reconstructed text as the working editorial source for Italian translation; do not block these issues while searching for nonexistent native ReadingView files.**
+
+Workflow:
+1. Read the issue's existing `assets/data/search/text/<n>.js` corpus and the corresponding `issues/<n>/reading.js` mappings. Consult `scripts/reader-view/data/<n>.json` and the existing Reader View implementation only as needed to understand block boundaries, paragraph order, patches, figures, and caption associations.
+2. Translate the text already reconstructed in the fork, preserving article/page boundaries, paragraph order, figure placement, and all available textual captions. Keep original images unchanged.
+3. Do not run OCR again, inspect/transcribe scans, or use image text as a substitute. The indexed text may have originated from an earlier OCR pipeline; this workflow explicitly reuses only the text already present in the fork.
+4. Verify each translated block against the existing reconstructed source and its mapping. Record uncertain, missing, or garbled source text rather than silently inventing or omitting it. Do not claim native-HTML-level verification where no native HTML exists.
+5. Update `content/it/manifest.json` and this file together whenever translation coverage/status changes. Mark an issue complete only when all article blocks and available captions in the reconstructed source have been accounted for and the Reader View has been checked.
+
+This exception applies only to issues 11–40. It does not change the native ReadingView workflow for issues that declare native source files.
 
 ## 2. Non-negotiable source and content rules
 
@@ -395,7 +409,7 @@ Proceed without asking the user when the repository and source make the next ste
 
 When blocked:
 - First inspect the fork, tracked files, Git history, and existing project documentation.
-- Do not work around a missing authoritative source by using prohibited sources or OCR.
+- Do not run new OCR or reconstruct text from scans/images. For issues 11–40, the existing indexed/reconstructed text in this fork is the approved working source under Section 2B.
 - Record the blocker precisely and continue with another independently actionable issue if possible.
 - Ask the user only when a decision genuinely requires user input or repository access that no available agent/tool can obtain.
 
@@ -463,3 +477,5 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21 (translation badge language scope):** Restricted the `Non Tradotto` badge to Italian-language mode only. The shared `CinefexTranslationStatus.badge()` now checks the active `cinefex-language` preference (falling back to the document language) and returns no element in English mode. This central guard covers the home/Fascicoli cards, Browse cards, and grouped/page-level search results without changing Italian behavior. Bumped the translation-status script cache version on all three entry pages (`index.html`, `titles.html`, `search.html`). Next: verify the English/Italian badge behavior on all three views.
 
 - **2026-12-21 (documentation consolidation):** Made `READINGVIEW_SOURCES.md` the single source of truth for ReadingView download links and article-level source fingerprints. Removed duplicated URL/checksum tables and stale source-preflight summaries from this file; retained only concise issue-range availability and verified-file counts. Corrected the immediate next actions to reflect issue 2 articles 1–2 complete and issue 3 sources verified. Next: translate issue 2 article 3, then continue issue 3.
+
+- **2026-12-21 (issues 11–40 indexed-source workflow):** At the user's direction, documented that issues 11–40 have no official native ReadingView HTML and must be translated using the text already reconstructed/indexed in this fork. The workflow reuses `assets/data/search/text/<n>.js` with `issues/<n>/reading.js` and, when needed, `scripts/reader-view/data/<n>.json`; it preserves existing block/figure/caption mappings, prohibits new OCR and image transcription, and requires explicit handling of uncertain or missing indexed text. `READINGVIEW_SOURCES.md` remains the single catalogue of native ReadingView download availability; no duplicate article-level source inventory was added. Corrected the issue-2 handoff to show articles 1 and 2 complete and article 3 remaining. Next: finish issue 2 article 3, then use Section 2B when reaching issues 11–40.
