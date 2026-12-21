@@ -4,6 +4,13 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 ## Modifiche operative
 
+### Ripristino dell'inizializzazione condivisa del Reader View
+
+- **Problema:** un'integrazione opzionale per lo stato di lettura veniva inizializzata prima di pubblicare `window.CinefexReader`; se il modulo `CinefexReading` non era disponibile, l'eccezione interrompeva `reader.js` e il successivo `reading-view.js` non poteva creare lo switch.
+- **Correzione:** pubblicata l'API del lettore prima dell'integrazione e resa quest'ultima condizionale alla presenza di `window.CinefexReading`. Il selettore Page / Fit text / Reader view non dipende più dal modulo opzionale di stato.
+- **Ambito:** modifica allo script condiviso `assets/js/reader.js`, quindi valida per tutti i fascicoli. È un fix difensivo della sequenza di inizializzazione; il ripristino visivo nel browser resta da confermare.
+
+
 ### Reader View: fonti locali e rimozione dei controlli browser automatici
 
 - **Decisione:** il file HTML caricato nel fork è la fonte primaria; l'URL originale già dichiarato in `reading.js` è il solo fallback. Nessun URL esterno viene corretto automaticamente e nessuna fonte viene scaricata in CI.
