@@ -13,10 +13,12 @@
       "verified": false
     },
     "2": {
-      "status": "not_started",
+      "status": "in_progress",
       "source_file": "assets/data/search/text/2.js",
       "target_file": "assets/data/search/it/text/2.js",
-      "translated_pages": [],
+      "translated_pages": [
+        "3"
+      ],
       "verified": false
     },
     "3": {
