@@ -15,6 +15,20 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Registro per commit
 
+## 2026-12-21 · ci: add GitHub Actions run recorder
+
+**Commit:** d30d7ac9706bfa87fc049bc69acd904fa24b2a1c
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- scripts/record-github-actions.py — added; +91/-0 righe
+
+### GitHub Actions — run 50905513101, tentativo 1
+- **Esito:** cancelled; [run #230](https://github.com/espdav/cinefex-reader-ita/actions/runs/50905513101), ID 50905513101.
+- **Rapporto:** [ci-logs/50905513101-attempt-1.md](ci-logs/50905513101-attempt-1.md).
+- **Step non superati:** deploy: Install browser test dependencies (cancelled).
+
+
 ## 21 dicembre 2026 · Correzione del controllo CHANGELOG
 
 **Commit:** 4de6de66aa2e0ba55cea1d24f255ee5b2d7de82b  
