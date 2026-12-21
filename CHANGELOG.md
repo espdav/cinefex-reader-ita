@@ -90,3 +90,8 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 **Controlli:** consultati commit e run GitHub. Aggiornamento esclusivamente documentale con [skip ci]; il run 50915569507 prosegue sul commit applicativo precedente.
 
+### Invalidazione della cache Reader View per il fascicolo 3
+
+- **Causa:** il fix del parser in `assets/js/reading-view.js` era già presente, ma `issues/3/index.html` continuava a richiamare lo script con il vecchio cache key `complete3`. Il browser poteva quindi riutilizzare la copia JavaScript precedente, che conteneva il `SyntaxError` e impediva la creazione dello switch.
+- **Correzione:** aggiornato il riferimento del solo fascicolo 3 a `complete5`, così il browser richiede la versione corrente dello script condiviso.
+- **Confronto upstream:** il modulo originale contiene la stessa inizializzazione dei controlli; la differenza rilevante nel fork è il loader delle traduzioni italiane. Non modificare la logica originale di visibilità dello switch senza una nuova causa riproducibile.
