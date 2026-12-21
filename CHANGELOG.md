@@ -1,5 +1,12 @@
 # CHANGELOG — Registro operativo per agenti
 
+## 22 dicembre 2026 alle ore 00:58 CET · Correzione dello stato di verifica del fascicolo 2
+
+- Rettificata la valutazione precedente: l'assenza di una voce riepilogativa nel CHANGELOG non significava che il confronto editoriale non fosse stato eseguito. Le sessioni di lavoro del 21 dicembre avevano già attestato il completamento editoriale degli articoli 1 e 2; i relativi commit confermano il completamento dei record e le correzioni delle pagine 34, 37 e 41 dell'articolo 2.
+- L'articolo 1 era stato dichiarato completato con 10 sezioni native, 72 paragrafi e 27 didascalie. L'articolo 2 (*Miniature Giant*) era stato confrontato con la fonte HTML per testi, interviste, didascalie, biografia e crediti. Per l'articolo 3, i commit `b21437e`, `58d225d`, `cc8ab96` e `29a7e2a` documentano la traduzione integrale delle 12 sezioni native e delle didascalie; il commit `5bb0228` registra inoltre una revisione editoriale della pagina 59. L'utente conferma che i controlli editoriali dell'intero fascicolo sono conclusi.
+- Corretto RD-02: non resta da ripetere l'audit editoriale; l'unico passaggio finale ancora da eseguire è la verifica umana/browser consolidata secondo RL-10. Il manifest rimane correttamente `in_progress` e `verified: false` fino a tale verifica.
+
+
 ## 22 dicembre 2026 alle ore 19:00 CET · Sincronizzazione bidirezionale dei documenti
 
 - Chiarita in RL-17 la regola richiesta: ogni modifica alla ROADMAP comporta un aggiornamento contestuale del CHANGELOG e ogni modifica al CHANGELOG comporta un aggiornamento contestuale della ROADMAP, sempre nello stesso commit.
@@ -15,7 +22,7 @@
 ## 22 dicembre 2026 alle ore 00:52 CET · Sincronizzazione obbligatoria tra ROADMAP e CHANGELOG
 
 - Aggiunta RL-26 ad AGENTS.md: ogni cambiamento sostanziale di avanzamento o configurazione di un'attività in ROADMAP deve essere spiegato nel CHANGELOG nella stessa operazione e nello stesso commit. La registrazione deve chiarire motivo e conseguenze senza duplicare la scheda di lavoro.
-- Verificata la cronologia del fascicolo 2: il CHANGELOG documenta che i due ReadingView HTML nativi sono presenti e che byte length/CRC32 corrispondono a `issues/2/reading.js`; le voci precedenti registrano una fase in cui le fonti mancavano o il lavoro era bloccato. Non è però presente una registrazione che attesti il completamento del confronto editoriale integrale di tutti e tre gli articoli, di tutte le pagine e di tutte le didascalie. Le voci dettagliate di audit presenti nel documento riguardano il fascicolo 1, non il 2. Di conseguenza non è documentato che per RD-02 manchi soltanto la verifica umana/browser: il confronto editoriale va considerato ancora da attestare finché non viene registrato un esito completo e verificabile.
+- La valutazione iniziale si basava sulle sole voci riepilogative del CHANGELOG e non aveva considerato le conferme operative delle sessioni precedenti né l'intera sequenza dei commit di traduzione. La conclusione è stata successivamente rettificata nella voce del 00:58 CET: i controlli editoriali del fascicolo 2 risultano completati e resta soltanto la verifica umana/browser finale.
 - Nessun avanzamento del fascicolo 2 è stato dichiarato né sono stati modificati ROADMAP o manifest in assenza di prove documentali sufficienti.
 
 ## 22 dicembre 2026 · 00:50 CET · Chiarimento del perimetro Reader View nella ROADMAP

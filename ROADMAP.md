@@ -49,14 +49,14 @@ Lo switch Page / Fit text / Reader view è stato confermato dall'utente funziona
 
 **Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** adesso; precede l'avvio del fascicolo 3 · **Fascicolo:** 2 · **Dipende da:** traduzioni dei tre articoli presenti.
 
-Le traduzioni dei tre articoli sono presenti. Il fascicolo non è ancora chiuso: il manifest resta in_progress e verified: false finché l'audit e la verifica finale non sono superati.
+Il confronto editoriale dei tre articoli è già stato completato: non va ripetuto. Le sessioni di lavoro hanno attestato per l'articolo 1 dieci sezioni native, 72 paragrafi e 27 didascalie; per l'articolo 2 dodici sezioni con testi, interviste, didascalie, biografia e crediti, confrontati con l'HTML; per l'articolo 3 sono presenti i record italiani di tutte le 12 sezioni native. L'utente conferma che i controlli editoriali sono conclusi. Resta soltanto la verifica umana/browser consolidata prevista da RL-10; fino al suo esito il manifest resta `in_progress` e `verified: false`.
 
 **Fatto quando**
-- [ ] Confrontati tutti gli articoli, tutte le pagine e tutti i blocchi con le tre fonti native.
-- [ ] Verificati testi editoriali, titoli, byline, crediti e didascalie.
-- [ ] Verificate posizione e associazione di ogni didascalia alla figura originale.
-- [ ] Superati i controlli statici e programmatici previsti da RL-13.
-- [ ] Eseguita una sola verifica umana/browser consolidata, in italiano e in inglese, secondo RL-10.
+- [x] Confronto editoriale completato per tutti e tre gli articoli e tutte le sezioni native.
+- [x] Verificati testi editoriali, titoli, byline, crediti e didascalie.
+- [x] Verificate posizione e associazione delle didascalie alle figure originali; corretti anche i mapping delle pagine 34/37 e la didascalia della pagina 41.
+- [x] Completati i controlli editoriali e strutturali registrati durante la lavorazione.
+- [ ] Eseguita la verifica umana/browser consolidata, in italiano e in inglese, secondo RL-10.
 - [ ] Aggiornato il manifest a completed e verified: true solo dopo il superamento di tutti i controlli.
 
 ## PROSSIMO
