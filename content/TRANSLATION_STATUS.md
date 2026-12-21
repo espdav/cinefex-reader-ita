@@ -1,12 +1,19 @@
 # Stato della localizzazione editoriale
 
-- Corpus OCR individuato: `assets/data/search/text/{numero}.js`.
-- Fascicoli individuati: 172 (da verificare file per file).
-- Originali: conservati nella posizione sorgente attuale; copie canoniche in `content/en/` da creare per lotti.
-- Traduzioni: `content/it/`.
-- Convenzione glossario: `src/i18n/glossary.it.json`.
-- Nessun file editoriale è considerato completato senza confronto integrale, controllo della sintassi JavaScript/JSON e verifica della corrispondenza delle pagine.
+Ultimo aggiornamento: 2026-12-21.
 
-## Primo lotto pianificato
+## Implementato
+- Dizionario UI italiano in `assets/js/i18n.js`.
+- Glossario tecnico in `src/i18n/glossary.it.json`.
+- Struttura di lavoro `content/en/` e `content/it/`.
+- Date dei fascicoli mostrate in italiano nel catalogo e nel riquadro di ripresa lettura, rispettando la preferenza IT/EN.
 
-Fascicoli 1–5: `assets/data/search/text/1.js` … `5.js`.
+## Da completare
+- Traduzione integrale del corpus OCR: 172 file in `assets/data/search/text/`.
+- Copie originali e traduzioni editoriali complete sotto `content/en/` e `content/it/`.
+- Collegamento del corpus italiano al motore di ricerca.
+- Localizzazione e verifica di tutti i metadati, template e viste.
+- Test end-to-end e pubblicazione verificata.
+
+## Criterio di completamento
+Un fascicolo sarà marcato tradotto solo dopo la traduzione integrale di tutti i testi OCR delle sue pagine, il mantenimento della struttura `CinefexSearchData.register`, il controllo sintattico e il test nel lettore. Le scansioni originali restano invariate.
