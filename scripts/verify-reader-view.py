@@ -218,7 +218,7 @@ def main() -> int:
                     if corpus is None:
                         corpus = load_index(issue)
                     for block in article["flow"]["recipe"]:
-                        check_part(issue, article_id, block, corpus, {block.get("index"): block.get("crc")} if block.get("index") and block.get("crc") is not None else {})
+                        check_part(issue, article_id, block, corpus, {block.get("index"): block.get("crc")} if block.get("index") else {})
 
         if needs_index:
             for required in ("indexed-content.js", "search-data.js"):
