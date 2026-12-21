@@ -1,0 +1,1213 @@
+{
+  "schema_version": 1,
+  "source": "assets/data/search/text/{issue}.js",
+  "locale": "it-IT",
+  "total_issues": 172,
+  "completed_issues": 0,
+  "issues": {
+    "1": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/1.js",
+      "target_file": "assets/data/search/it/text/1.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "2": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/2.js",
+      "target_file": "assets/data/search/it/text/2.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "3": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/3.js",
+      "target_file": "assets/data/search/it/text/3.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "4": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/4.js",
+      "target_file": "assets/data/search/it/text/4.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "5": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/5.js",
+      "target_file": "assets/data/search/it/text/5.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "6": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/6.js",
+      "target_file": "assets/data/search/it/text/6.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "7": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/7.js",
+      "target_file": "assets/data/search/it/text/7.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "8": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/8.js",
+      "target_file": "assets/data/search/it/text/8.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "9": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/9.js",
+      "target_file": "assets/data/search/it/text/9.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "10": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/10.js",
+      "target_file": "assets/data/search/it/text/10.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "11": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/11.js",
+      "target_file": "assets/data/search/it/text/11.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "12": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/12.js",
+      "target_file": "assets/data/search/it/text/12.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "13": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/13.js",
+      "target_file": "assets/data/search/it/text/13.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "14": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/14.js",
+      "target_file": "assets/data/search/it/text/14.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "15": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/15.js",
+      "target_file": "assets/data/search/it/text/15.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "16": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/16.js",
+      "target_file": "assets/data/search/it/text/16.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "17": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/17.js",
+      "target_file": "assets/data/search/it/text/17.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "18": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/18.js",
+      "target_file": "assets/data/search/it/text/18.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "19": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/19.js",
+      "target_file": "assets/data/search/it/text/19.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "20": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/20.js",
+      "target_file": "assets/data/search/it/text/20.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "21": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/21.js",
+      "target_file": "assets/data/search/it/text/21.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "22": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/22.js",
+      "target_file": "assets/data/search/it/text/22.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "23": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/23.js",
+      "target_file": "assets/data/search/it/text/23.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "24": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/24.js",
+      "target_file": "assets/data/search/it/text/24.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "25": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/25.js",
+      "target_file": "assets/data/search/it/text/25.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "26": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/26.js",
+      "target_file": "assets/data/search/it/text/26.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "27": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/27.js",
+      "target_file": "assets/data/search/it/text/27.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "28": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/28.js",
+      "target_file": "assets/data/search/it/text/28.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "29": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/29.js",
+      "target_file": "assets/data/search/it/text/29.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "30": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/30.js",
+      "target_file": "assets/data/search/it/text/30.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "31": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/31.js",
+      "target_file": "assets/data/search/it/text/31.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "32": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/32.js",
+      "target_file": "assets/data/search/it/text/32.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "33": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/33.js",
+      "target_file": "assets/data/search/it/text/33.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "34": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/34.js",
+      "target_file": "assets/data/search/it/text/34.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "35": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/35.js",
+      "target_file": "assets/data/search/it/text/35.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "36": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/36.js",
+      "target_file": "assets/data/search/it/text/36.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "37": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/37.js",
+      "target_file": "assets/data/search/it/text/37.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "38": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/38.js",
+      "target_file": "assets/data/search/it/text/38.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "39": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/39.js",
+      "target_file": "assets/data/search/it/text/39.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "40": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/40.js",
+      "target_file": "assets/data/search/it/text/40.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "41": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/41.js",
+      "target_file": "assets/data/search/it/text/41.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "42": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/42.js",
+      "target_file": "assets/data/search/it/text/42.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "43": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/43.js",
+      "target_file": "assets/data/search/it/text/43.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "44": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/44.js",
+      "target_file": "assets/data/search/it/text/44.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "45": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/45.js",
+      "target_file": "assets/data/search/it/text/45.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "46": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/46.js",
+      "target_file": "assets/data/search/it/text/46.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "47": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/47.js",
+      "target_file": "assets/data/search/it/text/47.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "48": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/48.js",
+      "target_file": "assets/data/search/it/text/48.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "49": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/49.js",
+      "target_file": "assets/data/search/it/text/49.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "50": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/50.js",
+      "target_file": "assets/data/search/it/text/50.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "51": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/51.js",
+      "target_file": "assets/data/search/it/text/51.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "52": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/52.js",
+      "target_file": "assets/data/search/it/text/52.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "53": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/53.js",
+      "target_file": "assets/data/search/it/text/53.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "54": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/54.js",
+      "target_file": "assets/data/search/it/text/54.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "55": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/55.js",
+      "target_file": "assets/data/search/it/text/55.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "56": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/56.js",
+      "target_file": "assets/data/search/it/text/56.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "57": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/57.js",
+      "target_file": "assets/data/search/it/text/57.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "58": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/58.js",
+      "target_file": "assets/data/search/it/text/58.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "59": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/59.js",
+      "target_file": "assets/data/search/it/text/59.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "60": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/60.js",
+      "target_file": "assets/data/search/it/text/60.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "61": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/61.js",
+      "target_file": "assets/data/search/it/text/61.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "62": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/62.js",
+      "target_file": "assets/data/search/it/text/62.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "63": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/63.js",
+      "target_file": "assets/data/search/it/text/63.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "64": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/64.js",
+      "target_file": "assets/data/search/it/text/64.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "65": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/65.js",
+      "target_file": "assets/data/search/it/text/65.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "66": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/66.js",
+      "target_file": "assets/data/search/it/text/66.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "67": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/67.js",
+      "target_file": "assets/data/search/it/text/67.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "68": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/68.js",
+      "target_file": "assets/data/search/it/text/68.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "69": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/69.js",
+      "target_file": "assets/data/search/it/text/69.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "70": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/70.js",
+      "target_file": "assets/data/search/it/text/70.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "71": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/71.js",
+      "target_file": "assets/data/search/it/text/71.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "72": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/72.js",
+      "target_file": "assets/data/search/it/text/72.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "73": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/73.js",
+      "target_file": "assets/data/search/it/text/73.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "74": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/74.js",
+      "target_file": "assets/data/search/it/text/74.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "75": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/75.js",
+      "target_file": "assets/data/search/it/text/75.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "76": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/76.js",
+      "target_file": "assets/data/search/it/text/76.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "77": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/77.js",
+      "target_file": "assets/data/search/it/text/77.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "78": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/78.js",
+      "target_file": "assets/data/search/it/text/78.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "79": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/79.js",
+      "target_file": "assets/data/search/it/text/79.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "80": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/80.js",
+      "target_file": "assets/data/search/it/text/80.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "81": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/81.js",
+      "target_file": "assets/data/search/it/text/81.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "82": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/82.js",
+      "target_file": "assets/data/search/it/text/82.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "83": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/83.js",
+      "target_file": "assets/data/search/it/text/83.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "84": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/84.js",
+      "target_file": "assets/data/search/it/text/84.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "85": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/85.js",
+      "target_file": "assets/data/search/it/text/85.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "86": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/86.js",
+      "target_file": "assets/data/search/it/text/86.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "87": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/87.js",
+      "target_file": "assets/data/search/it/text/87.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "88": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/88.js",
+      "target_file": "assets/data/search/it/text/88.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "89": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/89.js",
+      "target_file": "assets/data/search/it/text/89.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "90": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/90.js",
+      "target_file": "assets/data/search/it/text/90.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "91": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/91.js",
+      "target_file": "assets/data/search/it/text/91.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "92": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/92.js",
+      "target_file": "assets/data/search/it/text/92.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "93": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/93.js",
+      "target_file": "assets/data/search/it/text/93.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "94": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/94.js",
+      "target_file": "assets/data/search/it/text/94.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "95": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/95.js",
+      "target_file": "assets/data/search/it/text/95.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "96": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/96.js",
+      "target_file": "assets/data/search/it/text/96.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "97": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/97.js",
+      "target_file": "assets/data/search/it/text/97.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "98": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/98.js",
+      "target_file": "assets/data/search/it/text/98.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "99": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/99.js",
+      "target_file": "assets/data/search/it/text/99.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "100": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/100.js",
+      "target_file": "assets/data/search/it/text/100.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "101": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/101.js",
+      "target_file": "assets/data/search/it/text/101.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "102": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/102.js",
+      "target_file": "assets/data/search/it/text/102.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "103": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/103.js",
+      "target_file": "assets/data/search/it/text/103.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "104": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/104.js",
+      "target_file": "assets/data/search/it/text/104.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "105": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/105.js",
+      "target_file": "assets/data/search/it/text/105.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "106": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/106.js",
+      "target_file": "assets/data/search/it/text/106.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "107": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/107.js",
+      "target_file": "assets/data/search/it/text/107.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "108": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/108.js",
+      "target_file": "assets/data/search/it/text/108.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "109": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/109.js",
+      "target_file": "assets/data/search/it/text/109.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "110": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/110.js",
+      "target_file": "assets/data/search/it/text/110.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "111": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/111.js",
+      "target_file": "assets/data/search/it/text/111.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "112": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/112.js",
+      "target_file": "assets/data/search/it/text/112.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "113": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/113.js",
+      "target_file": "assets/data/search/it/text/113.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "114": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/114.js",
+      "target_file": "assets/data/search/it/text/114.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "115": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/115.js",
+      "target_file": "assets/data/search/it/text/115.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "116": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/116.js",
+      "target_file": "assets/data/search/it/text/116.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "117": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/117.js",
+      "target_file": "assets/data/search/it/text/117.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "118": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/118.js",
+      "target_file": "assets/data/search/it/text/118.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "119": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/119.js",
+      "target_file": "assets/data/search/it/text/119.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "120": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/120.js",
+      "target_file": "assets/data/search/it/text/120.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "121": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/121.js",
+      "target_file": "assets/data/search/it/text/121.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "122": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/122.js",
+      "target_file": "assets/data/search/it/text/122.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "123": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/123.js",
+      "target_file": "assets/data/search/it/text/123.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "124": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/124.js",
+      "target_file": "assets/data/search/it/text/124.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "125": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/125.js",
+      "target_file": "assets/data/search/it/text/125.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "126": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/126.js",
+      "target_file": "assets/data/search/it/text/126.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "127": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/127.js",
+      "target_file": "assets/data/search/it/text/127.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "128": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/128.js",
+      "target_file": "assets/data/search/it/text/128.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "129": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/129.js",
+      "target_file": "assets/data/search/it/text/129.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "130": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/130.js",
+      "target_file": "assets/data/search/it/text/130.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "131": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/131.js",
+      "target_file": "assets/data/search/it/text/131.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "132": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/132.js",
+      "target_file": "assets/data/search/it/text/132.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "133": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/133.js",
+      "target_file": "assets/data/search/it/text/133.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "134": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/134.js",
+      "target_file": "assets/data/search/it/text/134.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "135": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/135.js",
+      "target_file": "assets/data/search/it/text/135.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "136": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/136.js",
+      "target_file": "assets/data/search/it/text/136.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "137": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/137.js",
+      "target_file": "assets/data/search/it/text/137.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "138": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/138.js",
+      "target_file": "assets/data/search/it/text/138.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "139": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/139.js",
+      "target_file": "assets/data/search/it/text/139.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "140": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/140.js",
+      "target_file": "assets/data/search/it/text/140.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "141": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/141.js",
+      "target_file": "assets/data/search/it/text/141.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "142": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/142.js",
+      "target_file": "assets/data/search/it/text/142.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "143": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/143.js",
+      "target_file": "assets/data/search/it/text/143.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "144": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/144.js",
+      "target_file": "assets/data/search/it/text/144.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "145": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/145.js",
+      "target_file": "assets/data/search/it/text/145.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "146": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/146.js",
+      "target_file": "assets/data/search/it/text/146.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "147": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/147.js",
+      "target_file": "assets/data/search/it/text/147.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "148": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/148.js",
+      "target_file": "assets/data/search/it/text/148.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "149": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/149.js",
+      "target_file": "assets/data/search/it/text/149.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "150": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/150.js",
+      "target_file": "assets/data/search/it/text/150.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "151": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/151.js",
+      "target_file": "assets/data/search/it/text/151.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "152": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/152.js",
+      "target_file": "assets/data/search/it/text/152.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "153": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/153.js",
+      "target_file": "assets/data/search/it/text/153.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "154": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/154.js",
+      "target_file": "assets/data/search/it/text/154.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "155": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/155.js",
+      "target_file": "assets/data/search/it/text/155.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "156": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/156.js",
+      "target_file": "assets/data/search/it/text/156.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "157": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/157.js",
+      "target_file": "assets/data/search/it/text/157.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "158": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/158.js",
+      "target_file": "assets/data/search/it/text/158.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "159": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/159.js",
+      "target_file": "assets/data/search/it/text/159.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "160": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/160.js",
+      "target_file": "assets/data/search/it/text/160.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "161": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/161.js",
+      "target_file": "assets/data/search/it/text/161.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "162": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/162.js",
+      "target_file": "assets/data/search/it/text/162.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "163": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/163.js",
+      "target_file": "assets/data/search/it/text/163.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "164": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/164.js",
+      "target_file": "assets/data/search/it/text/164.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "165": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/165.js",
+      "target_file": "assets/data/search/it/text/165.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "166": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/166.js",
+      "target_file": "assets/data/search/it/text/166.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "167": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/167.js",
+      "target_file": "assets/data/search/it/text/167.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "168": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/168.js",
+      "target_file": "assets/data/search/it/text/168.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "169": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/169.js",
+      "target_file": "assets/data/search/it/text/169.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "170": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/170.js",
+      "target_file": "assets/data/search/it/text/170.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "171": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/171.js",
+      "target_file": "assets/data/search/it/text/171.js",
+      "translated_pages": [],
+      "verified": false
+    },
+    "172": {
+      "status": "not_started",
+      "source_file": "assets/data/search/text/172.js",
+      "target_file": "assets/data/search/it/text/172.js",
+      "translated_pages": [],
+      "verified": false
+    }
+  }
+}
