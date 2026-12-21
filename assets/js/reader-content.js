@@ -20,7 +20,7 @@
       const author = document.createElement('p'); author.textContent = byline ? normal(byline.textContent) : 'By ' + article.author; header.append(author);
     }
     prose.append(mark(header, firstRef));
-    function copy(node, ref, inCaption = false) {
+    function copy(node, ref, inCaption = false, translationPage = null) {
       if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.textContent);
       if (node.nodeType !== Node.ELEMENT_NODE || node === sourceTitle || node === byline) return document.createDocumentFragment();
       const tag = node.localName;
@@ -41,8 +41,8 @@
           }
           const appendImages = source => {
             for (const child of source.children || []) {
-              if (child.localName === 'img' || child.className?.split?.(/\\s+/).some(c => c.startsWith('img-group')) && child.querySelector('img')) {
-                section.append(copy(child, ref));
+              if (child.localName === 'img' || child.classList?.contains('img-group') && child.querySelector('img')) {
+                section.append(copy(child, ref, false, pageNumber));
               } else appendImages(child);
             }
           };
@@ -59,7 +59,7 @@
           if (!seen.has(item.url)) { images.push(item); seen.add(item.url); }
         }
         const caption = document.createDocumentFragment();
-        const pageKey = String(ref || firstRef), translated = extra.translations?.[pageKey];
+        const pageKey = String(translationPage || ref || firstRef), translated = extra.translations?.[pageKey];
         const captionIndex = captionIndexes.get(pageKey) || 0;
         captionIndexes.set(pageKey, captionIndex + 1);
         const translatedCaption = translated?.captions?.[captionIndex];
@@ -75,7 +75,7 @@
       if (tag === 'page') result.className = 'article-source-page';
       if (node.classList.contains('footer')) result.className = 'article-credit';
       if (node.classList.contains('caption')) result.className = 'article-caption';
-      for (const child of node.childNodes) result.append(copy(child, ref, inCaption));
+      for (const child of node.childNodes) result.append(copy(child, ref, inCaption, translationPage));
       if (!inCaption && (blockTags.has(tag) || result.className === 'article-credit')) mark(result, ref);
       return result;
     }
