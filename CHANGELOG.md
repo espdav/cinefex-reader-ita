@@ -6,7 +6,7 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Riepilogo
 
-- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit 3d20001c0babae91454abfe94e1b25b50a4156e0 è stata riconciliata manualmente: 17 commit, ognuno con una voce distinta.
+- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit fbe83f0124bcae7a39019e7658f4ed3814077089 è stata riconciliata manualmente: 18 commit, ognuno con una voce distinta.
 - Ogni voce spiega la motivazione, i file e le modifiche, oltre agli esiti CI realmente osservati; gli esiti sono collegati ai run ufficiali GitHub.
 - I rapporti automatici e i relativi file sono stati rimossi. Il CHANGELOG viene scritto dall'agente; scripts/verify-changelog.py ne controlla soltanto l'integrità.
 - Le voci storiche anteriori al commit-base restano conservate.
@@ -24,7 +24,46 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **GitHub Actions:** il run [50909078573](https://github.com/espdav/cinefex-reader-ita/actions/runs/50909078573) risultava ancora `in_progress` al momento della sincronizzazione; il test browser era in corso e non era attestato alcun deploy.
 
+## 21 dicembre 2026 · Sincronizzazione manuale della cronologia
+
+**Commit:** 3d20001c0babae91454abfe94e1b25b50a4156e0  
+**Perché:** correggere il registro manuale dopo il fix dei collegamenti interni e l'uniformazione dei cache key del router.
+
+**File e modifiche**
+- CHANGELOG.md: registrati gli hash completi dei due commit applicativi e della sincronizzazione documentale precedente, con le rispettive motivazioni e gli stati CI osservati.
+- ROADMAP.md: mantenuta aperta RD-09 perché il test browser globale non aveva ancora un esito.
+
+**GitHub Actions:** il run [50909078573](https://github.com/espdav/cinefex-reader-ita/actions/runs/50909078573) è stato `cancelled` dopo la push del commit successivo; il test browser non è terminato e non è attestato alcun deploy.
+
+## 21 dicembre 2026 · Caricamento locale e validazione delle fonti native
+
+**Commit:** fbe83f0124bcae7a39019e7658f4ed3814077089  
+**Perché:** il Reader View tentava di recuperare le fonti HTML native dal browser tramite l'URL remoto anche quando era disponibile una copia locale del fascicolo. Per gli articoli dei fascicoli 4 e 5 le copie non erano presenti nel repository: il caricamento dipendeva quindi dalla rete e dalle autorizzazioni CORS di Internet Archive.
+
+**File e modifiche**
+- assets/js/reading-view.js: aggiunto il recupero prioritario della copia same-origin in `issues/<n>/assets/`; la fonte remota dichiarata resta un fallback.
+- scripts/prepare-readingview-sources.py: introdotto il preparatore che scarica soltanto gli URL esatti dichiarati in `reading.js` e verifica byte length e CRC32 prima di salvare i file nell'artefatto.
+- .github/workflows/pages.yml: la preparazione delle fonti native precede i test browser e la creazione dell'artefatto Pages.
+- scripts/test-reader-browser.py: aggiunti controlli sui link esterni e sugli schemi interni, inclusa la prova di instradamento dei link Cinefex.
+- scripts/verify-reader-view.py: aggiunti i controlli dei cache key di `reader.js`, `reader-content.js` e `reading-view.js`.
+- issues/*/index.html: aggiornato il cache key di `reading-view.js` in tutti i 172 fascicoli.
+- AGENTS.md e ROADMAP.md: documentati il flusso di preparazione e i criteri di verifica.
+
+**Controlli:** aggiornati 172/172 riferimenti cache. La verifica statica, il recupero delle fonti e il test browser devono ancora concludersi nella CI; non è stata eseguita una prova browser locale.
+
+**GitHub Actions:** run [50910257966](https://github.com/espdav/cinefex-reader-ita/actions/runs/50910257966) in `queued` all'ultima consultazione; il precedente run [50909078573](https://github.com/espdav/cinefex-reader-ita/actions/runs/50909078573) è stato `cancelled` durante il test browser.
+
 ## Commit corrente — hash da registrare nel successivo aggiornamento
+
+**Data:** 21 dicembre 2026  
+**Perché:** registrare l'hash del commit che ha introdotto il caricamento locale delle fonti native e aggiornare lo stato CI osservato, senza interrompere il nuovo run Pages.
+
+**File e modifiche**
+- AGENTS.md: mantenute le regole permanenti aggiornate dal commit applicativo precedente.
+- ROADMAP.md: mantenuta aperta RD-09 fino al superamento dei test browser e del recupero delle fonti.
+- CHANGELOG.md: registrati il commit fbe83f e gli esiti dei run 50909078573 e 50910257966.
+
+**Controlli:** consultata la cronologia GitHub; il nuovo run era ancora in coda. Aggiornamento esclusivamente documentale con `[skip ci]`.
 
 **Data:** 21 dicembre 2026  
 **Perché:** risolvere il caricamento fragile degli articoli nativi: il Reader View provava a leggere la fonte remota dal browser anche quando il file HTML del fascicolo era disponibile localmente; per i fascicoli 4 e 5 le copie native mancavano dal repository, quindi il caricamento dipendeva interamente dalla disponibilità CORS e dalla rete di Internet Archive.
