@@ -1,5 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
+## 22 dicembre 2026 alle ore 00:53 CET · Semplificazione delle regole documentali
+
+- Ritirata RL-26 perché duplicava RL-17. Chiarita in RL-17 la distinzione: ROADMAP mantiene lo stato corrente; CHANGELOG registra solo modifiche effettive, motivazioni e conseguenze, senza ripetere schede, checklist o avanzamenti già leggibili nella roadmap.
+- Nessun aggiornamento della ROADMAP: questa modifica riguarda esclusivamente la regola di documentazione.
+
 ## 22 dicembre 2026 alle ore 00:52 CET · Sincronizzazione obbligatoria tra ROADMAP e CHANGELOG
 
 - Aggiunta RL-26 ad AGENTS.md: ogni cambiamento sostanziale di avanzamento o configurazione di un'attività in ROADMAP deve essere spiegato nel CHANGELOG nella stessa operazione e nello stesso commit. La registrazione deve chiarire motivo e conseguenze senza duplicare la scheda di lavoro.
