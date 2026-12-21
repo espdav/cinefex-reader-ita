@@ -121,12 +121,13 @@
       const entries = await Promise.all(selected.map(async page => {
         const path = '../../content/it/issues/' + issue.issue + '/pages/' + String(page).padStart(3, '0') + '.json';
         const response = await fetch(path, { cache: 'no-cache' });
-        if (!response.ok) return null;
+        if (!response.ok) throw Error('Italian translation page ' + page + ' unavailable (HTTP ' + response.status + ')');
         const item = await response.json();
+        if (String(item.page) !== String(page)) throw Error('Italian translation page identity mismatch: ' + page);
         return [String(item.page), item];
       }));
-      return Object.fromEntries(entries.filter(Boolean));
-    } catch { return {}; }
+      return Object.fromEntries(entries);
+    }
   }
   async function loadText(article) {
     if (article.format === 'indexed') return '';
@@ -235,18 +236,24 @@
     }
     if (builtArticle !== article) {
       clearArticle(); status.textContent = 'Loading article…'; status.hidden = false;
+      let phase = 'primary source';
       try {
         let raw = await loadText(article); if (token !== revision) return;
+        phase = 'supplementary sources';
         const documents = await Promise.all((article.extraSources || []).map(loadText));
+        phase = 'Italian translations';
         const translations = await loadItalianTranslations(article);
+        phase = 'indexed text';
         const index = article.needsIndex ? await CinefexSearchData.load('text/' + issue.issue) : null;
         if (token !== revision) return;
         if (article.format === 'native') for (const [before, after] of Object.entries(article.replacements || {})) raw = raw.split(before).join(after);
+        phase = 'HTML parsing and rendering (' + (article.format || 'legacy') + ')';
         const doc = new DOMParser().parseFromString(raw, 'text/html');
-        CinefexArticleContent.render(doc, article, prose, figure, { documents: documents.map(text => new DOMParser().parseFromString(text, 'text/html')), index, translations }); builtArticle = article;
+        CinefexArticleContent.render(doc, article, prose, figure, { documents: documents.map(text => new DOMParser().parseFromString(text, 'text/html')), index, translations });
+        builtArticle = article;
       } catch (error) {
         if (token === revision) {
-          console.error('Cinefex Reader: article load failed', { issue: issue.issue, article: article.id, title: article.title, format: article.format || 'legacy', error });
+          console.error('Cinefex Reader: article load failed', { issue: issue.issue, article: article.id, title: article.title, format: article.format || 'legacy', phase, source: article.source, error });
           clearArticle(); status.textContent = 'The article could not load.'; status.hidden = false; retry.hidden = false;
         }
         return;

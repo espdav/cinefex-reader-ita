@@ -102,20 +102,18 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - CHANGELOG.md: creato per conservare la cronologia trasferita da AGENTS.md.
 - Controlli: verificata la presenza dei tre documenti e la separazione iniziale delle rispettive responsabilità.
 
-## Commit corrente — hash da registrare nel successivo aggiornamento
+## 21 dicembre 2026 · Standard documentali per tutti i Markdown
 
-**Data:** 21 dicembre 2026  
+**Commit:** 0e6683daa68b91236ea372f0db5515a140de10ac  
 **Perché:** rendere le regole documentali applicabili a tutti i Markdown e rimuovere istruzioni locali obsolete o in conflitto con il flusso autorizzato.
 
 **File e modifiche**
 - AGENTS.md: ampliati RL-14–RL-18 e aggiunta RL-21 per definire responsabilità univoche, formato di ciascun documento, registrazione per commit, risoluzione del vincolo dell'hash e audit di tutti i Markdown.
 - ROADMAP.md: rimossa l'attività RD-01 ormai conclusa; RD-02 non dipende più da un'attività completata e la roadmap contiene soltanto lavoro aperto o futuro.
-- content/it/README.md: sostituita la descrizione obsoleta del vecchio corpus OCR con la struttura attuale dei record di traduzione per fascicolo e il manifest.
-- scripts/indexing/README.md: chiarito che le istruzioni OCR descrivono strumenti storici di indicizzazione e non autorizzano nuovo OCR per la traduzione Cinefex.
-- scripts/reader-view/README.md: chiarito che il proofreading lavora sul testo già ricostruito e sui mapping esistenti; non autorizza trascrizioni da immagini o nuovo OCR.
+- content/it/README.md, scripts/indexing/README.md e scripts/reader-view/README.md: chiariti gli ambiti locali, rimosse indicazioni obsolete o non autorizzate.
 - CHANGELOG.md: introdotto il registro distinto per commit, con motivazioni, file e dettagli.
 
-**Controlli:** confrontato l'inventario dei Markdown tracciati; riviste le istruzioni locali che potevano contraddire AGENTS.md; controllati i collegamenti interni modificati.
+**Controlli:** confrontato l'inventario dei Markdown tracciati; riviste le istruzioni locali; controllati i collegamenti interni modificati.
 
 ## Cronologia precedente
 
@@ -188,3 +186,20 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 - **2026-12-21:** Added this mandatory per-commit status and handoff contract. Reorganized the repository overview in `README.md` so it documents application architecture and usage rather than translation progress. No editorial translations were added in this documentation change.
 
+
+
+## Commit corrente — hash da registrare nel successivo aggiornamento
+
+**Data:** 21 dicembre 2026  
+**Perché:** correggere difetti del renderer e sostituire l'audit solo statico con un controllo reale di caricamento nel browser, bloccante per la pubblicazione.
+
+**File e modifiche**
+- assets/js/reader-content.js: rimosso il doppio inserimento dei paragrafi italiani nelle pagine native che contengono anche figure.
+- assets/js/reading-view.js: gli errori nel caricamento dei record italiani non vengono più nascosti; i log identificano anche la fase, la fonte e il motivo del fallimento.
+- issues/*/index.html: aggiornati i cache key dei due script condivisi in tutti i 172 fascicoli.
+- scripts/test-reader-browser.py: aggiunto il test Playwright che tenta il caricamento di ogni articolo in entrambe le lingue e registra gli errori per articolo.
+- .github/workflows/pages.yml: il test browser viene eseguito prima del caricamento dell'artefatto Pages e blocca il deploy se fallisce.
+- AGENTS.md: distinta la verifica statica da quella browser e resa obbligatoria la prova end-to-end prima della pubblicazione.
+- ROADMAP.md: aggiunta RD-09 con priorità massima per ripristino e verifica completa del Reader View.
+
+**Controlli:** hash e risultato del commit da completare nel successivo aggiornamento; il test browser completo sarà considerato superato solo dopo l'esecuzione CI sul commit pubblicato.

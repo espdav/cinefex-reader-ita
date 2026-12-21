@@ -13,6 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo | Dipende da |
 |---|---|---|---|---|---:|---|
 | **ADESSO** | | | | | | |
+| RD-09 | Ripristinare e verificare il caricamento di tutti gli articoli Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 1–172 | Test browser end-to-end in entrambe le lingue |
 | RD-02 | Audit e verifica finale del fascicolo 2 | IN CORSO | 🔴 ALTA | Ora; prima di avviare il fascicolo 3 | 2 | Traduzioni dei tre articoli presenti |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Tradurre il fascicolo 3 | DA FARE | 🔴 ALTA | Subito dopo la chiusura verificata del fascicolo 2 | 3 | RD-02 |
@@ -26,6 +27,19 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 ---
 
 ## ADESSO
+
+### RD-09 · Ripristinare e verificare il caricamento di tutti gli articoli Reader View
+
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** tutti i 172 fascicoli e i 786 articoli configurati.
+
+L'audit statico precedente controllava le configurazioni, ma non eseguiva i renderer né caricava gli articoli nel browser. Il test end-to-end deve verificare il caricamento effettivo in inglese e italiano; i singoli fallimenti devono essere corretti alla fonte e il rilascio deve essere bloccato finché restano errori.
+
+**Fatto quando**
+- [ ] Ogni articolo configurato viene aperto in Reader View in inglese e italiano.
+- [ ] Ogni errore è classificato per fascicolo, articolo, lingua e fase.
+- [ ] Tutti i guasti applicativi riproducibili sono corretti senza alterare fonti editoriali o immagini originali.
+- [ ] Il test browser completo passa in CI prima del deploy.
+- [ ] I limiti relativi a fonti e servizi esterni sono esplicitati; nessun esito statico è presentato come prova browser.
 
 ### RD-02 · Audit e verifica finale del fascicolo 2
 

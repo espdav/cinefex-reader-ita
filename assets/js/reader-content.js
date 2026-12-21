@@ -34,13 +34,7 @@
         if (translated && (translated.translation || Array.isArray(translated.captions))) {
           const section = mark(document.createElement('section'), ref);
           section.className = 'article-translated-page';
-          const chunks = translated.translation.replace(/\*\*/g, '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
-          for (const chunk of chunks) {
-            const paragraph = mark(document.createElement('p'), ref);
-            paragraph.textContent = chunk;
-            if (/^A che punto|^A quale punto|^Quando/i.test(chunk)) paragraph.className = 'article-question';
-            section.append(paragraph);
-          }
+          const chunks = (translated.translation || '').replace(/\*\*/g, '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
           // Keep each translated paragraph and its figures in the same sequence
           // as the native Reading View source. Captions stay inside their figures.
           const sourceParagraphs = [...node.querySelectorAll('p')];
