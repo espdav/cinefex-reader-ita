@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   function render(article, prose, figure, mark, extra) {
+    if (!extra || !extra.index || !Array.isArray(extra.index.pages)) throw Error('Indexed article text index unavailable');
+    if (!article.indexCrc || typeof article.indexCrc !== 'object') throw Error('Indexed article checksums unavailable');
     const data = extra.index;
     const translations = extra.translations || {};
     const translatedRefs = new Set();

@@ -244,8 +244,11 @@
         if (article.format === 'native') for (const [before, after] of Object.entries(article.replacements || {})) raw = raw.split(before).join(after);
         const doc = new DOMParser().parseFromString(raw, 'text/html');
         CinefexArticleContent.render(doc, article, prose, figure, { documents: documents.map(text => new DOMParser().parseFromString(text, 'text/html')), index, translations }); builtArticle = article;
-      } catch {
-        if (token === revision) { clearArticle(); status.textContent = 'The article could not load.'; status.hidden = false; retry.hidden = false; }
+      } catch (error) {
+        if (token === revision) {
+          console.error('Cinefex Reader: article load failed', { issue: issue.issue, article: article.id, title: article.title, format: article.format || 'legacy', error });
+          clearArticle(); status.textContent = 'The article could not load.'; status.hidden = false; retry.hidden = false;
+        }
         return;
       }
     }
