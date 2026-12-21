@@ -188,18 +188,29 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 
 
+## 21 dicembre 2026 · Correzione del renderer e introduzione dei test browser
+
+**Commit:** 4aa7258ce01415c9717f805c1cb61aa687a53804  
+**Perché:** correggere il doppio inserimento delle traduzioni native e sostituire l'audit solo statico con un controllo browser bloccante per la pubblicazione.
+
+**File e modifiche**
+- assets/js/reader-content.js: rimosso il primo ciclo che inseriva i paragrafi italiani prima di ricostruire la sequenza originale di paragrafi e figure; il contenuto non viene più duplicato.
+- assets/js/reading-view.js: gli errori nei record italiani non vengono più ignorati; i log includono fase, fonte e causa.
+- issues/*/index.html: aggiornati i cache key di reader-content.js e reading-view.js in tutti i 172 fascicoli.
+- scripts/test-reader-browser.py: aggiunto il test Playwright per il caricamento degli articoli in inglese e italiano.
+- .github/workflows/pages.yml: aggiunta l'esecuzione browser prima del deploy.
+- AGENTS.md e ROADMAP.md: introdotta la regola e l'attività di verifica end-to-end.
+
+**Verifiche:** audit statico eseguito ma fallito per un controllo rimasto vincolato al vecchio cache key readerfix2; il test browser non è stato avviato. Il deploy è stato correttamente bloccato.
+
 ## Commit corrente — hash da registrare nel successivo aggiornamento
 
 **Data:** 21 dicembre 2026  
-**Perché:** correggere difetti del renderer e sostituire l'audit solo statico con un controllo reale di caricamento nel browser, bloccante per la pubblicazione.
+**Perché:** allineare il verificatore statico al nuovo cache key readerfix3 e permettere l'esecuzione del test browser end-to-end.
 
 **File e modifiche**
-- assets/js/reader-content.js: rimosso il doppio inserimento dei paragrafi italiani nelle pagine native che contengono anche figure.
-- assets/js/reading-view.js: gli errori nel caricamento dei record italiani non vengono più nascosti; i log identificano anche la fase, la fonte e il motivo del fallimento.
-- issues/*/index.html: aggiornati i cache key dei due script condivisi in tutti i 172 fascicoli.
-- scripts/test-reader-browser.py: aggiunto il test Playwright che tenta il caricamento di ogni articolo in entrambe le lingue e registra gli errori per articolo.
-- .github/workflows/pages.yml: il test browser viene eseguito prima del caricamento dell'artefatto Pages e blocca il deploy se fallisce.
-- AGENTS.md: distinta la verifica statica da quella browser e resa obbligatoria la prova end-to-end prima della pubblicazione.
-- ROADMAP.md: aggiunta RD-09 con priorità massima per ripristino e verifica completa del Reader View.
+- scripts/verify-reader-view.py: aggiornato il controllo del cache key degli articoli indicizzati da readerfix2 a readerfix3.
+- AGENTS.md: precisato che la verifica statica dei cache key deve corrispondere alla versione distribuita.
+- ROADMAP.md: aggiunto il controllo esplicito dei cache key alla checklist di ripristino.
 
-**Controlli:** hash e risultato del commit da completare nel successivo aggiornamento; il test browser completo sarà considerato superato solo dopo l'esecuzione CI sul commit pubblicato.
+**Controlli:** da completare con il workflow GitHub Actions di questo commit.
