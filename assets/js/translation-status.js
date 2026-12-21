@@ -17,12 +17,17 @@
     let language = document.documentElement.lang;
     try { language = localStorage.getItem('cinefex-language') || language; } catch {}
     if (language !== 'it' || isTranslated(issue)) return null;
+    const entry = issues[String(issue)];
+    const inProgress = entry?.status === 'in_progress' ||
+      (Array.isArray(entry?.translated_pages) && entry.translated_pages.length > 0);
+    const label = inProgress ? 'Traduzione in corso' : 'Non Tradotto';
     const element = document.createElement('span');
-    element.className = 'translation-badge';
-    element.textContent = 'Non Tradotto';
-    element.title = 'Cinefex ' + issue;
-    element.setAttribute('aria-label', 'Cinefex ' + issue + ': Non Tradotto');
+    element.className = 'translation-badge ' + (inProgress ? 'translation-badge--in-progress' : 'translation-badge--not-started');
+    element.textContent = label;
+    element.title = 'Cinefex ' + issue + ': ' + label;
+    element.setAttribute('aria-label', 'Cinefex ' + issue + ': ' + label);
     element.dataset.translationIssue = issue;
+    element.dataset.translationStatus = inProgress ? 'in-progress' : 'not-started';
     return element;
   }
   window.CinefexTranslationStatus = { load, isTranslated, badge };

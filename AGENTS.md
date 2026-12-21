@@ -73,7 +73,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 
 - Catalog size: **172 issues**.
 - `content/it/manifest.json`: `completed_issues = 1`.
-- Issues with translation work registered in the manifest: **issue 1** and **issue 2**.
+- Issues with translation work registered in the manifest: **issues 1, 2, and 11**.
 - **Issue 1 is completed and verified** (`completed_issues = 1`). Issue 2 is in progress and unverified; articles 1 and 2 are fully translated, while article 3 remains to be translated. Issue 11 has a first test translation in progress (article 1, source page 5); it is not verified.
 
 ### Issue 1
@@ -482,3 +482,6 @@ The entire library is done only when the same definition is satisfied for every 
 
 
 - **2026-12-21 (issue 1 source link and issue 11 translation test):** Added the complete issue-1 ZIP download endpoint to `READINGVIEW_SOURCES.md`; both native ReadingView files for issue 1 are already present and fingerprint-verified. Started a controlled issue-11 test using the existing indexed corpus and the curated blocks/patches in `issues/11/reading.js`: translated article 1 (*Turn on Your Heartlight: Inside E.T.*, Paul M. Sammon), source page 5, including its editorial prose and closing production-photo credits. Registered page 5 in `content/it/manifest.json`; issue 11 remains in progress and unverified. No new OCR was run. Next: review the page-5 test in the Italian Reader View and check paragraph/credit rendering before expanding the translation.
+
+
+- **2026-12-21 (translation-status labels):** Updated the catalogue status rule and shared badge renderer. In Italian mode, issues with no translated pages now show a red **“Non Tradotto”** badge; issues with translation started (manifest status `in_progress` or at least one translated page) show an orange **“Traduzione in corso”** badge; completed and verified issues show no badge. The English interface continues to show no translation badges. The shared renderer applies to home/Fascicoli, Esplora, and Cerca issue cards/results. Updated cache-busting references on all three entry pages. Next: verify all three states in Italian and confirm badges remain absent in English.
