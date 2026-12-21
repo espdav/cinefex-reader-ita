@@ -13,6 +13,32 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Registro per commit
 
+## Commit corrente — hash da registrare nel successivo aggiornamento
+
+**Data:** 21 dicembre 2026  
+**Perché:** correggere il controllo automatico della cronologia e ordinare correttamente la voce provvisoria prima delle voci con hash definitivo.
+
+**File e modifiche**
+- scripts/verify-changelog.py: il controllo conta soltanto gli hash nei campi Commit, evitando falsi duplicati quando un hash è citato nella descrizione di un'altra modifica; verifica inoltre l'ordine della voce provvisoria.
+- CHANGELOG.md: spostata la voce provvisoria in testa al registro e registrato il commit bcc2e370aae2b6186a54cce699821a7797a0e955.
+
+**Controlli:** il controllo automatico introdotto nel commit precedente ha individuato correttamente l'errore di ordinamento della voce provvisoria. Il workflow associato è stato sostituito da questo commit correttivo prima di poter attestare il superamento della pipeline.
+
+## 21 dicembre 2026 · Verifica automatica della completezza del CHANGELOG
+
+**Commit:** bcc2e370aae2b6186a54cce699821a7797a0e955  
+**Perché:** evitare che modifiche reali restino senza una voce nel registro e intercettare omissioni prima della pubblicazione.
+
+**File e modifiche**
+- scripts/verify-changelog.py: aggiunto il controllo Git che richiede una voce per ogni commit successivo al commit-base documentato, un solo hash completo per voce e una sola voce provvisoria per HEAD.
+- .github/workflows/pages.yml: impostato fetch-depth: 0 e aggiunta la verifica della cronologia prima dei test Reader View e del deploy.
+- AGENTS.md: introdotta RL-23, che rende obbligatorio il controllo automatico del CHANGELOG.
+- ROADMAP.md: aggiunto il controllo della cronologia ai criteri di chiusura di RD-09.
+- CHANGELOG.md: riconciliati i commit 4aa7258ce01415c9717f805c1cb61aa687a53804 e a2d1aafcfeb91d8b9bb0d80d895ef6b7281aed3c.
+
+**Verifiche:** il controllo statico e la CI di questo commit non sono stati completati prima della correzione successiva; la prima esecuzione è stata sostituita e non è considerata superata.
+
+
 ## 21 dicembre 2026 · Allineamento del verificatore dei cache key distribuiti
 
 **Commit:** a2d1aafcfeb91d8b9bb0d80d895ef6b7281aed3c  
@@ -146,19 +172,6 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **Controlli:** confrontato l'inventario dei Markdown tracciati; riviste le istruzioni locali; controllati i collegamenti interni modificati.
 
-## Commit corrente — hash da registrare nel successivo aggiornamento
-
-**Data:** 21 dicembre 2026  
-**Perché:** impedire che il CHANGELOG perda il riferimento a commit reali e fare in modo che ogni pubblicazione controlli automaticamente la corrispondenza tra cronologia Git e registro documentale.
-
-**File e modifiche**
-- scripts/verify-changelog.py: introdotto un controllo automatico che verifica, dal commit-base documentato fino al parent del commit corrente, che ogni SHA completo compaia una sola volta nel CHANGELOG e che il commit corrente abbia una sola voce provvisoria.
-- .github/workflows/pages.yml: configurato il checkout con cronologia completa ed eseguito il controllo del CHANGELOG prima delle verifiche e del deploy.
-- AGENTS.md: aggiunta RL-23 per rendere obbligatoria la verifica automatica e definirne il perimetro.
-- ROADMAP.md: aggiunto il controllo di completezza del CHANGELOG ai criteri di chiusura del ripristino Reader View.
-- CHANGELOG.md: riconciliati i riferimenti mancanti dei commit 4aa7258ce01415c9717f805c1cb61aa687a53804 e a2d1aafcfeb91d8b9bb0d80d895ef6b7281aed3c.
-
-**Controlli:** da completare con la CI sul commit risultante; il suo hash sarà registrato nel successivo aggiornamento documentale.
 
 ## Cronologia precedente
 

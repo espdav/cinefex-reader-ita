@@ -37,20 +37,19 @@ def main() -> int:
             f"Expected exactly one pending current-commit entry, found {pending_count}"
         )
 
-    missing: list[str] = []
-    duplicated: list[str] = []
-    # HEAD cannot contain its own SHA in its tree; all its ancestors must be recorded.
-    for sha in commits[:-1]:
-        count = len(re.findall(rf"(?<![0-9a-f]){re.escape(sha)}(?![0-9a-f])", text))
-        if count == 0:
-            missing.append(sha)
-        elif count > 1:
-            duplicated.append(sha)
+    entry_matches = list(re.finditer(r"(?m)^\*\*Commit:\*\* ([0-9a-f]{40})\s*$", text))
+    entries = [match.group(1) for match in entry_matches]
+    missing = [sha for sha in commits[:-1] if entries.count(sha) == 0]
+    duplicated = [sha for sha in commits[:-1] if entries.count(sha) > 1]
 
     pending_pos = text.index(PENDING)
-    completed_positions = [text.find(sha) for sha in commits[:-1] if sha in text]
-    if completed_positions and pending_pos > min(completed_positions):
-        raise RuntimeError("Pending current-commit entry must be above completed entries")
+    if entry_matches and pending_pos > entry_matches[0].start():
+        raise RuntimeError("Pending current-commit entry must precede completed commit entries")
+
+    expected_order = list(reversed(commits[:-1]))
+    actual_order = [sha for sha in entries if sha in set(expected_order)]
+    if actual_order != expected_order:
+        raise RuntimeError("Completed CHANGELOG entries are not in reverse chronological Git order")
 
     if missing or duplicated:
         if missing:
