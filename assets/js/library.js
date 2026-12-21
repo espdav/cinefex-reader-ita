@@ -1,4 +1,6 @@
 'use strict';const $=id=>document.getElementById(id),catalog=window.CATALOG,reading=window.CinefexReading;const yearOf=x=>(x.date.match(/\d{4}/)||[''])[0];
+// Keep the home catalogue independent of i18n.js, which loads after this script.
+function displayDate(value){let language='en';try{language=localStorage.getItem('cinefex-language')||'en'}catch{}if(language!=='it')return value;const match=String(value).match(/^([A-Za-z]+)\s+(\d{4})$/);if(!match)return value;const months={"January":"gennaio","February":"febbraio","March":"marzo","April":"aprile","May":"maggio","June":"giugno","July":"luglio","August":"agosto","September":"settembre","October":"ottobre","November":"novembre","December":"dicembre"};return (months[match[1]]||match[1])+' '+match[2]}
 for(const y of [...new Set(catalog.map(yearOf))].sort().reverse()){const o=document.createElement('option');o.value=y;o.textContent=y;$('year').append(o)}
 const initial=new URLSearchParams(location.search);$('filter').value=initial.get('filter')||'';for(const [id,key] of [['year','year'],['edition','edition'],['order','sort']])if([...$(id).options].some(o=>o.value===initial.get(key)))$(id).value=initial.get(key);
 const filterWords=new Map(catalog.map(x=>[x,CinefexFilter.words([x.issue,x.date,...x.stories].join(' '))]));
