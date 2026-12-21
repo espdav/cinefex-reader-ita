@@ -40,15 +40,16 @@ def main() -> int:
     missing = []
     for item in history:
         sha, subject = item.split("\t", 1)
-        if subject.startswith("ci-audit:") or sha == head:
+        if sha == head:
             continue
         if sha not in recorded:
             missing.append((sha, subject))
     print(f"CHANGELOG integrity OK: {len(matches)} full commit references, no invalid or duplicate hashes.")
     if missing:
-        print("Pending post-run audit; completed workflow runs are added asynchronously:")
+        print("CHANGELOG entries missing for existing Git commits:", file=sys.stderr)
         for sha, subject in missing:
-            print(f"- {sha} {subject}")
+            print(f"- {sha} {subject}", file=sys.stderr)
+        return 1
     return 0
 
 if __name__ == "__main__":
