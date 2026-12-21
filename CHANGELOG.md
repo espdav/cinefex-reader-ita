@@ -1,5 +1,12 @@
 # CHANGELOG — Registro operativo per agenti
 
+## 22 dicembre 2026 alle ore 19:00 CET · Sincronizzazione bidirezionale dei documenti
+
+- Chiarita in RL-17 la regola richiesta: ogni modifica alla ROADMAP comporta un aggiornamento contestuale del CHANGELOG e ogni modifica al CHANGELOG comporta un aggiornamento contestuale della ROADMAP, sempre nello stesso commit.
+- La sincronizzazione è bidirezionale ma non comporta duplicazione: la ROADMAP mantiene stato e pianificazione; il CHANGELOG conserva gli eventi, le motivazioni e le conseguenze. Quando il contenuto sostanziale dell'altro documento non cambia, si aggiorna il relativo riferimento di allineamento.
+- Aggiornati contestualmente AGENTS.md, ROADMAP.md e CHANGELOG.md. Da ora non sono ammesse modifiche isolate a uno solo dei due documenti.
+
+
 ## 22 dicembre 2026 alle ore 00:53 CET · Semplificazione delle regole documentali
 
 - Ritirata RL-26 perché duplicava RL-17. Chiarita in RL-17 la distinzione: ROADMAP mantiene lo stato corrente; CHANGELOG registra solo modifiche effettive, motivazioni e conseguenze, senza ripetere schede, checklist o avanzamenti già leggibili nella roadmap.
