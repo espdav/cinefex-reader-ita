@@ -38,7 +38,7 @@ L'audit statico precedente controllava le configurazioni, ma non eseguiva i rend
 - [ ] Ogni articolo configurato viene aperto in Reader View in inglese e italiano.
 - [ ] Ogni errore è classificato per fascicolo, articolo, lingua e fase.
 - [ ] Tutti i guasti applicativi riproducibili sono corretti senza alterare fonti editoriali o immagini originali.
-- [ ] Il controllo statico verifica i cache key distribuiti e il test browser completo passa in CI prima del deploy.
+- [ ] Il controllo statico verifica i cache key distribuiti, il test browser completo passa in CI prima del deploy e la cronologia dei commit supera `scripts/verify-changelog.py`.
 - [ ] I limiti relativi a fonti e servizi esterni sono esplicitati; nessun esito statico è presentato come prova browser.
 
 ### RD-02 · Audit e verifica finale del fascicolo 2

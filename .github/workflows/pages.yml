@@ -19,6 +19,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate CHANGELOG against Git history
+        run: python scripts/verify-changelog.py
       - name: Validate repository package and Reader View
         run: |
           python scripts/verify-reader-view.py

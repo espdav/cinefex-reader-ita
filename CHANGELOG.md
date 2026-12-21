@@ -8,9 +8,40 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 - Il registro dettagliato per commit inizia con la riorganizzazione documentale del 21 dicembre 2026.
 - Le voci storiche precedenti sono conservate senza riscriverne il contenuto; gli hash non registrati all'epoca non vengono inventati.
-- Ultimo commit identificato prima di questa revisione: 762d99fe4abd413c66bf35de68791ffc687dd628.
+- Ultimo commit documentato prima della riconciliazione: 762d99fe4abd413c66bf35de68791ffc687dd628.
+- La completezza dei commit successivi al commit-base 0e6683daa68b91236ea372f0db5515a140de10ac è ora verificata automaticamente in CI.
 
 ## Registro per commit
+
+## 21 dicembre 2026 · Allineamento del verificatore dei cache key distribuiti
+
+**Commit:** a2d1aafcfeb91d8b9bb0d80d895ef6b7281aed3c  
+**Perché:** il nuovo test browser era stato bloccato da una regola statica che cercava ancora il vecchio cache key readerfix2, mentre i 172 fascicoli distribuivano già readerfix3.
+
+**File e modifiche**
+- scripts/verify-reader-view.py: aggiornato il controllo del cache key degli articoli indicizzati da readerfix2 a readerfix3.
+- AGENTS.md: precisato che la verifica statica dei cache key deve corrispondere agli asset effettivamente distribuiti.
+- ROADMAP.md: aggiunto il controllo esplicito dei cache key alla checklist di ripristino Reader View.
+- CHANGELOG.md: completata la registrazione del commit precedente e documentata la correzione.
+
+**Verifiche:** il controllo statico e i test Python risultano superati nel workflow GitHub Actions. Il test browser è stato avviato ma non è stato attestato come superato; il workflow è stato sostituito dalla successiva esecuzione CI e non viene considerato una verifica end-to-end conclusa.
+
+## 21 dicembre 2026 · Test browser end-to-end e correzioni del renderer
+
+**Commit:** 4aa7258ce01415c9717f805c1cb61aa687a53804  
+**Perché:** correggere il doppio inserimento delle traduzioni native e introdurre una prova browser reale, bloccante per la pubblicazione, in sostituzione dell'affidamento ai soli controlli statici.
+
+**File e modifiche**
+- assets/js/reader-content.js: rimosso il primo ciclo che inseriva i paragrafi italiani prima di ricostruire la sequenza originale di paragrafi e figure, evitando la duplicazione del testo.
+- assets/js/reading-view.js: gli errori nel caricamento dei record italiani non vengono più ignorati; i log identificano fase, fonte e causa.
+- issues/*/index.html: aggiornati i cache key di reader-content.js e reading-view.js in tutti i 172 fascicoli.
+- scripts/test-reader-browser.py: aggiunto il test Playwright che tenta il caricamento di ogni articolo in entrambe le lingue e registra gli errori per fascicolo e articolo.
+- .github/workflows/pages.yml: aggiunta l'esecuzione browser prima del deploy.
+- AGENTS.md: introdotta RL-22 per rendere obbligatorio il test browser end-to-end.
+- ROADMAP.md: aggiunta RD-09 con priorità massima per ripristino e verifica completa del Reader View.
+
+**Verifiche:** il primo workflow è fallito nella validazione statica perché il verificatore controllava ancora il cache key precedente; di conseguenza il test browser non è stato avviato e il deploy è stato correttamente bloccato. La correzione è registrata nel commit successivo.
+
 
 ## 21 dicembre 2026 · Riorganizzazione della ROADMAP e ordine operativo
 
@@ -114,6 +145,20 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - CHANGELOG.md: introdotto il registro distinto per commit, con motivazioni, file e dettagli.
 
 **Controlli:** confrontato l'inventario dei Markdown tracciati; riviste le istruzioni locali; controllati i collegamenti interni modificati.
+
+## Commit corrente — hash da registrare nel successivo aggiornamento
+
+**Data:** 21 dicembre 2026  
+**Perché:** impedire che il CHANGELOG perda il riferimento a commit reali e fare in modo che ogni pubblicazione controlli automaticamente la corrispondenza tra cronologia Git e registro documentale.
+
+**File e modifiche**
+- scripts/verify-changelog.py: introdotto un controllo automatico che verifica, dal commit-base documentato fino al parent del commit corrente, che ogni SHA completo compaia una sola volta nel CHANGELOG e che il commit corrente abbia una sola voce provvisoria.
+- .github/workflows/pages.yml: configurato il checkout con cronologia completa ed eseguito il controllo del CHANGELOG prima delle verifiche e del deploy.
+- AGENTS.md: aggiunta RL-23 per rendere obbligatoria la verifica automatica e definirne il perimetro.
+- ROADMAP.md: aggiunto il controllo di completezza del CHANGELOG ai criteri di chiusura del ripristino Reader View.
+- CHANGELOG.md: riconciliati i riferimenti mancanti dei commit 4aa7258ce01415c9717f805c1cb61aa687a53804 e a2d1aafcfeb91d8b9bb0d80d895ef6b7281aed3c.
+
+**Controlli:** da completare con la CI sul commit risultante; il suo hash sarà registrato nel successivo aggiornamento documentale.
 
 ## Cronologia precedente
 
