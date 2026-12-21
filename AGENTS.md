@@ -25,6 +25,10 @@ The work includes:
 
 Work autonomously: inspect the repository, determine the next concrete task, implement it, test it, update progress metadata, and commit the result. Do not stop at a plan or ask the user to repeat information already present here.
 
+## 0A. Always-current translation status
+
+**`AGENTS.md` must always contain the current, accurate state of the translation work.** Update its project-status snapshot immediately whenever translation progress, page coverage, verification, source availability, blockers, or completion status changes—not merely when convenient and not only at the end of a batch. Before every commit, reconcile this status against the actual page JSON files and `content/it/manifest.json`; in the same commit, update both `AGENTS.md` and the manifest whenever the underlying translation state changes. Record what is genuinely translated, what has been checked, what remains incomplete, and the next concrete action. Never leave stale counts, page lists, or completion claims in `AGENTS.md`.
+
 ## 1A. Current project status — source of truth for agents
 
 **Last checked: 2026-12-21.** Refresh this section at the start of a work session and update it in every commit, as required by Rule 0. The manifest is the machine-readable page index; this section is the human-readable handoff.
