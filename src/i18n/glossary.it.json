@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "locale": "it-IT",
+  "terms": {
+    "special effects": "effetti speciali",
+    "visual effects": "effetti visivi",
+    "motion control": "controllo del movimento",
+    "matte painting": "pittura su mascherino",
+    "miniature": "miniatura",
+    "stop motion": "passo uno (stop motion)",
+    "rear projection": "retroproiezione",
+    "optical printer": "stampante ottica",
+    "compositing": "compositing",
+    "creature effects": "effetti delle creature",
+    "practical effects": "effetti pratici",
+    "production designer": "scenografo",
+    "art director": "direttore artistico",
+    "visual effects supervisor": "supervisore degli effetti visivi"
+  }
+}
