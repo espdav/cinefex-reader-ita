@@ -230,8 +230,11 @@ function createPageCache(){
 }
 
 addEventListener('cinefexsourcechange',()=>{if($('player').open)$('player').close();pageCache.clear();show(current,'none')});
-{const button=document.createElement('button');button.id='readStatusButton';button.type='button';function sync(){const read=CinefexReading.isRead(data.issue);button.textContent=read?'Mark as unread':'Mark as read';button.setAttribute('aria-pressed',String(read))}button.onclick=()=>CinefexReading.setRead(data.issue,!CinefexReading.isRead(data.issue));document.querySelector('.sidebar-bottom').append(button);addEventListener('cinefexreadingchange',sync);sync()}
+
+// Publish the reader API before optional UI integrations, so a missing optional
+// reading-state module cannot prevent Reading View from initializing.
+window.CinefexReader={show,get current(){return current},pause:()=>pageCache.pause()};
+
+{const reading=window.CinefexReading;if(reading){const button=document.createElement('button');button.id='readStatusButton';button.type='button';function sync(){const read=reading.isRead(data.issue);button.textContent=read?'Mark as unread':'Mark as read';button.setAttribute('aria-pressed',String(read))}button.onclick=()=>reading.setRead(data.issue,!reading.isRead(data.issue));document.querySelector('.sidebar-bottom').append(button);addEventListener('cinefexreadingchange',sync);sync()}}
 
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.cinefexOpenLocal)document.querySelector('#infoButton')?.click()});
-
-window.CinefexReader={show,get current(){return current},pause:()=>pageCache.pause()};
