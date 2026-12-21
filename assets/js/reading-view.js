@@ -127,6 +127,9 @@
         return [String(item.page), item];
       }));
       return Object.fromEntries(entries);
+    } catch (error) {
+      italianManifestPromise = null;
+      throw error;
     }
   }
   async function loadText(article) {
