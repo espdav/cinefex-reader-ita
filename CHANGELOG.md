@@ -4,6 +4,12 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 ## Modifiche operative
 
+### Correzione del SyntaxError nel loader delle traduzioni
+
+- **Causa verificata:** in `assets/js/reading-view.js`, `loadItalianTranslations()` apriva un blocco `try` senza `catch` o `finally`. Il parser JavaScript interrompeva l'intero file con `SyntaxError: Missing catch or finally after try`; di conseguenza lo switch Page / Fit text / Reader view non veniva mai creato in nessun fascicolo.
+- **Correzione:** aggiunto il `catch` che azzera la Promise del manifest e rilancia l'errore. In caso di errore di caricamento, un tentativo successivo può ripartire senza lasciare in cache una Promise rifiutata.
+- **Ambito:** script condiviso; non sono stati modificati i file dei singoli fascicoli. Questa è la causa concreta dell'assenza dello switch; la precedente ipotesi relativa a `CinefexReading` non era la diagnosi corretta.
+
 ### Ripristino dell'inizializzazione condivisa del Reader View
 
 - **Problema:** un'integrazione opzionale per lo stato di lettura veniva inizializzata prima di pubblicare `window.CinefexReader`; se il modulo `CinefexReading` non era disponibile, l'eccezione interrompeva `reader.js` e il successivo `reading-view.js` non poteva creare lo switch.
