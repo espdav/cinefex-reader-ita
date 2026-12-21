@@ -138,10 +138,16 @@
         let bytes;
         if (local) bytes = new Uint8Array(await local.arrayBuffer());
         else {
-          if (article.localOnly) throw Error('Local article unavailable');
-          const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000);
-          try { const response = await fetch(article.source, { cache: 'force-cache', signal: controller.signal }); if (!response.ok) throw Error('Article unavailable'); bytes = new Uint8Array(await response.arrayBuffer()); }
-          finally { clearTimeout(timeout); }
+          const localURL = new URL('assets/' + encodeURIComponent(name), document.baseURI);
+          let localResponse = null;
+          try { localResponse = await fetch(localURL, { cache: 'no-cache' }); } catch {}
+          if (localResponse?.ok) bytes = new Uint8Array(await localResponse.arrayBuffer());
+          else {
+            if (article.localOnly) throw Error('Local article unavailable');
+            const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000);
+            try { const response = await fetch(article.source, { cache: 'force-cache', signal: controller.signal }); if (!response.ok) throw Error('Article unavailable'); bytes = new Uint8Array(await response.arrayBuffer()); }
+            finally { clearTimeout(timeout); }
+          }
         }
         let crc = 0xffffffff;
         for (const byte of bytes) { crc ^= byte; for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1; }

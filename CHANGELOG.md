@@ -6,14 +6,39 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Riepilogo
 
-- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit 4be2daa9bc07ee001823451219918af46eb47c43 è stata riconciliata manualmente: 16 commit, ognuno con una voce distinta.
+- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit 3d20001c0babae91454abfe94e1b25b50a4156e0 è stata riconciliata manualmente: 17 commit, ognuno con una voce distinta.
 - Ogni voce spiega la motivazione, i file e le modifiche, oltre agli esiti CI realmente osservati; gli esiti sono collegati ai run ufficiali GitHub.
 - I rapporti automatici e i relativi file sono stati rimossi. Il CHANGELOG viene scritto dall'agente; scripts/verify-changelog.py ne controlla soltanto l'integrità.
 - Le voci storiche anteriori al commit-base restano conservate.
 
 ## Registro per commit
 
+## 21 dicembre 2026 · Sincronizzazione manuale della cronologia
+
+**Commit:** 3d20001c0babae91454abfe94e1b25b50a4156e0  
+**Perché:** correggere il registro manuale dopo l'introduzione del fix dei collegamenti interni e l'uniformazione dei cache key del router.
+
+**File e modifiche**
+- CHANGELOG.md: registrati gli hash completi dei due commit applicativi e della sincronizzazione documentale precedente, con le rispettive motivazioni e gli stati CI osservati.
+- ROADMAP.md: mantenuta aperta RD-09 perché il test browser globale non aveva ancora un esito.
+
+**GitHub Actions:** il run [50909078573](https://github.com/espdav/cinefex-reader-ita/actions/runs/50909078573) risultava ancora `in_progress` al momento della sincronizzazione; il test browser era in corso e non era attestato alcun deploy.
+
 ## Commit corrente — hash da registrare nel successivo aggiornamento
+
+**Data:** 21 dicembre 2026  
+**Perché:** risolvere il caricamento fragile degli articoli nativi: il Reader View provava a leggere la fonte remota dal browser anche quando il file HTML del fascicolo era disponibile localmente; per i fascicoli 4 e 5 le copie native mancavano dal repository, quindi il caricamento dipendeva interamente dalla disponibilità CORS e dalla rete di Internet Archive.
+
+**File e modifiche**
+- assets/js/reading-view.js: il caricamento nativo cerca prima `issues/<n>/assets/<file>.ReadingView.html` sullo stesso sito, dopo l'eventuale archivio locale dell'utente; usa l'URL sorgente dichiarato soltanto come fallback.
+- scripts/prepare-readingview-sources.py: aggiunto il preparatore di build che recupera esclusivamente gli URL esatti presenti in `reading.js`, verifica byte length e CRC32 e salva i file nativi mancanti nella cartella asset del fascicolo.
+- .github/workflows/pages.yml: inserita la preparazione e validazione delle fonti native prima dei test browser e della creazione dell'artefatto Pages.
+- scripts/test-reader-browser.py: aggiunti controlli sui link esterni e sugli schemi interni, inclusa una prova di instradamento dei collegamenti Cinefex nel browser.
+- scripts/verify-reader-view.py: verificati i cache key correnti di reader.js, reader-content.js e reading-view.js.
+- issues/*/index.html: aggiornato il cache key di reading-view.js in tutti i 172 fascicoli.
+- AGENTS.md e ROADMAP.md: documentati il flusso di preparazione delle fonti e i criteri di verifica.
+
+**Controlli:** aggiornati 172/172 riferimenti cache. Sintassi e test browser completi devono essere confermati dalla CI; non è stata eseguita una prova browser locale.
 
 **Data:** 21 dicembre 2026  
 **Perché:** sincronizzare manualmente la cronologia dopo il fix dei collegamenti, registrare i due commit applicativi e correggere la duplicazione delle voci provvisorie introdotta durante l'aggiornamento. Questo commit è esclusivamente documentale e non deve interrompere il test browser in corso.

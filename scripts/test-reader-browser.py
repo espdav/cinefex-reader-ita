@@ -14,6 +14,7 @@ LOCALES = ("en", "it")
 ARTICLE_TIMEOUT_MS = int(os.environ.get("CINEFEX_ARTICLE_TIMEOUT_MS", "45000"))
 FAILURES: list[dict] = []
 ATTEMPTS = {locale: 0 for locale in LOCALES}
+LINK_CHECKS = {"anchors": 0, "internal_routes": 0, "external_links": 0}
 
 
 def issue_numbers() -> list[int]:
@@ -88,6 +89,33 @@ def main() -> int:
                             FAILURES.append({"issue": issue, "locale": locale,
                                              "article": article_id, "ref": ref,
                                              "phase": "render result", "error": result})
+                        links = page.evaluate("""() => {
+                          const anchors = [...document.querySelectorAll('.article-prose a')];
+                          const internal = anchors.filter(a => /^(?:ns:\/\/|reader:\/\/state\/|mailto:)/i.test(a.getAttribute('href') || ''));
+                          const external = anchors.filter(a => /^https?:\/\//i.test(a.getAttribute('href') || ''));
+                          const malformed = internal.filter(a => a.dataset.readerRoute !== 'true');
+                          const badExternal = external.filter(a => a.target !== '_blank' || !a.rel.includes('noopener'));
+                          let routeProbe = true;
+                          const routed = internal.find(a => /^(?:ns:\/\/(?:Page|Video)\/|reader:\/\/state\/)/i.test(a.getAttribute('href') || ''));
+                          if (routed) {
+                            const href = routed.getAttribute('href');
+                            window.__readerRouteProbe = [];
+                            const original = window.CinefexReaderRoute;
+                            window.CinefexReaderRoute = value => window.__readerRouteProbe.push(value);
+                            routed.click();
+                            routeProbe = window.__readerRouteProbe[0] === href;
+                            window.CinefexReaderRoute = original;
+                          }
+                          return {anchors: anchors.length, internal: internal.length, external: external.length,
+                                  malformed: malformed.length, badExternal: badExternal.length, routeProbe,
+                                  routerAvailable: typeof window.CinefexReaderRoute === 'function'};
+                        }""")
+                        LINK_CHECKS["anchors"] += links["anchors"]
+                        LINK_CHECKS["internal_routes"] += links["internal"]
+                        LINK_CHECKS["external_links"] += links["external"]
+                        if links["malformed"] or links["badExternal"] or not links["routeProbe"] or not links["routerAvailable"]:
+                            FAILURES.append({"issue": issue, "locale": locale, "article": article_id,
+                                             "ref": ref, "phase": "article links", "error": links})
                     if console_errors:
                         FAILURES.append({"issue": issue, "locale": locale,
                                          "article": None, "phase": "browser exceptions",
@@ -101,6 +129,7 @@ def main() -> int:
         browser.close()
     print(json.dumps({"articles_tested_per_locale": ATTEMPTS,
                       "article_load_attempts": sum(ATTEMPTS.values()),
+                      "article_links": LINK_CHECKS,
                       "failures": len(FAILURES), "details": FAILURES},
                      ensure_ascii=False, indent=2))
     return 1 if FAILURES else 0

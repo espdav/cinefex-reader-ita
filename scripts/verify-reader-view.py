@@ -223,6 +223,10 @@ def main() -> int:
         if needs_index:
             if not any("reader-content.js?v=readerfix4" in src for src in sources):
                 fail(f"Issue {issue}: indexed Reader View still references a stale reader-content.js cache key")
+            if not any("reading-view.js?v=complete3" in src for src in sources):
+                fail(f"Issue {issue}: Reader View still references a stale reading-view.js cache key")
+            if not any("reader.js?v=inline2" in src for src in sources):
+                fail(f"Issue {issue}: reader router still references a stale reader.js cache key")
             for required in ("indexed-content.js", "search-data.js"):
                 if required not in names:
                     fail(f"Issue {issue}: indexed articles require {required}")
