@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const STOP=new Set(`the a an and or of to in on at by for with from as is was were be been are it its this that these those
 he she they his her their we our you your i me my not no but so if then than there here which who whom what when where
 how all any each also into over out up down about after before more most such only own same can could would should will
-just very had has have do did does one two`.split(/\s+/));
+just very had has have do did does one two il lo la i gli le un uno una di del dello della dei degli delle al allo alla ai agli alle da dal dallo dalla dai dagli dalle in nel nello nella nei negli nelle su sul sullo sulla sui sugli sulle con per tra fra che chi cui non si è e o ma come più meno anche questo questa questi queste quello quella quelli quelle sono era essere avere ha hanno ho hai io tu noi voi loro mi ti ci vi ne`.split(/\s+/));
 const fold=s=>s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const tokens=s=>fold(s).replace(/['’]/g,'').match(/[a-z0-9]+/g)||[];
 const catalog=Object.fromEntries((window.CATALOG||[]).map(x=>[x.issue,x]));
