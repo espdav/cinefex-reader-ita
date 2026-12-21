@@ -62,6 +62,8 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 
 ### Progress log
 
+- **2026-12-21:** Removed the obsolete `content/TRANSLATION_STATUS.md` pointer file. `AGENTS.md` remains the sole human-readable progress and handoff document; `content/it/manifest.json` remains the machine-readable tracker.
+
 - **2026-12-21:** Added this mandatory per-commit status and handoff contract. Reorganized the repository overview in `README.md` so it documents application architecture and usage rather than translation progress. No editorial translations were added in this documentation change.
 
 ## 2. Non-negotiable source and content rules
