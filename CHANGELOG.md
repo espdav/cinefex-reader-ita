@@ -70,7 +70,7 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 **GitHub Actions:** il run [50915569507](https://github.com/espdav/cinefex-reader-ita/actions/runs/50915569507) è `in_progress` all'ultima consultazione. CHANGELOG e audit statico sono superati; la preparazione delle fonti native è in corso. Test browser e deploy non sono ancora iniziati.
 
-## Commit corrente — hash da registrare nel successivo aggiornamento documentale
+## 21 dicembre 2026 · 23:35 CET · Aggiornamento documentale della pipeline Pages
 
 **Data:** 21 dicembre 2026  
 **Perché:** sincronizzare manualmente la cronologia e lo stato osservato della pipeline senza interrompere il run Pages in corso.
