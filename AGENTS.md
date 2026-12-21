@@ -36,51 +36,18 @@ If an exact declared `source` URL cannot be retrieved autonomously, the agent mu
 
 Update this inventory as soon as a new issue or article is discovered, **before moving on to another task**. Keep entries for files not yet uploaded; do not omit them just because no local file exists. When a file is uploaded, change its state only after fetching it from this fork and validating both byte length and CRC32. Keep the immediate-next-actions list synchronized with this backlog. This rule supplements (and does not replace) the existing requirement to update `AGENTS.md` in every commit.
 
-#### Complete native ReadingView source inventory currently discovered
+#### Native ReadingView source inventory
 
-All URLs and integrity fingerprints below were read directly from the corresponding `reading.js` files in this fork. All destinations are relative to the repository root.
+The complete download catalogue is maintained in **`READINGVIEW_SOURCES.md`**. Keep exact source URLs, ZIP/direct-download links, article titles, filenames, destination paths, and expected byte/CRC32 fingerprints there; do not duplicate those links or tables in this file.
 
-**Issue 2**
-| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
-|---|---|---|---|---:|---:|---|
-| 1 | Of Ice Planets, Bog Planets, and Cities in the Sky | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip/1.ReadingView.html | `issues/2/assets/1.ReadingView.html` | 68013 | 3909446044 | Present; previously integrity-verified |
-| 2 | Miniature Giant | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip/2.ReadingView.html | `issues/2/assets/2.ReadingView.html` | 86966 | 1116974768 | Present; previously integrity-verified |
-| 3 | Star Trekking at Apogee with John Dykstra | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip/3.ReadingView.html | `issues/2/assets/3.ReadingView.html` | 77079 | 3756441976 | Present; verified 2026-12-21: 77079 bytes, CRC32 3756441976. |
+Current repository state (last reconciled 2026-12-21):
+- Issues 1–3: **8 native ReadingView HTML files present**; all 8 pass the byte-length and CRC32 checks declared by their respective `reading.js`.
+- Issues 4–7: **10 native HTML files pending upload/retrieval**; use the exact direct links in `READINGVIEW_SOURCES.md`.
+- Issues 8–10: **5 native HTML files** with direct download links in `READINGVIEW_SOURCES.md`; not yet present in the fork.
+- Issues 11–40: indexed entries only; no native ReadingView `source` locators are declared.
+- Issues 41–172: ZIP download links are catalogued in `READINGVIEW_SOURCES.md`; per-article source metadata and fingerprints remain in each issue's `reading.js`. Native HTML assets are not yet present in the fork.
 
-**Issue 3**
-| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
-|---|---|---|---|---:|---:|---|
-| 1 | Tauntauns Walkers & Probots | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/1.ReadingView.html | `issues/3/assets/1.ReadingView.html` | 143827 | 1936703683 | Present; integrity-verified 2026-12-21 |
-| 2 | Making Beaches Out of Grains of Sand | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/2.ReadingView.html | `issues/3/assets/2.ReadingView.html` | 65791 | 2428208920 | Missing/not uploaded; retrieval previously blocked |
-| 3 | The Microcosmic World Of Ken Middleham | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/3.ReadingView.html | `issues/3/assets/3.ReadingView.html` | 50475 | 2567898379 | Missing/not uploaded; retrieval previously blocked |
-
-**Issue 4**
-| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
-|---|---|---|---|---:|---:|---|
-| 1 | Outland | https://archive.org/download/CineFex_1981/CineFex%201981/4/1.ReadingView.html | `issues/4/assets/1.ReadingView.html` | 119260 | 3921947761 | Missing/not uploaded |
-| 2 | The Altered States of Altered States | https://archive.org/download/CineFex_1981/CineFex%201981/4/2.ReadingView.html | `issues/4/assets/2.ReadingView.html` | 159831 | 3167825787 | Missing/not uploaded |
-
-**Issue 5**
-| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
-|---|---|---|---|---:|---:|---|
-| 1 | Ray Harryhausen - Acting without the Lumps | https://archive.org/download/CineFex_1981/CineFex%201981/5/1.ReadingView.html | `issues/5/assets/1.ReadingView.html` | 66011 | 695816620 | Missing/not uploaded |
-| 2 | Clash of the (Foot-Tall) Titans | https://archive.org/download/CineFex_1981/CineFex%201981/5/2.ReadingView.html | `issues/5/assets/2.ReadingView.html` | 96859 | 3447427624 | Missing/not uploaded |
-| 3 | Roy Arbogast | https://archive.org/download/CineFex_1981/CineFex%201981/5/3.ReadingView.html | `issues/5/assets/3.ReadingView.html` | 46450 | 1958891371 | Missing/not uploaded |
-| 4 | Caveman: The Real Stars | https://archive.org/download/CineFex_1981/CineFex%201981/5/4.ReadingView.html | `issues/5/assets/4.ReadingView.html` | 87815 | 535507919 | Missing/not uploaded |
-
-**Issue 6**
-| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
-|---|---|---|---|---:|---:|---|
-| 1 | Computer Imaging – An Apple for the Dreamsmiths | https://archive.org/download/CineFex_1981/CineFex%201981/6/1.ReadingView.html | `issues/6/assets/1.ReadingView.html` | 122216 | 2029834813 | Missing/not uploaded |
-| 2 | DRAGONSLAYER | https://archive.org/download/CineFex_1981/CineFex%201981/6/2.ReadingView.html | `issues/6/assets/2.ReadingView.html` | 138175 | 3660917412 | Missing/not uploaded |
-| 3 | The Wrath of God ... and Other Illusions | https://archive.org/download/CineFex_1981/CineFex%201981/6/3.ReadingView.html | `issues/6/assets/3.ReadingView.html` | 77875 | 580425854 | Missing/not uploaded |
-
-**Issue 7**
-| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
-|---|---|---|---|---:|---:|---|
-| 1 | Willis O'Brien – Creator of the Impossible | https://archive.org/download/CineFex_1982/CineFex%201982/7/1.ReadingView.html | `issues/7/assets/1.ReadingView.html` | 291528 | 1684048315 | Missing/not uploaded |
-
-
+For a newly discovered article, update `READINGVIEW_SOURCES.md` with its exact locator and integrity metadata, and update this section only with the resulting issue-level state/count. After upload, fetch the file from this fork and verify both byte length and CRC32 before marking it present/verified. If retrieval fails, give the user the exact locator and destination from `READINGVIEW_SOURCES.md`.
 ## 1. Mission
 
 Maintain and complete the Italian localization of Cinefex Reader across the entire library, one issue at a time, without degrading the original reader.
@@ -130,38 +97,28 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 - **Source provenance and integrity (2026-12-21):** recovered from the public GitHub repository `DJCallyman/Cinefex-Online`, commit `dab03e7b6e34554bdeca3f8d7236f30b9cf5250e`, paths `issues/2/1.ReadingView.html` and `issues/2/2.ReadingView.html`. Both files match the exact `sourceBytes` and `sourceCrc` recorded in this fork's `issues/2/reading.js`; byte length and CRC32 were recalculated before insertion. The source was obtained from GitHub, not Archive.org.
 - Do not search for or rely on additional documents outside this fork. The issue's article scope is defined by all three native article entries in this fork's `issues/2/reading.js`. All three native files are present and their byte lengths and CRC32 values match the declared fingerprints.
 - Do not inspect `issues/2/pages/`: it contains page images/wrappers and is outside the standard source-discovery process. The only editorial sources to use are the native ReadingView documents in `issues/2/assets/`.
-- The authoritative native text sources are `issues/2/assets/1.ReadingView.html` and `issues/2/assets/2.ReadingView.html`. Direct inspection confirms they contain the article's native `<page page-num>` sections, editorial paragraphs, headings/bylines, image groups, and textual `.caption` blocks. They are suitable for the complete Italian translation; preserve both English sources and all images unchanged.
-- The issue scope in this fork's `issues/2/reading.js` is three native articles. Articles 1 and 2 are present; article 3 is blocked pending its native HTML. Translation of articles 1 and 2 is in progress. Native pages 4, 7, and 8 of article 1 now have Italian records; pages 7 and 8 include all source paragraphs and captions. Next: continue article 1 from its remaining native pages, then article 2; separately request article 3's exact source HTML from the user if retrieval remains unavailable.
 
-### Issues 3–172 — native ReadingView source preflight (updated 2026-12-21)
+### Native ReadingView availability
 
-A full recursive tree audit on 2026-12-21 found `reading.js` in all 172 issue directories. Native ReadingView HTML is currently present only for issues 1–3 (8 files total); no native ReadingView file is present under `assets/` for issues 4–172 (169 issues). The exact article locators for issues 4–7 are inventoried below; the source locators for issues 8–172 have not yet been individually extracted from their `reading.js` files and must be inventoried before download. Retrieve each missing article only from its exact declared URL, verify byte length and CRC32, then commit it under `issues/<n>/assets/`.
+The full source-download reference is `READINGVIEW_SOURCES.md`; it is the single place for external download links and article-level fingerprints. Do not copy its URLs or per-article tables into `AGENTS.md`.
 
-| Issue | Native articles declared | Expected native HTML files | Local files found | Current state |
-|---|---:|---|---:|---|
-| 3 | 3 | `1.ReadingView.html`–`3.ReadingView.html` | 3 | all three files uploaded and integrity-verified 2026-12-21 |
-| 4 | 2 | `1.ReadingView.html`–`2.ReadingView.html` | 0 | retrieval pending |
-| 5 | 4 | `1.ReadingView.html`–`4.ReadingView.html` | 0 | retrieval pending |
-| 6 | 3 | `1.ReadingView.html`–`3.ReadingView.html` | 0 | retrieval pending |
-| 7 | 1 | `1.ReadingView.html` | 0 | retrieval pending |
-
-Issue 3's exact locators and integrity metadata:
-- `https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/1.ReadingView.html` — *Tauntauns Walkers & Probots*, Paul Mandell; 143,827 bytes; CRC32 1936703683; present and verified 2026-12-21.
-- `https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/2.ReadingView.html` — *Making Beaches Out of Grains of Sand*, Jordan Fox; 65,791 bytes; CRC32 2428208920; present and verified 2026-12-21.
-- `https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/3.ReadingView.html` — *The Microcosmic World Of Ken Middleham*, Don Shay; 50,475 bytes; CRC32 2567898379; present and verified 2026-12-21.
-
-Retrieval was attempted on 2026-12-21 using web and download routes. The web fetcher returned inaccessible URL errors; container download failed because DNS resolution was unavailable. No files were recovered, so checksum validation was impossible. This is a runtime/network blocker, not evidence that the source files are absent. Issue 3's three HTML documents were subsequently uploaded by the user and all passed byte-length/CRC32 verification on 2026-12-21; the individual inventory states below are now authoritative.
+- Issues 1–3: 8/8 native HTML files present and integrity-verified.
+- Issues 4–7: 10 native HTML files still missing; exact download instructions are in `READINGVIEW_SOURCES.md`.
+- Issues 8–10: 5 direct native HTML downloads catalogued; files not yet uploaded.
+- Issues 11–40: no native ReadingView source URLs declared (indexed-only).
+- Issues 41–172: per-issue ZIP downloads catalogued; inspect the corresponding `reading.js` for article-level source URLs and fingerprints. Files remain to be retrieved, validated, and added under `issues/<n>/assets/`.
 
 ### Immediate next actions
 
-1. Issue 1 is complete and verified. Do not repeat its audit without a concrete defect.
-2. Issue 2: article 1 is complete and reconciled; finish article 2 (*Miniature Giant*) from its remaining native pages 34, 37, 38, 41, 42, 45, 46, and 49, then translate article 3 using its verified native HTML.
-3. Issue 3: all three native ReadingView files are present and verified (143827/1936703683; 65791/2428208920; 50475/2567898379). Begin its source-page inventory only after issue 2 is completed, following the one-issue-at-a-time priority.
-4. Issues 2–7: use the complete source inventory above as the upload/retrieval backlog. In particular, keep every missing HTML filename, exact URL, destination, expected byte length, and CRC32 recorded here; update each state only after a verified upload.
+1. Issue 1 is complete and verified; do not repeat its audit without a concrete defect.
+2. Issue 2: articles 1 and 2 are translated; translate article 3 (*Star Trekking at Apogee with John Dykstra*), then complete the issue-wide audit.
+3. Issue 3: all three native sources are present and verified. Begin its source-page inventory after issue 2 is complete, preserving the one-issue-at-a-time priority.
+4. For missing sources in later issues, consult `READINGVIEW_SOURCES.md` for links and per-issue `reading.js` for article-level metadata. Do not duplicate those URLs/checksums here.
 5. Apply Section 2A before translating any issue.
 
-
 ### Progress log
+
+Entries below are historical chronology, not the current handoff. If an older entry conflicts with the current status or source inventory above, the current sections and repository files take precedence.
 - **2026-12-21:** The two issue-2 native Reading View files are tracked locally at `issues/2/assets/1.ReadingView.html` and `issues/2/assets/2.ReadingView.html`; their byte lengths and CRC32 match the fingerprints in this fork's `issues/2/reading.js`. No third-party repository may be consulted for further source discovery. Next: inventory only the native sources present in this fork and proceed within the article scope defined by its own `issues/2/reading.js`.
 
 - **2026-12-21:** Standardized the mandatory pre-translation Reading View discovery procedure in Section 2A. Rechecked issue 2 across both fork branches and both upstream branches using complete recursive Git trees, and queried GitHub path history for the two expected filenames: neither native HTML file is tracked or has path history in those repositories. `issues/2/reading.js` supplies the exact article titles/authors, expected filenames, byte lengths, and CRC32 values, but its source URLs point to prohibited Archive.org content; no download was attempted. The 72 `issues/2/pages/*.html` files are image wrappers, not editorial sources. Issue 2 remains blocked and unverified. Next: use the standardized discovery checklist for every issue and resume issue 2 only when both native HTML sources are available through an allowed source.
@@ -504,3 +461,5 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21 (complete ReadingView download-link audit, issues 8–172):** Parsed every `reading.js` from issues 8 through 172. Identified individual direct HTML endpoints for issues 8–10; confirmed issues 11–40 have indexed-only entries with no declared native ReadingView source URL; extracted the per-issue ZIP download endpoint for every source-backed issue from 41–172, including interactive ReadingView entries 127–171 and mixed `mank`/interactive issue 172. Extended `READINGVIEW_SOURCES.md` with 132 ZIP links for issues 41–172, five direct HTML links for issues 8–10, issue-level metadata links for exact filenames and integrity fingerprints, and explicit coverage gaps. No ZIP link was guessed where the source metadata did not establish one. Current local asset audit remains eight native ReadingView HTML files under issues 1–3; issues 4–172 have no ReadingView assets locally. Next: retrieve missing sources ZIP-first from issues 41–172 and direct-HTML for 4–10, validating byte length and CRC32 before translation.
 
 - **2026-12-21 (translation badge language scope):** Restricted the `Non Tradotto` badge to Italian-language mode only. The shared `CinefexTranslationStatus.badge()` now checks the active `cinefex-language` preference (falling back to the document language) and returns no element in English mode. This central guard covers the home/Fascicoli cards, Browse cards, and grouped/page-level search results without changing Italian behavior. Bumped the translation-status script cache version on all three entry pages (`index.html`, `titles.html`, `search.html`). Next: verify the English/Italian badge behavior on all three views.
+
+- **2026-12-21 (documentation consolidation):** Made `READINGVIEW_SOURCES.md` the single source of truth for ReadingView download links and article-level source fingerprints. Removed duplicated URL/checksum tables and stale source-preflight summaries from this file; retained only concise issue-range availability and verified-file counts. Corrected the immediate next actions to reflect issue 2 articles 1–2 complete and issue 3 sources verified. Next: translate issue 2 article 3, then continue issue 3.
