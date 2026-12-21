@@ -29,11 +29,11 @@ def source_filename(source: str) -> str:
     if (
         not name
         or name in {".", ".."}
-        or "/" in name
-        or "\\\\" in name
+        or chr(92) in name
+        or chr(92) in name
         or Path(name).name != name
         or not name.lower().endswith(".html")
-        or any(ord(char) < 32 for char in name)
+        or chr(92) in name
     ):
         raise ValueError("invalid source filename")
     return name

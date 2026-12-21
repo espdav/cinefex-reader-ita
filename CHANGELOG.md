@@ -24,19 +24,32 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **GitHub Actions:** il run [50910257966](https://github.com/espdav/cinefex-reader-ita/actions/runs/50910257966) si è concluso con `failure`. I controlli CHANGELOG e Reader View statico e i 6 test Python sono riusciti; la preparazione delle fonti si è fermata su 10 URL ZIP degli issue 41–44, nei quali il percorso interno HTML contiene separatori codificati `%2F`. Sono state validate 495 fonti, di cui 487 scaricate. I test browser e il deploy sono stati saltati.
 
+## 21 dicembre 2026 · Correzione del controllo dei separatori nei nomi sorgente
+
+**Commit:** 98b84865aa5eb77136431698986f79686b4ff46a  
+**Perché:** il primo fix per i percorsi ZIP decodificava correttamente i separatori %2F, ma il controllo di sicurezza del nome manteneva un confronto troppo restrittivo e non intercettava un singolo backslash codificato. La correzione rende esplicito il controllo del carattere separatore Windows.
+
+**File e modifiche**
+- scripts/prepare-readingview-sources.py: corretto il controllo dei backslash nel nome HTML, mantenendo la decodifica dell'intero percorso prima dell'estrazione del basename.
+- scripts/reader-view/test_source_preparation.py: il test di regressione copre un backslash codificato nel nome.
+- AGENTS.md: precisato che anche un singolo backslash rende non sicuro il nome.
+- ROADMAP.md: specificato che i casi di codifica e i separatori non sicuri hanno copertura unitaria.
+- CHANGELOG.md: registrati il commit precedente, il fix e lo stato osservato della relativa CI.
+
+**GitHub Actions:** il run [50915448560](https://github.com/espdav/cinefex-reader-ita/actions/runs/50915448560) risultava `failure` al momento della sincronizzazione; il suo esito sarà aggiornato dopo la conclusione.
+
 ## Commit corrente — hash da registrare nel successivo aggiornamento documentale
 
 **Data:** 21 dicembre 2026  
-**Perché:** correggere l'estrazione del nome dei file HTML dagli URL ZIP dichiarati, così che il percorso interno codificato venga decodificato prima di ricavarne il basename. Il difetto bloccava la preparazione globale delle fonti e, di conseguenza, anche il test e la pubblicazione del fascicolo 4.
+**Perché:** correggere il controllo del separatore backslash nel nome HTML e mantenere una regressione automatica che impedisca di reintrodurre il difetto.
 
 **File e modifiche**
-- scripts/prepare-readingview-sources.py: introdotta `source_filename()`, che decodifica l'intero percorso URL prima di selezionare il nome finale; mantiene la validazione HTTPS e rifiuta nomi vuoti, separatori residui, backslash e percorsi non sicuri.
-- scripts/reader-view/test_source_preparation.py: aggiunti test per URL ZIP con `%2F`, URL HTML ordinari, sorgenti non HTTPS e nomi con backslash codificato.
-- AGENTS.md: precisata la regola permanente per interpretare i percorsi interni codificati negli URL ZIP.
-- ROADMAP.md: documentato il requisito tecnico nel lavoro aperto di ripristino Reader View.
-- CHANGELOG.md: riconciliato il commit 93e25, consolidata la voce duplicata di 3d20001 e registrati gli esiti completi del run 50910257966.
+- scripts/prepare-readingview-sources.py: controllo del backslash reso esplicito con il suo valore carattere.
+- AGENTS.md e ROADMAP.md: precisata la regola di sicurezza e la copertura dei test.
+- CHANGELOG.md: registrato il commit 98b84865aa5eb77136431698986f79686b4ff46a e lo stato CI osservato.
 
-**Controlli:** aggiunti test unitari mirati; l'esecuzione effettiva, la preparazione di tutte le fonti, il test browser globale e il deploy sono in attesa della CI. Nessuna verifica browser o pubblicazione è dichiarata come riuscita.
+**Controlli:** modifica mirata; test unitari, preparazione fonti, browser test globale e deploy sono in attesa della CI. Nessun esito è anticipato.
+
 
 ## 21 dicembre 2026 · Sincronizzazione manuale della cronologia
 
