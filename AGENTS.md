@@ -2,6 +2,16 @@
 
 > **Agent-first, agent-agnostic.** This file defines the work, invariants, workflow, and acceptance criteria. Any capable coding or research agent may execute it; no particular model, vendor, IDE, or tool is required. Repository state is the source of truth.
 
+## 0. First rule: update this file on every commit
+
+**Before every commit, update `AGENTS.md` in the same commit. This is mandatory and takes precedence over every other workflow instruction.** The update must:
+- refresh the project-status snapshot below from the current repository and manifest;
+- record the work included in that commit and any material change to workflow, source availability, implementation, blockers, or verification;
+- keep the next agent's immediate next action explicit;
+- preserve historical context only when it remains useful.
+
+Never create a commit that changes other files while leaving `AGENTS.md` untouched. For a documentation-only or code-only commit, still update this file with a concise dated progress entry. If the commit changes translation data, update the status and manifest consistently before committing. Do not invent progress or report checks that were not run.
+
 ## 1. Mission
 
 Maintain and complete the Italian localization of Cinefex Reader across the entire library, one issue at a time, without degrading the original reader.
@@ -14,6 +24,45 @@ The work includes:
 5. Verifying completeness against the authoritative source before marking any issue complete.
 
 Work autonomously: inspect the repository, determine the next concrete task, implement it, test it, update progress metadata, and commit the result. Do not stop at a plan or ask the user to repeat information already present here.
+
+## 1A. Current project status — source of truth for agents
+
+**Last checked: 2026-12-21.** Refresh this section at the start of a work session and update it in every commit, as required by Rule 0. The manifest is the machine-readable page index; this section is the human-readable handoff.
+
+### Repository-wide snapshot
+
+- Catalog size: **172 issues**.
+- `content/it/manifest.json`: `completed_issues = 0`.
+- Issues with translation work registered in the manifest: **issue 1** and **issue 2**.
+- No issue is currently marked completed or verified.
+
+### Issue 1
+
+- Status: `in_progress`; `verified: false`.
+- The manifest currently lists **60 translated page identifiers**.
+- Native Reading View HTML sources currently tracked in the fork:
+  - `issues/1/assets/1.ReadingView.html` — “Into the V’ger Maw with Douglas Trumbull”.
+  - `issues/1/assets/2.ReadingView.html` — “Creating an Alien Ambience”.
+- Both articles have Italian page records. Translation and page-by-page completeness verification are not finished.
+- The manifest and filesystem need reconciliation: there are **70 page JSON files** under `content/it/issues/` in total; this includes seven legacy, unpadded duplicate filenames for pages 39–45 and a page 005 file not currently listed in the manifest. Inspect their contents and references before deciding whether to merge, rename, register, or remove anything. Do not delete potentially useful work without comparison.
+
+### Issue 2
+
+- Status: `in_progress`; `verified: false`.
+- The manifest lists two page identifiers (3 and 4).
+- The existing records identify `assets/data/search/text/2.js` as their source. That search corpus is not an authoritative native Reading View source and may contain OCR-derived or incomplete text.
+- No native issue 2 Reading View HTML source was found in the repository tree during the last inventory. Treat the two records as legacy/draft material: do not extend or certify their editorial translation from that corpus. First search the fork's tracked files and Git history for native HTML. If unavailable, record the blocker and continue with another issue that has an authoritative source.
+
+### Immediate next actions
+
+1. Reconcile issue 1's manifest against the actual page JSON files, including the unpadded 39–45 files and page 005.
+2. Resume issue 1 from the native HTML sources, checking all paragraphs and caption-to-figure mappings; resolve outstanding page coverage and verify each page.
+3. For subsequent issues, locate native Reading View HTML in the fork before beginning editorial translation. Do not infer source availability from search-index files.
+4. Keep issue statuses unverified until the complete source-to-translation audit and reader checks pass.
+
+### Progress log
+
+- **2026-12-21:** Added this mandatory per-commit status and handoff contract. Reorganized the repository overview in `README.md` so it documents application architecture and usage rather than translation progress. No editorial translations were added in this documentation change.
 
 ## 2. Non-negotiable source and content rules
 
@@ -48,7 +97,7 @@ Relevant paths:
 - `assets/js/reader-content.js` — renders translated text and places translated captions with their source figures.
 - `assets/js/search.js` — Italian search and results presentation.
 - `scripts/reader-view/` — existing Reader View tooling and checks.
-- `README.md` — project overview and user-facing status.
+- `README.md` — general repository and application documentation; do not put translation progress here.
 
 ### Important implementation details
 
@@ -100,7 +149,7 @@ Some existing files in `content/it/` and older documentation may refer to OCR-de
 ### Step A — establish the real scope
 
 1. Fetch/pull the latest `main`; inspect the working tree and recent commits.
-2. Read this file, `README.md`, `content/it/manifest.json`, and the relevant Reader View implementation.
+2. Read this file, `README.md`, `content/it/manifest.json`, and the relevant Reader View implementation. Treat the current-status section in this file as the agent handoff, then refresh it from the repository before work.
 3. Find all native Reading View HTML files for the issue in the fork.
 4. Parse every `<page page-num="…">` element. Record the exact page-number set and source order.
 5. For each page, inventory:

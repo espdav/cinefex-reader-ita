@@ -1,96 +1,79 @@
-# Cinefex Reader — versione italiana
+# Cinefex Reader Italiano
 
-Versione italiana indipendente di Cinefex Reader, basata sul progetto originale di [Emmett Redding](https://www.emmettredding.com).
+Cinefex Reader è un'applicazione web statica per consultare l'archivio digitale della rivista *Cinefex*. Questo repository è il fork italiano del progetto originale e mantiene l'applicazione, i dati editoriali e le risorse necessarie alla consultazione.
 
-**Lettore online:** https://espdav.github.io/cinefex-reader-ita/
+**Applicazione online:** https://espdav.github.io/cinefex-reader-ita/
 
-Il progetto mantiene le funzionalità del lettore originale e introduce progressivamente la traduzione italiana dell’interfaccia, degli articoli e delle didascalie.
+## Panoramica
 
-## Stato della traduzione
+L'applicazione organizza i contenuti per fascicolo e offre diverse modalità per esplorare e leggere la rivista:
 
-La traduzione editoriale è in corso e viene realizzata un fascicolo alla volta, direttamente a partire dai documenti HTML nativi della Vista lettura inclusi nel progetto. Non vengono utilizzati OCR, trascrizioni automatiche da scansioni o fonti esterne per ricostruire il testo.
+- **Fascicoli:** catalogo delle edizioni disponibili, con copertine e accesso ai relativi contenuti.
+- **Esplora:** navigazione dei contenuti indicizzati, come film, persone, aziende e altri elementi editoriali.
+- **Cerca:** ricerca testuale nel corpus indicizzato, con risultati consultabili per fascicolo o pagina.
+- **Vista pagina:** consultazione delle pagine mantenendo l'impaginazione originale.
+- **Vista lettura:** lettura degli articoli in un formato scorrevole, con testo, immagini e didascalie.
+- **Preferenze di lettura:** strumenti quali modalità scura, zoom, dimensione del testo, segnalibri e ripresa della lettura.
+- **PDF e file locali:** funzioni di esportazione e supporto ai file locali compatibili, quando disponibili.
 
-Per ogni articolo vengono tradotti:
-- tutto il testo editoriale, mantenendo la suddivisione in paragrafi;
-- tutte le didascalie testuali associate alle immagini;
-- titoli e intestazioni pertinenti.
+L'interfaccia supporta la selezione della lingua. La localizzazione italiana si integra con il lettore e con i relativi dati senza sostituire i contenuti originali.
 
-Le immagini originali restano inalterate. Le didascalie tradotte rimangono sotto le rispettive immagini, nella posizione prevista dal documento, e non vengono spostate nel corpo dell’articolo.
+## Come funziona
 
-### Fascicolo 1
+Il progetto è un sito statico: HTML, CSS, JavaScript e dati vengono serviti direttamente dal repository, senza un backend applicativo obbligatorio.
 
-Il fascicolo 1 è in lavorazione. Sono stati affrontati i due articoli:
-- **Into the V’ger Maw with Douglas Trumbull** — traduzione in corso; sono ancora necessarie verifiche e integrazioni di alcune pagine.
-- **Creating an Alien Ambience** — traduzione in corso; sono state inserite le traduzioni delle pagine testuali e delle didascalie individuate nel sorgente HTML. È in corso la verifica finale della copertura e della corrispondenza pagina per pagina.
+1. La pagina iniziale carica l'applicazione e le risorse comuni.
+2. Il catalogo e gli indici in `assets/data/` alimentano la navigazione, le schede e la ricerca.
+3. Ogni fascicolo ha una propria directory in `issues/<numero>/`, con la pagina di ingresso e le risorse editoriali.
+4. Il lettore carica le pagine e i contenuti del fascicolo selezionato.
+5. Le preferenze e i dati personali di lettura, come segnalibri e posizione, vengono conservati localmente nel browser.
+6. I dizionari dell'interfaccia e i contenuti localizzati sono caricati dai rispettivi file dedicati.
 
-Lo stato del fascicolo rimane volutamente **in corso** e non verificato finché non è stata controllata l’intera corrispondenza con il contenuto originale. Le pagine non presenti nei documenti HTML sorgente non vengono inventate né aggiunte.
-
-I dati italiani sono conservati in `content/it/`; i documenti HTML originali utilizzati dalla Vista lettura sono in `issues/1/assets/`.
-
-## Funzionalità
-
-Il lettore consente di consultare il catalogo dei fascicoli, esplorare film, serie, aziende e pubblicità, cercare nel testo indicizzato e leggere le riviste in vista pagina o nella Vista lettura.
-
-Sono inoltre disponibili:
-- ricerca e interfaccia in italiano, con risultati organizzati come nella versione originale;
-- navigazione tra pagine e articoli;
-- segnalibri, stato di lettura e ripresa della lettura;
-- modalità scura;
-- gallerie fotografiche e contenuti multimediali;
-- zoom e adattamento della pagina;
-- esportazione dei fascicoli e del catalogo in PDF;
-- supporto per l’utilizzo dei file locali, ove disponibili.
-
-La ricerca italiana utilizza l’indice testuale localizzato e i dati di traduzione disponibili. La copertura in italiano viene ampliata con l’avanzare della traduzione dei fascicoli: non va quindi considerata completa finché il lavoro editoriale non sarà terminato.
-
-## Utilizzo
-
-Apri il [Cinefex Reader Italiano](https://espdav.github.io/cinefex-reader-ita/).
-
-Su iPhone o iPad, in Safari, apri il menu Condividi e scegli **Aggiungi alla schermata Home**.
-
-Le preferenze di lettura, i segnalibri e lo stato dei fascicoli vengono salvati nel browser utilizzato.
-
-## Navigazione e ricerca
-
-Le sezioni **Fascicoli**, **Esplora** e **Cerca** permettono di consultare il catalogo e i relativi contenuti. La ricerca supporta parole e frasi e presenta i risultati raggruppati per fascicolo oppure come elenco di pagine.
-
-Nelle sezioni Fascicoli ed Esplora sono disponibili diverse modalità di visualizzazione. Le preferenze di visualizzazione vengono memorizzate dal lettore.
-
-## Lettura
-
-La **Vista pagina** conserva l’impaginazione originale. La **Vista lettura** presenta il testo dell’articolo insieme alle fotografie e alle relative didascalie, consentendo di modificare la dimensione del testo e scorrere il contenuto.
-
-Su computer è possibile cambiare pagina con le frecce della tastiera. Su dispositivi touch si può scorrere o toccare i bordi dello schermo. Sono disponibili controlli di zoom e adattamento della pagina.
-
-## File locali e PDF
-
-Il lettore include strumenti per utilizzare file locali compatibili e per esportare i contenuti in PDF. La disponibilità dei singoli contenuti dipende dai file presenti nella distribuzione o selezionati dall’utente.
-
-Per l’esportazione, apri il menu **Indice** o **Informazioni** e scegli la funzione PDF disponibile. Segui le indicazioni mostrate dal lettore per selezionare la sorgente e salvare il risultato.
-
-## Pubblicazione
-
-Il lettore è un sito statico e non richiede una fase di compilazione per la pubblicazione. Il repository include una configurazione GitHub Actions che pubblica automaticamente il ramo `main` su GitHub Pages.
+La Vista lettura può utilizzare documenti HTML editoriali nativi quando presenti. Le traduzioni localizzate della Vista lettura sono organizzate per fascicolo e pagina, così da mantenere separati testo tradotto, didascalie e risorse originali.
 
 ## Struttura del repository
 
-- `assets/js/` — codice JavaScript del lettore e degli strumenti PDF.
-- `assets/css/` — fogli di stile.
-- `assets/data/` — catalogo, indici di navigazione e dati di ricerca.
-- `assets/icons/` — icone dell’applicazione.
-- `assets/vendor/` — librerie di terze parti e relative licenze.
-- `issues/` — documenti e risorse dei fascicoli, incluse le sorgenti HTML della Vista lettura.
-- `content/it/` — traduzioni italiane e relativo manifest.
-- `scripts/` — strumenti di verifica e gestione dei contenuti.
-- `docs/` — risultati e documentazione delle verifiche.
+| Percorso | Contenuto |
+| --- | --- |
+| `index.html` | Punto di ingresso dell'applicazione. |
+| `assets/css/` | Stili dell'interfaccia e dei lettori. |
+| `assets/js/` | Logica dell'applicazione, navigazione, ricerca, localizzazione e lettura. |
+| `assets/data/` | Cataloghi, indici, metadati e dati utilizzati dalle funzioni di esplorazione e ricerca. |
+| `assets/icons/` | Icone dell'applicazione. |
+| `assets/vendor/` | Dipendenze e librerie di terze parti. |
+| `issues/<numero>/` | Contenuti e risorse dei singoli fascicoli. |
+| `content/en/` | Dati localizzati in inglese, ove previsti. |
+| `content/it/` | Dati e traduzioni italiane, inclusi i file per fascicolo e il manifest. |
+| `scripts/` | Script di verifica, preparazione e gestione dei dati. |
+| `docs/` | Documentazione tecnica e rapporti di verifica. |
+| `.github/workflows/` | Automazioni GitHub Actions, inclusa la pubblicazione del sito. |
 
-## Verifiche e sviluppo
+## Esecuzione in locale
 
-Esegui `python3 scripts/verify-package.py` per controllare i riferimenti ai file del pacchetto.
+È possibile eseguire il sito con un semplice server HTTP statico dalla directory principale del repository. Per esempio, con Python:
 
-Gli strumenti relativi all’indicizzazione sono documentati in `scripts/indexing/README.md`; quelli per la Vista lettura in `scripts/reader-view/README.md`.
+```bash
+python3 -m http.server 8000
+```
+
+Aprire quindi http://localhost:8000/ nel browser.
+
+È preferibile utilizzare un server HTTP locale anziché aprire direttamente `index.html` tramite `file://`, perché alcune risorse e richieste del lettore richiedono un'origine HTTP.
+
+## Verifiche
+
+Per controllare i riferimenti e l'integrità del pacchetto:
+
+```bash
+python3 scripts/verify-package.py
+```
+
+Per le verifiche specifiche della Vista lettura, consultare la documentazione presente in `scripts/reader-view/`. Gli script e le relative istruzioni sono descritti nei README delle rispettive directory.
+
+## Pubblicazione
+
+Il repository utilizza GitHub Actions per pubblicare il contenuto statico su GitHub Pages. I push sul branch `main` avviano il workflow definito in `.github/workflows/pages.yml`; è disponibile anche l'avvio manuale del workflow.
 
 ## Crediti
 
-Il progetto originale Cinefex Reader è di [Emmett Redding](https://www.emmettredding.com). Questa è una localizzazione indipendente, in corso di sviluppo, che mantiene l’impianto del lettore originale e aggiunge progressivamente contenuti e funzionalità in italiano.
+Cinefex Reader è basato sul progetto originale di [Emmett Redding](https://www.emmettredding.com). Questo repository ne costituisce un fork con localizzazione e adattamenti indipendenti.
