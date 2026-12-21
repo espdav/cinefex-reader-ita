@@ -82,7 +82,7 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 **GitHub Actions:** il run [50915448560](https://github.com/espdav/cinefex-reader-ita/actions/runs/50915448560) è terminato con `failure`: CHANGELOG e audit statico erano superati, ma uno dei 10 test unitari falliva perché il controllo del backslash non riconosceva un singolo carattere. La correzione è stata introdotta in questo commit.
 
-## 21 dicembre 2026 · Sincronizzazione manuale della cronologia e stato della verifica
+## 21 dicembre 2026 · 23:35 CET · Sincronizzazione manuale della cronologia e stato della verifica
 
 **Commit:** 16a1ad015507b310e95342844e8eebe1834cc207  
 **Perché:** registrare il commit che corregge il test di sicurezza e distinguere il fallimento del primo tentativo dal nuovo controllo ancora in corso.
