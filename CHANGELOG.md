@@ -1,5 +1,10 @@
 # CHANGELOG — Cinefex Reader italiano
 
+## 21 dicembre 2026 · Revisione editoriale articolo 3
+
+- Precisata nella pagina 59 la descrizione di Epsilon 9 come antenna spaziale, in accordo con il testo originale.
+- Riconciliato l'elenco delle pagine del fascicolo 2 nel manifest, mantenendo identificatori unici e ordinamento numerico.
+
 ## 21 dicembre 2026 · Fascicolo 2, articolo 3 — traduzione completata
 
 - Tradotte integralmente le pagine sorgente 68 e 71, incluse tutte le didascalie testuali.

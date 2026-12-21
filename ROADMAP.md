@@ -9,7 +9,7 @@ I codici **RD-xx** sono permanenti: non si rinumerano e non si riutilizzano.
 | Codice | Attività | Stato | Priorità | Fascicolo | Dipende da |
 |---|---|---|---|---:|---|
 | RD-01 | Tradurre articolo 3 | FATTO | ALTA | 2 | Fonti native verificate |
-| RD-02 | Verificare e chiudere fascicolo 2 | DA FARE | ALTA | 2 | RD-01 |
+| RD-02 | Verificare e chiudere fascicolo 2 | IN CORSO | ALTA | 2 | RD-01 |
 | RD-03 | Avviare traduzione fascicolo 3 | DA FARE | ALTA | 3 | RD-02 |
 | RD-04 | Recuperare fonti native fascicoli 4–10 | DA FARE | ALTA | 4–10 | URL e impronte in READINGVIEW_SOURCES.md |
 | RD-05 | Proseguire traduzione fascicolo 11 | DA FARE | MEDIA | 11 | Corpus indicizzato e mapping già presenti |
@@ -33,7 +33,7 @@ Tradurre integralmente *Star Trekking at Apogee with John Dykstra* (Don Shay) da
 
 ### RD-02 · Verificare e chiudere fascicolo 2
 
-**Stato:** DA FARE · **Priorità:** ALTA · **Fascicolo:** 2 · **Dipende da:** RD-01.
+**Stato:** IN CORSO · **Priorità:** ALTA · **Fascicolo:** 2 · **Dipende da:** RD-01.
 
 Completare l'audit dell'intero fascicolo dopo la traduzione dell'articolo 3. Gli articoli 1 (*Of Ice Planets, Bog Planets, and Cities in the Sky*) e 2 (*Miniature Giant*) risultano già tradotti; il terzo è l'unico articolo ancora da tradurre.
 
