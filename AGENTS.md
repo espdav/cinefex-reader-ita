@@ -43,7 +43,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Issue 1
 
 - Status: `in_progress`; `verified: false`.
-- The manifest currently lists **59 translated page identifiers**; the second article's source pages 51 and 52 are now fully translated, with page 51's ten paragraph boundaries restored and page 52's five previously missing editorial paragraphs added alongside its four captions.
+- The manifest currently lists **59 translated page identifiers**. The second article, *Creating an Alien Ambience*, has all 32 native source-page sections translated; its prose paragraph boundaries and caption arrays have been audited against the source. Its title/byline display in the Italian Reader View is also localized through the page 34 record. The issue remains unverified overall because the first article still has unresolved pages.
 - Native Reading View HTML sources currently tracked in the fork:
   - `issues/1/assets/1.ReadingView.html` — “Into the V’ger Maw with Douglas Trumbull”.
   - `issues/1/assets/2.ReadingView.html` — “Creating an Alien Ambience”.
@@ -59,12 +59,13 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 
 ### Immediate next actions
 
-1. Continue the page-by-page source audit of *Creating an Alien Ambience*, checking remaining prose, captions, and page-boundary assignments; pages 51 and 52 were corrected in this session.
-2. Inspect caption-to-figure rendering in Reader View and run the relevant package/Reader View checks after the editorial audit.
-3. Return to the first article's unresolved pages (5, 13, and 30) after completing the second article.
-4. Keep issue statuses unverified until both articles pass the complete source-to-translation audit and reader checks.
+1. Complete the source-to-Reader View regression checks for *Creating an Alien Ambience*, including the localized article title/byline and caption placement.
+2. Return to the first article's unresolved pages (5, 13, and 30), using only its native Reading View HTML.
+3. Keep issue 1 `in_progress` and `verified:false` until both articles pass the complete source-to-translation audit and reader checks.
 
 ### Progress log
+
+- **2026-12-21:** Completed the final content audit of *Creating an Alien Ambience*: all 32 native `<page>` sections (34–71, excluding absent page tags) have corresponding Italian records; prose paragraph counts and boundaries match source, all 39 caption blocks are translated in order, and page 71 includes the closing credits located outside its final page element. Cross-checked the caption text against the source for all caption-bearing pages and reviewed prose page-by-page across the article. The audit exposed one Reader View presentation issue on page 34: the article title and byline were also being repeated as body text while the header remained English. Added optional translated `heading`/`byline` support to the native Reader View header and moved the page 34 byline into its dedicated JSON field, leaving the page translation body empty. Next: run package and Reader View regression checks, then resume the first article's unresolved pages (5, 13, 30). Issue 1 remains `in_progress`, `verified:false` because the first article is not yet fully audited.
 
 - **2026-12-21:** Completed a structural and caption-to-source audit across all 32 native page sections of *Creating an Alien Ambience* (source page numbers 34–71, excluding numbers with no `<page>` section). Every source prose paragraph has a corresponding Italian paragraph; page 71 additionally includes the closing publication credits outside the final page element. All source caption blocks match the Italian caption arrays in count and order, including caption-only pages, and the original figure placement is retained by the reader renderer. Refined page 60 caption 1: `sospeso con un’imbracatura a fili` → `sospeso a un sistema di cavi`, more faithfully reflecting the source’s wire rig. This establishes coverage and caption mapping, not a claim that every sentence has received a final stylistic proofread. Next: perform final editorial pass on the article and test the rendered Reader View before changing any completion/verification status.
 

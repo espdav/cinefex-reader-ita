@@ -9,7 +9,8 @@
     const captionIndexes = new Map();
     const mark = (element, ref) => { element.dataset.articlePage = alias(ref || firstRef); element.dataset.articleAnchor = String(serial++); return element; };
     const header = document.createElement('header'); header.className = 'article-title';
-    const h = document.createElement('h1'); h.textContent = article.title; header.append(h);
+    const translatedHeader = extra.translations?.[String(firstRef)];
+    const h = document.createElement('h1'); h.textContent = translatedHeader?.heading || article.title; header.append(h);
     let sourceTitle = null, byline = null;
     if (article.format === 'native') {
       sourceTitle = doc.querySelector('articleTitle');
@@ -17,7 +18,7 @@
       if (next && /^(?:(?:interview|written|story|text|article|artwork)\s+)?by\b/i.test(normal(next.textContent))) byline = next;
     }
     if (byline || article.author) {
-      const author = document.createElement('p'); author.textContent = byline ? normal(byline.textContent) : 'By ' + article.author; header.append(author);
+      const author = document.createElement('p'); author.textContent = translatedHeader?.byline || (byline ? normal(byline.textContent) : 'By ' + article.author); header.append(author);
     }
     prose.append(mark(header, firstRef));
     function copy(node, ref, inCaption = false, translationPage = null) {
