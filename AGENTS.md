@@ -65,13 +65,14 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
   2. `issues/2/assets/2.ReadingView.html` — *Miniature Giant*, Brad Munson; 86,966 bytes; CRC32 1116974768.
 - **Source provenance and integrity (2026-12-21):** recovered from the public GitHub repository `DJCallyman/Cinefex-Online`, commit `dab03e7b6e34554bdeca3f8d7236f30b9cf5250e`, paths `issues/2/1.ReadingView.html` and `issues/2/2.ReadingView.html`. Both files match the exact `sourceBytes` and `sourceCrc` recorded in this fork's `issues/2/reading.js`; byte length and CRC32 were recalculated before insertion. The source was obtained from GitHub, not Archive.org.
 - Do not search for or rely on additional documents outside this fork. The issue's article scope is defined solely by the native article entries in this fork's `issues/2/reading.js` and the corresponding files tracked here.
-- The `issues/2/pages/*.html` files in this fork remain image wrappers, not editorial sources. The two recovered native HTML files are the authoritative text sources for their respective articles. Preserve them unchanged during translation.
-- Translation has not yet been audited or certified. Next: inventory the actual `<page page-num>` elements, paragraphs, headings, image groups, and captions in both recovered files; compare the page coverage with existing Italian JSON and manifest; resolve the scope of the additional third native article before issue completion.
+- The `issues/2/pages/*.html` files are individual magazine-page image wrappers: inspection of pages 003, 007, 008, and 019 found only positioned `<img>` elements and navigation/theme scripts, with no editorial article text or captions. They are useful for page-image presentation, not as the editorial translation source.
+- The authoritative native text sources are `issues/2/assets/1.ReadingView.html` and `issues/2/assets/2.ReadingView.html`. Direct inspection confirms they contain the article's native `<page page-num>` sections, editorial paragraphs, headings/bylines, image groups, and textual `.caption` blocks. They are suitable for the complete Italian translation; preserve both English sources and all images unchanged.
+- The issue scope in this fork's `issues/2/reading.js` is two native articles. Translation has not yet been audited or certified. Next: inventory the actual `<page page-num>` elements, paragraphs, headings, image groups, and captions in both native files; compare page coverage with existing Italian JSON and manifest, then begin translation from these files.
 
 ### Immediate next actions
 
 1. Issue 1 is complete and verified. Do not repeat its translation or audit unless a concrete defect is reported.
-2. Issue 2: the two native Reading View HTML sources are now present under `issues/2/assets/` and their byte lengths/CRC32 match `issues/2/reading.js`. Inventory and audit both articles directly from these files; also resolve whether the third native document listed by the external issue manifest belongs in this fork's Reader View scope.
+2. Issue 2: use only the two native Reading View sources tracked under `issues/2/assets/`, as declared by this fork's `issues/2/reading.js`. The individual files under `issues/2/pages/` are image wrappers, not editorial text. Inventory and translate the two native articles directly from their `assets` HTML.
 3. Apply the standardized Reading View source-discovery procedure in Section 2A at the start of every subsequent issue.
 
 ### Progress log
@@ -174,6 +175,14 @@ If the source is missing or incomplete, leave the affected page unverified and d
 
 
 ### Standardized native Reading View discovery — mandatory before every issue
+
+**The source search must explicitly test both repository layouts below; never assume one layout from the previous issue:**
+
+- **Layout A — article-level native HTML:** inspect `issues/<n>/assets/` and all nested directories for complete article documents, especially files named `*.ReadingView.html`. These normally contain multiple `<page page-num>` sections with article prose and captions.
+- **Layout B — individual page HTML:** inspect every `issues/<n>/pages/*.html` file. Determine from its actual contents whether it contains native editorial text/captions or is only an image wrapper (for example, positioned `<img>` elements plus navigation/theme scripts). Do not assume that an `.html` extension means it contains article text. If individual page files do contain editorial text, inventory and use that native HTML directly; if they are image wrappers, record that and continue searching Layout A.
+
+A valid source may be present in either layout or both. Inspect both before concluding that a source is missing. Never use page images, OCR, or image transcription as a substitute for missing native text.
+
 
 Run this procedure from the current fork before translating **any** article in an issue. Repeat it for each issue; do not assume that the presence of page images, search results, or a `reading.js` entry means the HTML source is present.
 
@@ -370,3 +379,5 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21:** Finalized issue 1 verification. Reconciled the native HTML inventories and all Italian records: article 1 has 24/24 translatable source sections and 37/37 captions in source order; article 2 has 32/32 source sections and 50/50 captions in source order, including its closing credits. Rechecked the article 1 caption groups against the translated arrays and confirmed that caption counts and ordering align; prose-bearing sections had already received direct source-to-Italian reviews, with the documented omissions and terminology corrections resolved. Confirmed page 5 is image-only and that printed pages 13 and 30 are grouped under source elements 12 and 31. The user confirmed both articles open and are readable in Italian, completing the practical Reader View check; no browser automation was used or required. Set issue 1 to `completed`/`verified:true` and incremented `completed_issues` to 1. Next: locate authoritative native Reading View HTML for issue 2 before translating further.
 
 - **2026-12-21:** Added the mandatory repository-boundary rule at the user's request: all project discovery and work must use only this fork, espdav/cinefex-reader-ita; never inspect or retrieve project sources from upstream repositories, third-party forks, or other repositories. Updated the standardized discovery checklist to inspect only this fork and revised the issue-2 handoff so its scope is defined by this repository's own reading.js and tracked native HTML. Existing source-provenance notes are retained as historical audit facts, not as permission for future external-repository use. Next: inventory issue 2 using only files and history inside this fork.
+
+- **2026-12-21:** Inspected issue 2's individual HTML pages in `issues/2/pages/` and confirmed the sampled files (003, 007, 008, 019) are image wrappers containing positioned images and scripts, not editorial text. Confirmed the complete article text, native page sections, image groups, and captions are available in `issues/2/assets/1.ReadingView.html` and `2.ReadingView.html`; these are suitable authoritative sources for full translation. Updated the standard pre-translation discovery process to require checking both layouts for every issue: article-level HTML under `assets/` and individual HTML files under `pages/`, classifying each by actual content rather than extension or assumed folder structure. Issue 2 scope is the two native articles listed in this fork's `reading.js`. Next: inventory both native documents and begin the complete translation from their HTML text.
