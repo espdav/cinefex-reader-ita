@@ -1,12 +1,11 @@
 {
   "issue": 2,
   "page": "4",
-  "heading": "L'Impero colpisce ancora",
-  "source_file": "assets/data/search/text/2.js",
-  "source_heading": "The Empire Strikes Back",
-  "source_text": "Bog Planets and Cities in the Sky that enabled Industrial Light 'Star Wars' saga from the interview by Don Shay Of Ice Planets, Richard Edlund discusses the technological advances and Magic to wrest the matte-line haven of outer space and project it into even more optically foreboding environments.",
-  "translation": "Pianeti paludosi e città nel cielo che hanno permesso alla Industrial Light & Magic di dare nuova vita alla saga di «Star Wars». Richard Edlund racconta i progressi tecnologici e il lavoro della squadra che ha trasformato lo spazio in ambientazioni ancora più complesse e suggestive. Intervista di Don Shay.",
-  "translation_status": "draft_translation",
-  "verified": false,
-  "notes": "Traduzione di lavoro da confrontare con la scansione originale; OCR molto breve e potenzialmente incompleto."
+  "heading": "Di pianeti ghiacciati, pianeti paludosi e città nel cielo",
+  "byline": "Intervista di Don Shay",
+  "source_file": "issues/2/assets/1.ReadingView.html",
+  "source_heading": "Of Ice Planets, Bog Planets and Cities in the Sky",
+  "translation": "Richard Edlund racconta i progressi tecnologici che hanno permesso alla Industrial Light and Magic di sottrarre la saga di «Star Wars» ai limiti dei fondali dipinti nello spazio, proiettandola in ambientazioni otticamente ancora più insidiose.",
+  "translation_status": "full_page_translation",
+  "captions": []
 }
