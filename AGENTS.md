@@ -54,20 +54,23 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 
 - Status: `in_progress`; `verified: false`.
 - The manifest lists two legacy page identifiers (3 and 4). They are not authoritative translation sources.
-- `issues/2/reading.js` identifies two native Reading View documents and provides their original titles, authors, internal ZIP paths, byte lengths, CRC values, and page/reference metadata:
-  1. `1.ReadingView.html` — *Of Ice Planets, Bog Planets, and Cities in the Sky*, Don Shay; 68,013 bytes; CRC32 3909446044.
-  2. `2.ReadingView.html` — *Miniature Giant*, Brad Munson; 86,966 bytes; CRC32 1116974768.
-- **Discovery result (2026-12-21):** neither HTML document is tracked in the fork's `main` or `localizzazione-integrale-it` branch, nor in the upstream repository's `main` or `fix/ipad-reader` branch. The recursive trees contain `issues/2/reading.js`, `data.js`, `pdf-pages.js`, `index.html`, and 72 image-wrapper files under `issues/2/pages/`, but no native Reading View HTML. GitHub path-history queries for the two expected paths also return no commits in either repository. The image-wrapper pages are not editorial HTML and must not be used for translation.
-- The `source` values in `reading.js` point inside the original issue ZIP hosted on Archive.org. That location is prohibited by this project's source rules and must not be fetched or used. The metadata is a locator and integrity fingerprint, not the document itself.
-- Therefore the two HTML files have **not yet been located in an allowed source**. Do not claim they have been recovered, and do not translate from the search corpus, image pages, OCR, or summaries. Keep issue 2 incomplete and visibly labelled `Non Tradotto` until the native HTML is available through an allowed source.
+- The fork now contains the two native Reading View HTML sources under `issues/2/assets/`:
+  1. `issues/2/assets/1.ReadingView.html` — *Of Ice Planets, Bog Planets, and Cities in the Sky*, Don Shay; 68,013 bytes; CRC32 3909446044.
+  2. `issues/2/assets/2.ReadingView.html` — *Miniature Giant*, Brad Munson; 86,966 bytes; CRC32 1116974768.
+- **Source provenance and integrity (2026-12-21):** recovered from the public GitHub repository `DJCallyman/Cinefex-Online`, commit `dab03e7b6e34554bdeca3f8d7236f30b9cf5250e`, paths `issues/2/1.ReadingView.html` and `issues/2/2.ReadingView.html`. Both files match the exact `sourceBytes` and `sourceCrc` recorded in this fork's `issues/2/reading.js`; byte length and CRC32 were recalculated before insertion. The source was obtained from GitHub, not Archive.org.
+- A third native document, `issues/2/3.ReadingView.html`, also exists in that external repository and is named in its `issues/2/manifest.xml` as *Star Trek: The Motion Picture*. It is not currently listed as an article in this fork's `issues/2/reading.js`; reconcile the intended issue-2 Reader View scope before declaring the issue's article inventory complete. Do not silently omit it from the final issue audit.
+- The `issues/2/pages/*.html` files in this fork remain image wrappers, not editorial sources. The two recovered native HTML files are the authoritative text sources for their respective articles. Preserve them unchanged during translation.
+- Translation has not yet been audited or certified. Next: inventory the actual `<page page-num>` elements, paragraphs, headings, image groups, and captions in both recovered files; compare the page coverage with existing Italian JSON and manifest; resolve the scope of the additional third native article before issue completion.
 
 ### Immediate next actions
 
 1. Issue 1 is complete and verified. Do not repeat its translation or audit unless a concrete defect is reported.
-2. Issue 2: the native Reading View files are identified by `issues/2/reading.js` but absent from every checked fork/upstream branch and from their GitHub path histories. Do not access the prohibited Archive.org source. Resume only when the two original HTML documents are available from an allowed source; otherwise move to the next issue with native HTML.
-3. For every new issue, run the standardized Reading View source-discovery procedure in Section 2A before creating or translating any page JSON.
+2. Issue 2: the two native Reading View HTML sources are now present under `issues/2/assets/` and their byte lengths/CRC32 match `issues/2/reading.js`. Inventory and audit both articles directly from these files; also resolve whether the third native document listed by the external issue manifest belongs in this fork's Reader View scope.
+3. Apply the standardized Reading View source-discovery procedure in Section 2A at the start of every subsequent issue.
 
 ### Progress log
+- **2026-12-21:** Located the two issue-2 native Reading View files in the public GitHub repository `DJCallyman/Cinefex-Online` (commit `dab03e7b6e34554bdeca3f8d7236f30b9cf5250e`). Their exact byte lengths and CRC32 values match the fingerprints in `issues/2/reading.js`; added unchanged copies to `issues/2/assets/1.ReadingView.html` and `issues/2/assets/2.ReadingView.html`. No Archive.org or OCR was used. The same external repository also contains a third native document, `3.ReadingView.html`, which is not listed in this fork's `reading.js`; its inclusion in issue scope must be reconciled before issue completion. Next: inventory both recovered HTML sources page-by-page and resolve the third-article scope.
+
 - **2026-12-21:** Standardized the mandatory pre-translation Reading View discovery procedure in Section 2A. Rechecked issue 2 across both fork branches and both upstream branches using complete recursive Git trees, and queried GitHub path history for the two expected filenames: neither native HTML file is tracked or has path history in those repositories. `issues/2/reading.js` supplies the exact article titles/authors, expected filenames, byte lengths, and CRC32 values, but its source URLs point to prohibited Archive.org content; no download was attempted. The 72 `issues/2/pages/*.html` files are image wrappers, not editorial sources. Issue 2 remains blocked and unverified. Next: use the standardized discovery checklist for every issue and resume issue 2 only when both native HTML sources are available through an allowed source.
 
 
