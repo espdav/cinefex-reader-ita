@@ -59,12 +59,14 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 
 ### Immediate next actions
 
-1. Localize and verify the first article's native Reader View header: page 4 now carries the Italian title and interview byline in dedicated fields; confirm they render without duplication.
+1. Localize and verify the first article's native Reader View header: page 4 now carries the Italian title and interview byline in dedicated fields; confirm they render without duplication. The renderer now resolves the header translation using the page element containing `<articleTitle>`, not the first page reference (the first source element is image-only page 5).
 2. Complete the first-article semantic audit against all 25 native `<page>` sections. Page 31's four previously missing editorial paragraphs are now translated in addition to its four captions. Page 4's Reader View title/byline are now localized as `Nelle fauci di V’ger con Douglas Trumbull` / `Intervista di Don Shay`. Pages 9 and 10 are caption-only; page 33's closing credit is translated. Paragraph/caption inventories match on the pages structurally checked so far; remaining work is sentence-level comparison of every paragraph and caption, plus real Reader View regression checks.
 3. Treat page 5 as image-only; do not create a translation record for it. Do not invent separate page 13 or 30 records: their content is grouped under source pages 12 and 31 respectively.
 4. Keep issue 1 `in_progress` and `verified:false` until both articles pass the complete source-to-translation audit and reader checks.
 
 ### Progress log
+
+- **2026-12-21:** Fixed first-article header translation lookup in `reader-content.js`. Its source HTML begins with an image-only page 5 before the title on page 4, so looking up the header by `article.refs[0]` incorrectly searched translation page 5. The renderer now resolves the page number containing the native `<articleTitle>` and uses that record's translated `heading`/`byline`. JavaScript syntax check passed. Next: verify Reader View behavior and finish editorial review; no browser test is claimed.
 
 - **2026-12-21:** Localized the first article's Reader View header in page 4's Italian record: `Nelle fauci di V’ger con Douglas Trumbull` and `Intervista di Don Shay`. The native Reader View renderer already supports translated `heading` and `byline` fields, added earlier for article 2; this change supplies the missing article 1 values without duplicating them in the body translation. Next: verify the header and caption placement in Reader View and continue the semantic audit. Issue 1 remains in progress and unverified.
 

@@ -9,7 +9,8 @@
     const captionIndexes = new Map();
     const mark = (element, ref) => { element.dataset.articlePage = alias(ref || firstRef); element.dataset.articleAnchor = String(serial++); return element; };
     const header = document.createElement('header'); header.className = 'article-title';
-    const translatedHeader = extra.translations?.[String(firstRef)];
+    const headerRef = article.format === 'native' ? (doc.querySelector('articleTitle')?.closest('page')?.getAttribute('page-num') || firstRef) : firstRef;
+    const translatedHeader = extra.translations?.[String(headerRef)];
     const h = document.createElement('h1'); h.textContent = translatedHeader?.heading || article.title; header.append(h);
     let sourceTitle = null, byline = null;
     if (article.format === 'native') {
