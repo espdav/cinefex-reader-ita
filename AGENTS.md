@@ -59,12 +59,14 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 
 ### Immediate next actions
 
-1. Complete the source-to-Reader View regression checks for *Creating an Alien Ambience*, including the localized article title/byline and caption placement.
-2. Continue the first-article semantic audit against all 25 native `<page>` sections. Page 31's four previously missing editorial paragraphs are now translated in addition to its four captions. Pages 9 and 10 are caption-only; page 33's closing credit is translated. Paragraph/caption inventories match on the pages structurally checked so far; remaining work is sentence-level comparison of every paragraph and caption, plus real Reader View regression checks.
+1. Localize and verify the first article's native Reader View header: page 4 now carries the Italian title and interview byline in dedicated fields; confirm they render without duplication.
+2. Complete the first-article semantic audit against all 25 native `<page>` sections. Page 31's four previously missing editorial paragraphs are now translated in addition to its four captions. Page 4's Reader View title/byline are now localized as `Nelle fauci di V’ger con Douglas Trumbull` / `Intervista di Don Shay`. Pages 9 and 10 are caption-only; page 33's closing credit is translated. Paragraph/caption inventories match on the pages structurally checked so far; remaining work is sentence-level comparison of every paragraph and caption, plus real Reader View regression checks.
 3. Treat page 5 as image-only; do not create a translation record for it. Do not invent separate page 13 or 30 records: their content is grouped under source pages 12 and 31 respectively.
 4. Keep issue 1 `in_progress` and `verified:false` until both articles pass the complete source-to-translation audit and reader checks.
 
 ### Progress log
+
+- **2026-12-21:** Localized the first article's Reader View header in page 4's Italian record: `Nelle fauci di V’ger con Douglas Trumbull` and `Intervista di Don Shay`. The native Reader View renderer already supports translated `heading` and `byline` fields, added earlier for article 2; this change supplies the missing article 1 values without duplicating them in the body translation. Next: verify the header and caption placement in Reader View and continue the semantic audit. Issue 1 remains in progress and unverified.
 
 - **2026-12-21:** Reconciled the page inventory against all 25 native `<page>` elements in the first article. Removed orphan records 017, 021, and 025 and their manifest entries: the source has no page elements with those numbers, and their caption text duplicates captions already present under source pages 016, 020, and 024 (which contain images labelled p17, p21, and p25). Issue 1 manifest coverage is now 56 IDs: 24 valid first-article source pages plus 32 second-article source pages. Page 5 remains image-only and its legacy OCR-derived record stays excluded. No translated source content was lost; duplicate caption arrays are removed only after confirming the corresponding captions remain under their actual source page records. Next: finish semantic comparison and Reader View tests; issue 1 remains in progress and unverified.
 
