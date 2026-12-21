@@ -48,7 +48,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
   - `issues/1/assets/1.ReadingView.html` — “Into the V’ger Maw with Douglas Trumbull”.
   - `issues/1/assets/2.ReadingView.html` — “Creating an Alien Ambience”.
 - Both articles have Italian page records. Translation and page-by-page completeness verification are not finished.
-- The manifest and filesystem still need reconciliation for legacy duplicate filenames and page 005; inspect before modifying.
+- The seven unpadded duplicate drafts `39.json`–`45.json` have been removed after comparison with their canonical padded replacements. `005.json` remains an OCR-derived legacy heading, excluded from the manifest and not used for editorial translation.
 
 ### Issue 2
 
@@ -65,6 +65,9 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 4. Keep issue statuses unverified until the complete source-to-translation audit and reader checks pass.
 
 ### Progress log
+
+- **2026-12-21:** Audited the second article's native source pages 55 and 56 against their Italian records. Both contain nine source paragraphs and nine corresponding Italian paragraphs; neither has caption-bearing image groups. Paragraph order and page boundaries align. Removed obsolete unpadded draft duplicates `39.json`–`45.json`: each was marked partial and superseded by its canonical padded page record (039–045), which is already present in the manifest. Updated the repository inventory; the article remains in progress and unverified. Next: continue the source-to-translation audit for the remaining article pages, including captions and end matter.
+
 
 - **2026-12-21:** Reconciled the issue 1 page-file inventory after removing the invalid `061.json`: 67 JSON files remain, including the seven unpadded legacy duplicates and `005.json`, which still require inspection against the source before cleanup.
 
