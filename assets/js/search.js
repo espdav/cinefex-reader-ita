@@ -47,8 +47,8 @@ async function search(update=true){
  $('more').textContent=view==='issues'?'More issues':'More results';
  if(!q){$('resultCount').textContent='';return}
  const query=parse(q);
+ if(!query.terms.length){$('resultCount').textContent='';note('Inserisci almeno una parola significativa.');return}
  if(document.documentElement.lang==='it'){try{await loadMeta();await searchItalian(query,{id,q,kind,year,order,view})}catch{if(id===run)failed(()=>search(false))}return}
- if(!query.terms.length){$('resultCount').textContent='';note('Add a word that is not as common as “the” or “and”.');return}
  $('resultCount').textContent='Searching…';
  let keys;
  try{await loadMeta();if(id!==run)return;keys=intersect(await Promise.all(query.terms.map(pagesFor)))}catch{if(id===run)failed(()=>search(false));return}
