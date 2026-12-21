@@ -2,6 +2,7 @@ name: Record GitHub Actions outcomes
 
 on:
   workflow_run:
+    workflows: ["Deploy static site to GitHub Pages"]
     types: [completed]
   workflow_dispatch:
     inputs:
