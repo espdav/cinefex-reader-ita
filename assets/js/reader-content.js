@@ -6,6 +6,7 @@
   function render(doc, article, prose, figure, extra) {
     const firstRef = article.startRef || article.refs[0], alias = ref => article.pageAliases?.[ref] || ref;
     let serial = 0;
+    const captionIndexes = new Map();
     const mark = (element, ref) => { element.dataset.articlePage = alias(ref || firstRef); element.dataset.articleAnchor = String(serial++); return element; };
     const header = document.createElement('header'); header.className = 'article-title';
     const h = document.createElement('h1'); h.textContent = article.title; header.append(h);
@@ -58,7 +59,12 @@
           if (!seen.has(item.url)) { images.push(item); seen.add(item.url); }
         }
         const caption = document.createDocumentFragment();
-        for (const source of node.querySelectorAll('.caption')) for (const child of source.childNodes) caption.append(copy(child, ref, true));
+        const pageKey = String(ref || firstRef), translated = extra.translations?.[pageKey];
+        const captionIndex = captionIndexes.get(pageKey) || 0;
+        captionIndexes.set(pageKey, captionIndex + 1);
+        const translatedCaption = translated?.captions?.[captionIndex];
+        if (typeof translatedCaption === 'string') caption.append(document.createTextNode(translatedCaption));
+        else for (const source of node.querySelectorAll('.caption')) for (const child of source.childNodes) caption.append(copy(child, ref, true));
         return mark(figure(images, caption), ref);
       }
       let result;
