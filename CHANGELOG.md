@@ -6,23 +6,37 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Riepilogo
 
-- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit fbe83f0124bcae7a39019e7658f4ed3814077089 è stata riconciliata manualmente: 18 commit, ognuno con una voce distinta.
+- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit 93e25eb30415c2621abf89c206d177f8a24b689b è stata riconciliata manualmente: 19 commit, ognuno con una voce distinta.
 - Ogni voce spiega la motivazione, i file e le modifiche, oltre agli esiti CI realmente osservati; gli esiti sono collegati ai run ufficiali GitHub.
 - I rapporti automatici e i relativi file sono stati rimossi. Il CHANGELOG viene scritto dall'agente; scripts/verify-changelog.py ne controlla soltanto l'integrità.
 - Le voci storiche anteriori al commit-base restano conservate.
 
 ## Registro per commit
 
-## 21 dicembre 2026 · Sincronizzazione manuale della cronologia
+## 21 dicembre 2026 · Sincronizzazione della registrazione del caricamento locale
 
-**Commit:** 3d20001c0babae91454abfe94e1b25b50a4156e0  
-**Perché:** correggere il registro manuale dopo l'introduzione del fix dei collegamenti interni e l'uniformazione dei cache key del router.
+**Commit:** 93e25eb30415c2621abf89c206d177f8a24b689b  
+**Perché:** completare la registrazione del commit che aveva introdotto il caricamento locale delle fonti native e aggiornare lo stato effettivo della pipeline Pages. La sincronizzazione precedente aveva duplicato la voce del commit 3d20001; le due osservazioni dello stesso run sono ora consolidate nel suo esito finale.
 
 **File e modifiche**
-- CHANGELOG.md: registrati gli hash completi dei due commit applicativi e della sincronizzazione documentale precedente, con le rispettive motivazioni e gli stati CI osservati.
-- ROADMAP.md: mantenuta aperta RD-09 perché il test browser globale non aveva ancora un esito.
+- CHANGELOG.md: registrato il commit fbe83f0124bcae7a39019e7658f4ed3814077089 con il risultato reale della pipeline; eliminata la seconda voce duplicata di 3d20001 e mantenuta la sua informazione finale.
+- CHANGELOG.md: aggiunta questa voce distinta per la sincronizzazione documentale.
 
-**GitHub Actions:** il run [50909078573](https://github.com/espdav/cinefex-reader-ita/actions/runs/50909078573) risultava ancora `in_progress` al momento della sincronizzazione; il test browser era in corso e non era attestato alcun deploy.
+**GitHub Actions:** il run [50910257966](https://github.com/espdav/cinefex-reader-ita/actions/runs/50910257966) si è concluso con `failure`. I controlli CHANGELOG e Reader View statico e i 6 test Python sono riusciti; la preparazione delle fonti si è fermata su 10 URL ZIP degli issue 41–44, nei quali il percorso interno HTML contiene separatori codificati `%2F`. Sono state validate 495 fonti, di cui 487 scaricate. I test browser e il deploy sono stati saltati.
+
+## Commit corrente — hash da registrare nel successivo aggiornamento documentale
+
+**Data:** 21 dicembre 2026  
+**Perché:** correggere l'estrazione del nome dei file HTML dagli URL ZIP dichiarati, così che il percorso interno codificato venga decodificato prima di ricavarne il basename. Il difetto bloccava la preparazione globale delle fonti e, di conseguenza, anche il test e la pubblicazione del fascicolo 4.
+
+**File e modifiche**
+- scripts/prepare-readingview-sources.py: introdotta `source_filename()`, che decodifica l'intero percorso URL prima di selezionare il nome finale; mantiene la validazione HTTPS e rifiuta nomi vuoti, separatori residui, backslash e percorsi non sicuri.
+- scripts/reader-view/test_source_preparation.py: aggiunti test per URL ZIP con `%2F`, URL HTML ordinari, sorgenti non HTTPS e nomi con backslash codificato.
+- AGENTS.md: precisata la regola permanente per interpretare i percorsi interni codificati negli URL ZIP.
+- ROADMAP.md: documentato il requisito tecnico nel lavoro aperto di ripristino Reader View.
+- CHANGELOG.md: riconciliato il commit 93e25, consolidata la voce duplicata di 3d20001 e registrati gli esiti completi del run 50910257966.
+
+**Controlli:** aggiunti test unitari mirati; l'esecuzione effettiva, la preparazione di tutte le fonti, il test browser globale e il deploy sono in attesa della CI. Nessuna verifica browser o pubblicazione è dichiarata come riuscita.
 
 ## 21 dicembre 2026 · Sincronizzazione manuale della cronologia
 

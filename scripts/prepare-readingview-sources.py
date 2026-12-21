@@ -19,6 +19,26 @@ def read_config(path: Path) -> dict:
         raise RuntimeError(f"Cannot parse {path.relative_to(ROOT)}")
     return json.loads(match.group(1))
 
+def source_filename(source: str) -> str:
+    """Return the HTML basename after decoding ZIP-internal path separators."""
+    parsed = urlsplit(source)
+    if parsed.scheme.lower() != "https":
+        raise ValueError("invalid HTTPS source")
+    decoded_path = unquote(parsed.path)
+    name = decoded_path.rsplit("/", 1)[-1]
+    if (
+        not name
+        or name in {".", ".."}
+        or "/" in name
+        or "\\\\" in name
+        or Path(name).name != name
+        or not name.lower().endswith(".html")
+        or any(ord(char) < 32 for char in name)
+    ):
+        raise ValueError("invalid source filename")
+    return name
+
+
 def validate(data: bytes, article: dict, target: Path) -> None:
     expected_size, expected_crc = article.get("sourceBytes"), article.get("sourceCrc")
     actual_crc = zlib.crc32(data) & 0xFFFFFFFF
@@ -56,12 +76,13 @@ def main() -> int:
             if article.get("format") != "native":
                 continue
             source = article.get("source")
-            if not isinstance(source, str) or urlsplit(source).scheme != "https":
+            if not isinstance(source, str):
                 failures.append(f"Issue {issue_dir.name}, article {article.get('id')}: invalid HTTPS source")
                 continue
-            name = unquote(urlsplit(source).path.rsplit("/", 1)[-1])
-            if not name or Path(name).name != name or not name.lower().endswith(".html"):
-                failures.append(f"Issue {issue_dir.name}, article {article.get('id')}: invalid source filename")
+            try:
+                name = source_filename(source)
+            except ValueError as exc:
+                failures.append(f"Issue {issue_dir.name}, article {article.get('id')}: {exc}")
                 continue
             target = issue_dir / "assets" / name
             try:
