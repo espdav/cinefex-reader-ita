@@ -1,5 +1,10 @@
 # CHANGELOG — Cinefex Reader italiano
 
+## 21 dicembre 2026 · Fascicolo 2, articolo 3 — terza tranche
+
+- Tradotte integralmente le pagine sorgente 64 e 67, comprese tutte le didascalie testuali.
+- Aggiornati i record JSON e il manifest; l'articolo 3 resta in lavorazione.
+
 ## 21 dicembre 2026 · Fascicolo 2, articolo 3 — seconda tranche
 
 - Tradotte integralmente le pagine sorgente 59, 60 e 63, incluse tutte le didascalie testuali.
