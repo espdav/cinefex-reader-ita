@@ -122,7 +122,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Issue 2
 
 - Status: `in_progress`; `verified: false`.
-- The manifest currently lists page 3 (legacy contents/front-matter record, not an article ReadingView page) and native article-1 pages 4, 7, 8, 11, and 12. Page 4's former OCR-derived draft has been replaced with a translation from the native HTML. Pages 7, 8, 11, and 12 have complete Italian prose/caption records. Issue-wide translation remains incomplete and unverified.
+- The manifest currently lists page 3 (legacy contents/front-matter record, not an article ReadingView page) and native article-1 pages 4, 7, 8, 11, 12, 15, and 16. Page 4's former OCR-derived draft has been replaced with a translation from the native HTML. Pages 7, 8, 11, and 12 have complete Italian prose/caption records. Issue-wide translation remains incomplete and unverified.
 - The fork now contains all three native Reading View HTML sources under `issues/2/assets/`:
   1. `issues/2/assets/1.ReadingView.html` — *Of Ice Planets, Bog Planets, and Cities in the Sky*, Don Shay; 68,013 bytes; CRC32 3909446044.
   2. `issues/2/assets/2.ReadingView.html` — *Miniature Giant*, Brad Munson; 86,966 bytes; CRC32 1116974768.
@@ -479,3 +479,5 @@ The entire library is done only when the same definition is satisfied for every 
 
 
 - **2026-12-21 (issue 2 source recovery and translation batch):** The user re-uploaded `issues/2/assets/3.ReadingView.html`; fetched the committed fork blob and verified its exact native fingerprint: 77,079 bytes and CRC32 3756441976, matching `issues/2/reading.js`. All three issue-2 ReadingView sources are now available and validated. Completed and added full Italian translations for native source pages 11 and 12 of article 1 (*Of Ice Planets, Bog Planets, and Cities in the Sky*), including all five captions on page 11 and the single caption on page 12, preserving image association and source order. Updated the manifest; issue 2 remains `in_progress` and `verified:false`. Next: continue article 1 from its remaining native pages, then translate articles 2 and 3 and perform a complete source-to-translation audit.
+
+- **2026-12-21 (issue 2 translation batch):** Completed full Italian translations for article 1 native pages 15 and 16, including all three captions on each page and all editorial paragraphs/interview exchanges. Updated manifest; issue 2 remains in progress and unverified. Next: continue article 1 pages 19, 20, and 23, then complete articles 2 and 3 and audit all native pages.
