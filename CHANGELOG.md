@@ -6,23 +6,14 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Riepilogo
 
+**Sincronizzazione CI:** ogni esecuzione GitHub Actions viene registrata automaticamente dopo la conclusione, anche se fallisce o viene annullata. I rapporti dettagliati sono in [ci-logs/](ci-logs/) e sono collegati alla voce del relativo commit.
+
 - Il registro dettagliato per commit inizia con la riorganizzazione documentale del 21 dicembre 2026.
 - Le voci storiche precedenti sono conservate senza riscriverne il contenuto; gli hash non registrati all'epoca non vengono inventati.
 - Ultimo commit documentato prima della riconciliazione: 762d99fe4abd413c66bf35de68791ffc687dd628.
 - La completezza dei commit successivi al commit-base 0e6683daa68b91236ea372f0db5515a140de10ac è ora verificata automaticamente in CI.
 
 ## Registro per commit
-
-## Commit corrente — hash da registrare nel successivo aggiornamento
-
-**Data:** 21 dicembre 2026  
-**Perché:** correggere il controllo automatico della cronologia e ordinare correttamente la voce provvisoria prima delle voci con hash definitivo.
-
-**File e modifiche**
-- scripts/verify-changelog.py: il controllo conta soltanto gli hash nei campi Commit, evitando falsi duplicati quando un hash è citato nella descrizione di un'altra modifica; verifica inoltre l'ordine della voce provvisoria.
-- CHANGELOG.md: spostata la voce provvisoria in testa al registro e registrato il commit bcc2e370aae2b6186a54cce699821a7797a0e955.
-
-**Controlli:** il controllo automatico introdotto nel commit precedente ha individuato correttamente l'errore di ordinamento della voce provvisoria. Il workflow associato è stato sostituito da questo commit correttivo prima di poter attestare il superamento della pipeline.
 
 ## 21 dicembre 2026 · Verifica automatica della completezza del CHANGELOG
 
@@ -246,29 +237,3 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 
 
-## 21 dicembre 2026 · Correzione del renderer e introduzione dei test browser
-
-**Commit:** 4aa7258ce01415c9717f805c1cb61aa687a53804  
-**Perché:** correggere il doppio inserimento delle traduzioni native e sostituire l'audit solo statico con un controllo browser bloccante per la pubblicazione.
-
-**File e modifiche**
-- assets/js/reader-content.js: rimosso il primo ciclo che inseriva i paragrafi italiani prima di ricostruire la sequenza originale di paragrafi e figure; il contenuto non viene più duplicato.
-- assets/js/reading-view.js: gli errori nei record italiani non vengono più ignorati; i log includono fase, fonte e causa.
-- issues/*/index.html: aggiornati i cache key di reader-content.js e reading-view.js in tutti i 172 fascicoli.
-- scripts/test-reader-browser.py: aggiunto il test Playwright per il caricamento degli articoli in inglese e italiano.
-- .github/workflows/pages.yml: aggiunta l'esecuzione browser prima del deploy.
-- AGENTS.md e ROADMAP.md: introdotta la regola e l'attività di verifica end-to-end.
-
-**Verifiche:** audit statico eseguito ma fallito per un controllo rimasto vincolato al vecchio cache key readerfix2; il test browser non è stato avviato. Il deploy è stato correttamente bloccato.
-
-## Commit corrente — hash da registrare nel successivo aggiornamento
-
-**Data:** 21 dicembre 2026  
-**Perché:** allineare il verificatore statico al nuovo cache key readerfix3 e permettere l'esecuzione del test browser end-to-end.
-
-**File e modifiche**
-- scripts/verify-reader-view.py: aggiornato il controllo del cache key degli articoli indicizzati da readerfix2 a readerfix3.
-- AGENTS.md: precisato che la verifica statica dei cache key deve corrispondere alla versione distribuita.
-- ROADMAP.md: aggiunto il controllo esplicito dei cache key alla checklist di ripristino.
-
-**Controlli:** da completare con il workflow GitHub Actions di questo commit.
