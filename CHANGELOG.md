@@ -15,6 +15,1290 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Registro per commit
 
+## 2026-12-21 · ci: reconcile all main-branch workflow runs
+
+**Commit:** fae1e20ec679e3a03fbd1d5c73cf8479f23171d4
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- .github/workflows/ci-audit.yml — modified; +1/-2 righe
+- AGENTS.md — modified; +1/-1 righe
+- ROADMAP.md — modified; +1/-1 righe
+- scripts/record-github-actions.py — modified; +10/-6 righe
+
+### GitHub Actions — run 50905886901, tentativo 1
+- **Esito:** failure; [run #2](https://github.com/espdav/cinefex-reader-ita/actions/runs/50905886901), ID 50905886901.
+- **Rapporto:** [ci-logs/50905886901-attempt-1.md](ci-logs/50905886901-attempt-1.md).
+- **Step non superati:** nessuno.
+
+### GitHub Actions — run 50905889541, tentativo 1
+- **Esito:** cancelled; [run #232](https://github.com/espdav/cinefex-reader-ita/actions/runs/50905889541), ID 50905889541.
+- **Rapporto:** [ci-logs/50905889541-attempt-1.md](ci-logs/50905889541-attempt-1.md).
+- **Step non superati:** deploy: Install browser test dependencies (cancelled).
+## 2026-12-21 · ci: automate post-run changelog and diagnostics
+
+**Commit:** 2b1c1aa60f30a40bc1f9e1b0d9460c1ac7bffad0
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- .github/workflows/ci-audit.yml — added; +55/-0 righe
+- CHANGELOG.md — modified; +20/-0 righe
+- ROADMAP.md — modified; +2/-1 righe
+
+### GitHub Actions — run 50905640685, tentativo 1
+- **Esito:** cancelled; [run #231](https://github.com/espdav/cinefex-reader-ita/actions/runs/50905640685), ID 50905640685.
+- **Rapporto:** [ci-logs/50905640685-attempt-1.md](ci-logs/50905640685-attempt-1.md).
+- **Step non superati:** deploy: Test every Reader View article in English and Italian (cancelled).
+
+
+## 2026-12-21 · fix: validate changelog hashes independently of CI completion
+
+**Commit:** 7c0eea265cdac058c622ca74168f32923de03f6e
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- scripts/verify-changelog.py — modified; +30/-44 righe
+
+### GitHub Actions — run 50905337762, tentativo 1
+- **Esito:** cancelled; [run #229](https://github.com/espdav/cinefex-reader-ita/actions/runs/50905337762), ID 50905337762.
+- **Rapporto:** [ci-logs/50905337762-attempt-1.md](ci-logs/50905337762-attempt-1.md).
+- **Step non superati:** deploy: Test every Reader View article in English and Italian (cancelled).
+
+
+## 2026-12-21 · Strengthen AGENTS consistency review rule
+
+**Commit:** 95f49e8854c74000b5196b7ce7ebbdfd533511fa
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +7/-0 righe
+
+### GitHub Actions — run 50895302905, tentativo 1
+- **Esito:** success; [run #214](https://github.com/espdav/cinefex-reader-ita/actions/runs/50895302905), ID 50895302905.
+- **Rapporto:** [ci-logs/50895302905-attempt-1.md](ci-logs/50895302905-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Document native and indexed translation modes; confirm issue 11 page 5
+
+**Commit:** 3b657c93023ef953f23c12f1328428616fefe930
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +28/-2 righe
+
+### GitHub Actions — run 50894805623, tentativo 1
+- **Esito:** success; [run #213](https://github.com/espdav/cinefex-reader-ita/actions/runs/50894805623), ID 50894805623.
+- **Rapporto:** [ci-logs/50894805623-attempt-1.md](ci-logs/50894805623-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Refresh indexed Reader View cache keys
+
+**Commit:** 772c478b436957fed074e57f099d1903f708ff5b
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- issues/113/index.html — modified; +1/-1 righe
+- issues/55/index.html — modified; +1/-1 righe
+- issues/70/index.html — modified; +1/-1 righe
+
+### GitHub Actions — run 50893189389, tentativo 1
+- **Esito:** success; [run #212](https://github.com/espdav/cinefex-reader-ita/actions/runs/50893189389), ID 50893189389.
+- **Rapporto:** [ci-logs/50893189389-attempt-1.md](ci-logs/50893189389-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Guard indexed Reader View cache versions
+
+**Commit:** ccf69cdd6290e1286657ba471524687286a4c813
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- scripts/verify-reader-view.py — modified; +2/-0 righe
+
+### GitHub Actions — run 50893059982, tentativo 1
+- **Esito:** failure; [run #211](https://github.com/espdav/cinefex-reader-ita/actions/runs/50893059982), ID 50893059982.
+- **Rapporto:** [ci-logs/50893059982-attempt-1.md](ci-logs/50893059982-attempt-1.md).
+- **Step non superati:** deploy: Validate repository package and Reader View (failure).
+
+
+## 2026-12-21 · Run focused Reader View validation before deploy
+
+**Commit:** 5f2ad3def574d7bd419f945a9300a0ee5bd5f9b4
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- .github/workflows/pages.yml — modified; +0/-1 righe
+- AGENTS.md — modified; +2/-0 righe
+- scripts/verify-reader-view.py — modified; +1/-1 righe
+
+### GitHub Actions — run 50892860332, tentativo 1
+- **Esito:** success; [run #210](https://github.com/espdav/cinefex-reader-ita/actions/runs/50892860332), ID 50892860332.
+- **Rapporto:** [ci-logs/50892860332-attempt-1.md](ci-logs/50892860332-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Audit and guard Reader View loading across issues
+
+**Commit:** ae1f4d3d426192bfb079266f47604e972c7221bf
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- .github/workflows/pages.yml — modified; +5/-0 righe
+- AGENTS.md — modified; +2/-0 righe
+- assets/js/indexed-content.js — modified; +2/-0 righe
+- assets/js/reading-view.js — modified; +5/-2 righe
+- issues/11/index.html — modified; +1/-1 righe
+- issues/12/index.html — modified; +1/-1 righe
+- issues/13/index.html — modified; +1/-1 righe
+- issues/14/index.html — modified; +1/-1 righe
+- issues/15/index.html — modified; +1/-1 righe
+- issues/16/index.html — modified; +1/-1 righe
+- issues/17/index.html — modified; +1/-1 righe
+- issues/18/index.html — modified; +1/-1 righe
+- issues/19/index.html — modified; +1/-1 righe
+- issues/20/index.html — modified; +1/-1 righe
+- issues/21/index.html — modified; +1/-1 righe
+- issues/22/index.html — modified; +1/-1 righe
+- issues/23/index.html — modified; +1/-1 righe
+- issues/24/index.html — modified; +1/-1 righe
+- issues/25/index.html — modified; +1/-1 righe
+- issues/26/index.html — modified; +1/-1 righe
+- issues/27/index.html — modified; +1/-1 righe
+- issues/28/index.html — modified; +1/-1 righe
+- issues/29/index.html — modified; +1/-1 righe
+- issues/30/index.html — modified; +1/-1 righe
+- issues/31/index.html — modified; +1/-1 righe
+- issues/32/index.html — modified; +1/-1 righe
+- issues/33/index.html — modified; +1/-1 righe
+- issues/34/index.html — modified; +1/-1 righe
+- issues/35/index.html — modified; +1/-1 righe
+- issues/36/index.html — modified; +1/-1 righe
+- issues/37/index.html — modified; +1/-1 righe
+- issues/38/index.html — modified; +1/-1 righe
+- issues/39/index.html — modified; +1/-1 righe
+- issues/40/index.html — modified; +1/-1 righe
+- scripts/verify-reader-view.py — added; +238/-0 righe
+
+### GitHub Actions — run 50892689163, tentativo 1
+- **Esito:** failure; [run #209](https://github.com/espdav/cinefex-reader-ita/actions/runs/50892689163), ID 50892689163.
+- **Rapporto:** [ci-logs/50892689163-attempt-1.md](ci-logs/50892689163-attempt-1.md).
+- **Step non superati:** deploy: Validate repository package and Reader View (failure).
+
+
+## 2026-12-21 · Fix indexed Reader View loading for issue 11
+
+**Commit:** ff94bc8961e1391f5e99c7e9f3f66f8f459e9396
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- assets/js/reader-content.js — modified; +1/-1 righe
+- issues/11/index.html — modified; +1/-1 righe
+
+### GitHub Actions — run 50891458209, tentativo 1
+- **Esito:** success; [run #208](https://github.com/espdav/cinefex-reader-ita/actions/runs/50891458209), ID 50891458209.
+- **Rapporto:** [ci-logs/50891458209-attempt-1.md](ci-logs/50891458209-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Clarify end-of-issue human Reader View review
+
+**Commit:** 17c34ae5d92c5dcadbde50054c1bfc9a32600cb3
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +12/-9 righe
+
+### GitHub Actions — run 50891061101, tentativo 1
+- **Esito:** success; [run #207](https://github.com/espdav/cinefex-reader-ita/actions/runs/50891061101), ID 50891061101.
+- **Rapporto:** [ci-logs/50891061101-attempt-1.md](ci-logs/50891061101-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Standardize Reader View translation verification
+
+**Commit:** 9088101f8855c8855c307cb195b3fc6df7286190
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +23/-3 righe
+
+### GitHub Actions — run 50890868132, tentativo 1
+- **Esito:** success; [run #206](https://github.com/espdav/cinefex-reader-ita/actions/runs/50890868132), ID 50890868132.
+- **Rapporto:** [ci-logs/50890868132-attempt-1.md](ci-logs/50890868132-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Correct indexed translation paragraph splitting
+
+**Commit:** 933c78783825185a7b2248d0087a5fc7aa2ca8d7
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- assets/js/indexed-content.js — modified; +1/-1 righe
+
+### GitHub Actions — run 50890593574, tentativo 1
+- **Esito:** success; [run #205](https://github.com/espdav/cinefex-reader-ita/actions/runs/50890593574), ID 50890593574.
+- **Rapporto:** [ci-logs/50890593574-attempt-1.md](ci-logs/50890593574-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Fix Italian translations in indexed Reader View
+
+**Commit:** 17907fa28e817cc6ed0c821fc4f66447387525c9
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- assets/js/indexed-content.js — modified; +25/-2 righe
+
+### GitHub Actions — run 50890549945, tentativo 1
+- **Esito:** cancelled; [run #204](https://github.com/espdav/cinefex-reader-ita/actions/runs/50890549945), ID 50890549945.
+- **Rapporto:** [ci-logs/50890549945-attempt-1.md](ci-logs/50890549945-attempt-1.md).
+- **Step non superati:** deploy: Upload site (cancelled).
+
+
+## 2026-12-21 · Show red and orange Italian translation status badges
+
+**Commit:** 7745da31bae2802bcaaee23ea85fea9abd06938f
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +4/-1 righe
+- assets/css/library.css — modified; +1/-1 righe
+- assets/js/translation-status.js — modified; +9/-4 righe
+- index.html — modified; +1/-1 righe
+- search.html — modified; +1/-1 righe
+- titles.html — modified; +1/-1 righe
+
+### GitHub Actions — run 50890211040, tentativo 1
+- **Esito:** success; [run #203](https://github.com/espdav/cinefex-reader-ita/actions/runs/50890211040), ID 50890211040.
+- **Rapporto:** [ci-logs/50890211040-attempt-1.md](ci-logs/50890211040-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Add issue 1 source link and test issue 11 translation
+
+**Commit:** 98aca82b66d642336a416ab740fccfa92bb0a5a6
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +5/-2 righe
+- READINGVIEW_SOURCES.md — modified; +6/-0 righe
+- content/it/issues/11/pages/005.json — added; +11/-0 righe
+- content/it/manifest.json — modified; +4/-2 righe
+
+### GitHub Actions — run 50889809671, tentativo 1
+- **Esito:** success; [run #202](https://github.com/espdav/cinefex-reader-ita/actions/runs/50889809671), ID 50889809671.
+- **Rapporto:** [ci-logs/50889809671-attempt-1.md](ci-logs/50889809671-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Document indexed text workflow for issues 11–40
+
+**Commit:** c16463d1bde884cf0066cdb0f9a58b9a4af2c32a
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +23/-7 righe
+
+### GitHub Actions — run 50889374834, tentativo 1
+- **Esito:** success; [run #201](https://github.com/espdav/cinefex-reader-ita/actions/runs/50889374834), ID 50889374834.
+- **Rapporto:** [ci-logs/50889374834-attempt-1.md](ci-logs/50889374834-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Consolidate ReadingView source documentation in AGENTS
+
+**Commit:** b4ca82b6c087a2290377be2e87d4b0bc278597d6
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +25/-66 righe
+
+### GitHub Actions — run 50887779646, tentativo 1
+- **Esito:** success; [run #200](https://github.com/espdav/cinefex-reader-ita/actions/runs/50887779646), ID 50887779646.
+- **Rapporto:** [ci-logs/50887779646-attempt-1.md](ci-logs/50887779646-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Show translation status badges only in Italian mode
+
+**Commit:** 136aca1455b422cea9e0ba60a6167a489cc3a493
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- assets/js/translation-status.js — modified; +3/-1 righe
+- index.html — modified; +1/-1 righe
+- search.html — modified; +1/-1 righe
+- titles.html — modified; +1/-1 righe
+
+### GitHub Actions — run 50887447207, tentativo 1
+- **Esito:** success; [run #199](https://github.com/espdav/cinefex-reader-ita/actions/runs/50887447207), ID 50887447207.
+- **Rapporto:** [ci-logs/50887447207-attempt-1.md](ci-logs/50887447207-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Complete ReadingView download inventory for issues 8-172
+
+**Commit:** 9d13ec088bd6953db6d26456d43893b11bc3a348
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- READINGVIEW_SOURCES.md — modified; +173/-1 righe
+
+### GitHub Actions — run 50886885364, tentativo 1
+- **Esito:** success; [run #198](https://github.com/espdav/cinefex-reader-ita/actions/runs/50886885364), ID 50886885364.
+- **Rapporto:** [ci-logs/50886885364-attempt-1.md](ci-logs/50886885364-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Record full ReadingView asset audit across all issues
+
+**Commit:** fcd6120d7ce96c66314fced6208eebc8fff1cf20
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +4/-2 righe
+- READINGVIEW_SOURCES.md — modified; +1/-0 righe
+
+### GitHub Actions — run 50885825301, tentativo 1
+- **Esito:** success; [run #197](https://github.com/espdav/cinefex-reader-ita/actions/runs/50885825301), ID 50885825301.
+- **Rapporto:** [ci-logs/50885825301-attempt-1.md](ci-logs/50885825301-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Default issue catalogue to oldest first and document ReadingView downloads
+
+**Commit:** fecf113aceb8f34b5a1fb377d9562e0038d3eb71
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +5/-2 righe
+- READINGVIEW_SOURCES.md — added; +53/-0 righe
+- assets/js/library.js — modified; +1/-1 righe
+- index.html — modified; +1/-1 righe
+
+### GitHub Actions — run 50885739794, tentativo 1
+- **Esito:** cancelled; [run #196](https://github.com/espdav/cinefex-reader-ita/actions/runs/50885739794), ID 50885739794.
+- **Rapporto:** [ci-logs/50885739794-attempt-1.md](ci-logs/50885739794-attempt-1.md).
+- **Step non superati:** deploy: Deploy (cancelled).
+
+
+## 2026-12-21 · Restore missing issue 2 article 2 page records
+
+**Commit:** 85baf2af43962848f71fc9fbfd805d06bfe1944b
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/2/pages/034.json — added; +17/-0 righe
+- content/it/issues/2/pages/037.json — added; +18/-0 righe
+- content/it/manifest.json — modified; +2/-0 righe
+
+### GitHub Actions — run 50884622429, tentativo 1
+- **Esito:** success; [run #195](https://github.com/espdav/cinefex-reader-ita/actions/runs/50884622429), ID 50884622429.
+- **Rapporto:** [ci-logs/50884622429-attempt-1.md](ci-logs/50884622429-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Correct issue 2 article 2 page 41 caption mapping
+
+**Commit:** 3582a64068e82073203d195a04ae8827c5f94f1d
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- content/it/issues/2/pages/041.json — modified; +5/-3 righe
+
+### GitHub Actions — run 50884451957, tentativo 1
+- **Esito:** success; [run #194](https://github.com/espdav/cinefex-reader-ita/actions/runs/50884451957), ID 50884451957.
+- **Rapporto:** [ci-logs/50884451957-attempt-1.md](ci-logs/50884451957-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Complete issue 2 article 2 Italian translation
+
+**Commit:** 56c95e3313a7ed7c2f2231866a9031063502b398
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/2/pages/038.json — added; +17/-0 righe
+- content/it/issues/2/pages/041.json — added; +15/-0 righe
+- content/it/issues/2/pages/042.json — added; +13/-0 righe
+- content/it/issues/2/pages/045.json — added; +15/-0 righe
+- content/it/issues/2/pages/046.json — added; +17/-0 righe
+- content/it/issues/2/pages/049.json — added; +14/-0 righe
+- content/it/manifest.json — modified; +7/-1 righe
+
+### GitHub Actions — run 50884395338, tentativo 1
+- **Esito:** cancelled; [run #193](https://github.com/espdav/cinefex-reader-ita/actions/runs/50884395338), ID 50884395338.
+- **Rapporto:** [ci-logs/50884395338-attempt-1.md](ci-logs/50884395338-attempt-1.md).
+- **Step non superati:** deploy: Upload site (cancelled).
+
+
+## 2026-12-21 · Refresh translation status and verify issue 3 sources
+
+**Commit:** 1296d4e48a333bb33db9d864abf695614233cc9f
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +12/-10 righe
+
+### GitHub Actions — run 50883908638, tentativo 1
+- **Esito:** success; [run #192](https://github.com/espdav/cinefex-reader-ita/actions/runs/50883908638), ID 50883908638.
+- **Rapporto:** [ci-logs/50883908638-attempt-1.md](ci-logs/50883908638-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Translate issue 2 article 2 pages 30 and 33
+
+**Commit:** 8dc37d2f9e493130bd340a65c4d75982d61d6943
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +4/-2 righe
+- content/it/issues/2/pages/030.json — added; +15/-0 righe
+- content/it/issues/2/pages/033.json — added; +15/-0 righe
+- content/it/manifest.json — modified; +3/-1 righe
+
+### GitHub Actions — run 50883564887, tentativo 1
+- **Esito:** success; [run #191](https://github.com/espdav/cinefex-reader-ita/actions/runs/50883564887), ID 50883564887.
+- **Rapporto:** [ci-logs/50883564887-attempt-1.md](ci-logs/50883564887-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Translate issue 2 article 2 pages 24 and 29
+
+**Commit:** 384371aa22d7a467b98c6bb2167194124af2d02e
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/2/pages/024.json — added; +18/-0 righe
+- content/it/issues/2/pages/029.json — added; +15/-0 righe
+- content/it/manifest.json — modified; +3/-1 righe
+
+### GitHub Actions — run 50883411969, tentativo 1
+- **Esito:** success; [run #190](https://github.com/espdav/cinefex-reader-ita/actions/runs/50883411969), ID 50883411969.
+- **Rapporto:** [ci-logs/50883411969-attempt-1.md](ci-logs/50883411969-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Translate issue 2 article 1 remaining pages
+
+**Commit:** 63cf3f92c3b873dc2d74c5117bc64a52ee1c5c32
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/2/pages/019.json — added; +13/-0 righe
+- content/it/issues/2/pages/020.json — added; +20/-0 righe
+- content/it/issues/2/pages/023.json — added; +11/-0 righe
+- content/it/manifest.json — modified; +4/-1 righe
+
+### GitHub Actions — run 50883260158, tentativo 1
+- **Esito:** success; [run #189](https://github.com/espdav/cinefex-reader-ita/actions/runs/50883260158), ID 50883260158.
+- **Rapporto:** [ci-logs/50883260158-attempt-1.md](ci-logs/50883260158-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Add files via upload
+
+**Commit:** c1bfdb2fbd5fb9e005a834978704637428f6ca09
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- issues/3/assets/1.ReadingView.html — added; +455/-0 righe
+- issues/3/assets/2.ReadingView.html — added; +203/-0 righe
+- issues/3/assets/3.ReadingView.html — modified; +189/-1 righe
+
+### GitHub Actions — run 50882949053, tentativo 1
+- **Esito:** success; [run #188](https://github.com/espdav/cinefex-reader-ita/actions/runs/50882949053), ID 50882949053.
+- **Rapporto:** [ci-logs/50882949053-attempt-1.md](ci-logs/50882949053-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Translate issue 2 article 1 pages 15-16
+
+**Commit:** 0d65e7307038064d7d02fc28c4931a33ed6a611c
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/2/pages/015.json — added; +15/-0 righe
+- content/it/issues/2/pages/016.json — added; +15/-0 righe
+- content/it/manifest.json — modified; +3/-1 righe
+
+### GitHub Actions — run 50882898004, tentativo 1
+- **Esito:** cancelled; [run #187](https://github.com/espdav/cinefex-reader-ita/actions/runs/50882898004), ID 50882898004.
+- **Rapporto:** [ci-logs/50882898004-attempt-1.md](ci-logs/50882898004-attempt-1.md).
+- **Step non superati:** deploy: Upload site (cancelled).
+
+
+## 2026-12-21 · Create 3.ReadingView.html
+
+**Commit:** cf0c835bddb44762cef0990b4c92abe8b5477faf
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- issues/3/assets/3.ReadingView.html — added; +1/-0 righe
+
+### GitHub Actions — run 50882877665, tentativo 1
+- **Esito:** cancelled; [run #186](https://github.com/espdav/cinefex-reader-ita/actions/runs/50882877665), ID 50882877665.
+- **Rapporto:** [ci-logs/50882877665-attempt-1.md](ci-logs/50882877665-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Delete issues/3/assets/3.ReadingView.html
+
+**Commit:** af545e8bf3f6302c7080d626290bb94b1c3c39b8
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- issues/3/assets/3.ReadingView.html — removed; +0/-1 righe
+
+### GitHub Actions — run 50882808823, tentativo 1
+- **Esito:** cancelled; [run #185](https://github.com/espdav/cinefex-reader-ita/actions/runs/50882808823), ID 50882808823.
+- **Rapporto:** [ci-logs/50882808823-attempt-1.md](ci-logs/50882808823-attempt-1.md).
+- **Step non superati:** deploy: Upload site (cancelled).
+
+
+## 2026-12-21 · Create 3.ReadingView.html
+
+**Commit:** 764b82cbf777830f2f73aa97d4827f608c7f69ad
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- issues/3/assets/3.ReadingView.html — added; +1/-0 righe
+
+### GitHub Actions — run 50882774654, tentativo 1
+- **Esito:** cancelled; [run #184](https://github.com/espdav/cinefex-reader-ita/actions/runs/50882774654), ID 50882774654.
+- **Rapporto:** [ci-logs/50882774654-attempt-1.md](ci-logs/50882774654-attempt-1.md).
+- **Step non superati:** deploy: Checkout (cancelled).
+
+
+## 2026-12-21 · Translate issue 2 article 1 pages 11-12
+
+**Commit:** fce2d03e3becc8c11cefe906c0a70f780be46f23
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +8/-4 righe
+- content/it/issues/2/pages/011.json — added; +17/-0 righe
+- content/it/issues/2/pages/012.json — added; +13/-0 righe
+- content/it/manifest.json — modified; +3/-1 righe
+
+### GitHub Actions — run 50882749749, tentativo 1
+- **Esito:** cancelled; [run #183](https://github.com/espdav/cinefex-reader-ita/actions/runs/50882749749), ID 50882749749.
+- **Rapporto:** [ci-logs/50882749749-attempt-1.md](ci-logs/50882749749-attempt-1.md).
+- **Step non superati:** deploy: Set up job (cancelled).
+
+
+## 2026-12-21 · Add files via upload
+
+**Commit:** bc2b2efbd94000a84b4f454b43e65cbc913c175d
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- issues/2/assets/3.ReadingView.html — added; +366/-0 righe
+
+### GitHub Actions — run 50882402828, tentativo 1
+- **Esito:** success; [run #182](https://github.com/espdav/cinefex-reader-ita/actions/runs/50882402828), ID 50882402828.
+- **Rapporto:** [ci-logs/50882402828-attempt-1.md](ci-logs/50882402828-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Delete issues/2/assets/3.ReadingView.html
+
+**Commit:** a44435200ef35682d577de7fa9135476accb1b3d
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- issues/2/assets/3.ReadingView.html — removed; +0/-366 righe
+
+### GitHub Actions — run 50882326547, tentativo 1
+- **Esito:** cancelled; [run #181](https://github.com/espdav/cinefex-reader-ita/actions/runs/50882326547), ID 50882326547.
+- **Rapporto:** [ci-logs/50882326547-attempt-1.md](ci-logs/50882326547-attempt-1.md).
+- **Step non superati:** deploy: Deploy (cancelled).
+
+
+## 2026-12-21 · Record issue 2 article 3 source integrity mismatch
+
+**Commit:** c53fb2d9271bf28d3a31f75a4f440905a9092ee5
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +4/-2 righe
+
+### GitHub Actions — run 50881974323, tentativo 1
+- **Esito:** success; [run #180](https://github.com/espdav/cinefex-reader-ita/actions/runs/50881974323), ID 50881974323.
+- **Rapporto:** [ci-logs/50881974323-attempt-1.md](ci-logs/50881974323-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Added 3.ReadingView.html to issues/2/assets
+
+**Commit:** 299965b0cda0359fcd6ae76ba2c7f689b64e44f5
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- issues/2/assets/3.ReadingView.html — added; +366/-0 righe
+
+### GitHub Actions — run 50881830518, tentativo 1
+- **Esito:** cancelled; [run #179](https://github.com/espdav/cinefex-reader-ita/actions/runs/50881830518), ID 50881830518.
+- **Rapporto:** [ci-logs/50881830518-attempt-1.md](ci-logs/50881830518-attempt-1.md).
+- **Step non superati:** deploy: Deploy (cancelled).
+
+
+## 2026-12-21 · Document all discovered ReadingView source files
+
+**Commit:** 67e2969ce50c463a97adef4b6d15c8b6359cbf50
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +61/-1 righe
+
+### GitHub Actions — run 50881363781, tentativo 1
+- **Esito:** success; [run #178](https://github.com/espdav/cinefex-reader-ita/actions/runs/50881363781), ID 50881363781.
+- **Rapporto:** [ci-logs/50881363781-attempt-1.md](ci-logs/50881363781-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Refresh issue 2 translation status snapshot
+
+**Commit:** e1e1da7c219c13704310721f80d5550637b4fdb6
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+
+### GitHub Actions — run 50880977385, tentativo 1
+- **Esito:** success; [run #177](https://github.com/espdav/cinefex-reader-ita/actions/runs/50880977385), ID 50880977385.
+- **Rapporto:** [ci-logs/50880977385-attempt-1.md](ci-logs/50880977385-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Translate issue 2 article 1 pages 4 and 7–8
+
+**Commit:** a0c0a515e8f1ad6dfd5c780342fbe1c668f2a795
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +4/-2 righe
+- content/it/issues/2/pages/004.json — modified; +7/-8 righe
+- content/it/issues/2/pages/007.json — added; +13/-0 righe
+- content/it/issues/2/pages/008.json — added; +17/-0 righe
+- content/it/manifest.json — modified; +3/-1 righe
+
+### GitHub Actions — run 50880931901, tentativo 1
+- **Esito:** cancelled; [run #176](https://github.com/espdav/cinefex-reader-ita/actions/runs/50880931901), ID 50880931901.
+- **Rapporto:** [ci-logs/50880931901-attempt-1.md](ci-logs/50880931901-attempt-1.md).
+- **Step non superati:** deploy: Checkout (cancelled).
+
+
+## 2026-12-21 · Document user-assisted ReadingView source recovery
+
+**Commit:** eaa2df79ac9300850547373af6a963924b59924b
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +7/-2 righe
+
+### GitHub Actions — run 50880571095, tentativo 1
+- **Esito:** success; [run #175](https://github.com/espdav/cinefex-reader-ita/actions/runs/50880571095), ID 50880571095.
+- **Rapporto:** [ci-logs/50880571095-attempt-1.md](ci-logs/50880571095-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Allow declared external ReadingView source retrieval
+
+**Commit:** 0b840082dabac64a27b87023ff9d1edea5d2dba4
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +37/-33 righe
+
+### GitHub Actions — run 50879673729, tentativo 1
+- **Esito:** success; [run #174](https://github.com/espdav/cinefex-reader-ita/actions/runs/50879673729), ID 50879673729.
+- **Rapporto:** [ci-logs/50879673729-attempt-1.md](ci-logs/50879673729-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Document ReadingView source blockers for issues 3–7
+
+**Commit:** 6f0c0734961d3cd720c7a436a706e4cea44173a8
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +21/-2 righe
+
+### GitHub Actions — run 50878207086, tentativo 1
+- **Esito:** success; [run #173](https://github.com/espdav/cinefex-reader-ita/actions/runs/50878207086), ID 50878207086.
+- **Rapporto:** [ci-logs/50878207086-attempt-1.md](ci-logs/50878207086-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Correct ReadingView source discovery procedure
+
+**Commit:** 63f5781ba5d4ba4cadbbc730da99ab5ceaf03367
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +19/-19 righe
+
+### GitHub Actions — run 50877891611, tentativo 1
+- **Esito:** success; [run #172](https://github.com/espdav/cinefex-reader-ita/actions/runs/50877891611), ID 50877891611.
+- **Rapporto:** [ci-logs/50877891611-attempt-1.md](ci-logs/50877891611-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Document both issue source HTML layouts
+
+**Commit:** 1eee804a855946a78927d432a27db049b2f78f55
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +14/-3 righe
+
+### GitHub Actions — run 50877407298, tentativo 1
+- **Esito:** success; [run #171](https://github.com/espdav/cinefex-reader-ita/actions/runs/50877407298), ID 50877407298.
+- **Rapporto:** [ci-logs/50877407298-attempt-1.md](ci-logs/50877407298-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Restrict project work to this repository
+
+**Commit:** 12669bf20f043d87d1ec836c38d5d3bd48c33e6d
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +12/-4 righe
+
+### GitHub Actions — run 50876518712, tentativo 1
+- **Esito:** success; [run #170](https://github.com/espdav/cinefex-reader-ita/actions/runs/50876518712), ID 50876518712.
+- **Rapporto:** [ci-logs/50876518712-attempt-1.md](ci-logs/50876518712-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Add verified native Reading View sources for issue 2
+
+**Commit:** 6aeab465df964f568b650b0e8375f811b74b6fa9
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +11/-8 righe
+- issues/2/assets/1.ReadingView.html — added; +306/-0 righe
+- issues/2/assets/2.ReadingView.html — added; +449/-0 righe
+
+### GitHub Actions — run 50876194076, tentativo 1
+- **Esito:** success; [run #169](https://github.com/espdav/cinefex-reader-ita/actions/runs/50876194076), ID 50876194076.
+- **Rapporto:** [ci-logs/50876194076-attempt-1.md](ci-logs/50876194076-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Document standardized Reading View source discovery
+
+**Commit:** fcf18014a7010774383787ea7ead0e203023bf3e
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +28/-5 righe
+
+### GitHub Actions — run 50875783932, tentativo 1
+- **Esito:** success; [run #168](https://github.com/espdav/cinefex-reader-ita/actions/runs/50875783932), ID 50875783932.
+- **Rapporto:** [ci-logs/50875783932-attempt-1.md](ci-logs/50875783932-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Refresh asset versions for translation badges
+
+**Commit:** 50134ded059a124a166f2a929416e7066c9cf0de
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +1/-1 righe
+- index.html — modified; +1/-1 righe
+- search.html — modified; +1/-1 righe
+- titles.html — modified; +1/-1 righe
+
+### GitHub Actions — run 50874688227, tentativo 1
+- **Esito:** success; [run #167](https://github.com/espdav/cinefex-reader-ita/actions/runs/50874688227), ID 50874688227.
+- **Rapporto:** [ci-logs/50874688227-attempt-1.md](ci-logs/50874688227-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Show Italian translation status across issue listings
+
+**Commit:** 6b15c42297172fe421972a702ed2205d2c0fd23b
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +5/-3 righe
+- assets/css/library.css — modified; +2/-0 righe
+- assets/js/library.js — modified; +2/-2 righe
+- assets/js/search.js — modified; +3/-2 righe
+- assets/js/titles.js — modified; +2/-1 righe
+- assets/js/translation-status.js — added; +27/-0 righe
+- index.html — modified; +1/-1 righe
+- search.html — modified; +1/-1 righe
+- titles.html — modified; +1/-1 righe
+
+### GitHub Actions — run 50874577632, tentativo 1
+- **Esito:** success; [run #166](https://github.com/espdav/cinefex-reader-ita/actions/runs/50874577632), ID 50874577632.
+- **Rapporto:** [ci-logs/50874577632-attempt-1.md](ci-logs/50874577632-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Complete and verify Italian translation of issue 1
+
+**Commit:** 99b394b9d056f3b39e63b44694e3b452e727ceab
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +8/-8 righe
+- content/it/manifest.json — modified; +3/-3 righe
+
+### GitHub Actions — run 50873588704, tentativo 1
+- **Esito:** success; [run #165](https://github.com/espdav/cinefex-reader-ita/actions/runs/50873588704), ID 50873588704.
+- **Rapporto:** [ci-logs/50873588704-attempt-1.md](ci-logs/50873588704-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Reconcile AGENTS verification history and remaining work
+
+**Commit:** b0656622f212137b536cfd6a1d2c7cf880b7b51b
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +5/-5 righe
+
+### GitHub Actions — run 50873148123, tentativo 1
+- **Esito:** success; [run #164](https://github.com/espdav/cinefex-reader-ita/actions/runs/50873148123), ID 50873148123.
+- **Rapporto:** [ci-logs/50873148123-attempt-1.md](ci-logs/50873148123-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Use human Reader View verification; remove browser CI overhead
+
+**Commit:** bb992683ee87082559c2c5cc1d1036b78312ab70
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- .github/workflows/reader-view-regression.yml — removed; +0/-31 righe
+- AGENTS.md — modified; +5/-5 righe
+- scripts/reader-view/browser_smoke.py — removed; +0/-65 righe
+
+### GitHub Actions — run 50872908730, tentativo 1
+- **Esito:** success; [run #163](https://github.com/espdav/cinefex-reader-ita/actions/runs/50872908730), ID 50872908730.
+- **Rapporto:** [ci-logs/50872908730-attempt-1.md](ci-logs/50872908730-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Add headless Chromium regression for issue 1 Reader View
+
+**Commit:** 94fc7ef3841a6bd1f038408e9e587489e0d36419
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- .github/workflows/reader-view-regression.yml — added; +31/-0 righe
+- AGENTS.md — modified; +3/-2 righe
+- scripts/reader-view/browser_smoke.py — added; +65/-0 righe
+
+### GitHub Actions — run 50872423217, tentativo 1
+- **Esito:** success; [run #162](https://github.com/espdav/cinefex-reader-ita/actions/runs/50872423217), ID 50872423217.
+- **Rapporto:** [ci-logs/50872423217-attempt-1.md](ci-logs/50872423217-attempt-1.md).
+- **Step non superati:** nessuno.
+
+### GitHub Actions — run 50872423282, tentativo 1
+- **Esito:** failure; [run #1](https://github.com/espdav/cinefex-reader-ita/actions/runs/50872423282), ID 50872423282.
+- **Rapporto:** [ci-logs/50872423282-attempt-1.md](ci-logs/50872423282-attempt-1.md).
+- **Step non superati:** reader-view: Validate repository package (failure).
+## 2026-12-21 · Preserve source order in translated article figures
+
+**Commit:** 423ddafd5ac1302883649b35c65917e6cb677889
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +7/-6 righe
+- assets/js/reader-content.js — modified; +26/-4 righe
+
+### GitHub Actions — run 50871640918, tentativo 1
+- **Esito:** success; [run #161](https://github.com/espdav/cinefex-reader-ita/actions/runs/50871640918), ID 50871640918.
+- **Rapporto:** [ci-logs/50871640918-attempt-1.md](ci-logs/50871640918-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Restore opening effects description on article page 31
+
+**Commit:** a78514a971628be9d5c69fa6ef5ffb069ca7d4ce
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- content/it/issues/1/pages/031.json — modified; +1/-1 righe
+
+### GitHub Actions — run 50870980727, tentativo 1
+- **Esito:** success; [run #160](https://github.com/espdav/cinefex-reader-ita/actions/runs/50870980727), ID 50870980727.
+- **Rapporto:** [ci-logs/50870980727-attempt-1.md](ci-logs/50870980727-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Clarify overlapping V'ger model sections on page 19
+
+**Commit:** 981a5a1b67892302009e77f09e5fc924682774a5
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- content/it/issues/1/pages/019.json — modified; +1/-1 righe
+
+### GitHub Actions — run 50869773686, tentativo 1
+- **Esito:** success; [run #159](https://github.com/espdav/cinefex-reader-ita/actions/runs/50869773686), ID 50869773686.
+- **Rapporto:** [ci-logs/50869773686-attempt-1.md](ci-logs/50869773686-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Resolve article header translation from native title page
+
+**Commit:** c20d8543324eed238311a494cc41446a7b3eeecc
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- assets/js/reader-content.js — modified; +2/-1 righe
+
+### GitHub Actions — run 50869330241, tentativo 1
+- **Esito:** success; [run #158](https://github.com/espdav/cinefex-reader-ita/actions/runs/50869330241), ID 50869330241.
+- **Rapporto:** [ci-logs/50869330241-attempt-1.md](ci-logs/50869330241-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Localize first article Reader View title and byline
+
+**Commit:** c6a96e703a531f425ca6d4d7b291210886b810bb
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +4/-2 righe
+- content/it/issues/1/pages/004.json — modified; +3/-2 righe
+
+### GitHub Actions — run 50869215508, tentativo 1
+- **Esito:** success; [run #157](https://github.com/espdav/cinefex-reader-ita/actions/runs/50869215508), ID 50869215508.
+- **Rapporto:** [ci-logs/50869215508-attempt-1.md](ci-logs/50869215508-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Remove orphaned duplicate caption page records
+
+**Commit:** 921298145a22efca4825eb0d5469e9ff88b40d1a
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/017.json — removed; +0/-13 righe
+- content/it/issues/1/pages/021.json — removed; +0/-13 righe
+- content/it/issues/1/pages/025.json — removed; +0/-14 righe
+- content/it/manifest.json — modified; +0/-3 righe
+
+### GitHub Actions — run 50869017164, tentativo 1
+- **Esito:** success; [run #156](https://github.com/espdav/cinefex-reader-ita/actions/runs/50869017164), ID 50869017164.
+- **Rapporto:** [ci-logs/50869017164-attempt-1.md](ci-logs/50869017164-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Normalize first article pages 11 and 33 translation status
+
+**Commit:** a31d0b0862fb46337dee78db66516e93500a8add
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/011.json — modified; +2/-2 righe
+- content/it/issues/1/pages/033.json — modified; +3/-3 righe
+
+### GitHub Actions — run 50868872547, tentativo 1
+- **Esito:** success; [run #155](https://github.com/espdav/cinefex-reader-ita/actions/runs/50868872547), ID 50868872547.
+- **Rapporto:** [ci-logs/50868872547-attempt-1.md](ci-logs/50868872547-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Mark first article pages 9 and 10 as caption translations
+
+**Commit:** b596801735fe39df9b91a1879e1283d5d4e97624
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/009.json — modified; +2/-2 righe
+- content/it/issues/1/pages/010.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50868812024, tentativo 1
+- **Esito:** cancelled; [run #154](https://github.com/espdav/cinefex-reader-ita/actions/runs/50868812024), ID 50868812024.
+- **Rapporto:** [ci-logs/50868812024-attempt-1.md](ci-logs/50868812024-attempt-1.md).
+- **Step non superati:** deploy: Checkout (cancelled).
+
+
+## 2026-12-21 · Normalize verified prose coverage for pages 27 and 28
+
+**Commit:** 44ae53aa86f513b814abc0bedd7df0014428eb49
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/027.json — modified; +2/-2 righe
+- content/it/issues/1/pages/028.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50868748027, tentativo 1
+- **Esito:** cancelled; [run #153](https://github.com/espdav/cinefex-reader-ita/actions/runs/50868748027), ID 50868748027.
+- **Rapporto:** [ci-logs/50868748027-attempt-1.md](ci-logs/50868748027-attempt-1.md).
+- **Step non superati:** deploy: Upload site (cancelled).
+
+
+## 2026-12-21 · Normalize verified prose coverage for pages 23 and 24
+
+**Commit:** 4563d26410ab48bb707c53ba9246b82754dbf471
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/023.json — modified; +2/-2 righe
+- content/it/issues/1/pages/024.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50868694645, tentativo 1
+- **Esito:** cancelled; [run #152](https://github.com/espdav/cinefex-reader-ita/actions/runs/50868694645), ID 50868694645.
+- **Rapporto:** [ci-logs/50868694645-attempt-1.md](ci-logs/50868694645-attempt-1.md).
+- **Step non superati:** deploy: Checkout (cancelled).
+
+
+## 2026-12-21 · Refine first article page 19 technical terminology
+
+**Commit:** d772efc8458062cafdbd57b4cf47b566d9ab4f12
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/019.json — modified; +3/-3 righe
+
+### GitHub Actions — run 50868621920, tentativo 1
+- **Esito:** cancelled; [run #151](https://github.com/espdav/cinefex-reader-ita/actions/runs/50868621920), ID 50868621920.
+- **Rapporto:** [ci-logs/50868621920-attempt-1.md](ci-logs/50868621920-attempt-1.md).
+- **Step non superati:** deploy: Deploy (cancelled).
+
+
+## 2026-12-21 · Refine first article page 20 caption translation
+
+**Commit:** 35c74147cfd0c98d43d768f94185bbfe87ce3302
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/020.json — modified; +3/-3 righe
+
+### GitHub Actions — run 50868563628, tentativo 1
+- **Esito:** cancelled; [run #150](https://github.com/espdav/cinefex-reader-ita/actions/runs/50868563628), ID 50868563628.
+- **Rapporto:** [ci-logs/50868563628-attempt-1.md](ci-logs/50868563628-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Translate missing editorial prose on first article page 31
+
+**Commit:** ac50b9e55a6a1a259ce516aed473ac399beb053b
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +4/-2 righe
+- content/it/issues/1/pages/031.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50868476520, tentativo 1
+- **Esito:** cancelled; [run #149](https://github.com/espdav/cinefex-reader-ita/actions/runs/50868476520), ID 50868476520.
+- **Rapporto:** [ci-logs/50868476520-attempt-1.md](ci-logs/50868476520-attempt-1.md).
+- **Step non superati:** deploy: Deploy (cancelled).
+
+
+## 2026-12-21 · Record caption-only pages in first article audit
+
+**Commit:** fc225439f2f8911f97c52d94f438fee968b782ce
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/022.json — modified; +2/-2 righe
+- content/it/issues/1/pages/026.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50867944536, tentativo 1
+- **Esito:** success; [run #148](https://github.com/espdav/cinefex-reader-ita/actions/runs/50867944536), ID 50867944536.
+- **Rapporto:** [ci-logs/50867944536-attempt-1.md](ci-logs/50867944536-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Restore missing opening question on article page 32
+
+**Commit:** 72133af3309e4dfa4bf6a65d3af603247fd62137
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/032.json — modified; +3/-3 righe
+
+### GitHub Actions — run 50867808840, tentativo 1
+- **Esito:** success; [run #147](https://github.com/espdav/cinefex-reader-ita/actions/runs/50867808840), ID 50867808840.
+- **Rapporto:** [ci-logs/50867808840-attempt-1.md](ci-logs/50867808840-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Audit article pages 15 through 18
+
+**Commit:** f4e2be02985d18f0ab4ef2d620ceb43dd4b2c6ba
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/015.json — modified; +2/-2 righe
+- content/it/issues/1/pages/016.json — modified; +2/-2 righe
+- content/it/issues/1/pages/018.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50867688603, tentativo 1
+- **Esito:** success; [run #146](https://github.com/espdav/cinefex-reader-ita/actions/runs/50867688603), ID 50867688603.
+- **Rapporto:** [ci-logs/50867688603-attempt-1.md](ci-logs/50867688603-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Audit opening pages of Douglas Trumbull article
+
+**Commit:** 5c2b39ecab9b7563eb151053994e3e6ab7762184
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +3/-1 righe
+- content/it/issues/1/pages/004.json — modified; +3/-3 righe
+- content/it/issues/1/pages/006.json — modified; +2/-2 righe
+- content/it/issues/1/pages/007.json — modified; +2/-2 righe
+- content/it/issues/1/pages/008.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50867588656, tentativo 1
+- **Esito:** cancelled; [run #145](https://github.com/espdav/cinefex-reader-ita/actions/runs/50867588656), ID 50867588656.
+- **Rapporto:** [ci-logs/50867588656-attempt-1.md](ci-logs/50867588656-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Audit first article page boundaries and caption-only records
+
+**Commit:** 395c15941c0d8644c00bcbf4193fb95d470899ac
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +6/-3 righe
+- content/it/issues/1/pages/012.json — modified; +2/-2 righe
+- content/it/issues/1/pages/014.json — modified; +2/-2 righe
+- content/it/issues/1/pages/029.json — modified; +2/-2 righe
+- content/it/issues/1/pages/031.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50867414182, tentativo 1
+- **Esito:** success; [run #144](https://github.com/espdav/cinefex-reader-ita/actions/runs/50867414182), ID 50867414182.
+- **Rapporto:** [ci-logs/50867414182-attempt-1.md](ci-logs/50867414182-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Record complete article 2 verification counts
+
+**Commit:** 0b8d9a5de6f4e5b213c985bf06ed4bc5e7619599
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +1/-1 righe
+
+### GitHub Actions — run 50866908638, tentativo 1
+- **Esito:** success; [run #143](https://github.com/espdav/cinefex-reader-ita/actions/runs/50866908638), ID 50866908638.
+- **Rapporto:** [ci-logs/50866908638-attempt-1.md](ci-logs/50866908638-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Localize article 2 title and byline in Reader View
+
+**Commit:** 04991255a0fe8470d28073384f7cefbae303b771
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +6/-5 righe
+- assets/js/reader-content.js — modified; +3/-2 righe
+- content/it/issues/1/pages/034.json — modified; +4/-3 righe
+
+### GitHub Actions — run 50866695971, tentativo 1
+- **Esito:** success; [run #142](https://github.com/espdav/cinefex-reader-ita/actions/runs/50866695971), ID 50866695971.
+- **Rapporto:** [ci-logs/50866695971-attempt-1.md](ci-logs/50866695971-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Refine page 60 caption and record article coverage audit
+
+**Commit:** 9b282366be097704d5d2a03ad107d9bb69e709b2
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- content/it/issues/1/pages/060.json — modified; +1/-1 righe
+
+### GitHub Actions — run 50866320238, tentativo 1
+- **Esito:** success; [run #141](https://github.com/espdav/cinefex-reader-ita/actions/runs/50866320238), ID 50866320238.
+- **Rapporto:** [ci-logs/50866320238-attempt-1.md](ci-logs/50866320238-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Correct page 42 caption and record source audit
+
+**Commit:** 999cb9a936cacfecd1a3186cb2faf7a15ab2d519
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- content/it/issues/1/pages/042.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50866058188, tentativo 1
+- **Esito:** success; [run #140](https://github.com/espdav/cinefex-reader-ita/actions/runs/50866058188), ID 50866058188.
+- **Rapporto:** [ci-logs/50866058188-attempt-1.md](ci-logs/50866058188-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Correct page 56 Italian grammar and record audit
+
+**Commit:** 1d906d50de79c3f1c3a22e5f7ccc2ec3d6d824e1
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +2/-0 righe
+- content/it/issues/1/pages/056.json — modified; +2/-2 righe
+
+### GitHub Actions — run 50865907769, tentativo 1
+- **Esito:** success; [run #139](https://github.com/espdav/cinefex-reader-ita/actions/runs/50865907769), ID 50865907769.
+- **Rapporto:** [ci-logs/50865907769-attempt-1.md](ci-logs/50865907769-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
+## 2026-12-21 · Complete Italian prose for article pages 51–52
+
+**Commit:** f8a8e6b3f8c6009252f82fb4c7ffd674b4b53673
+**Perché:** Motivazione non dettagliata nel messaggio Git; il rapporto elenca file e verifiche.
+
+**File modificati**
+- AGENTS.md — modified; +8/-5 righe
+- content/it/issues/1/pages/051.json — modified; +2/-2 righe
+- content/it/issues/1/pages/052.json — modified; +3/-3 righe
+
+### GitHub Actions — run 50864239118, tentativo 1
+- **Esito:** success; [run #138](https://github.com/espdav/cinefex-reader-ita/actions/runs/50864239118), ID 50864239118.
+- **Rapporto:** [ci-logs/50864239118-attempt-1.md](ci-logs/50864239118-attempt-1.md).
+- **Step non superati:** nessuno.
+
+
 ## 2026-12-21 · ci: add GitHub Actions run recorder
 
 **Commit:** d30d7ac9706bfa87fc049bc69acd904fa24b2a1c
@@ -36,6 +1320,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **GitHub Actions:** run [50904486010](https://github.com/espdav/cinefex-reader-ita/actions/runs/50904486010), conclusione **failure**. Job deploy: fallito lo step «Validate CHANGELOG against Git history». Diagnostica: Expected exactly one pending current-commit entry, found 2. Il deploy non è stato eseguito. Il problema ha mostrato che il controllo non poteva pretendere un'unica voce provvisoria mentre le registrazioni post-CI erano asincrone; la regola è stata corretta nel commit successivo.
 
+### GitHub Actions — run 50904486010, tentativo 1
+- **Esito:** failure; [run #227](https://github.com/espdav/cinefex-reader-ita/actions/runs/50904486010), ID 50904486010.
+- **Rapporto:** [ci-logs/50904486010-attempt-1.md](ci-logs/50904486010-attempt-1.md).
+- **Step non superati:** deploy: Validate CHANGELOG against Git history (failure).
 ## 21 dicembre 2026 · Definizione del registro automatico GitHub Actions
 
 **Commit:** e63e6ec29fc907e0e0f8a33d72e4fe8a3bdc6c9a  
@@ -48,7 +1336,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **GitHub Actions:** run [50905304060](https://github.com/espdav/cinefex-reader-ita/actions/runs/50905304060), conclusione **cancelled**. La pipeline è stata sostituita da una successiva esecuzione prima del completamento; non risultano verifiche di pubblicazione superate da questo run.
 
-
+### GitHub Actions — run 50905304060, tentativo 1
+- **Esito:** cancelled; [run #228](https://github.com/espdav/cinefex-reader-ita/actions/runs/50905304060), ID 50905304060.
+- **Rapporto:** [ci-logs/50905304060-attempt-1.md](ci-logs/50905304060-attempt-1.md).
+- **Step non superati:** deploy: Checkout (cancelled).
 ## 21 dicembre 2026 · Verifica automatica della completezza del CHANGELOG
 
 **Commit:** bcc2e370aae2b6186a54cce699821a7797a0e955  
@@ -63,7 +1354,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **Verifiche:** il controllo statico e la CI di questo commit non sono stati completati prima della correzione successiva; la prima esecuzione è stata sostituita e non è considerata superata.
 
-
+### GitHub Actions — run 50904382600, tentativo 1
+- **Esito:** cancelled; [run #226](https://github.com/espdav/cinefex-reader-ita/actions/runs/50904382600), ID 50904382600.
+- **Rapporto:** [ci-logs/50904382600-attempt-1.md](ci-logs/50904382600-attempt-1.md).
+- **Step non superati:** deploy: Validate CHANGELOG against Git history (failure).
 ## 21 dicembre 2026 · Allineamento del verificatore dei cache key distribuiti
 
 **Commit:** a2d1aafcfeb91d8b9bb0d80d895ef6b7281aed3c  
@@ -77,6 +1371,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **Verifiche:** il controllo statico e i test Python risultano superati nel workflow GitHub Actions. Il test browser è stato avviato ma non è stato attestato come superato; il workflow è stato sostituito dalla successiva esecuzione CI e non viene considerato una verifica end-to-end conclusa.
 
+### GitHub Actions — run 50902766451, tentativo 1
+- **Esito:** cancelled; [run #225](https://github.com/espdav/cinefex-reader-ita/actions/runs/50902766451), ID 50902766451.
+- **Rapporto:** [ci-logs/50902766451-attempt-1.md](ci-logs/50902766451-attempt-1.md).
+- **Step non superati:** deploy: Test every Reader View article in English and Italian (cancelled).
 ## 21 dicembre 2026 · Test browser end-to-end e correzioni del renderer
 
 **Commit:** 4aa7258ce01415c9717f805c1cb61aa687a53804  
@@ -93,7 +1391,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **Verifiche:** il primo workflow è fallito nella validazione statica perché il verificatore controllava ancora il cache key precedente; di conseguenza il test browser non è stato avviato e il deploy è stato correttamente bloccato. La correzione è registrata nel commit successivo.
 
-
+### GitHub Actions — run 50902614926, tentativo 1
+- **Esito:** failure; [run #224](https://github.com/espdav/cinefex-reader-ita/actions/runs/50902614926), ID 50902614926.
+- **Rapporto:** [ci-logs/50902614926-attempt-1.md](ci-logs/50902614926-attempt-1.md).
+- **Step non superati:** deploy: Validate repository package and Reader View (failure).
 ## 21 dicembre 2026 · Riorganizzazione della ROADMAP e ordine operativo
 
 **Commit:** 762d99fe4abd413c66bf35de68791ffc687dd628  
@@ -107,6 +1408,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **Verifiche:** confrontata la roadmap con lo stato delle traduzioni e con i file del repository.
 
+### GitHub Actions — run 50899474152, tentativo 1
+- **Esito:** failure; [run #222](https://github.com/espdav/cinefex-reader-ita/actions/runs/50899474152), ID 50899474152.
+- **Rapporto:** [ci-logs/50899474152-attempt-1.md](ci-logs/50899474152-attempt-1.md).
+- **Step non superati:** deploy: Deploy (failure).
 ## 21 dicembre 2026 · Revisione editoriale e manifest del fascicolo 2
 
 **Commit:** 5bb02283cadc12191a4d3d41a1d0b892f98b1c6a  
@@ -118,6 +1423,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - ROADMAP.md: portata RD-02 a IN CORSO, perché la traduzione dell'articolo 3 era terminata e restava l'audit del fascicolo.
 - Controlli: verificati i riferimenti unici del manifest e la presenza dei record indicati.
 
+### GitHub Actions — run 50898948279, tentativo 1
+- **Esito:** success; [run #221](https://github.com/espdav/cinefex-reader-ita/actions/runs/50898948279), ID 50898948279.
+- **Rapporto:** [ci-logs/50898948279-attempt-1.md](ci-logs/50898948279-attempt-1.md).
+- **Step non superati:** nessuno.
 ## 21 dicembre 2026 · Fascicolo 2, articolo 3 — completamento delle pagine 68 e 71
 
 **Commit:** 29a7e2a8b28d529a57c9a9a1e628139b02eb63b8  
@@ -129,6 +1438,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - ROADMAP.md: chiusa RD-01 e lasciata aperta la verifica complessiva del fascicolo 2.
 - Controlli: confronto strutturale con le sezioni native; conteggio dei paragrafi e delle didascalie mantenuto rispetto alla fonte.
 
+### GitHub Actions — run 50898747884, tentativo 1
+- **Esito:** cancelled; [run #220](https://github.com/espdav/cinefex-reader-ita/actions/runs/50898747884), ID 50898747884.
+- **Rapporto:** [ci-logs/50898747884-attempt-1.md](ci-logs/50898747884-attempt-1.md).
+- **Step non superati:** deploy: Deploy (cancelled).
 ## 21 dicembre 2026 · Fascicolo 2, articolo 3 — pagine 64 e 67
 
 **Commit:** cc8ab96b247101de8f1969c19f409a6379bc597c  
@@ -140,6 +1453,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - CHANGELOG.md: registrata la terza tranche dell'articolo.
 - Controlli: verificata la corrispondenza delle sezioni e delle didascalie con il contenuto nativo.
 
+### GitHub Actions — run 50898587188, tentativo 1
+- **Esito:** cancelled; [run #219](https://github.com/espdav/cinefex-reader-ita/actions/runs/50898587188), ID 50898587188.
+- **Rapporto:** [ci-logs/50898587188-attempt-1.md](ci-logs/50898587188-attempt-1.md).
+- **Step non superati:** deploy: Deploy (cancelled).
 ## 21 dicembre 2026 · Fascicolo 2, articolo 3 — pagine 59, 60 e 63
 
 **Commit:** 58d225df3c3f220848ed687e62c2a50c19e54563  
@@ -151,6 +1468,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - CHANGELOG.md: registrata la seconda tranche.
 - Controlli: confrontati conteggi e associazioni delle didascalie con le sezioni native; la pagina 59 è stata successivamente corretta nel commit 5bb02283cadc12191a4d3d41a1d0b892f98b1c6a.
 
+### GitHub Actions — run 50898447203, tentativo 1
+- **Esito:** cancelled; [run #218](https://github.com/espdav/cinefex-reader-ita/actions/runs/50898447203), ID 50898447203.
+- **Rapporto:** [ci-logs/50898447203-attempt-1.md](ci-logs/50898447203-attempt-1.md).
+- **Step non superati:** deploy: Deploy (cancelled).
 ## 21 dicembre 2026 · Fascicolo 2, articolo 3 — pagine 50, 51, 52, 55 e 56
 
 **Commit:** b21437eaba2512d5f3259e8af2823260f3455997  
@@ -162,6 +1483,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - ROADMAP.md: portata RD-01 a IN CORSO.
 - Controlli: verificata la struttura dei record e il mantenimento delle didascalie nelle rispettive figure.
 
+### GitHub Actions — run 50898217511, tentativo 1
+- **Esito:** success; [run #217](https://github.com/espdav/cinefex-reader-ita/actions/runs/50898217511), ID 50898217511.
+- **Rapporto:** [ci-logs/50898217511-attempt-1.md](ci-logs/50898217511-attempt-1.md).
+- **Step non superati:** nessuno.
 ## 21 dicembre 2026 · Chiarimento delle regole documentali
 
 **Commit:** 438fd96f9dffaac88ca25c1d66ec82059e5630c0  
@@ -173,6 +1498,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - CHANGELOG.md: registrati i chiarimenti sulle regole e sugli stati.
 - Controlli: confrontata la sequenza degli stati con la cronologia dei commit successivi.
 
+### GitHub Actions — run 50897761005, tentativo 1
+- **Esito:** failure; [run #216](https://github.com/espdav/cinefex-reader-ita/actions/runs/50897761005), ID 50897761005.
+- **Rapporto:** [ci-logs/50897761005-attempt-1.md](ci-logs/50897761005-attempt-1.md).
+- **Step non superati:** deploy: Deploy (failure).
 ## 21 dicembre 2026 · Riorganizzazione iniziale della documentazione
 
 **Commit:** cbd9f7cf77adac90d0300f070d69848cdd2e26f3  
@@ -184,6 +1513,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - CHANGELOG.md: creato per conservare la cronologia trasferita da AGENTS.md.
 - Controlli: verificata la presenza dei tre documenti e la separazione iniziale delle rispettive responsabilità.
 
+### GitHub Actions — run 50897655797, tentativo 1
+- **Esito:** cancelled; [run #215](https://github.com/espdav/cinefex-reader-ita/actions/runs/50897655797), ID 50897655797.
+- **Rapporto:** [ci-logs/50897655797-attempt-1.md](ci-logs/50897655797-attempt-1.md).
+- **Step non superati:** nessuno.
 ## 21 dicembre 2026 · Standard documentali per tutti i Markdown
 
 **Commit:** 0e6683daa68b91236ea372f0db5515a140de10ac  
@@ -197,7 +1530,10 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 **Controlli:** confrontato l'inventario dei Markdown tracciati; riviste le istruzioni locali; controllati i collegamenti interni modificati.
 
-
+### GitHub Actions — run 50900710973, tentativo 1
+- **Esito:** success; [run #223](https://github.com/espdav/cinefex-reader-ita/actions/runs/50900710973), ID 50900710973.
+- **Rapporto:** [ci-logs/50900710973-attempt-1.md](ci-logs/50900710973-attempt-1.md).
+- **Step non superati:** nessuno.
 ## Cronologia precedente
 
 - **2026-12-21:** The two issue-2 native Reading View files are tracked locally at `issues/2/assets/1.ReadingView.html` and `issues/2/assets/2.ReadingView.html`; their byte lengths and CRC32 match the fingerprints in this fork's `issues/2/reading.js`. No third-party repository may be consulted for further source discovery. Next: inventory only the native sources present in this fork and proceed within the article scope defined by its own `issues/2/reading.js`.
