@@ -50,4 +50,5 @@ No per-issue ZIP locator is declared by issues/7/reading.js.
 
 - These links target download endpoints, not HTML preview pages, so they should start downloading directly.
 - Issue 2 and issue 3 have ZIP-first links. For issues 4–7, only the exact individual HTML source locators are currently confirmed in repository metadata; this document deliberately does not guess archive ZIP filenames.
+- The full repository-tree audit found no native ReadingView assets for issues 8–172. Their individual reading.js source locators are not yet included here; the download-link audit is therefore not complete beyond issue 7.
 - The authoritative expected byte size and CRC32 for every file are recorded in the corresponding issues/<n>/reading.js and repeated above for upload verification.
