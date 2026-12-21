@@ -47,7 +47,7 @@ async function search(update=true){
  $('more').textContent=view==='issues'?'More issues':'More results';
  if(!q){$('resultCount').textContent='';return}
  const query=parse(q);
- if(document.documentElement.lang==='it'){await searchItalian(query,{id,q,kind,year,order,view});return}
+ if(document.documentElement.lang==='it'){try{await loadMeta();await searchItalian(query,{id,q,kind,year,order,view})}catch{if(id===run)failed(()=>search(false))}return}
  if(!query.terms.length){$('resultCount').textContent='';note('Add a word that is not as common as “the” or “and”.');return}
  $('resultCount').textContent='Searching…';
  let keys;
@@ -79,6 +79,7 @@ async function searchItalian(query,options){
   for(let offset=0;offset<issueEntries.length;offset+=6){
    const batch=await Promise.all(issueEntries.slice(offset,offset+6).map(async([issue,entry])=>{
     const source=await issueText(Number(issue));
+    sourceRowsCache.set(Number(issue),source?.pages||[]);
     const pages=await Promise.all(entry.translated_pages.map(async page=>{
      const translated=await loadItalianPage(issue,page);
      if(!translated)return null;
