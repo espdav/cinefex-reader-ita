@@ -16,7 +16,7 @@ const dict={
 const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
 const langKey='cinefex-language';
 let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
-function translate(s){if(dict[s])return dict[s];let out=s;for(const k of keys){if(out===k)continue;out=out.split(k).join(dict[k])}return out}
+function translate(s){if(Object.prototype.hasOwnProperty.call(dict,s))return dict[s];let out=s;for(const k of keys){if(!out.includes(k))continue;if(/^[A-Za-z0-9]+$/.test(k)){const rx=new RegExp('(^|[^A-Za-z0-9_])'+k+'($|[^A-Za-z0-9_])','g');out=out.replace(rx,(_,before,after)=>before+dict[k]+after)}else{out=out.split(k).join(dict[k])}}return out}
 function translateNode(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
