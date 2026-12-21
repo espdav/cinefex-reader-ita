@@ -26,7 +26,7 @@
       if (block.type !== 'figure' && translated?.translation) {
         if (translatedRefs.has(String(block.ref))) continue;
         translatedRefs.add(String(block.ref));
-        translated.translation.split(/\\n\\s*\\n/).map(value => value.trim()).filter(Boolean).forEach(value => {
+        translated.translation.split(/\n\s*\n/).map(value => value.trim()).filter(Boolean).forEach(value => {
           const paragraph = document.createElement('p');
           paragraph.textContent = value;
           if (/^A che punto|^A quale punto|^Quando/i.test(value)) paragraph.className = 'article-question';
