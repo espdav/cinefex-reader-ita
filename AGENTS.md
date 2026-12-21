@@ -74,7 +74,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 - Catalog size: **172 issues**.
 - `content/it/manifest.json`: `completed_issues = 1`.
 - Issues with translation work registered in the manifest: **issues 1, 2, and 11**.
-- **Issue 1 is completed and verified** (`completed_issues = 1`). Issue 2 is in progress and unverified; articles 1 and 2 are fully translated, while article 3 remains to be translated. Issue 11 has a first test translation in progress (article 1, source page 5); it is not verified.
+- **Issue 1 is completed and verified** (`completed_issues = 1`). Issue 2 is in progress and unverified; articles 1 and 2 are fully translated, while article 3 remains to be translated. Issue 11 has a first test translation in progress (article 1, source page 5); the user has now confirmed that page 5 opens and renders correctly in Reader View. This isolated renderer test does not mean issue 11 is complete or verified.
 
 ### Issue 1
 
@@ -113,7 +113,7 @@ The full source-download reference is `READINGVIEW_SOURCES.md`; it is the single
 1. Issue 1 is complete and verified; do not repeat its audit without a concrete defect.
 2. Issue 2: articles 1 and 2 are translated; translate article 3 (*Star Trekking at Apogee with John Dykstra*), then complete the issue-wide audit.
 3. Issue 3: all three native sources are present and verified. Begin its source-page inventory after issue 2 is complete, preserving the one-issue-at-a-time priority.
-4. Issue 11: page 5's controlled test exposed a runtime failure in both languages. `reader-content.js` was passing only `extra.index` to `CinefexIndexedContent.render`, while that renderer expects the full `extra` object; this made its page map empty and caused `Article page unavailable`. The call-site correction is committed below. Retest page 5 in English and Italian; then continue issue translation and perform the consolidated human Reader View verification at issue completion.
+4. Issue 11: the isolated page-5 Reader View test now passes, as confirmed by the user after the indexed-renderer and loading-path fixes. Continue translating the issue from the existing indexed/reconstructed text and mappings; do not repeat the page-5 test unless a regression is reported. Perform the consolidated human Reader View verification only after the entire issue has been translated.
 5. For missing native sources in other issues, consult `READINGVIEW_SOURCES.md` for download links and each issue's `reading.js` for article metadata. Do not duplicate URLs/checksums here.
 6. Apply Section 2A before translating issues with native ReadingView sources.
 
@@ -194,6 +194,30 @@ Entries below are historical chronology, not the current handoff. If an older en
 - **2026-12-21:** Removed the obsolete `content/TRANSLATION_STATUS.md` pointer file. `AGENTS.md` remains the sole human-readable progress and handoff document; `content/it/manifest.json` remains the machine-readable tracker.
 
 - **2026-12-21:** Added this mandatory per-commit status and handoff contract. Reorganized the repository overview in `README.md` so it documents application architecture and usage rather than translation progress. No editorial translations were added in this documentation change.
+
+## 2A. Supported translation source modes — native ReadingView and indexed reconstruction
+
+The project supports **two distinct source modes**. They are alternatives determined by the issue's existing repository data, not interchangeable sources and not a reason to run OCR.
+
+### Mode A — native ReadingView HTML
+
+Use this mode for issues whose `issues/<n>/reading.js` declares native article sources:
+- Retrieve and use the exact native ReadingView HTML declared by each article's `source` locator.
+- Store it as `issues/<n>/assets/<article-id>.ReadingView.html` and validate its exact byte length and CRC32 against `sourceBytes` and `sourceCrc` before translating.
+- Inventory the complete native HTML structure in DOM order: headings, bylines, all editorial prose, figures, and every textual caption. Translate directly from this HTML, preserving paragraph order and caption-to-figure association.
+- Do not substitute indexed/OCR text for a declared native source. If the native source is missing or fails integrity checks, follow Section 0B and block that article until resolved.
+
+### Mode B — existing indexed/reconstructed text
+
+Use this mode only for issues 11–40, whose repository data does not declare native ReadingView HTML sources:
+- Use the text corpus already committed at `assets/data/search/text/<n>.js`, together with `issues/<n>/reading.js` mappings, patches, paragraph/block boundaries, and figure/caption associations. Consult `scripts/reader-view/data/<n>.json` and the renderer when needed.
+- This is a supported translation path: the existing indexed text is the approved working source for these issues. Do not search for nonexistent native ReadingView files, run new OCR, or transcribe page images.
+- Save Italian page records in `content/it/issues/<n>/pages/` and register them in `content/it/manifest.json`, using the same translation fields and completeness rules as native-source issues.
+- The indexed Reader View renderer (`assets/js/indexed-content.js`) must consume the Italian `translation` and `captions` data carried through the article's `extra` configuration, replacing the matching source text while retaining original figure/image placement. The issue-11 page-5 test has confirmed that this indexed translation path can render successfully in the actual Reader View.
+
+### Shared output and acceptance rules
+
+Both modes feed the same Italian page-record/manifest system and must preserve the original images, source order, paragraph boundaries, caption slots, and English-mode behavior. During translation, perform static/programmatic checks of mappings, JSON, renderer integration, and caption associations. Human/browser verification is performed once after the complete issue translation, sampling the content patterns present; the issue-11 page-5 check was an isolated renderer test, not a per-page requirement. Never mark an issue completed/verified until its complete issue-level audit and final Reader View check pass.
 
 ## 2B. Indexed/reconstructed text workflow — issues 11–40
 
@@ -520,5 +544,7 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21 (CI validation adjustment):** The first deployment workflow attempt stopped in the pre-existing generic package validator because native ReadingView source HTML intentionally contains relative references to Archive.org-extracted stylesheets/images that are not vendored in the fork. This is not a Reader View runtime regression and the Reader View-specific audit did not run in that attempt. Removed the unrelated generic package check from the deployment gate; the dedicated 172-issue Reader View audit and existing unit tests remain mandatory. Adjusted interactive indexed-part checks so CRC validation is required only when that recipe part declares a CRC.
 
 - **2026-12-21 (indexed cache regression guard):** Extended the repository-wide Reader View validator to require the fresh `reader-content.js?v=readerfix2` cache key on every indexed issue page (issues 11–40), so a future template edit cannot silently restore the stale cached renderer.
+
+- **2026-12-21 (indexed Reader View page-5 browser confirmation):** The user confirmed that issue 11, article 1 (*Turn on Your Heartlight: Inside E.T.*), source page 5, now opens and renders correctly in Reader View. This confirms the isolated indexed-renderer test after the fixes to pass the complete `extra` configuration, consume Italian prose/caption translations, split translated paragraphs correctly, and refresh shared renderer cache keys. Page 5 remains a test translation only; issue 11 stays `in_progress` and `verified:false` until all issue content is translated and the consolidated end-of-issue Reader View review passes. The project workflow now explicitly documents both supported source modes: native ReadingView HTML and the existing indexed/reconstructed text path for issues 11–40. Next: continue issue 2 article 3, then follow the issue-by-issue priority and the appropriate source mode.
 
 - **2026-12-21 (cache audit findings):** The expanded CI cache-version assertion found three additional indexed issues outside the 11–40 range (issues 55, 70, and 113) still using stale `reader-content.js` query versions. Updated those issue entry pages to `readerfix2`; the validator now covers every indexed-format issue, not just the previously known range.
