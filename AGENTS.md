@@ -113,7 +113,7 @@ The full source-download reference is `READINGVIEW_SOURCES.md`; it is the single
 1. Issue 1 is complete and verified; do not repeat its audit without a concrete defect.
 2. Issue 2: articles 1 and 2 are translated; translate article 3 (*Star Trekking at Apogee with John Dykstra*), then complete the issue-wide audit.
 3. Issue 3: all three native sources are present and verified. Begin its source-page inventory after issue 2 is complete, preserving the one-issue-at-a-time priority.
-4. Issue 11: verify page 5 in the Italian Reader View after the indexed-renderer fix, checking prose, captions/figures where applicable, image placement, and unchanged English mode. The code and paragraph-splitting fixes are committed, but browser verification is still outstanding. Apply the shared Reader View acceptance checks to every subsequent page and both source modes.
+4. Issue 11: the page-5 translation is the controlled renderer test requested during development. Do not require human/browser checks after each subsequent page; perform the consolidated human Reader View verification once the entire issue is translated, following the acceptance checks above. The renderer fix and paragraph-splitting correction are committed.
 5. For missing native sources in other issues, consult `READINGVIEW_SOURCES.md` for download links and each issue's `reading.js` for article metadata. Do not duplicate URLs/checksums here.
 6. Apply Section 2A before translating issues with native ReadingView sources.
 
@@ -254,16 +254,17 @@ Translation gate: begin an article only after its complete native HTML has been 
 
 ### Reader View integration and acceptance checks — mandatory for both source modes
 
-Translation data is not considered delivered until the corresponding Reader View actually renders it. Apply these checks to both native HTML articles and indexed/reconstructed articles (issues 11–40); only the source-integrity checks differ.
+The Reader View must be technically ready to display every translation, but **human/browser verification is performed once, at the end of the complete issue translation**, not after each page or article. This is the established issue-level acceptance step and applies equally to native HTML and indexed/reconstructed issues.
 
-1. Trace the complete runtime path from language selection and translation loading through the correct renderer. Confirm the page JSON is fetched and passed to that renderer; do not infer support merely because a JSON file exists or appears in the manifest.
-2. Confirm Italian prose replaces the matching English source text exactly once, with paragraph boundaries and source order preserved. Check headings/bylines where translated, and avoid duplicated source/translated text or English fallback in Italian mode.
-3. Confirm each translated caption is rendered within its corresponding original figure, in the correct order. Do not turn captions into detached editorial paragraphs.
-4. Confirm original image assets, URLs, dimensions, figure grouping, and placement remain unchanged. Confirm English mode still renders the original English content.
-5. Exercise the real Reader View in a browser using representative pages: prose-only, prose plus figures/captions, and caption-only or figure-heavy pages when present. For indexed/reconstructed articles, include at least one translated page using the indexed renderer. Record exactly what was tested and what remains unverified.
-6. If the browser check cannot be performed, keep the page/issue explicitly unverified; do not mark it complete based only on static JSON, manifest, or JavaScript inspection.
+During translation (without requiring a human browser check after each page):
+1. Trace and, where needed, inspect the runtime path from language selection and translation loading through the correct renderer. Confirm the page JSON is fetched and passed to that renderer; a JSON file or manifest entry alone does not establish that integration works.
+2. Check the translation data and renderer logic statically/programmatically: Italian prose must replace the matching English source text exactly once, with paragraph boundaries and source order preserved; headings/bylines must use their translated fields where supplied.
+3. Check that translated captions map to the corresponding original figures and remain in the caption fields/slots, in the correct order. Do not turn captions into detached editorial paragraphs.
+4. Preserve original image assets, URLs, dimensions, figure grouping, and placement. Preserve English-mode behavior. Run appropriate automated/static checks while implementing changes.
 
-For native HTML articles, additionally compare the rendered Italian page against the verified native source inventory. For issues 11–40, compare it against the existing reconstructed text and mappings; do not claim native-source verification. The renderer must support the relevant translation fields before translation is treated as complete.
+At the end of the complete issue translation, perform **one consolidated human/browser verification of the issue's Reader View**, sampling all relevant content patterns present in that issue: prose-only pages, prose interleaved with figures/captions, and caption-only or figure-heavy pages. Check Italian text and captions, paragraph order, absence of duplicated/English fallback text, original image/figure placement, and unchanged English mode. For issues 11–40, include pages rendered by the indexed renderer and compare them with the fork's reconstructed text/mappings; do not claim native-source verification.
+
+Do not mark an issue complete or verified until this final issue-level human/browser check has passed. If it cannot be performed, leave the issue explicitly unverified. **Exception:** issue 11 page 5 was an explicitly requested, isolated renderer test; it does not establish a new per-page human-verification requirement and does not change the standard end-of-issue procedure.
 
 
 
@@ -509,3 +510,5 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21 (indexed translation paragraph splitting correction):** Corrected the indexed renderer's paragraph separator to split the decoded JSON translation on actual blank lines. Confirmed the fix in the committed JavaScript source. Next: verify the issue-11 page-5 Italian Reader View in the browser.
 
 - **2026-12-21 (standard Reader View acceptance procedure):** Formalized the same mandatory rendering gate for both native ReadingView articles and indexed/reconstructed articles (issues 11–40). A translation is not considered delivered merely because its JSON exists or is listed in the manifest: agents must trace the runtime loading/renderer path, verify Italian prose replacement and paragraph order, translated captions inside their original figures, unchanged image assets/placement, and unchanged English mode in the actual browser Reader View. Indexed issues must specifically verify that `assets/js/indexed-content.js` consumes the Italian `translation` and `captions` fields. Added representative-page test requirements and explicit unverified handling when browser testing is unavailable. Updated Section 2B and the immediate next action; issue 11 page 5 remains pending browser verification.
+
+- **2026-12-21 (clarification of human Reader View verification timing):** At the user's clarification, corrected the acceptance procedure: human/browser verification is performed once at the end of the complete issue translation, not after every page or article. During translation, use static/programmatic checks to validate JSON, mappings, renderer integration, caption-to-figure association, and preservation of original assets/English behavior. The issue-11 page-5 check remains an explicitly requested isolated renderer experiment and is not a precedent for per-page human checks. An issue may be marked complete/verified only after the consolidated end-of-issue browser review passes.
