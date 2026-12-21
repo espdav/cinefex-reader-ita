@@ -47,6 +47,7 @@ async function search(update=true){
  $('more').textContent=view==='issues'?'More issues':'More results';
  if(!q){$('resultCount').textContent='';return}
  const query=parse(q);
+ if(document.documentElement.lang==='it'){await searchItalian(query,{id,q,kind,year,order,view});return}
  if(!query.terms.length){$('resultCount').textContent='';note('Add a word that is not as common as “the” or “and”.');return}
  $('resultCount').textContent='Searching…';
  let keys;
@@ -58,6 +59,71 @@ async function search(update=true){
  state={id,query,keys,view,groups:[...groups.values()],groupNext:0,groupsShown:0,next:0,shown:0,countNext:0,countPages:0,countIssues:0,total:query.phrases.length?null:{pages:keys.length,issues:groups.size}};
  await more();
 }
+const italianPageCache=new Map();
+async function loadItalianPage(issue,page){
+ const key=issue+'/'+page;
+ if(italianPageCache.has(key))return italianPageCache.get(key);
+ const job=fetch(new URL(`content/it/issues/${issue}/pages/${String(page).padStart(3,'0')}.json`,document.baseURI))
+  .then(r=>r.ok?r.json():null).catch(()=>null);
+ italianPageCache.set(key,job);return job;
+}
+const normalizeSearchText=s=>fold(String(s||'')).replace(/[^a-z0-9]+/g,' ').trim();
+async function searchItalian(query,options){
+ const {id,kind,year,order,view}=options;
+ $('resultCount').textContent='Searching…';$('results').replaceChildren();$('more').hidden=true;
+ try{
+  const response=await fetch('content/it/manifest.json',{cache:'no-cache'});
+  if(!response.ok)throw Error('Italian translation manifest unavailable');
+  const manifest=await response.json(),matches=[];
+  const issueEntries=Object.entries(manifest.issues||{}).filter(([,entry])=>Array.isArray(entry.translated_pages)&&entry.translated_pages.length);
+  for(let offset=0;offset<issueEntries.length;offset+=6){
+   const batch=await Promise.all(issueEntries.slice(offset,offset+6).map(async([issue,entry])=>{
+    const source=await issueText(Number(issue));
+    const pages=await Promise.all(entry.translated_pages.map(async page=>{
+     const translated=await loadItalianPage(issue,page);
+     if(!translated)return null;
+     const row=source?.pages?.find(item=>String(item[0])===String(page));
+     if(!row)return null;
+     const text=[translated.translation,...(translated.captions||[])].filter(Boolean).join(' ');
+     return {issue:Number(issue),page:String(page),row,text};
+    }));
+    return pages;
+   }));
+   if(id!==run)return;
+   for(const pages of batch)for(const item of pages||[]){
+    if(!item)continue;
+    const normalized=normalizeSearchText(item.text),words=query.terms.map(t=>t.w);
+    if(!words.every(w=>normalized.split(' ').includes(w)|| (query.terms.find(t=>t.w===w)?.prefix&&normalized.split(' ').some(x=>x.startsWith(w)))))continue;
+    if(query.phrases.some(p=>!normalizeSearchText(item.text).includes(normalizeSearchText(p))))continue;
+    const ads=meta?.[item.issue]?.[2]||[];
+    const index=sourcePageIndex(item.issue,item.page);
+    if(year&&yearOf(item.issue)!==year)continue;
+    if(kind==='ads'&&!ads.includes(index))continue;
+    if(kind==='articles'&&ads.includes(index))continue;
+    matches.push({n:item.issue,i:index,ref:item.row[0],label:item.row[1],text:item.text,date:meta?.[item.issue]?.[0]||''});
+   }
+  }
+  if(id!==run)return;
+  matches.sort((a,b)=>order==='newest'?(b.n-a.n||a.i-b.i):(a.n-b.n||a.i-b.i));
+  $('resultCount').textContent=matches.length?`${matches.length.toLocaleString()} risultati in ${new Set(matches.map(x=>x.n)).size} fascicoli`:'Nessuna corrispondenza';
+  if(view==='issues'){
+   const groups=new Map();
+   for(const hit of matches){if(!groups.has(hit.n))groups.set(hit.n,[]);groups.get(hit.n).push(hit)}
+   for(const [issue,hits] of groups){
+    const wrapper=document.createElement('li');wrapper.className='issue-result';
+    const title=document.createElement('strong');title.textContent=`CINEFEX ${issue} — ${hits.length} risultati`;
+    const list=document.createElement('ol');for(const hit of hits){const item=card(hit,query,true);list.append(item)}
+    wrapper.append(title,list);$('results').append(wrapper);
+   }
+  }else for(const hit of matches)$('results').append(card(hit,query));
+ }catch(error){if(id===run)failed(()=>search(false))}
+}
+function sourcePageIndex(issue,page){
+ const key=Number(issue);
+ const rows=sourceRowsCache.get(key);
+ return rows?.findIndex(row=>String(row[0])===String(page))??-1;
+}
+const sourceRowsCache=new Map();
 async function finishBatch(s){
  if(s.id!==run||s.counting)return;
  if(!s.total){
