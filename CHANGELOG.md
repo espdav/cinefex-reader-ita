@@ -1,5 +1,11 @@
 # CHANGELOG — Cinefex Reader italiano
 
+## 21 dicembre 2026 · Fascicolo 2, articolo 3 — prima tranche
+
+- Inventariate le 12 sezioni native dell'articolo *Star Trekking at Apogee with John Dykstra*.
+- Tradotte integralmente le pagine sorgente 50, 51, 52, 55 e 56, incluse tutte le didascalie presenti.
+- Aggiunti i record italiani e aggiornato il manifest; il fascicolo 2 resta in corso e non verificato.
+
 ## 21 dicembre 2026 · Chiarimento degli stati documentali
 
 - Precisato che la data di AGENTS.md viene aggiornata a ogni commit, senza inserirvi cronologia o stato.
