@@ -53,17 +53,23 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Issue 2
 
 - Status: `in_progress`; `verified: false`.
-- The manifest lists two page identifiers (3 and 4).
-- The existing records identify `assets/data/search/text/2.js` as their source. That search corpus is not an authoritative native Reading View source and may contain OCR-derived or incomplete text.
-- No native issue 2 Reading View HTML source was found in the repository tree during the last inventory. Treat the two records as legacy/draft material: do not extend or certify their editorial translation from that corpus. First search the fork's tracked files and Git history for native HTML. If unavailable, record the blocker and continue with another issue that has an authoritative source.
+- The manifest lists two legacy page identifiers (3 and 4). They are not authoritative translation sources.
+- `issues/2/reading.js` identifies two native Reading View documents and provides their original titles, authors, internal ZIP paths, byte lengths, CRC values, and page/reference metadata:
+  1. `1.ReadingView.html` — *Of Ice Planets, Bog Planets, and Cities in the Sky*, Don Shay; 68,013 bytes; CRC32 3909446044.
+  2. `2.ReadingView.html` — *Miniature Giant*, Brad Munson; 86,966 bytes; CRC32 1116974768.
+- **Discovery result (2026-12-21):** neither HTML document is tracked in the fork's `main` or `localizzazione-integrale-it` branch, nor in the upstream repository's `main` or `fix/ipad-reader` branch. The recursive trees contain `issues/2/reading.js`, `data.js`, `pdf-pages.js`, `index.html`, and 72 image-wrapper files under `issues/2/pages/`, but no native Reading View HTML. GitHub path-history queries for the two expected paths also return no commits in either repository. The image-wrapper pages are not editorial HTML and must not be used for translation.
+- The `source` values in `reading.js` point inside the original issue ZIP hosted on Archive.org. That location is prohibited by this project's source rules and must not be fetched or used. The metadata is a locator and integrity fingerprint, not the document itself.
+- Therefore the two HTML files have **not yet been located in an allowed source**. Do not claim they have been recovered, and do not translate from the search corpus, image pages, OCR, or summaries. Keep issue 2 incomplete and visibly labelled `Non Tradotto` until the native HTML is available through an allowed source.
 
 ### Immediate next actions
 
 1. Issue 1 is complete and verified. Do not repeat its translation or audit unless a concrete defect is reported.
-2. Issue 2 has no native Reading View HTML in the current repository tree; the fork's Git history has also been checked for `issues/2` and `issues/2/assets` paths, with no native source found. The two existing records remain legacy drafts; do not extend or certify them from `assets/data/search/text/2.js`.
-3. Keep issue 2 marked incomplete and visibly labelled `Non Tradotto`. Resume its editorial translation only if an authoritative native Reading View HTML source becomes available; otherwise move to the next issue with such a source.
+2. Issue 2: the native Reading View files are identified by `issues/2/reading.js` but absent from every checked fork/upstream branch and from their GitHub path histories. Do not access the prohibited Archive.org source. Resume only when the two original HTML documents are available from an allowed source; otherwise move to the next issue with native HTML.
+3. For every new issue, run the standardized Reading View source-discovery procedure in Section 2A before creating or translating any page JSON.
 
 ### Progress log
+- **2026-12-21:** Standardized the mandatory pre-translation Reading View discovery procedure in Section 2A. Rechecked issue 2 across both fork branches and both upstream branches using complete recursive Git trees, and queried GitHub path history for the two expected filenames: neither native HTML file is tracked or has path history in those repositories. `issues/2/reading.js` supplies the exact article titles/authors, expected filenames, byte lengths, and CRC32 values, but its source URLs point to prohibited Archive.org content; no download was attempted. The 72 `issues/2/pages/*.html` files are image wrappers, not editorial sources. Issue 2 remains blocked and unverified. Next: use the standardized discovery checklist for every issue and resume issue 2 only when both native HTML sources are available through an allowed source.
+
 
 - **2026-12-21:** Added a shared translation-status badge to the home issue catalogue, the Esplora title cards, and both grouped-issue and individual-page results in Cerca. Bumped the affected CSS/JS asset versions so browsers do not retain cached pre-badge files. The badge reads `Non Tradotto` for every issue that is not both completed and verified; completed/verified issues display no badge. Status is read from `content/it/manifest.json`, so the UI stays synchronized with translation progress. Rechecked issue 2 source availability in the current tree and Git history: no native Reading View HTML is present, so its two legacy draft records remain uncertified. Next: resume issue 2 only if its authoritative HTML source is supplied or found; otherwise identify the next issue with native Reading View HTML.
 
@@ -156,6 +162,23 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 - Do not overwrite or modify the original English source HTML or English search data to insert Italian text.
 
 If the source is missing or incomplete, leave the affected page unverified and document the exact source gap. Do not mark the issue complete.
+
+
+### Standardized native Reading View discovery — mandatory before every issue
+
+Run this procedure from the current fork before translating **any** article in an issue. Repeat it for each issue; do not assume that the presence of page images, search results, or a `reading.js` entry means the HTML source is present.
+
+1. **Refresh repository state.** Fetch the latest `main`, read `AGENTS.md`, inspect the manifest, and note the current commit. Identify every branch in the fork and the upstream repository's default/known branches. Do not modify files during discovery.
+2. **Inventory exact native HTML paths.** Inspect the complete recursive Git tree for the issue in the fork's `main` and every other branch, then in the upstream repository's `main` and relevant branches. Search case-insensitively for filenames matching `*.ReadingView.html` (including nested `assets` directories), and record the exact path, branch, commit, blob SHA, and size. Do not limit the search to an assumed path such as `issues/<n>/assets/`.
+3. **Inspect Git history.** Query commit history for each expected native HTML path and for any discovered matching filename/path. If a file is absent from the current tree, inspect historical commits and branch ancestry to determine whether it was previously tracked. Do not treat an empty path-history response as proof that no similarly named file exists elsewhere; combine it with the recursive tree inventory.
+4. **Read the issue's article locator metadata.** Inspect `issues/<n>/reading.js` when present. For every article entry, record `id`, `format`, `title`, `author`, `source`, `sourceBytes`, `sourceCrc`, `indices`, and `refs`. A `format: "native"` entry identifies an expected native HTML document. Use the metadata to establish the expected article count, filenames, titles, and integrity fingerprints; it does **not** prove that the HTML document is present in Git.
+5. **Reconcile metadata with actual files.** Match every `reading.js` native article entry to one actual HTML file. Confirm that the file is a complete native Reading View document (not an image-page wrapper, image manifest, PDF-page script, search index, or OCR corpus). When the source metadata supplies byte length and CRC, calculate/verify them against the candidate file before accepting it. Record unmatched entries and unexpected HTML files explicitly.
+6. **Check source provenance and restrictions.** Inspect the candidate's provenance before downloading or using it. Never use Archive.org, Wayback Machine, Web Archive, OCR, scans, or image transcription. A URL embedded in `reading.js` is only a locator; it does not override these prohibitions. If the only locator points to a prohibited source, stop and mark the article blocked rather than fetching it.
+7. **Establish article/page coverage.** Once all allowed native files are present, parse each document and enumerate all actual `<page page-num="…">` elements in DOM order. Record title/byline and each page's prose, headings, quotations, lists, image groups, and captions. Compare this inventory with the issue's existing Italian JSON and manifest before translation. Never infer pages from printed-page numbering or image filenames.
+8. **Gate translation on source completeness.** Translation may begin only for articles whose complete native HTML has been located, provenance accepted, integrity checked where metadata exists, and page inventory recorded. If any article source is missing, keep the issue incomplete; do not substitute another representation. You may proceed only with separately sourced articles if the issue's scope and status clearly record the remaining blocked article.
+9. **Document the result immediately.** Update this section's issue status and the progress log in `AGENTS.md` with the exact files/branches/commits checked, native articles expected/found/missing, integrity results, restrictions encountered, and next action. Update the manifest only when actual translation records change. Any commit must include the updated `AGENTS.md`.
+
+**Discovery checklist to leave in the issue handoff:** expected native article count; actual native HTML paths and blob SHAs; branch/history locations checked; `reading.js` metadata reconciled; byte/CRC validation; page-num inventory; missing sources/blockers; explicit permission to begin translation (yes/no). This checklist is reusable for every issue and prevents image-only or OCR-derived assets from being mistaken for editorial source.
 
 ## 3. Repository map and current implementation
 
