@@ -7,6 +7,7 @@ how all any each also into over out up down about after before more most such on
 just very had has have do did does one two il lo la i gli le un uno una di del dello della dei degli delle al allo alla ai agli alle da dal dallo dalla dai dagli dalle in nel nello nella nei negli nelle su sul sullo sulla sui sugli sulle con per tra fra che chi cui non si è e o ma come più meno anche questo questa questi queste quello quella quelli quelle sono era essere avere ha hanno ho hai io tu noi voi loro mi ti ci vi ne`.split(/\s+/));
 const fold=s=>s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const tokens=s=>fold(s).replace(/['’]/g,'').match(/[a-z0-9]+/g)||[];
+const isItalianSearch=()=>{try{return document.documentElement.lang==='it'||localStorage.getItem('cinefex-language')==='it'}catch{return document.documentElement.lang==='it'}};
 const catalog=Object.fromEntries((window.CATALOG||[]).map(x=>[x.issue,x]));
 const PAGE=25,ISSUES=12;
 let meta=null,wordShards=null,run=0,state=null,retry=null;
@@ -48,7 +49,7 @@ async function search(update=true){
  if(!q){$('resultCount').textContent='';return}
  const query=parse(q);
  if(!query.terms.length){$('resultCount').textContent='';note('Inserisci almeno una parola significativa.');return}
- if(document.documentElement.lang==='it'){try{await loadMeta();await searchItalian(query,{id,q,kind,year,order,view})}catch{if(id===run)failed(()=>search(false))}return}
+ if(isItalianSearch()){try{await loadMeta();await searchItalian(query,{id,q,kind,year,order,view})}catch{if(id===run)failed(()=>search(false))}return}
  $('resultCount').textContent='Searching…';
  let keys;
  try{await loadMeta();if(id!==run)return;keys=intersect(await Promise.all(query.terms.map(pagesFor)))}catch{if(id===run)failed(()=>search(false));return}
