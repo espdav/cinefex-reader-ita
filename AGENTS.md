@@ -64,7 +64,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Issue 2
 
 - Status: `in_progress`; `verified: false`.
-- The manifest lists two legacy page identifiers (3 and 4). They are not authoritative translation sources.
+- The manifest currently lists page 3 (legacy contents/front-matter record, not an article ReadingView page) and native article-1 pages 4, 7, and 8. Page 4's former OCR-derived draft has been replaced with a translation from the native HTML. Pages 7 and 8 have complete Italian prose/caption records. Issue-wide translation remains incomplete and unverified.
 - The fork now contains the two native Reading View HTML sources under `issues/2/assets/`:
   1. `issues/2/assets/1.ReadingView.html` — *Of Ice Planets, Bog Planets, and Cities in the Sky*, Don Shay; 68,013 bytes; CRC32 3909446044.
   2. `issues/2/assets/2.ReadingView.html` — *Miniature Giant*, Brad Munson; 86,966 bytes; CRC32 1116974768.
@@ -411,3 +411,5 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21:** Added an explicit user-assisted fallback for failed autonomous ReadingView retrieval. The agent must now provide the exact declared source URLs, filenames, and `issues/<n>/assets/` destination paths, so the user can upload the files directly through GitHub; after upload, the agent must verify byte length and CRC32 before translation. Next: continue issue 2 translation, and for blocked issue 3 provide its exact source URLs if autonomous retrieval still fails.
 
 - **2026-12-21:** Resumed issue 2 translation from the two locally tracked native ReadingView sources. Replaced the legacy OCR-derived page-4 draft with a complete translation of the actual native title/byline and introduction, and added complete Italian records for source pages 7 and 8 of article 1 (*Of Ice Planets, Bog Planets, and Cities in the Sky*). Page 7 includes 9 editorial paragraphs and its 1 caption; page 8 includes 6 editorial paragraphs and 5 captions, preserving source order. Updated the manifest to include pages 7 and 8; issue 2 remains `in_progress` and unverified. `reading.js` declares a third article, *Star Trekking at Apogee with John Dykstra*; its exact declared source URL was attempted but is inaccessible in this runtime, so it remains blocked pending user upload. Next: continue the first article's remaining native pages and second article, and provide the third article's exact locator for user-assisted recovery.
+
+- **2026-12-21 (status correction):** Refreshed the issue-2 status snapshot after the first translation batch: the manifest now lists pages 3, 4, 7, and 8; page 3 remains a legacy front-matter record, while pages 4, 7, and 8 are native article-1 translation records. The whole issue remains incomplete and unverified. Next: continue article 1 and article 2; obtain the third article's missing native HTML from the exact declared locator if autonomous retrieval remains blocked.
