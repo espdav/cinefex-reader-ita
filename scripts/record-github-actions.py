@@ -24,13 +24,17 @@ def dur(a,b):
 def run_ids():
     payload={}
     if EVENT_PATH and Path(EVENT_PATH).exists(): payload=json.loads(Path(EVENT_PATH).read_text(encoding="utf-8"))
-    if EVENT=="workflow_run":
-        r=payload.get("workflow_run",{})
-        return [int(r["id"])] if r.get("id") else []
     manual=payload.get("inputs",{}).get("run_ids","").strip()
     if manual: return sorted({int(x.strip()) for x in manual.split(",") if x.strip()})
-    data=json_api(f"/repos/{REPO}/actions/workflows/pages.yml/runs?branch=main&per_page=100")
-    return [int(r["id"]) for r in data.get("workflow_runs",[]) if r.get("status")=="completed" and r.get("head_branch")=="main" and r.get("event") in ("push","workflow_dispatch")]
+    selected=[]
+    if EVENT=="workflow_run":
+        r=payload.get("workflow_run",{})
+        if r.get("id"): selected.append(int(r["id"]))
+    data=json_api(f"/repos/{REPO}/actions/runs?branch=main&per_page=100")
+    selected.extend(int(r["id"]) for r in data.get("workflow_runs",[])
+        if r.get("status")=="completed" and r.get("head_branch")=="main"
+        and r.get("name")!="Record GitHub Actions outcomes")
+    return sorted(set(selected))
 def file_summary(commit):
     return [f"- {x.get('filename')} — {x.get('status')}; +{x.get('additions',0)}/-{x.get('deletions',0)} righe" for x in commit.get("files",[])] or ["- Elenco file non disponibile nell'API GitHub."]
 def report_logs(run,jobs):
@@ -53,7 +57,7 @@ def report_logs(run,jobs):
     return "Nessun errore rilevato nell'archivio log scaricato."
 def process(run_id):
     run=json_api(f"/repos/{REPO}/actions/runs/{run_id}")
-    if run.get("status")!="completed" or run.get("head_branch")!="main" or run.get("event") not in ("push","workflow_dispatch"): return False
+    if run.get("status")!="completed" or run.get("head_branch")!="main" or run.get("name")=="Record GitHub Actions outcomes": return False
     sha=run["head_sha"]; commit=json_api(f"/repos/{REPO}/commits/{sha}")
     jobs=json_api(f"/repos/{REPO}/actions/runs/{run_id}/jobs?per_page=100&filter=latest").get("jobs",[])
     attempt=int(run.get("run_attempt",1)); LOG_DIR.mkdir(parents=True,exist_ok=True)

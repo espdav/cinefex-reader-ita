@@ -39,7 +39,7 @@ L'audit statico precedente controllava le configurazioni, ma non eseguiva i rend
 - [ ] Ogni errore è classificato per fascicolo, articolo, lingua e fase.
 - [ ] Tutti i guasti applicativi riproducibili sono corretti senza alterare fonti editoriali o immagini originali.
 - [ ] Il controllo statico verifica i cache key distribuiti, il test browser completo passa in CI prima del deploy e `scripts/verify-changelog.py` conferma l'integrità degli hash.
-- [ ] Il workflow post-run registra esiti positivi, negativi e annullati; ogni run ha un rapporto dettagliato in `ci-logs/` e un riepilogo collegato alla voce del commit.
+- [ ] Il workflow post-run registra esiti positivi, negativi e annullati di tutti i workflow sul branch main; ogni run ha un rapporto dettagliato in `ci-logs/` e un riepilogo collegato alla voce del commit.
 - [ ] La riconciliazione periodica recupera gli eventi CI eventualmente persi e non lascia run completati senza registrazione.
 - [ ] I limiti relativi a fonti e servizi esterni sono esplicitati; nessun esito statico è presentato come prova browser.
 
