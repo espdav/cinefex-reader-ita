@@ -14,7 +14,9 @@
     return entry?.status === 'completed' && entry?.verified === true;
   }
   function badge(issue) {
-    if (isTranslated(issue)) return null;
+    let language = document.documentElement.lang;
+    try { language = localStorage.getItem('cinefex-language') || language; } catch {}
+    if (language !== 'it' || isTranslated(issue)) return null;
     const element = document.createElement('span');
     element.className = 'translation-badge';
     element.textContent = 'Non Tradotto';
