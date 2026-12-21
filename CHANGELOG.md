@@ -1,5 +1,11 @@
 # CHANGELOG — Cinefex Reader italiano
 
+## 21 dicembre 2026 · Fascicolo 2, articolo 3 — traduzione completata
+
+- Tradotte integralmente le pagine sorgente 68 e 71, incluse tutte le didascalie testuali.
+- Completata la traduzione editoriale dell'articolo *Star Trekking at Apogee with John Dykstra*: tutte le 12 sezioni native (50, 51, 52, 55, 56, 59, 60, 63, 64, 67, 68 e 71) hanno ora i rispettivi record italiani.
+- Aggiornato il manifest; il fascicolo 2 resta `in_progress` e `verified: false` in attesa dell'audit complessivo e della verifica Reader View finale.
+
 ## 21 dicembre 2026 · Fascicolo 2, articolo 3 — terza tranche
 
 - Tradotte integralmente le pagine sorgente 64 e 67, comprese tutte le didascalie testuali.
