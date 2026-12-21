@@ -4,8 +4,8 @@ Ultimo aggiornamento: 2026-12-21.
 
 ## Pubblicazione
 
-- Il workflow GitHub Actions `Deploy static site to GitHub Pages` (run 21, commit `5608805`) si è concluso con esito **success**.
-- Il sito è stato caricato e il passaggio Deploy è terminato correttamente.
+- Il workflow GitHub Actions `Deploy static site to GitHub Pages` (run 23, commit `7eda6bd`) si è concluso con esito **success** il 21 dicembre 2026.
+- Il deploy include la correzione della navigazione: `archive-nav` resta allineata a destra e il selettore IT/EN è l'ultima voce del menu.
 - URL configurato: https://espdav.github.io/cinefex-reader-ita/
 
 ## Implementato
