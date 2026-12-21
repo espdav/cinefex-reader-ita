@@ -41,14 +41,36 @@
             if (/^A che punto|^A quale punto|^Quando/i.test(chunk)) paragraph.className = 'article-question';
             section.append(paragraph);
           }
-          const appendImages = source => {
+          // Keep each translated paragraph and its figures in the same sequence
+          // as the native Reading View source. Captions stay inside their figures.
+          const sourceParagraphs = [...node.querySelectorAll('p')];
+          const chunksByParagraph = new Map(sourceParagraphs.map(paragraph => [paragraph, []]));
+          if (sourceParagraphs.length) {
+            chunks.forEach((chunk, index) => {
+              const sourceIndex = Math.min(sourceParagraphs.length - 1, Math.floor(index * sourceParagraphs.length / chunks.length));
+              chunksByParagraph.get(sourceParagraphs[sourceIndex]).push(chunk);
+            });
+          }
+          const appendSourceContent = source => {
             for (const child of source.children || []) {
-              if (child.localName === 'img' || child.classList?.contains('img-group') && child.querySelector('img')) {
+              if (child.localName === 'p') {
+                for (const chunk of chunksByParagraph.get(child) || []) {
+                  const paragraph = mark(document.createElement('p'), ref);
+                  paragraph.textContent = chunk;
+                  if (/^A che punto|^A quale punto|^Quando/i.test(chunk)) paragraph.className = 'article-question';
+                  section.append(paragraph);
+                }
+              } else if (child.localName === 'img' || child.classList?.contains('img-group') && child.querySelector('img')) {
                 section.append(copy(child, ref, false, pageNumber));
-              } else appendImages(child);
+              } else appendSourceContent(child);
             }
           };
-          appendImages(node);
+          if (sourceParagraphs.length) appendSourceContent(node);
+          else for (const chunk of chunks) {
+            const paragraph = mark(document.createElement('p'), ref);
+            paragraph.textContent = chunk;
+            section.append(paragraph);
+          }
           return section;
         }
       }
