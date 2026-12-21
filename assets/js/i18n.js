@@ -27,6 +27,32 @@ function setButton(){let b=document.getElementById('languageSwitch');if(!b){cons
 function apply(){document.documentElement.lang=lang;setButton();if(lang==='it'){document.title=translate(document.title);translateNode(document.body)}}
 function toggle(){lang=lang==='it'?'en':'it';try{localStorage.setItem(langKey,lang)}catch{}location.reload()}
 document.addEventListener('click',e=>{if(e.target.closest('#languageSwitch'))toggle()});
-function init(){apply();if(lang==='it'){const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='childList')r.addedNodes.forEach(n=>{if(n.nodeType===1||n.nodeType===3){if(n.nodeType===3){const v=n.nodeValue,t=translate(v);if(t!==v)n.nodeValue=t}else translateNode(n)}});else if(r.type==='characterData'){const t=translate(r.target.nodeValue);if(t!==r.target.nodeValue)r.target.nodeValue=t}}});observer.observe(document.body,{subtree:true,childList:true,characterData:true})}}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+function init(){
+  apply();
+  if(lang==='it'){
+    const observer=new MutationObserver(records=>{
+      for(const record of records){
+        if(record.type==='childList'){
+          record.addedNodes.forEach(node=>{
+            if(node.nodeType===Node.TEXT_NODE){
+              const value=node.nodeValue,translated=translate(value);
+              if(value!==translated)node.nodeValue=translated;
+            }else if(node.nodeType===Node.ELEMENT_NODE){
+              translateNode(node);
+            }
+          });
+        }else if(record.type==='characterData'){
+          const value=record.target.nodeValue,translated=translate(value);
+          if(value!==translated)record.target.nodeValue=translated;
+        }
+      }
+    });
+    observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',init,{once:true});
+}else{
+  init();
+}
 })();
