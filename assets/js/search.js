@@ -107,17 +107,22 @@ async function searchItalian(query,options){
   }
   if(id!==run)return;
   matches.sort((a,b)=>order==='newest'?(b.n-a.n||a.i-b.i):(a.n-b.n||a.i-b.i));
-  $('resultCount').textContent=matches.length?`${matches.length.toLocaleString()} risultati in ${new Set(matches.map(x=>x.n)).size} fascicoli`:'Nessuna corrispondenza';
+  const issueCount=new Set(matches.map(x=>x.n)).size;
+  $('resultCount').textContent=matches.length?`${matches.length.toLocaleString()} risultati in ${issueCount} fascicoli`:'Nessuna corrispondenza';
+  if(!matches.length){note('Nessuna corrispondenza. Prova con meno parole o con una parte più breve del termine.');return}
   if(view==='issues'){
    const groups=new Map();
-   for(const hit of matches){if(!groups.has(hit.n))groups.set(hit.n,[]);groups.get(hit.n).push(hit)}
-   for(const [issue,hits] of groups){
-    const wrapper=document.createElement('li');wrapper.className='issue-result';
-    const title=document.createElement('strong');title.textContent=`CINEFEX ${issue} — ${hits.length} risultati`;
-    const list=document.createElement('ol');for(const hit of hits){const item=card(hit,query,true);list.append(item)}
-    wrapper.append(title,list);$('results').append(wrapper);
+   for(const hit of matches){
+    if(!groups.has(hit.n))groups.set(hit.n,{n:hit.n,hits:[],count:0});
+    const group=groups.get(hit.n);group.hits.push(hit);group.count++;
    }
-  }else for(const hit of matches)$('results').append(card(hit,query));
+   const ordered=[...groups.values()];
+   state={id,query,view,groups:ordered,total:{pages:matches.length,issues:issueCount},groupsShown:ordered.length,shown:0};
+   for(const group of ordered)$('results').append(issueCard(group,state));
+  }else{
+   state={id,query,view,keys:[],groups:[],total:{pages:matches.length,issues:issueCount},shown:matches.length};
+   for(const hit of matches)$('results').append(card(hit,query));
+  }
  }catch(error){if(id===run)failed(()=>search(false))}
 }
 function sourcePageIndex(issue,page){
