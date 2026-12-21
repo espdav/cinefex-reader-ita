@@ -23,6 +23,64 @@ External retrieval is standard when a native ReadingView file is absent locally.
 
 If an exact declared `source` URL cannot be retrieved autonomously, the agent must immediately provide the user with every exact URL needed for the blocked article, the corresponding filename, and the precise destination path `issues/<n>/assets/<id>.ReadingView.html`. Explain that the user can create the `assets` folder and upload the ReadingView files directly through GitHub (Add file → Upload files). Do not ask the user to create files manually or to use OCR/images. After upload, retrieve the committed files from this fork and verify their byte lengths and CRC32 values against `reading.js` before proceeding. Translation remains blocked until all required source files pass integrity checks.
 
+
+### Mandatory source-discovery backlog — record before upload
+
+**Every native ReadingView file identified in any `issues/<n>/reading.js` must be entered in this document immediately, even when it has not yet been downloaded or uploaded to the fork.** This is a standing future-work rule, not an optional handoff. For each discovered article, record:
+- issue number and article ID/title/author;
+- the exact declared `source` URL (never reconstruct or substitute it);
+- expected filename and destination `issues/<n>/assets/<id>.ReadingView.html`;
+- expected `sourceBytes` and `sourceCrc`;
+- current state: present and verified, missing/not uploaded, retrieval attempted and blocked, or another precise state;
+- the next action needed to obtain and validate it.
+
+Update this inventory as soon as a new issue or article is discovered, **before moving on to another task**. Keep entries for files not yet uploaded; do not omit them just because no local file exists. When a file is uploaded, change its state only after fetching it from this fork and validating both byte length and CRC32. Keep the immediate-next-actions list synchronized with this backlog. This rule supplements (and does not replace) the existing requirement to update `AGENTS.md` in every commit.
+
+#### Complete native ReadingView source inventory currently discovered
+
+All URLs and integrity fingerprints below were read directly from the corresponding `reading.js` files in this fork. All destinations are relative to the repository root.
+
+**Issue 2**
+| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
+|---|---|---|---|---:|---:|---|
+| 1 | Of Ice Planets, Bog Planets, and Cities in the Sky | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip/1.ReadingView.html | `issues/2/assets/1.ReadingView.html` | 68013 | 3909446044 | Present; previously integrity-verified |
+| 2 | Miniature Giant | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip/2.ReadingView.html | `issues/2/assets/2.ReadingView.html` | 86966 | 1116974768 | Present; previously integrity-verified |
+| 3 | Star Trekking at Apogee with John Dykstra | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip/3.ReadingView.html | `issues/2/assets/3.ReadingView.html` | 77079 | 3756441976 | Missing/not uploaded; autonomous retrieval previously blocked |
+
+**Issue 3**
+| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
+|---|---|---|---|---:|---:|---|
+| 1 | Tauntauns Walkers & Probots | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/1.ReadingView.html | `issues/3/assets/1.ReadingView.html` | 143827 | 1936703683 | Missing/not uploaded; retrieval previously blocked |
+| 2 | Making Beaches Out of Grains of Sand | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/2.ReadingView.html | `issues/3/assets/2.ReadingView.html` | 65791 | 2428208920 | Missing/not uploaded; retrieval previously blocked |
+| 3 | The Microcosmic World Of Ken Middleham | https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/3.ReadingView.html | `issues/3/assets/3.ReadingView.html` | 50475 | 2567898379 | Missing/not uploaded; retrieval previously blocked |
+
+**Issue 4**
+| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
+|---|---|---|---|---:|---:|---|
+| 1 | Outland | https://archive.org/download/CineFex_1981/CineFex%201981/4/1.ReadingView.html | `issues/4/assets/1.ReadingView.html` | 119260 | 3921947761 | Missing/not uploaded |
+| 2 | The Altered States of Altered States | https://archive.org/download/CineFex_1981/CineFex%201981/4/2.ReadingView.html | `issues/4/assets/2.ReadingView.html` | 159831 | 3167825787 | Missing/not uploaded |
+
+**Issue 5**
+| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
+|---|---|---|---|---:|---:|---|
+| 1 | Ray Harryhausen - Acting without the Lumps | https://archive.org/download/CineFex_1981/CineFex%201981/5/1.ReadingView.html | `issues/5/assets/1.ReadingView.html` | 66011 | 695816620 | Missing/not uploaded |
+| 2 | Clash of the (Foot-Tall) Titans | https://archive.org/download/CineFex_1981/CineFex%201981/5/2.ReadingView.html | `issues/5/assets/2.ReadingView.html` | 96859 | 3447427624 | Missing/not uploaded |
+| 3 | Roy Arbogast | https://archive.org/download/CineFex_1981/CineFex%201981/5/3.ReadingView.html | `issues/5/assets/3.ReadingView.html` | 46450 | 1958891371 | Missing/not uploaded |
+| 4 | Caveman: The Real Stars | https://archive.org/download/CineFex_1981/CineFex%201981/5/4.ReadingView.html | `issues/5/assets/4.ReadingView.html` | 87815 | 535507919 | Missing/not uploaded |
+
+**Issue 6**
+| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
+|---|---|---|---|---:|---:|---|
+| 1 | Computer Imaging – An Apple for the Dreamsmiths | https://archive.org/download/CineFex_1981/CineFex%201981/6/1.ReadingView.html | `issues/6/assets/1.ReadingView.html` | 122216 | 2029834813 | Missing/not uploaded |
+| 2 | DRAGONSLAYER | https://archive.org/download/CineFex_1981/CineFex%201981/6/2.ReadingView.html | `issues/6/assets/2.ReadingView.html` | 138175 | 3660917412 | Missing/not uploaded |
+| 3 | The Wrath of God ... and Other Illusions | https://archive.org/download/CineFex_1981/CineFex%201981/6/3.ReadingView.html | `issues/6/assets/3.ReadingView.html` | 77875 | 580425854 | Missing/not uploaded |
+
+**Issue 7**
+| Article | Title | Exact source URL | Destination | Expected bytes | Expected CRC32 | State |
+|---|---|---|---|---:|---:|---|
+| 1 | Willis O'Brien – Creator of the Impossible | https://archive.org/download/CineFex_1982/CineFex%201982/7/1.ReadingView.html | `issues/7/assets/1.ReadingView.html` | 291528 | 1684048315 | Missing/not uploaded |
+
+
 ## 1. Mission
 
 Maintain and complete the Italian localization of Cinefex Reader across the entire library, one issue at a time, without degrading the original reader.
@@ -98,7 +156,7 @@ Retrieval was attempted on 2026-12-21 using web and download routes. The web fet
 1. Issue 1 is complete and verified. Do not repeat its audit without a concrete defect.
 2. Issue 2: inventory and translate the two native Reading View files already tracked under `issues/2/assets/`.
 3. Issue 3: retry the three exact Archive.org URLs above in a network-enabled environment; save them as `issues/3/assets/1.ReadingView.html`, `2.ReadingView.html`, and `3.ReadingView.html`. Verify byte length and CRC32 before translation.
-4. Issues 4–7: apply the same external-source retrieval process using the exact `source` locators in each issue's `reading.js`.
+4. Issues 2–7: use the complete source inventory above as the upload/retrieval backlog. In particular, keep every missing HTML filename, exact URL, destination, expected byte length, and CRC32 recorded here; update each state only after a verified upload.
 5. Apply Section 2A before translating any issue.
 
 
@@ -413,3 +471,5 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21:** Resumed issue 2 translation from the two locally tracked native ReadingView sources. Replaced the legacy OCR-derived page-4 draft with a complete translation of the actual native title/byline and introduction, and added complete Italian records for source pages 7 and 8 of article 1 (*Of Ice Planets, Bog Planets, and Cities in the Sky*). Page 7 includes 9 editorial paragraphs and its 1 caption; page 8 includes 6 editorial paragraphs and 5 captions, preserving source order. Updated the manifest to include pages 7 and 8; issue 2 remains `in_progress` and unverified. `reading.js` declares a third article, *Star Trekking at Apogee with John Dykstra*; its exact declared source URL was attempted but is inaccessible in this runtime, so it remains blocked pending user upload. Next: continue the first article's remaining native pages and second article, and provide the third article's exact locator for user-assisted recovery.
 
 - **2026-12-21 (status correction):** Refreshed the issue-2 status snapshot after the first translation batch: the manifest now lists pages 3, 4, 7, and 8; page 3 remains a legacy front-matter record, while pages 4, 7, and 8 are native article-1 translation records. The whole issue remains incomplete and unverified. Next: continue article 1 and article 2; obtain the third article's missing native HTML from the exact declared locator if autonomous retrieval remains blocked.
+
+- **2026-12-21 (source backlog rule):** Added the user's explicit requirement that every native ReadingView file discovered in an issue's `reading.js` must be recorded immediately in `AGENTS.md`, including exact source URL, destination path, expected byte length/CRC32, and pending/upload state even if the file has not yet been uploaded. Added the complete currently discovered inventory for issues 2–7 (16 article files), preserving the two issue-2 files already present and listing every missing file as pending. The immediate next actions now point to this inventory as the authoritative upload backlog. Next: continue issue 2 translation while keeping all missing sources visible as future work; when a file is uploaded, validate it before changing its state.
