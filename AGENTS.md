@@ -60,11 +60,13 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Immediate next actions
 
 1. Complete the source-to-Reader View regression checks for *Creating an Alien Ambience*, including the localized article title/byline and caption placement.
-2. Continue the first-article audit against all 25 native `<page>` sections. Source pages 4, 6, 7, 8, 12, 14, 29, and 31 have now had their prose/caption coverage and key mappings checked; continue with pages 15, 16, 18–28, and 32–33.
+2. Continue the first-article audit against all 25 native `<page>` sections. Source pages 4, 6–8, 12, 14–16, 18, 29, and 31 have now had their prose/caption coverage and key mappings checked; continue with pages 19–28 and 32–33.
 3. Treat page 5 as image-only; do not create a translation record for it. Do not invent separate page 13 or 30 records: their content is grouped under source pages 12 and 31 respectively.
 4. Keep issue 1 `in_progress` and `verified:false` until both articles pass the complete source-to-translation audit and reader checks.
 
 ### Progress log
+
+- **2026-12-21:** Audited the next first-article section against native HTML. Page 15's thirteen editorial paragraphs are represented in Italian; page 16's three prose paragraphs and four caption entries match the source (the caption groups include images labelled p16 and p17 within the same source page element); page 18 is caption-only and its single caption is translated. Normalized page 15 and 16 to `full_page_translation` and page 18 to `caption_translation`. Next: continue with source pages 19–28 and 32–33, checking text and caption-to-image order. Issue 1 remains in progress and unverified.
 
 - **2026-12-21:** Continued the first-article audit against native source HTML. Reviewed the Italian prose on source pages 4, 6, 7, and 8 against the corresponding source paragraphs; all content is represented (some long source paragraphs are intentionally split into shorter Italian paragraphs). Confirmed page 4's nine source paragraphs, page 6's five, page 8's ten, and page 7's full nine-paragraph content despite its eleven Italian paragraph blocks. Corrected the repeated title punctuation to `Star Trek – Il film` and normalized these four records to `full_page_translation`. Together with the preceding page-boundary audit, source pages 12, 14, 29, and 31 have also been reconciled for caption placement/status. Next: continue the article audit with pages 15, 16, 18–28, and 32–33; issue 1 remains in progress and unverified.
 
