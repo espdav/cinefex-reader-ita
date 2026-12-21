@@ -106,7 +106,7 @@
     if (article.format === 'native') {
       for (const child of doc.body.childNodes) prose.append(copy(child, firstRef));
     } else if (article.format === 'indexed') {
-      CinefexIndexedContent.render(article, prose, figure, mark, extra.index);
+      CinefexIndexedContent.render(article, prose, figure, mark, extra);
     } else if (article.format === 'interactive') {
       CinefexInteractiveContent.render(doc, article, prose, figure, mark, extra);
     } else {
