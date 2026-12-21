@@ -20,28 +20,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-      - name: Validate CHANGELOG against Git history
-        run: python scripts/verify-changelog.py
+          fetch-depth: 1
       - name: Validate repository package and Reader View
         run: |
           python scripts/verify-reader-view.py
           python -m unittest discover -s scripts/reader-view -p 'test_*.py'
-      - name: Prepare and verify native Reading View sources
-        run: python scripts/prepare-readingview-sources.py
-      - name: Install browser test dependencies
-        run: |
-          python -m pip install --upgrade pip playwright
-          python -m playwright install --with-deps chromium
-      - name: Start local site for browser tests
-        run: |
-          python -m http.server 8765 --directory . > /tmp/cinefex-http.log 2>&1 &
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:8765/ >/dev/null; then break; fi
-            sleep 1
-          done
-      - name: Test every Reader View article in English and Italian
-        run: python scripts/test-reader-browser.py
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:

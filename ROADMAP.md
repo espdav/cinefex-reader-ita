@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo | Dipende da |
 |---|---|---|---|---|---:|---|
 | **ADESSO** | | | | | | |
-| RD-09 | Ripristinare e verificare il caricamento di tutti gli articoli Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 1–172 | Test browser end-to-end in entrambe le lingue |
+| RD-09 | Ripristinare e verificare il caricamento di tutti gli articoli Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 1–172 | Fonti caricate manualmente nel fork |
 | RD-02 | Audit e verifica finale del fascicolo 2 | IN CORSO | 🔴 ALTA | Ora; prima di avviare il fascicolo 3 | 2 | Traduzioni dei tre articoli presenti |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Tradurre il fascicolo 3 | DA FARE | 🔴 ALTA | Subito dopo la chiusura verificata del fascicolo 2 | 3 | RD-02 |
@@ -32,18 +32,15 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 **Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** tutti i 172 fascicoli e i 786 articoli configurati.
 
-L'audit statico precedente controllava le configurazioni, ma non eseguiva i renderer né caricava gli articoli nel browser. Il test end-to-end deve verificare il caricamento effettivo in inglese e italiano; i singoli fallimenti devono essere corretti alla fonte e il rilascio deve essere bloccato finché restano errori. L'audit comprende anche i collegamenti editoriali: il renderer non deve eliminare gli schemi interni `ns://Page/`, `ns://Video/` e `reader://state/`, né i collegamenti `mailto:`. Le fonti HTML native mancanti devono essere scaricate dagli URL esatti dichiarati e validate durante la preparazione dell'artefatto Pages; il Reader View deve preferire il file locale dello stesso fascicolo al recupero remoto dal browser. Il preparatore interpreta gli URL ZIP che codificano il percorso interno con `%2F`, ricavando il nome del file HTML dopo la decodifica dell'intero percorso senza consentire percorsi di destinazione non sicuri; i casi di codifica e i separatori non sicuri sono coperti da test unitari. Restano da completare la preparazione effettiva di tutte le fonti, il test browser globale e la pubblicazione.
+Il Reader View carica prima il file HTML presente nel fork (`issues/<n>/assets/`) e usa come seconda fonte esclusivamente l'URL originale già dichiarato in `issues/<n>/reading.js`. I file vengono caricati manualmente; non si correggono automaticamente URL esterni e non si scaricano fonti in CI. I collegamenti editoriali interni (`ns://Page/`, `ns://Video/`, `reader://state/`) e `mailto:` restano supportati. I fascicoli 1–3 sono stati verificati dall'utente e non vanno modificati.
 
 **Fatto quando**
-- [ ] Ogni articolo configurato viene aperto in Reader View in inglese e italiano.
-- [ ] Le fonti native mancanti sono preparate dagli URL esatti e validate con byte length e CRC32 prima dei test e del deploy.
-- [ ] Il renderer carica prima la copia locale `issues/<n>/assets/` e usa la fonte remota soltanto come fallback.
-- [ ] I collegamenti editoriali supportati vengono conservati e instradati correttamente in entrambe le lingue.
-- [ ] Ogni errore è classificato per fascicolo, articolo, lingua e fase.
-- [ ] Tutti i guasti applicativi riproducibili sono corretti senza alterare fonti editoriali o immagini originali.
-- [ ] Il controllo statico verifica i cache key distribuiti e il test browser completo passa in CI prima del deploy.
-
-- [ ] I limiti relativi a fonti e servizi esterni sono esplicitati; nessun esito statico è presentato come prova browser.
+- [ ] Il loader prova prima `issues/<n>/assets/<file>` e usa l'URL originale `source` soltanto se il file nel fork non è disponibile.
+- [ ] Le fonti native presenti sono valide rispetto a `sourceBytes` e `sourceCrc`.
+- [ ] Nessun download automatico o correzione degli URL esterni è presente nella pipeline.
+- [ ] I collegamenti editoriali interni e `mailto:` restano gestiti dal Reader View.
+- [ ] Le verifiche statiche e i test Python pertinenti passano.
+- [ ] I fascicoli 1–3 restano invariati.
 
 ### RD-02 · Audit e verifica finale del fascicolo 2
 

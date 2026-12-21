@@ -1,17 +1,19 @@
-# CHANGELOG — Cinefex Reader italiano
+# CHANGELOG — Registro operativo per agenti
 
-Registro storico, in ordine cronologico inverso, delle modifiche effettivamente introdotte. Ogni commit ha una voce distinta con identificativo completo, motivo, file interessati e dettagli. Lo stato aperto resta nella [ROADMAP.md](ROADMAP.md); i dati tecnici di copertura restano nel [manifest](content/it/manifest.json).
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
-**Nota sugli identificativi:** l'hash di un commit dipende dal contenuto del commit stesso e non può essere inserito nel medesimo contenuto senza creare un riferimento circolare. La voce del commit corrente viene quindi completata con il suo hash integrale nel successivo aggiornamento documentale. Le voci storiche precedenti al registro per commit sono conservate in fondo.
+## Modifiche operative
 
-## Riepilogo
+### Reader View: fonti locali e rimozione dei controlli browser automatici
 
-- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit 16a1ad015507b310e95342844e8eebe1834cc207 è stata riconciliata manualmente: 21 commit, ognuno con una voce distinta.
-- Ogni voce spiega la motivazione, i file e le modifiche, oltre agli esiti CI realmente osservati; gli esiti sono collegati ai run ufficiali GitHub.
-- I rapporti automatici e i relativi file sono stati rimossi. Il CHANGELOG viene scritto dall'agente; scripts/verify-changelog.py ne controlla soltanto l'integrità.
-- Le voci storiche anteriori al commit-base restano conservate.
+- **Decisione:** il file HTML caricato nel fork è la fonte primaria; l'URL originale già dichiarato in `reading.js` è il solo fallback. Nessun URL esterno viene corretto automaticamente e nessuna fonte viene scaricata in CI.
+- **Loader:** `assets/js/reading-view.js` cerca prima `issues/<n>/assets/<filename>` e solo se non è disponibile tenta `article.source`. La verifica byte length/CRC32 continua a impedire l'uso di contenuti diversi da quelli dichiarati.
+- **CI:** rimossi Playwright, Chromium, server HTTP di test, test browser globale e preparazione/download automatico delle fonti. Restano audit statico Reader View e test Python pertinenti.
+- **Script rimossi:** `scripts/test-reader-browser.py`, `scripts/prepare-readingview-sources.py`, il relativo test di preparazione e il validatore di riconciliazione completa del CHANGELOG.
+- **Cache:** aggiornare `reading-view.js` nei fascicoli dal 4 in avanti; gli indici dei fascicoli 1–3 restano intatti perché verificati dall'utente.
+- **Documentazione:** AGENTS definisce upload manuale, priorità locale, fallback originale e registro operativo sintetico. La ROADMAP non considera più Playwright o download automatici come criteri.
 
-## Registro per commit
+## Contesto storico
 
 ## 21 dicembre 2026 · Sincronizzazione della registrazione del caricamento locale
 

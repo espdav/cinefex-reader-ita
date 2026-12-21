@@ -106,6 +106,10 @@ def main() -> int:
         fail("Indexed renderer no longer consumes the expected extra.index/extra.translations contract")
     if "index, translations" not in reading_runtime or "documents:" not in reading_runtime:
         fail("Reading runtime no longer supplies index, translations, and extra source documents")
+    local_source = reading_runtime.find("fetch(localURL")
+    external_source = reading_runtime.find("fetch(article.source")
+    if local_source < 0 or external_source < 0 or local_source > external_source:
+        fail("Native Reader View must try the fork-local HTML before the declared external source")
     if "console.error('Cinefex Reader: article load failed'" not in reading_runtime:
         fail("Article-load failures are not logged with issue/article context")
 
@@ -223,8 +227,9 @@ def main() -> int:
         if needs_index:
             if not any("reader-content.js?v=readerfix4" in src for src in sources):
                 fail(f"Issue {issue}: indexed Reader View still references a stale reader-content.js cache key")
-            if not any("reading-view.js?v=complete3" in src for src in sources):
-                fail(f"Issue {issue}: Reader View still references a stale reading-view.js cache key")
+            expected_reading_key = "reading-view.js?v=complete3" if issue <= 3 else "reading-view.js?v=complete4"
+            if not any(expected_reading_key in src for src in sources):
+                fail(f"Issue {issue}: Reader View must reference {expected_reading_key}")
             if not any("reader.js?v=inline2" in src for src in sources):
                 fail(f"Issue {issue}: reader router still references a stale reader.js cache key")
             for required in ("indexed-content.js", "search-data.js"):
