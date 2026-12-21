@@ -1,6 +1,5 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 21 dicembre 2026 · Conferma definitiva del fascicolo 1
 
@@ -11,6 +10,12 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 - Procedura di verifica: controlli statici e programmatici previsti da RL-13 durante il lavoro; una sola verifica umana/browser consolidata a fascicolo completo secondo RL-10. Per il fascicolo 1 entrambe le fasi sono già concluse. Non eseguire una nuova verifica umana.
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 21 dicembre 2026 · Conferma dello switch su tutti i fascicoli
+
+- L'utente ha verificato che lo switch Page / Fit text / Reader view è funzionante su tutti i fascicoli del catalogo.
+- La conferma riguarda la presenza e il funzionamento dello switch; non equivale alla verifica del caricamento e della correttezza dei contenuti di ogni Reading View, che resta soggetta ai criteri RL-10 e allo stato del singolo fascicolo.
+- Non intervenire sulla logica dello switch in assenza di una nuova anomalia riproducibile.
 
 ## Modifiche operative
 
