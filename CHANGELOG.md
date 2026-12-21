@@ -1,5 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
+## 22 dicembre 2026 alle ore 00:52 CET · Sincronizzazione obbligatoria tra ROADMAP e CHANGELOG
+
+- Aggiunta RL-26 ad AGENTS.md: ogni cambiamento sostanziale di avanzamento o configurazione di un'attività in ROADMAP deve essere spiegato nel CHANGELOG nella stessa operazione e nello stesso commit. La registrazione deve chiarire motivo e conseguenze senza duplicare la scheda di lavoro.
+- Verificata la cronologia del fascicolo 2: il CHANGELOG documenta che i due ReadingView HTML nativi sono presenti e che byte length/CRC32 corrispondono a `issues/2/reading.js`; le voci precedenti registrano una fase in cui le fonti mancavano o il lavoro era bloccato. Non è però presente una registrazione che attesti il completamento del confronto editoriale integrale di tutti e tre gli articoli, di tutte le pagine e di tutte le didascalie. Le voci dettagliate di audit presenti nel documento riguardano il fascicolo 1, non il 2. Di conseguenza non è documentato che per RD-02 manchi soltanto la verifica umana/browser: il confronto editoriale va considerato ancora da attestare finché non viene registrato un esito completo e verificabile.
+- Nessun avanzamento del fascicolo 2 è stato dichiarato né sono stati modificati ROADMAP o manifest in assenza di prove documentali sufficienti.
+
 ## 22 dicembre 2026 · 00:50 CET · Chiarimento del perimetro Reader View nella ROADMAP
 
 - RD-09 ora separa la verifica del loader e dei collegamenti dalla raccolta delle fonti: lo switch è già confermato funzionante su tutti i 172 fascicoli e non resta un'attività aperta.
