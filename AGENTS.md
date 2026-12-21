@@ -38,7 +38,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 - Catalog size: **172 issues**.
 - `content/it/manifest.json`: `completed_issues = 1`.
 - Issues with translation work registered in the manifest: **issue 1** and **issue 2**.
-- No issue is currently marked completed or verified.
+- **Issue 1 is completed and verified** (`completed_issues = 1`); issue 2 remains in progress with two legacy draft records and is not verified.
 
 ### Issue 1
 
@@ -60,10 +60,12 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Immediate next actions
 
 1. Issue 1 is complete and verified. Do not repeat its translation or audit unless a concrete defect is reported.
-2. For issue 2, search the fork's tracked files and Git history for an authoritative native Reading View HTML source. Do not extend or certify its two legacy draft records from `assets/data/search/text/2.js`, which is not an authoritative editorial source.
-3. If issue 2's native source is unavailable, record the blocker in this file and the manifest, then move to the next issue with an authoritative source. Keep `AGENTS.md` and the manifest synchronized in every progress commit.
+2. Issue 2 has no native Reading View HTML in the current repository tree; the fork's Git history has also been checked for `issues/2` and `issues/2/assets` paths, with no native source found. The two existing records remain legacy drafts; do not extend or certify them from `assets/data/search/text/2.js`.
+3. Keep issue 2 marked incomplete and visibly labelled `Non Tradotto`. Resume its editorial translation only if an authoritative native Reading View HTML source becomes available; otherwise move to the next issue with such a source.
 
 ### Progress log
+
+- **2026-12-21:** Added a shared translation-status badge to the home issue catalogue, the Esplora title cards, and both grouped-issue and individual-page results in Cerca. The badge reads `Non Tradotto` for every issue that is not both completed and verified; completed/verified issues display no badge. Status is read from `content/it/manifest.json`, so the UI stays synchronized with translation progress. Rechecked issue 2 source availability in the current tree and Git history: no native Reading View HTML is present, so its two legacy draft records remain uncertified. Next: resume issue 2 only if its authoritative HTML source is supplied or found; otherwise identify the next issue with native Reading View HTML.
 
 - **2026-12-21:** Completed the translation-record coverage and source inventory pass for *Into the V’ger Maw with Douglas Trumbull*: all 24 translatable native page sections have Italian records, while page 5 is image-only. Checked the caption-only pages and the source/Italian paragraph and caption inventories on pages 14–18 and 29–33; page 31 includes its opening effects descriptions, interview, and four captions. Identified a Reader View ordering issue: translated prose was emitted before all figures, moving image groups away from their positions among the source paragraphs. Updated `reader-content.js` to interleave translated paragraphs and original figures in native source order, preserving captions inside figures and original image assets. This code change is not yet browser-verified. Issue 1 remains `in_progress`, `verified:false`, because article 2 and final Reader View checks remain. Next: run browser regression on article 1, then finish article 2 Reader View verification.
 

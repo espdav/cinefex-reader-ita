@@ -49,6 +49,7 @@ async function search(update=true){
  if(!q){$('resultCount').textContent='';return}
  const query=parse(q);
  if(!query.terms.length){$('resultCount').textContent='';note('Inserisci almeno una parola significativa.');return}
+ await CinefexTranslationStatus.load();
  if(isItalianSearch()){try{await loadMeta();await searchItalian(query,{id,q,kind,year,order,view})}catch{if(id===run)failed(()=>search(false))}return}
  $('resultCount').textContent='Searching…';
  let keys;
@@ -207,7 +208,7 @@ function issueCard(group,s){
  const li=document.createElement('li');li.className='issue-result';li.dataset.issue=group.n;
  const details=document.createElement('details'),summary=document.createElement('summary');summary.className='issue-summary';
  const im=document.createElement('img');im.alt='';im.loading='lazy';im.decoding='async';const cover=catalog[group.n]?.cover||meta[group.n]?.[1];if(cover)CinefexSources.image(im,cover);
- const label=document.createElement('span'),title=document.createElement('strong'),date=document.createElement('small');title.textContent=`Cinefex ${group.n}`;date.textContent=meta[group.n][0];label.append(title,date);
+ const label=document.createElement('span'),title=document.createElement('strong'),date=document.createElement('small');title.textContent=`Cinefex ${group.n}`;date.textContent=meta[group.n][0];label.append(title,date);const translationBadge=CinefexTranslationStatus.badge(group.n);if(translationBadge)label.append(translationBadge);
  const count=document.createElement('span');count.className='issue-match-count';count.textContent=`${group.count} ${group.count===1?'result':'results'}`;
  const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');arrow.setAttribute('viewBox','0 0 20 20');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<path d="m7 4 6 6-6 6"/>';
  summary.append(im,label,count,arrow);
@@ -234,7 +235,7 @@ function card(hit,query,grouped=false){
  const a=document.createElement('a');a.href=`issues/${hit.n}/index.html#page=${encodeURIComponent(hit.ref)}`;
  if(!grouped){const im=document.createElement('img');im.alt='';im.loading='lazy';im.decoding='async';const cover=catalog[hit.n]?.cover||meta[hit.n]?.[1];if(cover)CinefexSources.image(im,cover);a.append(im)}
  const body=document.createElement('span');
- const m=document.createElement('span');m.className='hit-meta';m.textContent=grouped?`Page ${hit.ref}`:`CINEFEX ${hit.n}, ${hit.date.toUpperCase()}, PAGE ${hit.ref}`;
+ const m=document.createElement('span');m.className='hit-meta';m.textContent=grouped?`Page ${hit.ref}`:`CINEFEX ${hit.n}, ${hit.date.toUpperCase()}, PAGE ${hit.ref}`;if(!grouped){const translationBadge=CinefexTranslationStatus.badge(hit.n);if(translationBadge)m.append(translationBadge)}
  const title=document.createElement('span');title.className='hit-title';title.textContent=hit.label;
  const snip=document.createElement('span');snip.className='hit-snippet';snip.append(...snippet(hit.text,query.mark));
  body.append(m,title,snip);a.append(body);li.append(a);return li;

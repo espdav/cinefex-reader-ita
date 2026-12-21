@@ -56,6 +56,7 @@ function render(update=false){
   const span=first(group)===last(group)?'':`, ${yearOf(group.rows.at(-1))}–${yearOf(group.rows[0])}`;
   if(multiple){label.type='button';label.textContent=`${group.rows.length} ${isAd?'ads':primary.kind==='companies'?'articles':'articles'}${grouped(primary.kind)?span:''}`;label.onclick=()=>choose(group)}else{label.href=primary.href;label.textContent=`Cinefex ${primary.issue}, ${primary.date}`}
   meta.append(label);
+  for(const issue of [...new Set(group.rows.map(row=>row.issue))]){const badge=CinefexTranslationStatus.badge(issue);if(badge)meta.append(badge)}
   if(grouped(primary.kind)&&primary.headline){const c=document.createElement('span');c.className='card-category';c.textContent=primary.headline;meta.append(c)}
   const related=[...new Set(group.rows.flatMap(r=>franchisesOf.get(r.id)||[]))].filter(f=>f!==franchise);
   if(related.length){const links=document.createElement('div');links.className='franchise-links';links.append('Related: ');related.forEach((f,i)=>{const a=document.createElement('a');a.href='titles.html?franchise='+encodeURIComponent(f);a.textContent=f;a.onclick=e=>{e.preventDefault();franchise=f;fillCategories();render(true);scrollTo({top:0})};links.append(...(i?[', ',a]:[a]))});meta.append(links)}
@@ -72,4 +73,4 @@ const chooserHead=document.createElement('div');chooserHead.className='chooser-h
 chooser.addEventListener('click',e=>{if(e.target===chooser){const r=chooser.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)chooser.close()}});
 function choose(group){chooserTitle.textContent=group.title;choices.replaceChildren();for(const row of group.rows){const li=document.createElement('li'),a=document.createElement('a'),issue=document.createElement('span'),detail=document.createElement('span');a.href=row.href;issue.className='feature-issue';issue.textContent=`Cinefex ${row.issue}, ${row.date}`;detail.className='feature-detail';detail.textContent=(row.kind==='ads'?(row.note||'Advertisement'):row.kind==='companies'?(row.note||'Article'):(row.headline||'Article'))+`, Page ${row.page}`;a.append(issue,detail);li.append(a);choices.append(li)}chooser.showModal()}
 for(const tab of document.querySelectorAll('[data-kind]'))tab.addEventListener('click',e=>{e.preventDefault();kind=tab.dataset.kind;franchise='';fillCategories();render(true)});
-for(const id of ['filter','year','order','category'])$(id)?.addEventListener(id==='filter'?'input':'change',()=>render(true));fillCategories();render();
+for(const id of ['filter','year','order','category'])$(id)?.addEventListener(id==='filter'?'input':'change',()=>render(true));fillCategories();CinefexTranslationStatus.load().then(()=>render());
