@@ -6,7 +6,7 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Riepilogo
 
-- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit 6d26732c04e01af9032bbe93c875137cd036e463 è stata riconciliata manualmente: 12 commit, ognuno con una voce distinta.
+- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit ab21cf52f737f16123bd6a7a25988cc4d843b781 è stata riconciliata manualmente: 13 commit, ognuno con una voce distinta.
 - Ogni voce spiega la motivazione, i file e le modifiche, oltre agli esiti CI realmente osservati; gli esiti sono collegati ai run ufficiali GitHub.
 - I rapporti automatici e i relativi file sono stati rimossi. Il CHANGELOG viene scritto dall'agente; scripts/verify-changelog.py ne controlla soltanto l'integrità.
 - Le voci storiche anteriori al commit-base restano conservate.
@@ -16,18 +16,29 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 ## Commit corrente — hash da registrare nel successivo aggiornamento
 
 **Data:** 21 dicembre 2026  
-**Perché:** annullare la generazione automatica dei log GitHub Actions e riportare la gestione del CHANGELOG alla responsabilità diretta dell'agente. La verifica automatica resta limitata all'integrità degli hash e alla presenza delle voci: non scrive contenuti.
+**Perché:** registrare l'identificativo definitivo del commit che ha rimosso l'automazione e aggiornare lo stato del suo workflow Pages. Questo è un aggiornamento documentale manuale, senza modifiche applicative.
 
 **File e modifiche**
-- .github/workflows/ci-audit.yml: rimosso il workflow che generava rapporti e commit automatici.
-- scripts/record-github-actions.py: rimosso lo script che scaricava i log e modificava il CHANGELOG.
-- ci-logs/: rimossi i 97 rapporti generati automaticamente; gli esiti rilevanti sono sintetizzati nelle voci dei commit sottostanti.
-- AGENTS.md: ritirata RL-24, introdotta RL-25 per la riconciliazione manuale e chiarita la responsabilità dell'agente.
-- ROADMAP.md: rimossi i criteri che presupponevano rapporti e riconciliazioni automatiche.
-- scripts/verify-changelog.py: mantenuto come controllo non generativo; ora segnala come errore ogni commit antenato privo di voce, senza escludere i commit ci-audit:.
-- CHANGELOG.md: ricostruito a partire dall'ultima versione precedente all'automazione e riconciliati manualmente i 12 commit successivi al commit-base, inclusi i due commit generati dal logger.
+- AGENTS.md: precisata la procedura per i commit documentali di sincronizzazione che non devono interrompere un test browser in corso.
+- CHANGELOG.md: registrato il commit ab21cf52... e aggiornato lo stato dei run 50906072646 e 50907710518.
 
-**Controlli:** verificata via GitHub la sequenza completa dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac fino a 6d26732c04e01af9032bbe93c875137cd036e463 (12 commit). Per ogni voce sono stati controllati SHA, messaggio, diff e run associati. Il test applicativo Reader View non è stato eseguito da questa modifica documentale.
+**Controlli:** il run 50907710518 aveva superato il controllo CHANGELOG e la verifica statica Reader View; al momento dell'aggiornamento stava installando le dipendenze browser. Nessun esito del test end-to-end o del deploy ancora disponibile.
+
+## 21 dicembre 2026 · Ripristino del CHANGELOG manuale e rimozione dell'automazione
+
+**Commit:** ab21cf52f737f16123bd6a7a25988cc4d843b781  
+**Perché:** annullare il logger automatico richiesto in precedenza, mantenendo invece una verifica CI che controlla la corrispondenza tra SHA e voci senza scrivere il registro.
+
+**File e modifiche**
+- .github/workflows/ci-audit.yml: eliminato il workflow che raccoglieva run, creava rapporti e generava commit.
+- scripts/record-github-actions.py: eliminato il programma che interrogava GitHub e modificava il CHANGELOG.
+- ci-logs/: eliminati tutti i 97 rapporti automatici.
+- AGENTS.md: ritirata RL-24, introdotta RL-25 e ripristinata la responsabilità manuale dell'agente.
+- ROADMAP.md: eliminati i criteri relativi alla generazione e riconciliazione automatica dei rapporti.
+- scripts/verify-changelog.py: rimosse le esclusioni per i commit ci-audit: e reso bloccante ogni antenato non registrato; lo script resta un validatore e non scrive contenuti.
+- CHANGELOG.md: ricostruito dal registro manuale precedente e aggiunte 12 voci semantiche per tutti i commit successivi al commit-base fino a 6d26732c.
+
+**GitHub Actions:** run [50907710518](https://github.com/espdav/cinefex-reader-ita/actions/runs/50907710518) in corso all'ultima consultazione. Il controllo CHANGELOG e la verifica statica Reader View erano superati; era in corso l'installazione delle dipendenze browser. Il precedente run [50906072646](https://github.com/espdav/cinefex-reader-ita/actions/runs/50906072646) è stato cancelled durante il test browser a seguito della nuova push; il deploy non è stato eseguito.
 
 ## 21 dicembre 2026 · Rimozione del commit di log automatico
 
@@ -49,7 +60,7 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 - .github/workflows/ci-audit.yml: ripristinato il filtro workflows: ["Deploy static site to GitHub Pages"].
 - AGENTS.md: precisato il perimetro del workflow automatico.
 
-**GitHub Actions:** run [50906072646](https://github.com/espdav/cinefex-reader-ita/actions/runs/50906072646) ancora in_progress all'ultima consultazione: checkout, controllo CHANGELOG e verifica statica Reader View superati; test browser su tutti gli articoli ancora in esecuzione. Nessun esito finale del test browser o deploy attestato. Il run [50906129684](https://github.com/espdav/cinefex-reader-ita/actions/runs/50906129684) del logger automatico si è concluso success.
+**GitHub Actions:** run [50906072646](https://github.com/espdav/cinefex-reader-ita/actions/runs/50906072646) ancora in_progress all'ultima consultazione: checkout, controllo CHANGELOG e verifica statica Reader View superati; test browser su tutti gli articoli ancora in esecuzione. Nessun esito finale del test browser o deploy attestato. Il run [50906129684](https://github.com/espdav/cinefex-reader-ita/actions/runs/50906129684) del logger automatico si è concluso success. Il run Pages è stato poi annullato dal commit di ripristino: il test browser non è terminato e il deploy è stato saltato.
 
 ## 21 dicembre 2026 · Estensione della riconciliazione automatica a tutti i workflow
 
