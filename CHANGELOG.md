@@ -44,7 +44,7 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 - **Cache:** aggiornato il riferimento a `reading-view.js` nei fascicoli dal 4 al 172; gli indici dei fascicoli 1–3 restano intatti perché verificati dall'utente.
 - **Documentazione:** AGENTS definisce upload manuale, priorità locale, fallback originale e registro operativo sintetico. La ROADMAP non considera più Playwright o download automatici come criteri.
 
-## 21 dicembre 2026 · Sincronizzazione della registrazione del caricamento locale
+## 21 dicembre 2026 · 23:05 CET · Sincronizzazione della registrazione del caricamento locale
 
 **Commit:** 93e25eb30415c2621abf89c206d177f8a24b689b  
 **Perché:** completare la registrazione del commit che aveva introdotto il caricamento locale delle fonti native e aggiornare lo stato effettivo della pipeline Pages. La sincronizzazione precedente aveva duplicato la voce del commit 3d20001; le due osservazioni dello stesso run sono ora consolidate nel suo esito finale.
@@ -55,7 +55,7 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 **GitHub Actions:** il run [50910257966](https://github.com/espdav/cinefex-reader-ita/actions/runs/50910257966) si è concluso con `failure`. I controlli CHANGELOG e Reader View statico e i 6 test Python sono riusciti; la preparazione delle fonti si è fermata su 10 URL ZIP degli issue 41–44, nei quali il percorso interno HTML contiene separatori codificati `%2F`. Sono state validate 495 fonti, di cui 487 scaricate. I test browser e il deploy sono stati saltati.
 
-## 21 dicembre 2026 · Correzione del controllo dei separatori nei nomi sorgente
+## 21 dicembre 2026 · 23:32 CET · Correzione del controllo dei separatori nei nomi sorgente
 
 **Commit:** 98b84865aa5eb77136431698986f79686b4ff46a  
 **Perché:** il primo fix per i percorsi ZIP decodificava correttamente i separatori %2F, ma il controllo di sicurezza del nome manteneva un confronto troppo restrittivo e non intercettava un singolo backslash codificato. La correzione rende esplicito il controllo del carattere separatore Windows.
@@ -69,7 +69,7 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 **GitHub Actions:** il run [50915448560](https://github.com/espdav/cinefex-reader-ita/actions/runs/50915448560) risultava `failure` al momento della sincronizzazione; il suo esito sarà aggiornato dopo la conclusione.
 
-## 21 dicembre 2026 · Correzione del controllo dei separatori nei nomi sorgente
+## 21 dicembre 2026 · 23:33 CET · Correzione del controllo dei separatori nei nomi sorgente
 
 **Commit:** 16a1ad015507b310e95342844e8eebe1834cc207  
 **Perché:** correggere il controllo di sicurezza che, nella prima implementazione del parsing degli URL ZIP, non riconosceva un singolo backslash codificato nel nome. Il primo test CI ha individuato la regressione prima del recupero delle fonti.
@@ -106,13 +106,13 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 **Controlli:** consultati commit e run GitHub. Aggiornamento esclusivamente documentale con [skip ci]; il run 50915569507 prosegue sul commit applicativo precedente.
 
-### Invalidazione della cache Reader View per il fascicolo 3
+## 22 dicembre 2026 · 00:22 CET · Invalidazione della cache Reader View per il fascicolo 3
 
 - **Causa:** il fix del parser in `assets/js/reading-view.js` era già presente, ma `issues/3/index.html` continuava a richiamare lo script con il vecchio cache key `complete3`. Il browser poteva quindi riutilizzare la copia JavaScript precedente, che conteneva il `SyntaxError` e impediva la creazione dello switch.
 - **Correzione:** aggiornato il riferimento del solo fascicolo 3 a `complete5`, così il browser richiede la versione corrente dello script condiviso.
 - **Confronto upstream:** il modulo originale contiene la stessa inizializzazione dei controlli; la differenza rilevante nel fork è il loader delle traduzioni italiane. Non modificare la logica originale di visibilità dello switch senza una nuova causa riproducibile.
 
-### Conferma browser del ripristino dello switch e degli articoli del fascicolo 4
+## 22 dicembre 2026 · 00:26 CET · Conferma browser del ripristino dello switch e degli articoli del fascicolo 4
 
 - **Conferma utente:** dopo il commit `4766c1282166a06813595871b9844e55e97d62e5`, lo switch Page / Fit text / Reader view è nuovamente visibile e funzionante; gli articoli del fascicolo 4 si caricano correttamente nel Reader View.
 - **Causa tecnica dello switch assente:** il `SyntaxError: Missing catch or finally after try` in `assets/js/reading-view.js` impediva al browser di analizzare ed eseguire l'intero modulo condiviso. La correzione del blocco `try` aveva risolto il sorgente, ma il fascicolo 3 conservava il riferimento cache `complete3`; l'invalidazione a `complete5` ha forzato il caricamento dello script corretto.
