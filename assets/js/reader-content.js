@@ -29,7 +29,7 @@
         ref = alias(node.getAttribute('page-num')) || ref;
         const pageNumber = String(node.getAttribute('page-num') || ref);
         const translated = extra.translations?.[pageNumber];
-        if (translated?.translation) {
+        if (translated && (translated.translation || Array.isArray(translated.captions))) {
           const section = mark(document.createElement('section'), ref);
           section.className = 'article-translated-page';
           const chunks = translated.translation.replace(/\*\*/g, '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
