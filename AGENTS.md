@@ -43,7 +43,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Issue 1
 
 - Status: `in_progress`; `verified: false`.
-- The manifest currently lists **60 translated page identifiers**.
+- The manifest currently lists **59 translated page identifiers**.
 - Native Reading View HTML sources currently tracked in the fork:
   - `issues/1/assets/1.ReadingView.html` — “Into the V’ger Maw with Douglas Trumbull”.
   - `issues/1/assets/2.ReadingView.html` — “Creating an Alien Ambience”.
@@ -65,6 +65,9 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 4. Keep issue statuses unverified until the complete source-to-translation audit and reader checks pass.
 
 ### Progress log
+
+- **2026-12-21:** Continued the native-source audit of *Creating an Alien Ambience*. Compared pages 67, 68, and 71 paragraph-by-paragraph and caption-by-caption against `issues/1/assets/2.ReadingView.html`; all five captions on 67, four on 68, and four on 71 are represented in order. Added the article's closing photography/reproduction acknowledgements to page 71, which were outside the final `<page>` element in the source HTML and absent from the translation record. The article remains in progress and unverified. Next: continue auditing the remaining source pages and reconcile the legacy unpadded page JSON files before any completion claim.
+
 
 - **2026-12-21:** Corrected a page-boundary mapping error in *Creating an Alien Ambience*: the editorial text stored under page 061 belongs to native source page 060 (the HTML has no page-num 61). Merged the complete prose into 060 alongside its four captions, removed the invalid 061 record and manifest reference. The article remains in progress and unverified. Next: continue source-to-JSON audit of the remaining pages and reconcile legacy files.
 
