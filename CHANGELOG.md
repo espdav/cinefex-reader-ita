@@ -1,5 +1,11 @@
 # CHANGELOG — Cinefex Reader italiano
 
+## 21 dicembre 2026 · Chiarimento degli stati documentali
+
+- Precisato che la data di AGENTS.md viene aggiornata a ogni commit, senza inserirvi cronologia o stato.
+- Definiti gli stati e le priorità ammessi per le attività della ROADMAP.
+- Corretto lo stato dell'attività sul terzo articolo del fascicolo 2: è da fare, non ancora in corso.
+
 Registro cronologico delle attività effettivamente completate nel repository. Le voci più recenti sono in cima. Lo stato corrente e le attività ancora aperte sono in [ROADMAP.md](ROADMAP.md); i dati tecnici di copertura sono in [content/it/manifest.json](content/it/manifest.json). Le fonti native sono catalogate in [READINGVIEW_SOURCES.md](READINGVIEW_SOURCES.md).
 
 ## 21 dicembre 2026 · Riorganizzazione della documentazione
