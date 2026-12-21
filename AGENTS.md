@@ -43,7 +43,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Issue 1
 
 - Status: `in_progress`; `verified: false`.
-- The manifest currently lists **59 translated page identifiers**.
+- The manifest currently lists **59 translated page identifiers**; the second article's source pages 51 and 52 are now fully translated, with page 51's ten paragraph boundaries restored and page 52's five previously missing editorial paragraphs added alongside its four captions.
 - Native Reading View HTML sources currently tracked in the fork:
   - `issues/1/assets/1.ReadingView.html` — “Into the V’ger Maw with Douglas Trumbull”.
   - `issues/1/assets/2.ReadingView.html` — “Creating an Alien Ambience”.
@@ -59,12 +59,15 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 
 ### Immediate next actions
 
-1. Reconcile issue 1's manifest against the actual page JSON files, including the unpadded 39–45 files and page 005.
-2. Resume issue 1 from the native HTML sources, checking all paragraphs and caption-to-figure mappings; resolve outstanding page coverage and verify each page.
-3. For subsequent issues, locate native Reading View HTML in the fork before beginning editorial translation. Do not infer source availability from search-index files.
-4. Keep issue statuses unverified until the complete source-to-translation audit and reader checks pass.
+1. Continue the page-by-page source audit of *Creating an Alien Ambience*, checking remaining prose, captions, and page-boundary assignments; pages 51 and 52 were corrected in this session.
+2. Inspect caption-to-figure rendering in Reader View and run the relevant package/Reader View checks after the editorial audit.
+3. Return to the first article's unresolved pages (5, 13, and 30) after completing the second article.
+4. Keep issue statuses unverified until both articles pass the complete source-to-translation audit and reader checks.
 
 ### Progress log
+
+- **2026-12-21:** Corrected two substantive omissions in *Creating an Alien Ambience* using the native Reading View HTML. Page 51 had ten source paragraphs but only nine Italian paragraph blocks because two adjacent source paragraphs had been merged; restored the original paragraph boundary. Page 52 had five source editorial paragraphs absent from its Italian record; translated all five and retained its four existing captions in their original caption array. Programmatic comparison confirms page 51: 10/10 prose paragraphs, 0/0 captions; page 52: 5/5 prose paragraphs, 4/4 captions. Both records are now `full_page_translation`; issue 1 remains `in_progress`, `verified:false`, and its manifest page list already contained 51 and 52. Next: continue auditing the remaining pages of the second article and verify figure-caption placement in Reader View.
+
 
 - **2026-12-21:** Extended the page-by-page audit of *Creating an Alien Ambience*: pages 57, 58, and 62 are caption-only and their 3, 1, and 3 captions respectively match the native HTML in order; page 60 has six editorial paragraphs and four captions, all represented in the Italian JSON. Together with the previous audit, pages 55, 56, 57, 58, 60, 62, 67, 68, and 71 have now been structurally checked against native source paragraph/caption counts. This is a structural and text-alignment check, not final issue verification. Next: continue auditing the remaining pages and inspect all caption-to-figure mappings in the reader.
 
