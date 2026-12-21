@@ -28,20 +28,20 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ## ADESSO
 
-### RD-09 · Ripristinare il caricamento Reader View nei fascicoli non verificati
+### RD-09 · Completare il ripristino e la verifica del Reader View nei fascicoli non verificati
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** fascicoli 4–172; i fascicoli 1–3 restano esclusi perché verificati dall'utente.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** fascicoli 4–172; le verifiche browser confermate finora riguardano il fascicolo 3 (switch) e il fascicolo 4 (articoli), non l'intero intervallo.
 
-Il Reader View carica prima il file HTML presente nel fork (`issues/<n>/assets/`) e usa come seconda fonte esclusivamente l'URL originale già dichiarato in `issues/<n>/reading.js`. I file vengono caricati manualmente; non si correggono automaticamente URL esterni e non si scaricano fonti in CI. I collegamenti editoriali interni (`ns://Page/`, `ns://Video/`, `reader://state/`) e `mailto:` restano supportati. I fascicoli 1–3 sono stati verificati dall'utente e non vanno modificati.
+La procedura tecnica è stata ripristinata: lo switch Page / Fit text / Reader view è creato dal modulo condiviso `assets/js/reading-view.js`; per ogni articolo nativo il loader prova prima `issues/<n>/assets/<basename-di-source>` e usa solo come fallback l'URL originale esatto nel campo `source` di `issues/<n>/reading.js`. I file nativi si caricano manualmente e byte length/CRC32 devono corrispondere a `sourceBytes` e `sourceCrc`. Non si correggono automaticamente URL esterni e non si scaricano fonti in CI. Se cambia lo script condiviso, aggiornare il cache key negli indici interessati; in caso di switch assente, controllare prima gli errori di parsing JavaScript e verificare poi nel browser con cache invalidata. I collegamenti editoriali interni (`ns://Page/`, `ns://Video/`, `reader://state/`) e `mailto:` restano supportati.
 
 **Fatto quando**
-- [ ] Il loader prova prima `issues/<n>/assets/<file>` e usa l'URL originale `source` soltanto se il file nel fork non è disponibile.
-- [ ] Le fonti native presenti sono valide rispetto a `sourceBytes` e `sourceCrc`.
-- [ ] Nessun download automatico o correzione degli URL esterni è presente nella pipeline.
-- [ ] I collegamenti editoriali interni e `mailto:` restano gestiti dal Reader View.
-- [ ] Le verifiche statiche e i test Python pertinenti passano.
-- [ ] I fascicoli 1–3 restano invariati.
-
+- [x] Il loader prova prima `issues/<n>/assets/<basename-di-source>` e usa l'URL originale `source` soltanto se il file locale non è disponibile.
+- [ ] Le fonti native presenti nei fascicoli 4–172 sono validate rispetto a `sourceBytes` e `sourceCrc`.
+- [x] Nessun download automatico o correzione degli URL esterni è presente nella pipeline.
+- [ ] I collegamenti editoriali interni e `mailto:` sono verificati nei casi pertinenti.
+- [ ] Le verifiche statiche e i test Python pertinenti passano sullo stato corrente.
+- [x] Il browser conferma il ripristino dello switch nel fascicolo 3 e il caricamento degli articoli nel fascicolo 4; resta da verificare il resto dell'ambito.
+- [x] Il cache key del fascicolo 3 è stato invalidato dopo il fix del modulo condiviso.
 ### RD-02 · Audit e verifica finale del fascicolo 2
 
 **Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** adesso; precede l'avvio del fascicolo 3 · **Fascicolo:** 2 · **Dipende da:** traduzioni dei tre articoli presenti.
