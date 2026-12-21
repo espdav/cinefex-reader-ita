@@ -1,5 +1,7 @@
 # CHANGELOG — Registro operativo per agenti
 
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
 
 ## 21 dicembre 2026 · Conferma definitiva del fascicolo 1
 
@@ -9,7 +11,6 @@
 - Correzione del metadato di destinazione nel manifest: `target_file` indicava il vecchio percorso inesistente `assets/data/search/it/text/{issue}.js`; i record attuali sono invece file per pagina in `content/it/issues/{issue}/pages/{page}.json`. Il percorso è stato uniformato nel campo per tutti i fascicoli, senza cambiare stati, copertura o contenuti delle traduzioni.
 - Procedura di verifica: controlli statici e programmatici previsti da RL-13 durante il lavoro; una sola verifica umana/browser consolidata a fascicolo completo secondo RL-10. Per il fascicolo 1 entrambe le fasi sono già concluse. Non eseguire una nuova verifica umana.
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 21 dicembre 2026 · Conferma dello switch su tutti i fascicoli
 
