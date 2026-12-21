@@ -157,10 +157,12 @@
       "verified": false
     },
     "11": {
-      "status": "not_started",
+      "status": "in_progress",
       "source_file": "assets/data/search/text/11.js",
       "target_file": "assets/data/search/it/text/11.js",
-      "translated_pages": [],
+      "translated_pages": [
+        "5"
+      ],
       "verified": false
     },
     "12": {

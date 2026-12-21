@@ -4,6 +4,12 @@ Direct links below address the file endpoint, not the Archive.org preview page. 
 
 Prefer the complete issue ZIP when available. Extract the native *.ReadingView.html files from the ZIP and place them in the indicated issues/<n>/assets/ directory. After upload, validate exact byte length and CRC32 against that issue's reading.js.
 
+## Issue 1 — ZIP completo
+
+[Scarica il fascicolo Cinefex 1980 n. 001](https://archive.org/download/CineFex_1980/CineFex%201980%20No%20001.zip)
+
+File ReadingView richiesti: `1.ReadingView.html` e `2.ReadingView.html` → `issues/1/assets/`. Entrambi sono già presenti nel fork e verificati rispetto a dimensione e CRC32 dichiarati in `issues/1/reading.js`.
+
 ## Issue 2 — ZIP available
 
 [Download the complete Cinefex 1980 No. 002 ZIP](https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip)

@@ -74,7 +74,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 - Catalog size: **172 issues**.
 - `content/it/manifest.json`: `completed_issues = 1`.
 - Issues with translation work registered in the manifest: **issue 1** and **issue 2**.
-- **Issue 1 is completed and verified** (`completed_issues = 1`). Issue 2 is in progress and unverified; articles 1 and 2 are fully translated, while article 3 remains to be translated.
+- **Issue 1 is completed and verified** (`completed_issues = 1`). Issue 2 is in progress and unverified; articles 1 and 2 are fully translated, while article 3 remains to be translated. Issue 11 has a first test translation in progress (article 1, source page 5); it is not verified.
 
 ### Issue 1
 
@@ -113,7 +113,7 @@ The full source-download reference is `READINGVIEW_SOURCES.md`; it is the single
 1. Issue 1 is complete and verified; do not repeat its audit without a concrete defect.
 2. Issue 2: articles 1 and 2 are translated; translate article 3 (*Star Trekking at Apogee with John Dykstra*), then complete the issue-wide audit.
 3. Issue 3: all three native sources are present and verified. Begin its source-page inventory after issue 2 is complete, preserving the one-issue-at-a-time priority.
-4. For issues 11–40, follow Section 2B and translate from the existing reconstructed text in the fork; do not search for native ReadingView files or run OCR.
+4. Issue 11: review the test translation of article 1, page 5 in the Italian Reader View; then continue the remaining article blocks/pages only after validating the workflow. For issues 11–40, follow Section 2B and translate from the existing reconstructed text in the fork; do not search for native ReadingView files or run OCR.
 5. For missing native sources in other issues, consult `READINGVIEW_SOURCES.md` for download links and each issue's `reading.js` for article metadata. Do not duplicate URLs/checksums here.
 6. Apply Section 2A before translating issues with native ReadingView sources.
 
@@ -479,3 +479,6 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21 (documentation consolidation):** Made `READINGVIEW_SOURCES.md` the single source of truth for ReadingView download links and article-level source fingerprints. Removed duplicated URL/checksum tables and stale source-preflight summaries from this file; retained only concise issue-range availability and verified-file counts. Corrected the immediate next actions to reflect issue 2 articles 1–2 complete and issue 3 sources verified. Next: translate issue 2 article 3, then continue issue 3.
 
 - **2026-12-21 (issues 11–40 indexed-source workflow):** At the user's direction, documented that issues 11–40 have no official native ReadingView HTML and must be translated using the text already reconstructed/indexed in this fork. The workflow reuses `assets/data/search/text/<n>.js` with `issues/<n>/reading.js` and, when needed, `scripts/reader-view/data/<n>.json`; it preserves existing block/figure/caption mappings, prohibits new OCR and image transcription, and requires explicit handling of uncertain or missing indexed text. `READINGVIEW_SOURCES.md` remains the single catalogue of native ReadingView download availability; no duplicate article-level source inventory was added. Corrected the issue-2 handoff to show articles 1 and 2 complete and article 3 remaining. Next: finish issue 2 article 3, then use Section 2B when reaching issues 11–40.
+
+
+- **2026-12-21 (issue 1 source link and issue 11 translation test):** Added the complete issue-1 ZIP download endpoint to `READINGVIEW_SOURCES.md`; both native ReadingView files for issue 1 are already present and fingerprint-verified. Started a controlled issue-11 test using the existing indexed corpus and the curated blocks/patches in `issues/11/reading.js`: translated article 1 (*Turn on Your Heartlight: Inside E.T.*, Paul M. Sammon), source page 5, including its editorial prose and closing production-photo credits. Registered page 5 in `content/it/manifest.json`; issue 11 remains in progress and unverified. No new OCR was run. Next: review the page-5 test in the Italian Reader View and check paragraph/credit rendering before expanding the translation.
