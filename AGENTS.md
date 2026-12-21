@@ -113,7 +113,7 @@ The full source-download reference is `READINGVIEW_SOURCES.md`; it is the single
 1. Issue 1 is complete and verified; do not repeat its audit without a concrete defect.
 2. Issue 2: articles 1 and 2 are translated; translate article 3 (*Star Trekking at Apogee with John Dykstra*), then complete the issue-wide audit.
 3. Issue 3: all three native sources are present and verified. Begin its source-page inventory after issue 2 is complete, preserving the one-issue-at-a-time priority.
-4. Issue 11: the page-5 Italian JSON record was present but the indexed Reader View renderer ignored indexed-page translations. The renderer fix is now committed; verify page 5 in Italian Reader View, including the translated prose and unchanged images, before continuing the remaining article blocks/pages. For issues 11–40, follow Section 2B and translate from the existing reconstructed text in the fork; do not search for native ReadingView files or run OCR.
+4. Issue 11: verify page 5 in the Italian Reader View after the indexed-renderer fix, checking prose, captions/figures where applicable, image placement, and unchanged English mode. The code and paragraph-splitting fixes are committed, but browser verification is still outstanding. Apply the shared Reader View acceptance checks to every subsequent page and both source modes.
 5. For missing native sources in other issues, consult `READINGVIEW_SOURCES.md` for download links and each issue's `reading.js` for article metadata. Do not duplicate URLs/checksums here.
 6. Apply Section 2A before translating issues with native ReadingView sources.
 
@@ -204,9 +204,12 @@ Workflow:
 2. Translate the text already reconstructed in the fork, preserving article/page boundaries, paragraph order, figure placement, and all available textual captions. Keep original images unchanged.
 3. Do not run OCR again, inspect/transcribe scans, or use image text as a substitute. The indexed text may have originated from an earlier OCR pipeline; this workflow explicitly reuses only the text already present in the fork.
 4. Verify each translated block against the existing reconstructed source and its mapping. Record uncertain, missing, or garbled source text rather than silently inventing or omitting it. Do not claim native-HTML-level verification where no native HTML exists.
-5. Update `content/it/manifest.json` and this file together whenever translation coverage/status changes. Mark an issue complete only when all article blocks and available captions in the reconstructed source have been accounted for and the Reader View has been checked.
+5. Store Italian page records in `content/it/issues/<n>/pages/<page>.json` and register their page identifiers in `content/it/manifest.json`. Confirm that every translated prose block and caption is associated with the correct source page/ref.
+6. **Reader View integration is part of the standard translation workflow, not an optional follow-up.** Before declaring a page translated, inspect the indexed renderer path (currently `assets/js/indexed-content.js`) and verify that it consumes the page's Italian `translation` and `captions` fields. The Italian prose must replace the corresponding English prose blocks, and translated captions must appear inside their original figures. Preserve the source block order, figure placement, original image URLs/assets, and English-mode behavior.
+7. Test the actual rendering path for every newly supported translation shape: at minimum a prose-bearing page and, where present, a figure/caption-bearing page. Check the browser output in Italian for missing English fallback, duplicate text, paragraph splitting/order, translated captions, and unchanged image/figure placement. Also confirm that English mode remains unchanged. A JSON record in the repository or manifest alone is not proof that the page is translated in the Reader View.
+8. Update `content/it/manifest.json` and this file together whenever translation coverage/status changes. Mark an issue complete only when all article blocks and available captions in the reconstructed source have been accounted for and the Italian Reader View has passed the rendering checks below.
 
-This exception applies only to issues 11–40. It does not change the native ReadingView workflow for issues that declare native source files.
+This exception applies only to issues 11–40. It does not change the native ReadingView source-discovery or integrity-validation requirements for issues that declare native source files.
 
 ## 2. Non-negotiable source and content rules
 
@@ -247,6 +250,21 @@ If the source is missing or incomplete, leave the affected page unverified and d
 10. Update this file on every commit. Update the manifest only when translation records change.
 
 Translation gate: begin an article only after its complete native HTML has been recovered from its declared locator, saved under `assets/`, integrity-checked, and inventoried. Article-by-article progress is allowed only if remaining blocked articles are clearly identified.
+ 
+
+### Reader View integration and acceptance checks — mandatory for both source modes
+
+Translation data is not considered delivered until the corresponding Reader View actually renders it. Apply these checks to both native HTML articles and indexed/reconstructed articles (issues 11–40); only the source-integrity checks differ.
+
+1. Trace the complete runtime path from language selection and translation loading through the correct renderer. Confirm the page JSON is fetched and passed to that renderer; do not infer support merely because a JSON file exists or appears in the manifest.
+2. Confirm Italian prose replaces the matching English source text exactly once, with paragraph boundaries and source order preserved. Check headings/bylines where translated, and avoid duplicated source/translated text or English fallback in Italian mode.
+3. Confirm each translated caption is rendered within its corresponding original figure, in the correct order. Do not turn captions into detached editorial paragraphs.
+4. Confirm original image assets, URLs, dimensions, figure grouping, and placement remain unchanged. Confirm English mode still renders the original English content.
+5. Exercise the real Reader View in a browser using representative pages: prose-only, prose plus figures/captions, and caption-only or figure-heavy pages when present. For indexed/reconstructed articles, include at least one translated page using the indexed renderer. Record exactly what was tested and what remains unverified.
+6. If the browser check cannot be performed, keep the page/issue explicitly unverified; do not mark it complete based only on static JSON, manifest, or JavaScript inspection.
+
+For native HTML articles, additionally compare the rendered Italian page against the verified native source inventory. For issues 11–40, compare it against the existing reconstructed text and mappings; do not claim native-source verification. The renderer must support the relevant translation fields before translation is treated as complete.
+
 
 
 ## 3. Repository map and current implementation
@@ -489,3 +507,5 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21 (issue 11 indexed Reader View fix):** Investigated the report that *Turn on Your Heartlight: Inside E.T.*, page 5, still displayed in English. Confirmed `content/it/issues/11/pages/005.json` exists and issue 11's manifest correctly includes page `5`; `issues/11/reading.js` also maps source ref `5` into article 1. The defect was in `assets/js/indexed-content.js`: unlike the native HTML renderer, the indexed renderer never consumed `extra.translations`, so the saved Italian text was silently ignored. Updated the indexed renderer to replace source prose blocks with the page's Italian paragraphs and to use translated captions for indexed figures while retaining original figure/image placement. This is a renderer correction, not new translation coverage; issue 11 remains `in_progress` and unverified. Next: reload the Italian Reader View for issue 11 and visually verify page 5.
 
 - **2026-12-21 (indexed translation paragraph splitting correction):** Corrected the indexed renderer's paragraph separator to split the decoded JSON translation on actual blank lines. Confirmed the fix in the committed JavaScript source. Next: verify the issue-11 page-5 Italian Reader View in the browser.
+
+- **2026-12-21 (standard Reader View acceptance procedure):** Formalized the same mandatory rendering gate for both native ReadingView articles and indexed/reconstructed articles (issues 11–40). A translation is not considered delivered merely because its JSON exists or is listed in the manifest: agents must trace the runtime loading/renderer path, verify Italian prose replacement and paragraph order, translated captions inside their original figures, unchanged image assets/placement, and unchanged English mode in the actual browser Reader View. Indexed issues must specifically verify that `assets/js/indexed-content.js` consumes the Italian `translation` and `captions` fields. Added representative-page test requirements and explicit unverified handling when browser testing is unavailable. Updated Section 2B and the immediate next action; issue 11 page 5 remains pending browser verification.
