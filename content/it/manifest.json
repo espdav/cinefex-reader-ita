@@ -3,10 +3,10 @@
   "source": "assets/data/search/text/{issue}.js",
   "locale": "it-IT",
   "total_issues": 172,
-  "completed_issues": 0,
+  "completed_issues": 1,
   "issues": {
     "1": {
-      "status": "in_progress",
+      "status": "completed",
       "source_file": "assets/data/search/text/1.js",
       "target_file": "assets/data/search/it/text/1.js",
       "translated_pages": [
@@ -67,7 +67,7 @@
         "68",
         "71"
       ],
-      "verified": false
+      "verified": true
     },
     "2": {
       "status": "in_progress",
