@@ -1,3 +1,11 @@
+## 21 dicembre 2026 · Conferma definitiva del fascicolo 1
+
+- Il fascicolo 1 è già stato confrontato con la fonte autorizzata: la traduzione italiana di tutti i contenuti editoriali e delle didascalie è completa al 100%.
+- La verifica umana/browser consolidata era già stata eseguita e confermata dall'utente. Non va ripetuta né registrata come attività ancora da fare.
+- Il manifest era già coerente sullo stato: issue 1 `status: completed`, `verified: true`, `completed_issues: 1`. I 56 identificatori in `translated_pages` corrispondono esattamente ai 56 record JSON presenti in `content/it/issues/1/pages/`.
+- Correzione del metadato di destinazione nel manifest: `target_file` indicava il vecchio percorso inesistente `assets/data/search/it/text/{issue}.js`; i record attuali sono invece file per pagina in `content/it/issues/{issue}/pages/{page}.json`. Il percorso è stato uniformato nel campo per tutti i fascicoli, senza cambiare stati, copertura o contenuti delle traduzioni.
+- Procedura di verifica: controlli statici e programmatici previsti da RL-13 durante il lavoro; una sola verifica umana/browser consolidata a fascicolo completo secondo RL-10. Per il fascicolo 1 entrambe le fasi sono già concluse. Non eseguire una nuova verifica umana.
+
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
