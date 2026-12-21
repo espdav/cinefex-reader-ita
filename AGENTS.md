@@ -69,11 +69,28 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 - The authoritative native text sources are `issues/2/assets/1.ReadingView.html` and `issues/2/assets/2.ReadingView.html`. Direct inspection confirms they contain the article's native `<page page-num>` sections, editorial paragraphs, headings/bylines, image groups, and textual `.caption` blocks. They are suitable for the complete Italian translation; preserve both English sources and all images unchanged.
 - The issue scope in this fork's `issues/2/reading.js` is two native articles. Translation has not yet been audited or certified. Next: inventory the actual `<page page-num>` elements, paragraphs, headings, image groups, and captions in both native files; compare page coverage with existing Italian JSON and manifest, then begin translation from these files.
 
+### Issues 3–7 — native ReadingView source preflight (2026-12-21)
+
+The assets-only procedure was tested against the next five issues on both branches currently present in this fork (`main` and `localizzazione-integrale-it`). **The procedure correctly detected that none of these five issues currently has native ReadingView HTML in its `assets/` directory.** A recursive tree search also found no ReadingView-named file anywhere under issues 3–7, and exact-path Git history queries returned no commits for the expected asset paths.
+
+| Issue | Native articles declared by `reading.js` | Expected files under `issues/<n>/assets/` | Found | Result |
+|---|---:|---|---:|---|
+| 3 | 3 | `1.ReadingView.html`–`3.ReadingView.html` | 0 | blocked |
+| 4 | 2 | `1.ReadingView.html`–`2.ReadingView.html` | 0 | blocked |
+| 5 | 4 | `1.ReadingView.html`–`4.ReadingView.html` | 0 | blocked |
+| 6 | 3 | `1.ReadingView.html`–`3.ReadingView.html` | 0 | blocked |
+| 7 | 1 | `1.ReadingView.html` | 0 | blocked |
+
+The `reading.js` metadata supplies the expected filenames, article titles/authors, byte lengths, and CRC32 fingerprints, but its source locators point to Archive.org and are not permitted sources under the repository-boundary/source restrictions. No external repository, archive, page-image directory, OCR, or image transcription was used. Since no native HTML is present in this fork and no exact-path history exists on either branch, translation of issues 3–7 **must not begin**.
+
+**Resolution:** the user must add the native ReadingView HTML documents to this fork at the exact expected paths in each issue's `assets/` directory. Once added, verify byte length and CRC32 against `reading.js`, then inventory native page sections and proceed. Do not try alternative locations or external sources.
+
 ### Immediate next actions
 
 1. Issue 1 is complete and verified. Do not repeat its translation or audit unless a concrete defect is reported.
-2. Issue 2: use only the two native Reading View sources tracked under `issues/2/assets/`, as declared by this fork's `issues/2/reading.js`. The individual files under `issues/2/pages/` are image wrappers, not editorial text. Inventory and translate the two native articles directly from their `assets` HTML.
-3. Apply the standardized Reading View source-discovery procedure in Section 2A at the start of every subsequent issue.
+2. Issue 2: use only the two native Reading View sources tracked under `issues/2/assets/`, as declared by this fork's `issues/2/reading.js`. Inventory and translate the two native articles directly from their `assets` HTML.
+3. Issues 3–7 are blocked: their expected native ReadingView HTML files are absent from both branches and have no path history. Ask the user to add the exact files listed in the preflight table above; do not use the Archive.org locators in `reading.js`.
+4. Apply the standardized ReadingView source-discovery procedure in Section 2A at the start of every subsequent issue.
 
 ### Progress log
 - **2026-12-21:** The two issue-2 native Reading View files are tracked locally at `issues/2/assets/1.ReadingView.html` and `issues/2/assets/2.ReadingView.html`; their byte lengths and CRC32 match the fingerprints in this fork's `issues/2/reading.js`. No third-party repository may be consulted for further source discovery. Next: inventory only the native sources present in this fork and proceed within the article scope defined by its own `issues/2/reading.js`.
@@ -381,3 +398,5 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21:** Inspected issue 2's individual HTML pages in `issues/2/pages/` and confirmed the sampled files (003, 007, 008, 019) are image wrappers containing positioned images and scripts, not editorial text. Confirmed the complete article text, native page sections, image groups, and captions are available in `issues/2/assets/1.ReadingView.html` and `2.ReadingView.html`; these are suitable authoritative sources for full translation. The prior instruction to inspect both `assets/` and `pages/` was incorrect and is superseded: source discovery must inspect only `assets/` for native ReadingView HTML; `pages/` is out of scope and must not be checked. Issue 2 scope is the two native articles listed in this fork's `reading.js`. Next: inventory both native documents and begin the complete translation from their HTML text.
 
 - **2026-12-21 (correction):** At the user's direction, corrected the mandatory source-discovery procedure: inspect only each issue's `assets/` directory for `*.ReadingView.html` native article documents. The `pages/` directory contains page images/wrappers and must not be inspected as part of source discovery. Removed the previous two-layout requirement and aligned the issue-2 handoff with this single standard process. Next: inventory the two issue-2 ReadingView documents under `issues/2/assets/` and proceed with their translation.
+
+- **2026-12-21:** Tested the assets-only ReadingView discovery process on issues 3–7. On both fork branches (`main` and `localizzazione-integrale-it`), none of the 13 expected native HTML documents exists under the corresponding `assets/` directories; recursive trees found no ReadingView files anywhere under these issues, and exact expected-path Git history queries returned no commits. `reading.js` declares 3, 2, 4, 3, and 1 native articles respectively, with expected filenames `1.ReadingView.html` onward. Its locators point to prohibited Archive.org sources, so no download or external lookup was attempted. The procedure correctly blocks translation. Resolution documented: user must add the native HTML files to the exact `issues/<n>/assets/<id>.ReadingView.html` paths; then verify byte/CRC and inventory pages before translation. Next: request the native ReadingView source files for issues 3–7.
