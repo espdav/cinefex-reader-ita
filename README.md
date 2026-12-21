@@ -6,7 +6,7 @@ Cinefex Reader è un'applicazione web statica per consultare l'archivio digitale
 
 ## Panoramica
 
-L'applicazione organizza i contenuti per fascicolo e offre diverse modalità per esplorare e leggere la rivista:
+L'applicazione organizza i contenuti per fascicolo e offre diverse modalità per esplorare e leggere la rivista. Il fork mantiene il lettore originale e aggiunge la localizzazione italiana e i relativi dati:
 
 - **Fascicoli:** catalogo delle edizioni disponibili, con copertine e accesso ai relativi contenuti.
 - **Esplora:** navigazione dei contenuti indicizzati, come film, persone, aziende e altri elementi editoriali.
@@ -29,7 +29,7 @@ Il progetto è un sito statico: HTML, CSS, JavaScript e dati vengono serviti dir
 5. Le preferenze e i dati personali di lettura, come segnalibri e posizione, vengono conservati localmente nel browser.
 6. I dizionari dell'interfaccia e i contenuti localizzati sono caricati dai rispettivi file dedicati.
 
-La Vista lettura può utilizzare documenti HTML editoriali nativi quando presenti. Le traduzioni localizzate della Vista lettura sono organizzate per fascicolo e pagina, così da mantenere separati testo tradotto, didascalie e risorse originali.
+La Vista lettura usa, quando disponibile, il documento HTML nativo caricato nel fork come prima fonte. Se il file locale manca o non è raggiungibile, usa come fallback l'URL originale esatto dichiarato in `issues/<numero>/reading.js`. Le fonti locali sono aggiunte manualmente e verificate tramite byte length e CRC32. Le traduzioni sono organizzate per fascicolo e pagina, mantenendo separati testo tradotto, didascalie e risorse originali.
 
 ## Struttura del repository
 
@@ -44,8 +44,8 @@ La Vista lettura può utilizzare documenti HTML editoriali nativi quando present
 | `issues/<numero>/` | Contenuti e risorse dei singoli fascicoli. |
 | `content/en/` | Dati localizzati in inglese, ove previsti. |
 | `content/it/` | Dati e traduzioni italiane, inclusi i file per fascicolo e il manifest. |
-| `scripts/` | Script di verifica, preparazione e gestione dei dati. |
-| `docs/` | Documentazione tecnica e rapporti di verifica. |
+| `scripts/` | Strumenti di verifica e manutenzione dei dati e dei layout. |
+| `docs/` | Rapporti tecnici e risultati di verifiche precedenti; consultare le date e l'ambito riportati nei singoli file. |
 | `.github/workflows/` | Automazioni GitHub Actions, inclusa la pubblicazione del sito. |
 
 ## Esecuzione in locale
@@ -68,7 +68,7 @@ Per controllare i riferimenti e l'integrità del pacchetto:
 python3 scripts/verify-package.py
 ```
 
-Per le verifiche specifiche della Vista lettura, consultare la documentazione presente in `scripts/reader-view/`. Gli script e le relative istruzioni sono descritti nei README delle rispettive directory.
+Per le verifiche specifiche della Vista lettura, eseguire `python3 scripts/verify-reader-view.py` e `python3 -m unittest discover -s scripts/reader-view -p 'test_*.py'`. La guida in `scripts/reader-view/README.md` descrive gli strumenti di costruzione e proofreading. I rapporti in `docs/` documentano esecuzioni precedenti e non attestano automaticamente lo stato corrente.
 
 ## Pubblicazione
 

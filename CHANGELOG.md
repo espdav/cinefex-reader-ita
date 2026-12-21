@@ -1,5 +1,13 @@
 # CHANGELOG — Registro operativo per agenti
 
+## 22 dicembre 2026 · 00:43 CET · Allineamento della documentazione alle fonti locali e ai controlli attuali
+
+- Aggiornato `README.md`: chiarita la priorità del ReadingView HTML locale del fork, il fallback all'URL originale esatto, il caricamento manuale delle fonti e la natura storica dei rapporti in `docs/`.
+- Aggiornato `scripts/reader-view/README.md`: rimossa l'indicazione obsoleta secondo cui gli HTML nativi vengono caricati da Archive.org o dalla cartella locale selezionata; chiarita la sequenza locale-prima/fallback-originale.
+- Precisato che `docs/VERIFICATION.json` è un rapporto storico ereditato dal progetto originale e non rappresenta una verifica browser corrente del fork.
+- Confermato il perimetro operativo: il workflow Pages conserva il deploy e i soli controlli statici/unit test; nessun download automatico delle fonti, Playwright o audit browser è stato aggiunto.
+- Nessun file applicativo, configurazione dei fascicoli 1–4, fonte nativa, traduzione o codice dello switch Page / Fit text / Reader view è stato modificato.
+
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 22 dicembre 2026 alle ore 00:36 CET · Ripristino della cronologia e formato temporale

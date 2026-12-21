@@ -23,7 +23,7 @@ To build a separate copy:
 python3 scripts/reader-view/build.py --output /tmp/cinefex-reading
 ```
 
-This writes `issues/<number>/reading.js` under the output folder. It uses the repository’s existing catalogue and search text. Native article HTML and magazine images continue to load from Archive.org or the reader’s selected local folder.
+This writes `issues/<number>/reading.js` under the output folder. It uses the repository’s existing catalogue and search text. Native article HTML is loaded from the fork-local file `issues/<number>/assets/<source filename>` first. Only when that file is missing or unreachable does the reader try the exact original URL stored in `issues/<number>/reading.js`. Native files are uploaded manually; this builder does not download them. Magazine page images and local-folder browsing are separate reader features.
 
 ## Proofreading
 
@@ -65,4 +65,4 @@ python3 -m unittest discover -s scripts/reader-view -p 'test_*.py'
 python3 scripts/reader-view/build.py --check
 ```
 
-Coverage and source checks are recorded in [docs/READER-VIEW.json](../../docs/READER-VIEW.json). Browser checks are in [docs/VERIFICATION.json](../../docs/VERIFICATION.json).
+Coverage and source-check summaries are recorded in [docs/READER-VIEW.json](../../docs/READER-VIEW.json). The file [docs/VERIFICATION.json](../../docs/VERIFICATION.json) is a retained historical verification report from the original reader project. Its browser results describe that earlier project state; they are not current browser-test results for this fork. The current fork workflow runs only the static Reader View audit and Python unit tests; it does not run automated browser tests.
