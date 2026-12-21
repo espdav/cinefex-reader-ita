@@ -1,0 +1,31 @@
+{
+  "locale": "it-IT",
+  "name": "Italiano",
+  "strings": {
+    "Issues": "Fascicoli",
+    "Browse": "Esplora",
+    "Search": "Cerca",
+    "Archive": "Archivio",
+    "Continue reading": "Continua a leggere",
+    "Issue library": "Raccolta dei fascicoli",
+    "Name or keyword": "Nome o parola chiave",
+    "Search catalogue": "Cerca nel catalogo",
+    "Filter issues": "Filtra i fascicoli",
+    "All years": "Tutti gli anni",
+    "All editions": "Tutte le edizioni",
+    "Newest first": "Dal più recente",
+    "Oldest first": "Dal meno recente",
+    "Small grid": "Griglia compatta",
+    "Large grid": "Griglia ampia",
+    "List": "Elenco",
+    "No matching issues.": "Nessun fascicolo trovato.",
+    "Contents": "Indice",
+    "Cover": "Copertina",
+    "Previous page": "Pagina precedente",
+    "Next page": "Pagina successiva",
+    "Save page": "Salva pagina",
+    "Retry": "Riprova",
+    "More results": "Altri risultati",
+    "No results.": "Nessun risultato."
+  }
+}
