@@ -107,7 +107,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 - Catalog size: **172 issues**.
 - `content/it/manifest.json`: `completed_issues = 1`.
 - Issues with translation work registered in the manifest: **issue 1** and **issue 2**.
-- **Issue 1 is completed and verified** (`completed_issues = 1`); issue 2 remains in progress with two legacy draft records and is not verified.
+- **Issue 1 is completed and verified** (`completed_issues = 1`). Issue 2 is in progress and unverified; its first native article is fully translated, while articles 2 and 3 remain in progress/not started.
 
 ### Issue 1
 
@@ -122,8 +122,8 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Issue 2
 
 - Status: `in_progress`; `verified: false`.
-- The manifest currently lists page 3 (legacy contents/front-matter record, not an article ReadingView page), all ten native article-1 pages (4, 7, 8, 11, 12, 15, 16, 19, 20, 23), and native article-2 pages 24, 29, 30, and 33. Page 4's former OCR-derived draft has been replaced with a translation from the native HTML. Pages 7, 8, 11, 12, 15, 16, 19, 20, and 23 have complete Italian prose/caption records. Issue-wide translation remains incomplete and unverified.
-- The fork now contains all three native Reading View HTML sources under `issues/2/assets/`:
+- The manifest lists page 3 (legacy contents/front-matter record, not an article ReadingView page), all ten native article-1 pages (4, 7, 8, 11, 12, 15, 16, 19, 20, 23), and article-2 pages 24, 29, 30, and 33. Article 1 (*Of Ice Planets, Bog Planets, and Cities in the Sky*) is fully translated: all ten native page sections have Italian records, all 72 source editorial paragraphs/continuations and 27 captions are represented, and the closing credits are included. Page 4's former OCR-derived draft has been replaced with a translation from native HTML. Article 2 (*Miniature Giant*) remains in progress; pages 24, 29, 30, and 33 are translated. Article 3 is not yet translated. Issue-wide translation remains incomplete and unverified.
+- The fork contains all three native Reading View HTML sources under `issues/2/assets/`:
   1. `issues/2/assets/1.ReadingView.html` — *Of Ice Planets, Bog Planets, and Cities in the Sky*, Don Shay; 68,013 bytes; CRC32 3909446044.
   2. `issues/2/assets/2.ReadingView.html` — *Miniature Giant*, Brad Munson; 86,966 bytes; CRC32 1116974768.
   3. `issues/2/assets/3.ReadingView.html` — *Star Trekking at Apogee with John Dykstra*, Don Shay; 77,079 bytes; CRC32 3756441976.
@@ -139,24 +139,24 @@ The local repository inventory found no native ReadingView HTML for issues 3–7
 
 | Issue | Native articles declared | Expected native HTML files | Local files found | Current state |
 |---|---:|---|---:|---|
-| 3 | 3 | `1.ReadingView.html`–`3.ReadingView.html` | 0 | retrieval attempted; blocked in this runtime |
+| 3 | 3 | `1.ReadingView.html`–`3.ReadingView.html` | 3 | all three files uploaded and integrity-verified 2026-12-21 |
 | 4 | 2 | `1.ReadingView.html`–`2.ReadingView.html` | 0 | retrieval pending |
 | 5 | 4 | `1.ReadingView.html`–`4.ReadingView.html` | 0 | retrieval pending |
 | 6 | 3 | `1.ReadingView.html`–`3.ReadingView.html` | 0 | retrieval pending |
 | 7 | 1 | `1.ReadingView.html` | 0 | retrieval pending |
 
 Issue 3's exact locators and integrity metadata:
-- `https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/1.ReadingView.html` — *Tauntauns Walkers & Probots*, Paul Mandell; 143,827 bytes; CRC32 1936703683.
-- `https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/2.ReadingView.html` — *Making Beaches Out of Grains of Sand*, Jordan Fox; 65,791 bytes; CRC32 2428208920.
-- `https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/3.ReadingView.html` — *The Microcosmic World Of Ken Middleham*, Don Shay; 50,475 bytes; CRC32 2567898379.
+- `https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/1.ReadingView.html` — *Tauntauns Walkers & Probots*, Paul Mandell; 143,827 bytes; CRC32 1936703683; present and verified 2026-12-21.
+- `https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/2.ReadingView.html` — *Making Beaches Out of Grains of Sand*, Jordan Fox; 65,791 bytes; CRC32 2428208920; present and verified 2026-12-21.
+- `https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/3.ReadingView.html` — *The Microcosmic World Of Ken Middleham*, Don Shay; 50,475 bytes; CRC32 2567898379; present and verified 2026-12-21.
 
-Retrieval was attempted on 2026-12-21 using web and download routes. The web fetcher returned inaccessible URL errors; container download failed because DNS resolution was unavailable. No files were recovered, so checksum validation was impossible. This is a runtime/network blocker, not evidence that the source files are absent. Issue 3 remains blocked until all three HTML documents are recovered and verified.
+Retrieval was attempted on 2026-12-21 using web and download routes. The web fetcher returned inaccessible URL errors; container download failed because DNS resolution was unavailable. No files were recovered, so checksum validation was impossible. This is a runtime/network blocker, not evidence that the source files are absent. Issue 3's three HTML documents were subsequently uploaded by the user and all passed byte-length/CRC32 verification on 2026-12-21; the individual inventory states below are now authoritative.
 
 ### Immediate next actions
 
 1. Issue 1 is complete and verified. Do not repeat its audit without a concrete defect.
-2. Issue 2: inventory and translate the two native Reading View files already tracked under `issues/2/assets/`.
-3. Issue 3: retry the three exact Archive.org URLs above in a network-enabled environment; save them as `issues/3/assets/1.ReadingView.html`, `2.ReadingView.html`, and `3.ReadingView.html`. Verify byte length and CRC32 before translation.
+2. Issue 2: article 1 is complete and reconciled; finish article 2 (*Miniature Giant*) from its remaining native pages 34, 37, 38, 41, 42, 45, 46, and 49, then translate article 3 using its verified native HTML.
+3. Issue 3: all three native ReadingView files are present and verified (143827/1936703683; 65791/2428208920; 50475/2567898379). Begin its source-page inventory only after issue 2 is completed, following the one-issue-at-a-time priority.
 4. Issues 2–7: use the complete source inventory above as the upload/retrieval backlog. In particular, keep every missing HTML filename, exact URL, destination, expected byte length, and CRC32 recorded here; update each state only after a verified upload.
 5. Apply Section 2A before translating any issue.
 
@@ -487,3 +487,5 @@ The entire library is done only when the same definition is satisfied for every 
 - **2026-12-21 (issue 2 article 2 start):** Inventoried article 2 (*Miniature Giant*, Brad Munson): native source pages are 24, 29, 30, 33, 34, 37, 38, 41, 42, 45, 46, and 49. Added full Italian translations for pages 24, 29, 30, and 33, including all captions (6, 3, 3, and 3 respectively) and complete editorial prose, preserving native figure associations. Updated manifest; issue 2 remains in progress and unverified. Next: translate article 2 pages 30, 33, 34, 37, 38, 41, 42, 45, 46, and 49, then article 3.
 
 - **2026-12-21 (issue 2 article 2 continuation):** Completed full Italian translations of native pages 30 and 33 of *Miniature Giant*. Page 30 includes eight editorial paragraphs and three captions; page 33 includes the complete Ocean Park/ferris-wheel sequence and three captions. Updated manifest; issue 2 remains in progress and unverified. Next: translate article 2 pages 34, 37, 38, 41, 42, 45, 46, and 49, then article 3.
+
+- **2026-12-21 (issue 2 article 1 final reconciliation and issue 3 source upload):** Re-fetched all ten native page JSON records for issue 2 article 1 and compared them with `issues/2/assets/1.ReadingView.html`. All ten native page sections (4, 7, 8, 11, 12, 15, 16, 19, 20, 23) have valid JSON records; source prose counts match the translated paragraph boundaries (page 23 also includes its two closing footer/credit blocks), and all 27 captions are present in the corresponding Italian arrays. The complete article contains 72 editorial paragraphs/continuations and includes its heading, byline, and final photography credits. Article 1 is therefore complete; no additional translation pages are missing. Also verified the three user-uploaded issue 3 ReadingView files against `issues/3/reading.js`: 1 = 143827 bytes / CRC32 1936703683; 2 = 65791 / 2428208920; 3 = 50475 / 2567898379. All three are accepted as valid native sources. Updated this handoff; issue 2 remains in progress because articles 2 and 3 are unfinished. Next: complete article 2 pages 34, 37, 38, 41, 42, 45, 46, and 49, then article 3.
