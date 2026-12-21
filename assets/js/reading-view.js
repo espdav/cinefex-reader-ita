@@ -104,6 +104,30 @@
     });
     figure.append(photos); if (text.textContent.trim()) figure.append(text); return figure;
   }
+  let italianManifestPromise = null;
+  async function loadItalianTranslations(article) {
+    let locale = 'en';
+    try { locale = localStorage.getItem('cinefex-language') || 'en'; } catch {}
+    if (locale !== 'it') return {};
+    if (!italianManifestPromise) italianManifestPromise = fetch('../../content/it/manifest.json', { cache: 'no-cache' }).then(response => {
+      if (!response.ok) throw Error('Italian translation manifest unavailable');
+      return response.json();
+    });
+    try {
+      const manifest = await italianManifestPromise;
+      const pages = manifest.issues?.[String(issue.issue)]?.translated_pages || [];
+      const refs = new Set((article.refs || []).map(String));
+      const selected = pages.filter(page => refs.has(String(page)));
+      const entries = await Promise.all(selected.map(async page => {
+        const path = '../../content/it/issues/' + issue.issue + '/pages/' + String(page).padStart(3, '0') + '.json';
+        const response = await fetch(path, { cache: 'no-cache' });
+        if (!response.ok) return null;
+        const item = await response.json();
+        return [String(item.page), item];
+      }));
+      return Object.fromEntries(entries.filter(Boolean));
+    } catch { return {}; }
+  }
   async function loadText(article) {
     if (article.format === 'indexed') return '';
     if (!jobs.has(article.source)) {
@@ -214,11 +238,12 @@
       try {
         let raw = await loadText(article); if (token !== revision) return;
         const documents = await Promise.all((article.extraSources || []).map(loadText));
+        const translations = await loadItalianTranslations(article);
         const index = article.needsIndex ? await CinefexSearchData.load('text/' + issue.issue) : null;
         if (token !== revision) return;
         if (article.format === 'native') for (const [before, after] of Object.entries(article.replacements || {})) raw = raw.split(before).join(after);
         const doc = new DOMParser().parseFromString(raw, 'text/html');
-        CinefexArticleContent.render(doc, article, prose, figure, { documents: documents.map(text => new DOMParser().parseFromString(text, 'text/html')), index }); builtArticle = article;
+        CinefexArticleContent.render(doc, article, prose, figure, { documents: documents.map(text => new DOMParser().parseFromString(text, 'text/html')), index, translations }); builtArticle = article;
       } catch {
         if (token === revision) { clearArticle(); status.textContent = 'The article could not load.'; status.hidden = false; retry.hidden = false; }
         return;

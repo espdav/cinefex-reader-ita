@@ -24,7 +24,31 @@
       if (node.nodeType !== Node.ELEMENT_NODE || node === sourceTitle || node === byline) return document.createDocumentFragment();
       const tag = node.localName;
       if (['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'link', 'meta'].includes(tag)) return document.createDocumentFragment();
-      if (tag === 'page') ref = alias(node.getAttribute('page-num')) || ref;
+      if (tag === 'page') {
+        ref = alias(node.getAttribute('page-num')) || ref;
+        const pageNumber = String(node.getAttribute('page-num') || ref);
+        const translated = extra.translations?.[pageNumber];
+        if (translated?.translation) {
+          const section = mark(document.createElement('section'), ref);
+          section.className = 'article-translated-page';
+          const chunks = translated.translation.replace(/\\*\\*/g, '').split(/\\n\\s*\\n/).map(s => s.trim()).filter(Boolean);
+          for (const chunk of chunks) {
+            const paragraph = mark(document.createElement('p'), ref);
+            paragraph.textContent = chunk;
+            if (/^A che punto|^A quale punto|^Quando/i.test(chunk)) paragraph.className = 'article-question';
+            section.append(paragraph);
+          }
+          const appendImages = source => {
+            for (const child of source.children || []) {
+              if (child.localName === 'img' || child.className?.split?.(/\\s+/).some(c => c.startsWith('img-group')) && child.querySelector('img')) {
+                section.append(copy(child, ref));
+              } else appendImages(child);
+            }
+          };
+          appendImages(node);
+          return section;
+        }
+      }
       if (tag === 'img' || (node.className.split?.(/\s+/).some(c => c.startsWith('img-group')) && node.querySelector('img'))) {
         const originals = tag === 'img' ? [node] : [...node.querySelectorAll('img')];
         const images = [], seen = new Set();
