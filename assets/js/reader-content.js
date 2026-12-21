@@ -31,7 +31,7 @@
         if (translated?.translation) {
           const section = mark(document.createElement('section'), ref);
           section.className = 'article-translated-page';
-          const chunks = translated.translation.replace(/\\*\\*/g, '').split(/\\n\\s*\\n/).map(s => s.trim()).filter(Boolean);
+          const chunks = translated.translation.replace(/\*\*/g, '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
           for (const chunk of chunks) {
             const paragraph = mark(document.createElement('p'), ref);
             paragraph.textContent = chunk;
