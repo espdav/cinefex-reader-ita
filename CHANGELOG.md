@@ -15,6 +15,26 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Registro per commit
 
+## 21 dicembre 2026 · Correzione del controllo CHANGELOG
+
+**Commit:** 4de6de66aa2e0ba55cea1d24f255ee5b2d7de82b  
+**Perché:** correggere il controllo del registro e l'ordinamento delle voci provvisorie.
+
+**GitHub Actions:** run [50904486010](https://github.com/espdav/cinefex-reader-ita/actions/runs/50904486010), conclusione **failure**. Job deploy: fallito lo step «Validate CHANGELOG against Git history». Diagnostica: Expected exactly one pending current-commit entry, found 2. Il deploy non è stato eseguito. Il problema ha mostrato che il controllo non poteva pretendere un'unica voce provvisoria mentre le registrazioni post-CI erano asincrone; la regola è stata corretta nel commit successivo.
+
+## 21 dicembre 2026 · Definizione del registro automatico GitHub Actions
+
+**Commit:** e63e6ec29fc907e0e0f8a33d72e4fe8a3bdc6c9a  
+**Perché:** stabilire la procedura automatica per registrare nel CHANGELOG gli esiti positivi, negativi e annullati dei workflow, con rapporti dettagliati.
+
+**File modificati**
+- AGENTS.md: aggiornate RL-17 e RL-23; introdotta RL-24 per la registrazione post-run.
+- ROADMAP.md: aggiunto il criterio di archiviazione di ogni run concluso.
+- CHANGELOG.md: rimossi segnaposto duplicati e aggiunto il collegamento ai rapporti CI.
+
+**GitHub Actions:** run [50905304060](https://github.com/espdav/cinefex-reader-ita/actions/runs/50905304060), conclusione **cancelled**. La pipeline è stata sostituita da una successiva esecuzione prima del completamento; non risultano verifiche di pubblicazione superate da questo run.
+
+
 ## 21 dicembre 2026 · Verifica automatica della completezza del CHANGELOG
 
 **Commit:** bcc2e370aae2b6186a54cce699821a7797a0e955  
