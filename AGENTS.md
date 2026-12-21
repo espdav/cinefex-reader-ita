@@ -60,11 +60,13 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Immediate next actions
 
 1. Complete the source-to-Reader View regression checks for *Creating an Alien Ambience*, including the localized article title/byline and caption placement.
-2. Continue the first-article audit against all 25 native `<page>` sections, beginning with a paragraph-by-paragraph review of the prose and caption associations on source pages 6–28 and the final pages 31–33.
+2. Continue the first-article audit against all 25 native `<page>` sections. Source pages 4, 6, 7, 8, 12, 14, 29, and 31 have now had their prose/caption coverage and key mappings checked; continue with pages 15, 16, 18–28, and 32–33.
 3. Treat page 5 as image-only; do not create a translation record for it. Do not invent separate page 13 or 30 records: their content is grouped under source pages 12 and 31 respectively.
 4. Keep issue 1 `in_progress` and `verified:false` until both articles pass the complete source-to-translation audit and reader checks.
 
 ### Progress log
+
+- **2026-12-21:** Continued the first-article audit against native source HTML. Reviewed the Italian prose on source pages 4, 6, 7, and 8 against the corresponding source paragraphs; all content is represented (some long source paragraphs are intentionally split into shorter Italian paragraphs). Confirmed page 4's nine source paragraphs, page 6's five, page 8's ten, and page 7's full nine-paragraph content despite its eleven Italian paragraph blocks. Corrected the repeated title punctuation to `Star Trek – Il film` and normalized these four records to `full_page_translation`. Together with the preceding page-boundary audit, source pages 12, 14, 29, and 31 have also been reconciled for caption placement/status. Next: continue the article audit with pages 15, 16, 18–28, and 32–33; issue 1 remains in progress and unverified.
 
 - **2026-12-21:** Began the source audit of *Into the V’ger Maw with Douglas Trumbull*. The native HTML contains 25 page elements and no page-num 13 or 30. Source page 5 contains only an image group with no caption or editorial text. The three captions referring to printed page 13 and the interview continuation are inside the native page 12 element; the two captions referring to printed page 30 are inside native page 31, before its two page-31 captions. Existing Italian records 012, 029, and 031 already carry these source contents; no invented 013/030 records are appropriate. Normalized translation statuses for 012 (`full_page_translation`) and caption-only records 014, 029, 031 (`caption_translation`). Next: audit the remaining prose and figure/caption mappings across all native page elements; issue 1 remains in progress and unverified.
 
