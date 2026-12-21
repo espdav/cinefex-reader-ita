@@ -43,7 +43,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Issue 1
 
 - Status: `in_progress`; `verified: false`.
-- The manifest currently lists **59 translated page identifiers**. The second article, *Creating an Alien Ambience*, has all 32 native source-page sections translated; its prose paragraph boundaries and caption arrays have been audited against the source. Its title/byline display in the Italian Reader View is also localized through the page 34 record. The issue remains unverified overall because the first article still has unresolved pages.
+- The manifest currently lists **59 translated page identifiers**. The second article, *Creating an Alien Ambience*, has all 32 native source-page sections translated and its prose/captions audited. The first article, *Into the V’ger Maw with Douglas Trumbull*, is now under source audit: the native HTML has 25 `<page>` sections; page 5 is image-only with no editorial text or caption; the material informally associated with printed page 13 is embedded in source page 12 (three captions plus the interview continuation), and printed page 30's two captions are embedded in source page 31. The corresponding page 12 and 31 records already contain that material; no artificial page 13 or 30 records should be created. The issue remains unverified pending the full first-article audit.
 - Native Reading View HTML sources currently tracked in the fork:
   - `issues/1/assets/1.ReadingView.html` — “Into the V’ger Maw with Douglas Trumbull”.
   - `issues/1/assets/2.ReadingView.html` — “Creating an Alien Ambience”.
@@ -60,10 +60,13 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 ### Immediate next actions
 
 1. Complete the source-to-Reader View regression checks for *Creating an Alien Ambience*, including the localized article title/byline and caption placement.
-2. Return to the first article's unresolved pages (5, 13, and 30), using only its native Reading View HTML.
-3. Keep issue 1 `in_progress` and `verified:false` until both articles pass the complete source-to-translation audit and reader checks.
+2. Continue the first-article audit against all 25 native `<page>` sections, beginning with a paragraph-by-paragraph review of the prose and caption associations on source pages 6–28 and the final pages 31–33.
+3. Treat page 5 as image-only; do not create a translation record for it. Do not invent separate page 13 or 30 records: their content is grouped under source pages 12 and 31 respectively.
+4. Keep issue 1 `in_progress` and `verified:false` until both articles pass the complete source-to-translation audit and reader checks.
 
 ### Progress log
+
+- **2026-12-21:** Began the source audit of *Into the V’ger Maw with Douglas Trumbull*. The native HTML contains 25 page elements and no page-num 13 or 30. Source page 5 contains only an image group with no caption or editorial text. The three captions referring to printed page 13 and the interview continuation are inside the native page 12 element; the two captions referring to printed page 30 are inside native page 31, before its two page-31 captions. Existing Italian records 012, 029, and 031 already carry these source contents; no invented 013/030 records are appropriate. Normalized translation statuses for 012 (`full_page_translation`) and caption-only records 014, 029, 031 (`caption_translation`). Next: audit the remaining prose and figure/caption mappings across all native page elements; issue 1 remains in progress and unverified.
 
 - **2026-12-21:** Completed the final content audit of *Creating an Alien Ambience*: all 32 native `<page>` sections (34–71, excluding absent page tags) have corresponding Italian records; prose paragraph counts and boundaries match source, all 50 caption blocks are translated in order, and page 71 includes the closing credits located outside its final page element. Cross-checked the caption text against the source for all caption-bearing pages and reviewed prose page-by-page across the article. The audit exposed one Reader View presentation issue on page 34: the article title and byline were also being repeated as body text while the header remained English. Added optional translated `heading`/`byline` support to the native Reader View header and moved the page 34 byline into its dedicated JSON field, leaving the page translation body empty. The page-by-page structural audit confirms 32/32 prose paragraph counts (including the expected additional closing-credit paragraph on page 71) and 50/50 caption entries. Next: run package and Reader View regression checks, then resume the first article's unresolved pages (5, 13, 30). Issue 1 remains `in_progress`, `verified:false` because the first article is not yet fully audited.
 
