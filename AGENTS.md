@@ -48,7 +48,7 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
   - `issues/1/assets/1.ReadingView.html` — “Into the V’ger Maw with Douglas Trumbull”.
   - `issues/1/assets/2.ReadingView.html` — “Creating an Alien Ambience”.
 - Both articles have Italian page records. Translation and page-by-page completeness verification are not finished.
-- The manifest and filesystem need reconciliation: there are **70 page JSON files** under `content/it/issues/` in total; this includes seven legacy, unpadded duplicate filenames for pages 39–45 and a page 005 file not currently listed in the manifest. Inspect their contents and references before deciding whether to merge, rename, register, or remove anything. Do not delete potentially useful work without comparison.
+- The manifest and filesystem still need reconciliation for legacy duplicate filenames and page 005; inspect before modifying.
 
 ### Issue 2
 
@@ -65,6 +65,9 @@ Work autonomously: inspect the repository, determine the next concrete task, imp
 4. Keep issue statuses unverified until the complete source-to-translation audit and reader checks pass.
 
 ### Progress log
+
+- **2026-12-21:** Corrected a page-boundary mapping error in *Creating an Alien Ambience*: the editorial text stored under page 061 belongs to native source page 060 (the HTML has no page-num 61). Merged the complete prose into 060 alongside its four captions, removed the invalid 061 record and manifest reference. The article remains in progress and unverified. Next: continue source-to-JSON audit of the remaining pages and reconcile legacy files.
+
 
 - **2026-12-21:** Ripresa la revisione del secondo articolo, *Creating an Alien Ambience*, direttamente dal Reading View HTML nativo. Rifinita la pagina sorgente 40: resi più naturali e precisi i riferimenti al reparto effetti speciali e ai direttori artistici. La pagina resta `full_page_translation`; l’articolo e il fascicolo restano non verificati. Prossima azione: continuare il confronto pagina per pagina tra HTML nativo e JSON italiani, verificando soprattutto completezza editoriale e corrispondenza delle didascalie.
 
