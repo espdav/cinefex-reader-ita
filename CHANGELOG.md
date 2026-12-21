@@ -6,12 +6,37 @@ Registro storico, in ordine cronologico inverso, delle modifiche effettivamente 
 
 ## Riepilogo
 
-- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit 614ac7446e7918062449d829ac9b7b41aa14670d è stata riconciliata manualmente: 14 commit, ognuno con una voce distinta.
+- La cronologia dal commit-base 0e6683daa68b91236ea372f0db5515a140de10ac al commit c5dadd7de3aec3bc3bd86bcd1b4418a7a2b2fdd1 è stata riconciliata manualmente: 15 commit, ognuno con una voce distinta.
 - Ogni voce spiega la motivazione, i file e le modifiche, oltre agli esiti CI realmente osservati; gli esiti sono collegati ai run ufficiali GitHub.
 - I rapporti automatici e i relativi file sono stati rimossi. Il CHANGELOG viene scritto dall'agente; scripts/verify-changelog.py ne controlla soltanto l'integrità.
 - Le voci storiche anteriori al commit-base restano conservate.
 
 ## Registro per commit
+
+## Commit corrente — hash da registrare nel successivo aggiornamento
+
+**Data:** 21 dicembre 2026  
+**Perché:** completare l'invalidazione della cache dello script che instrada i collegamenti Reader View. Il primo aggiornamento aveva modificato il riferimento in 99 pagine; altre 73 usavano un identificativo cache differente e una pagina ne usava un terzo, quindi non avrebbero necessariamente scaricato la versione corretta.
+
+**File e modifiche**
+- issues/*/index.html: uniformato `reader.js` a `?v=inline2` nelle restanti 73 pagine, oltre alla pagina con `display1`, completando l'invalidazione su tutti i 172 fascicoli.
+- CHANGELOG.md: registrato il commit precedente e il relativo run CI.
+
+**Controlli:** copertura dei cache key verificata sui 172 file index.html; il nuovo test statico e browser deve essere confermato dalla CI di questo commit.
+
+## 21 dicembre 2026 · Correzione dei collegamenti interni nel Reader View
+
+**Commit:** c5dadd7de3aec3bc3bd86bcd1b4418a7a2b2fdd1  
+**Perché:** il renderer degli articoli conservava i link HTTP(S), ma convertiva in testo gli schemi interni usati dalla navigazione Cinefex. I link di pagina e video diventavano quindi impossibili da attivare nel Reader View.
+
+**File e modifiche**
+- assets/js/reader-content.js: mantenuti i link `mailto:`, `ns://Page/`, `ns://Video/` e `reader://state/`; gli schemi interni invocano il router del lettore.
+- assets/js/reader.js: esposto il router interno per riutilizzare la navigazione già usata dalle pagine dell'archivio.
+- issues/*/index.html: aggiornato `reader-content.js` a `readerfix4` in tutti i 172 fascicoli; aggiornato `reader.js` a `inline2` nei 99 file che usavano `inline1`.
+- scripts/verify-reader-view.py: aggiornato il controllo del cache key Reader View.
+- AGENTS.md e ROADMAP.md: specificato che i collegamenti interni supportati devono restare attivi e verificati in entrambe le lingue.
+
+**GitHub Actions:** run [50908985794](https://github.com/espdav/cinefex-reader-ita/actions/runs/50908985794) avviato per il commit e ancora `pending` all'ultima consultazione; nessun esito di test o deploy è quindi attestato.
 
 ## Commit corrente — hash da registrare nel successivo aggiornamento
 
