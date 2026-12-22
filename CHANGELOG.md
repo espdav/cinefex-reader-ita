@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 22:20 CET · Definita la scansione locale read-only per l'inventario RD-13
+
+Dopo il superamento preliminare del campione CORS, la prossima analisi dell'inventario viene circoscritta a una singola scansione locale dei 172 `data.js`, con script temporaneo non committato e senza richieste agli asset Archive.org. La deduplicazione certa in questa fase è per URL esatto; coppie size/CRC coincidenti sono soltanto candidati e non provano identità dei byte. La scansione deve produrre conteggi, byte dichiarati, distribuzione, massimo file, anomalie di metadati e riconciliazione dei riferimenti ReadingView, comprese le eccezioni issue 5, 75 e 86. Nessun download massivo o modifica al Reader/video autorizzati. Aggiornati ROADMAP e piano RD-13 per riflettere il gate CORS preliminare e il metodo d'inventario circoscritto.
+
 ## 22 dicembre 2026 alle ore 22:18 CET · Superati i primi test CORS e persistenza RD-13
 
 Eseguita dall'utente la diagnostica isolata su Chrome 159 desktop: 12/12 Fetch CORS leggibili (8 immagini e 4 font), HTTP 200, byte e CRC32 conformi; tutte le immagini si decodificano e i quattro font vengono caricati. I redirect verso `view_archive.php` non impediscono la lettura dei byte. La richiesta esplicita `navigator.storage.persist()` è stata concessa. I 12 trasferimenti sequenziali hanno richiesto complessivamente 110,359 secondi per circa 1,7 MB: misura singola, non rappresentativa né estrapolabile al catalogo, ma sufficiente a rendere prioritaria l'analisi delle prestazioni. Il risultato supera il gate CORS preliminare sui campioni e non autorizza il bulk: restano da verificare quote, persistenza effettiva dopo riapertura, altri browser/dispositivi e compatibilità Android. Aggiornati ROADMAP e piano RD-13; nessun asset del catalogo scaricato e nessun codice del Reader o video modificato.

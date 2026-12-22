@@ -5,9 +5,9 @@
 
 ## 1. Verdetto della ricerca
 
-**La coda globale mentre la scheda è aperta è realizzabile. La conservazione locale dopo la chiusura è possibile ma non garantibile su tutti i browser. Il download integrale affidabile di tutte le immagini e i font, con gli URL Archive.org attualmente usati dal Reader, non è ancora dimostrato e incontra un blocco tecnico potenzialmente decisivo: CORS sulle risposte binarie.**
+**La coda globale mentre la scheda è aperta è realizzabile. La conservazione locale dopo la chiusura è possibile ma non garantibile su tutti i browser. Il gate CORS preliminare è stato superato sui 12 URL campionati in Chrome 159 desktop: tutte le risposte sono state leggibili, con byte e CRC32 conformi; il risultato non è generalizzabile all'intero catalogo o ad altri browser/dispositivi. La fattibilità complessiva resta aperta per inventario, quote/storage, persistenza effettiva, prestazioni e compatibilità Android.**
 
-La decisione non è quindi «implementare subito il download di 14,65 GB». Prima serve superare un gate di compatibilità CORS e storage con test reali sui medesimi URL del repository.
+Non implementare né avviare il download globale prima di completare questi gate. L'analisi iniziale dell'inventario è read-only e non scarica asset da Archive.org.
 
 ### 1.1 Cosa è possibile
 
@@ -49,7 +49,7 @@ Sono stime di rischio, non misure effettuate sul browser del progetto. Bastano p
 
 Una fonte tecnica indipendente che descrive gli endpoint Archive.org segnala che `/metadata/{id}` è CORS-enabled, mentre `/download/{id}/{file}` e i data node binari non lo sono. Non è documentazione normativa ufficiale dell'Internet Archive e non sostituisce la verifica live dei nostri URL. Il repository dweb-mirror documenta inoltre una route interna `/cors/{identifier}/...`, ma non dimostra che esista un endpoint pubblico stabile utilizzabile da Cinefex.
 
-**Gate obbligatorio:** provare in browser gli URL esatti di immagini e font, registrando redirect finale, `response.type`, status, `Access-Control-Allow-Origin`, `Content-Type`, `Content-Length`, `Cache-Control`, `ETag`, `Accept-Ranges` e `Content-Range`. Non implementare il download globale con Cache API se le risposte sono opaque.
+**Gate preliminare eseguito:** 12 URL reali sono stati provati in Chrome 159 desktop; tutti hanno restituito `response.type: cors`, HTTP 200 e byte leggibili. La diagnostica ha verificato byte e CRC32, decodifica delle immagini e caricamento dei font. I redirect finali verso `view_archive.php` non hanno impedito il fetch CORS. Questo risultato supera soltanto il campione iniziale: prima di implementare servono inventario e prove mirate sui diversi item/nodi che emergeranno, oltre alla matrice browser/dispositivi. Non usare risposte opaque per il bulk.
 
 ### 2.3 Possibili percorsi da verificare
 
@@ -210,9 +210,11 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 
 ### Fase 1 — Inventario e manifest attendibile
 - [x] Classificare le 935 voci non immagine nei 172 `data.js`: 751 riferimenti video e 184 riferimenti font; i font sono quattro URL OTF distinti per 146.400 byte, ripetuti nei mapping degli issue 127–172.
-- [ ] Deduplicare globalmente le immagini per URL esatto e contenuto; mantenere una sola istanza per ciascuno dei quattro URL font.
-- [ ] Calcolare il numero di URL unici delle immagini, il massimo file singolo e il fabbisogno netto immagini+font; riconciliare mapping e riferimenti ReadingView.
-- [ ] Risolvere le tre eccezioni ReadingView negli issue 5, 75 e 86 senza modificare fonti o URL non verificati.
+- [ ] Eseguire una singola scansione locale read-only dei 172 `data.js`, con script temporaneo non committato: deduplicare prima per URL esatto e calcolare riferimenti, byte dichiarati, dimensione massima e distribuzione.
+- [ ] Segnalare le collisioni di metadati e i gruppi candidati con stessa coppia size/CRC; non considerarli prova di identità byte-per-byte e non scaricare immagini per calcolare hash in questa fase.
+- [ ] Calcolare il fabbisogno netto per URL immagini e font, senza includere poster `local-media` o video; riconciliare mapping e riferimenti ReadingView.
+- [ ] Risolvere le tre eccezioni ReadingView negli issue 5, 75 e 86 tramite i mapping locali, senza modificare fonti o URL non verificati.
+- [ ] Se la scansione locale mostra risorse mancanti/non classificate, riportare i soli casi e circoscrivere eventuali verifiche successive.
 - [ ] Usare i metadati ufficiali IA dove applicabili per verificare file ZIP contenitore, dimensioni e checksum; non confondere checksum dello ZIP con quelli dei singoli membri.
 - [ ] Produrre un manifest candidato e una reportistica sintetica; nessun asset viene ancora scaricato in massa.
 
@@ -341,7 +343,7 @@ Il rollback deve considerare che un Service Worker già installato può continua
 - [Mappa route del progetto Internet Archive dweb-mirror](https://github.com/internetarchive/dweb-mirror/blob/master/URL_MAPPING.md)
 - [Analisi indipendente degli endpoint e CORS Archive.org](https://github.com/fuzheado/Internet-Archive-AI-Skills/blob/main/.claude/skills/internet-archive-api/SKILL.md)
 
-Le fonti secondarie non sostituiscono un test live sugli URL Cinefex. Nessuna chiamata ai media è stata eseguita in questa fase di ricerca.
+Le fonti secondarie non sostituiscono un test live sugli URL Cinefex. La diagnostica live iniziale ha verificato 12 URL, ma nessun download massivo è stato eseguito.
 
 
 ## Esclusione esplicita dei video

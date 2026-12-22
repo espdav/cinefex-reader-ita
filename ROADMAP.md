@@ -43,8 +43,9 @@ Obiettivo: avviare automaticamente alla prima visita il download globale di tutt
 - [x] Ricerca documentale su Service Worker, Cache API, storage browser, Background Fetch e Range.
 - [x] Esaminati i punti d'integrazione attuali: `CinefexSources`, iframe `remote-media.js`, `font-source.js` e player in `reader.js`.
 - [x] Separare in tutti i 172 fascicoli le risorse font dai video: 751 riferimenti video esclusi; 184 riferimenti font, 4 URL OTF unici e 146.400 byte unici.
-- [ ] Deduplicare il manifest immagini/font per URL esatto e riconciliare le eccezioni ReadingView.
-- [ ] Produrre una sintesi programmatica dell'inventario: URL unici, byte netti per URL, dimensione massima, distribuzione dimensioni e risorse senza metadati; non scaricare il catalogo.
+- [ ] Eseguire una singola scansione locale read-only dei 172 `data.js` con script temporaneo non committato: URL unici, byte dichiarati, distribuzione, massimo file e anomalie; nessun download degli asset.
+- [ ] Riconciliare i riferimenti ReadingView, incluse le eccezioni degli issue 5, 75 e 86, usando i mapping locali.
+- [ ] Segnalare coppie size/CRC coincidenti come candidati, senza considerarle identità byte-per-byte; deduplicare con certezza soltanto gli URL esatti in questa fase.
 - [ ] Definire manifest e registro di stato condivisi per le due code: globale e priorità del fascicolo visitato.
 - [ ] Verificare che lo scheduler unico agganci i download già in corso, salti i file verificati e non interrompa la coda globale.
 - [x] Creare la pagina diagnostica isolata `diagnostics/rd13/` con 12 URL reali, test CORS/redirect/byte/CRC32, decodifica immagini, FontFace e storage.
