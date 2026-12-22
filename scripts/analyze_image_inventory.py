@@ -297,7 +297,7 @@ def main():
         by_url[ref["url"]].append(ref)
     duplicates = [{"url": url, "occurrences": len(items), "issues": sorted({x.get("issue") for x in items if x.get("issue") is not None}),
                    "kinds": dict(collections.Counter(x["kind"] for x in items)),
-                   "locations": [{"issue": x.get("issue"), "file": x.get("file"), "attribute": x.get("attribute")} for x in items]}
+                   "kinds": dict(collections.Counter(x["kind"] for x in items))}
                   for url, items in by_url.items() if len(items) > 1]
     image_refs = [ref for ref in refs if IMAGE_EXT.search(ref["url"])]
     image_by_url = collections.defaultdict(list)
@@ -305,7 +305,6 @@ def main():
         image_by_url[ref["url"]].append(ref)
     duplicate_images = [{"url": url, "occurrences": len(items),
                          "issues": sorted({x.get("issue") for x in items if x.get("issue") is not None}),
-                         "kinds": dict(collections.Counter(x["kind"] for x in items)),
                          "kinds": dict(collections.Counter(x["kind"] for x in items))}
                         for url, items in image_by_url.items() if len(items) > 1]
 
