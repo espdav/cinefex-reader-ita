@@ -499,7 +499,7 @@ Object.assign(dict,{
 "Saved page removed":"Pagina rimossa dai salvati",
 "Page saved":"Pagina salvata"
 });
-Object.assign(dict,{'The Empire Strikes Back':"L'Impero colpisce ancora",'Star Trek: The Motion Picture':'Star Trek – Il film','Star Wars':'Star Wars'});
+Object.assign(dict,{'The Empire Strikes Back':"L'Impero colpisce ancora",'Star Trek: The Motion Picture':'Star Trek: Il film','Star Wars':'Star Wars'});
 const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
 const langKey='cinefex-language';
 let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
