@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+## 22 dicembre 2026 alle ore 23:26 CET · Verificata la raggiungibilità dell'API metadata per la chiusura della Fase 1 RD-13
+
+Completati i controlli statici sul manifesto di audit: 43 identificativi Archive.org, 160 contenitori ZIP e 2.025 file diretti, senza riferimenti a identificativi mancanti o duplicati nei due elenchi. Tentata l'esecuzione dell'API metadata dagli strumenti disponibili: il browser web non apre gli endpoint `archive.org/metadata`, il runtime container non risolve `archive.org` e il connettore GitHub rifiuta URL esterni al dominio GitHub. Nessun risultato sui metadati è stato quindi acquisito e nessun esito sui file viene presunto. La diagnostica browser isolata resta l'unico passaggio necessario: eseguirla una volta e acquisire il report JSON. Nessun media è stato scaricato; Reader e sistema video invariati.
+
+ Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 22 dicembre 2026 alle ore 23:14 CET · Aggiunto Pixel 10a alla matrice Android RD-13 e predisposto audit metadati Archive.org
 

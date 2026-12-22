@@ -240,7 +240,7 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 - [x] Verificare per confronto esatto che tutte le 172 copertine di `assets/data/catalog.js` siano incluse nel candidato (172/172).
 - [x] Censire i riferimenti Archive.org: 43 identificativi item, 160 contenitori ZIP e 2.025 file diretti.
 - [x] Preparare il controllo isolato dei metadati ufficiali in `diagnostics/rd13/archive-metadata.html` e `diagnostics/rd13/archive-metadata.js`; interroga soltanto l'API metadata, senza scaricare media.
-- [ ] Eseguire una sola volta il controllo metadata: verificare presenza, dimensione e checksum dei 160 ZIP come contenitori; per i 2.025 file diretti confrontare dimensione e CRC32 con il manifest. Non confondere i checksum ZIP con quelli dei membri.
+- [ ] Eseguire una sola volta il controllo metadata: verificare presenza, dimensione e checksum dei 160 ZIP come contenitori; per i 2.025 file diretti confrontare dimensione e CRC32 con il manifest. Non confondere i checksum ZIP con quelli dei membri. Il tentativo di esecuzione dagli strumenti della sessione non ha potuto raggiungere l'API: l'accesso web all'endpoint è rifiutato, il runtime non risolve `archive.org` e il connettore GitHub limita i fetch al proprio dominio. Non è stato quindi prodotto un risultato metadata né dedotto alcun esito. Resta un'unica operazione browser sulla pagina diagnostica pubblicata, con esportazione del report JSON.
 - Il confronto dei byte effettivi tra URL diversi non fa parte dell'inventario iniziale: resta riservato a un eventuale pilota controllato, senza download massivo per deduplicazione.
 
 ### Fase 2 — Prova CORS e storage, gate bloccante
