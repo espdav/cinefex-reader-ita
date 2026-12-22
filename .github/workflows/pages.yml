@@ -35,6 +35,10 @@ jobs:
         run: python scripts/indexing/build-search-it.py
       - name: Test MCP corpus builder
         run: python -m unittest discover -s mcp -p 'test_*.py'
+      - name: Build English MCP corpus inventory
+        run: |
+          python mcp/build_corpus.py --output /tmp/cinefex-mcp-corpus
+          du -sh /tmp/cinefex-mcp-corpus
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
