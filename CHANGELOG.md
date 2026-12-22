@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 · 02:41 CET · Ripristinata la separazione semantica dei tre documenti
+
+Il registro permanente RD è stato spostato da AGENTS.md a ROADMAP.md, sua sede corretta: in ROADMAP conserva soltanto codici e stato, senza schede concluse o cronologia. AGENTS.md contiene esclusivamente regole e ora RL-16 indica la sede corretta; RL-28 impone una verifica congiunta della separazione semantica prima di ogni modifica ai tre documenti. CHANGELOG registra soltanto l'errore corretto e l'intervento effettivo. La precedente voce delle 02:40 descrive il passaggio intermedio e va letta come superata da questa correzione.
+
+
 ## 22 dicembre 2026 · 02:40 CET · Registro permanente dei codici RD
 
 Aggiunto in AGENTS.md un registro non eliminabile dei codici RD assegnati, con stato attivo o ritirato. RL-16 ora impone di consultare e aggiornare il registro prima di assegnare nuovi codici e alla chiusura delle attività: la rimozione delle schede concluse dalla ROADMAP non può più far perdere la memoria degli identificatori. Registrato RD-01 come ritirato per prudenza perché non compare una scheda storica recuperabile; nessun codice esistente viene riassegnato. Corretta inoltre la tabella ROADMAP eliminando una riga ADESSO vuota duplicata e la seconda occorrenza incoerente di RD-03 in PROSSIMO.
