@@ -296,7 +296,6 @@ def main():
     for ref in refs:
         by_url[ref["url"]].append(ref)
     duplicates = [{"url": url, "occurrences": len(items), "issues": sorted({x.get("issue") for x in items if x.get("issue") is not None}),
-                   "kinds": dict(collections.Counter(x["kind"] for x in items)),
                    "kinds": dict(collections.Counter(x["kind"] for x in items))}
                   for url, items in by_url.items() if len(items) > 1]
     image_refs = [ref for ref in refs if IMAGE_EXT.search(ref["url"])]
