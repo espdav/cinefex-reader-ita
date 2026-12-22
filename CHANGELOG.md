@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 23:14 CET · Completati confronto globale size/CRC e manifest candidato RD-13
+
+Completato il confronto globale dei metadati immagini per tutti i 172 fascicoli, usando blocchi da 20 issue: 106 gruppi size/CRC ripetuti, 402 URL coinvolti e 296 occorrenze oltre la prima; 23 gruppi attraversano i confini dei blocchi (173 URL, 150 occorrenze oltre la prima). Le coppie size/CRC non dimostrano identità byte-per-byte. Generato il manifest candidato `data/rd13/manifest-candidate.json`, con sei shard immagini, tre immagini ReadingView aggiuntive e quattro font OTF unici: 55.651 immagini, 4 font, 55.655 URL e 7.593.418.957 byte. Video e poster `local-media` esclusi. Il candidato conserva URL, issue associati, dimensioni e CRC32; nessun asset Archive.org è stato scaricato e nessun confronto dei byte effettivi è stato eseguito. Restano da verificare i metadati ufficiali degli ZIP contenitori, storage browser e sostenibilità prestazionale. Nessuna modifica al Reader o al sistema video.
+
+
 ## 22 dicembre 2026 alle ore 22:49 CET · Definito il Lenovo TB-8705F come dispositivo Android di riferimento RD-13
 
 L'utente ha indicato che il tablet Lenovo TB-8705F è già in suo possesso e ha la PWA Cinefex Reader installata. I prossimi benchmark Android devono usare questo dispositivo come piattaforma reale primaria; il caricamento del Reader/PWA può essere verificato direttamente sul tablet, senza richiedere una nuova installazione. Prima delle misure vanno rilevati Android, Chrome, RAM e spazio disponibili, quota storage e API supportate: tali valori non sono dedotti dal modello. La matrice RL-30 dovrà comunque includere anche un dispositivo Android recente. Aggiornati ROADMAP e piano RD-13; nessun test sul dispositivo è stato eseguito in questa operazione e nessun codice applicativo è stato modificato.
