@@ -4,6 +4,25 @@ Solo lavoro aperto e futuro. Regole di scrittura: [AGENTS.md](AGENTS.md), RL-14�
 
 I codici RD-xx sono permanenti e non vengono riutilizzati.
 
+## Registro permanente dei codici RD
+
+Questo registro conserva esclusivamente gli identificatori assegnati e il loro stato. Non è una cronologia né una raccolta di schede concluse: le motivazioni e gli esiti delle attività completate restano nel CHANGELOG. Le righe ritirate non si eliminano mai e non autorizzano il riutilizzo del codice.
+
+| Codice | Stato | Nota essenziale |
+|---|---|---|
+| RD-01 | RITIRATO | Scheda storica non presente nei documenti correnti; codice conservato per prudenza. |
+| RD-02 | RITIRATO | Completato. |
+| RD-03 | ATTIVO | Fascicolo 3: sperimentazione editoriale. |
+| RD-04 | ATTIVO | Fonti native fascicoli 5–10. |
+| RD-05 | ATTIVO | Traduzione fascicolo 11. |
+| RD-06 | ATTIVO | Verifica visiva badge. |
+| RD-07 | ATTIVO | Traduzione fascicoli 12–40. |
+| RD-08 | ATTIVO | Fonti native fascicoli 41–172. |
+| RD-09 | RITIRATO | Completato. |
+| RD-10 | RITIRATO | Completato. |
+| RD-11 | ATTIVO | Ricerca conversazionale assistita da LLM. |
+
+
 **Priorità:** 🟣 MASSIMA · 🔴 ALTA · 🟠 MEDIA · 🟡 BASSA · ⚪ MINIMA.  
 **Stati:** DA FARE · IN CORSO · IN ATTESA · RIMANDATO · ABBANDONATO.  
 Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando» esprime una condizione o sequenza, non una scadenza presunta. Le modifiche sostanziali allo stato del lavoro sono sincronizzate con il CHANGELOG secondo RL-17; le attività concluse vengono rimosse da questa roadmap.
