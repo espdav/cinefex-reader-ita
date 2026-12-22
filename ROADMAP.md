@@ -29,89 +29,84 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 
 
-### RD-13 · Ospitare le immagini originali su GitHub e velocizzare il Reader
+### RD-13 · Cache locale progressiva di immagini e video da Internet Archive
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03 · **Ambito:** immagini delle pagine, ReadingView, copertine e anteprime del catalogo, issue 1–172 · **Dipendenze:** inventario completo, verifica dei limiti GitHub Pages e pilota sul fascicolo 1.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03; dopo il pilota controllato issue 1 · **Ambito:** immagini, video e font richiesti dal Reader; issue 1–172 · **Dipendenze:** fattibilità browser, compatibilità degli endpoint Archive.org e quota locale disponibile.
 
-Obiettivo: migliorare sensibilmente il caricamento delle immagini originali senza superare il limite di GitHub Pages e senza introdurre alcuna spesa. Sono ammesse soltanto soluzioni interamente gratuite, con quote adeguate e senza possibilità di addebiti o passaggio automatico a piani a pagamento. Prima di scegliere un provider, verificarne prezzi, limiti e prestazioni con dati pubblici attendibili rispetto a Internet Archive; poi eseguire un pilota piccolo e rappresentativo. Vietato qualsiasi trasferimento massivo prima che il pilota comparativo dimostri un miglioramento significativo e ripetibile e l'utente approvi l'estensione. Archive.org resta sempre il fallback. Non convertire, ricomprimere, ridimensionare o ritagliare gli originali; le anteprime derivate sono fuori dal primo intervento.
+Obiettivo: mantenere Internet Archive come unica fonte remota e fallback, ma conservare progressivamente nel browser le risorse già richieste o scaricate esplicitamente dall'utente. Il Reader deve continuare a funzionare anche con cache vuota, parziale, espulsa o disattivata. Il download dell'intero archivio non deve partire silenziosamente alla prima visita: dopo un'attivazione esplicita, il sistema potrà riprendere automaticamente nelle visite successive, entro limiti di spazio, banda e compatibilità.
 
-**Risultati dell'analisi iniziale già verificati**
-- La scansione di tutti i 172 `issues/<n>/data.js` ha analizzato e validato la struttura JSON di `ISSUE.localAssets`: 57.334 voci complessive. Di queste, 56.399 sono immagini per 7.602.882.516 byte dichiarati (circa 7,08 GiB): 55.648 riferimenti non `local-media` per 7.592.962.590 byte e 751 poster `local-media` per 9.919.926 byte. Le restanti 935 voci sono video e font per 7.050.036.175 byte e non rientrano nel fabbisogno immagini.
-- Nei gruppi di otto fascicoli sono state rilevate almeno 248 ripetizioni di coppie `(size, CRC32)`. Sono candidati alla deduplicazione, non prove crittografiche di identità; le ripetizioni tra gruppi e gli hash SHA-256 globali non sono ancora calcolati. Non dichiarare quindi un totale netto unico.
-- L'albero Git corrente contiene 32.071 blob per 255.559.162 byte; la scansione individua soltanto 3 file immagine in tutto il repository e nessuno sotto `issues/<n>/assets/`. Le immagini mappate non sono quindi già ospitate localmente.
-- `BROWSE_SOURCES` contiene 958 immagini per 239.524.040 byte, distribuite su tutti i 172 fascicoli. Il campione di riconciliazione per gli issue 1, 2, 127 e 172 trova tutte le voci browse nei rispettivi `ISSUE.localAssets`: non sommare il browse mapping al totale. La riconciliazione completa resta aperta.
-- L'audit integrale dei 172 `reading.js` ha contato 9.382 riferimenti immagine: 9.379 URL sono chiavi esatte di `ISSUE.localAssets`; tre riferimenti non risultano mappati (issue 5, 75 e 86). Tutti i 714 record `source` dispongono di `sourceBytes` e `sourceCrc`. La riconciliazione del contenuto dei 28.895 HTML pagina resta aperta.
-- **Gate preliminare Pages:** i 7,60 GB lordi di immagini sono 7,6 volte il limite pubblicato di 1 GB. Per rientrare sotto 1 GB servirebbe eliminare almeno l'86,8% del peso; rispetto ai 255,6 MB già tracciati, il margine teorico del repository sorgente entro 1 GB è circa 744 MB e richiederebbe una riduzione di circa il 90,2%. Il dato netto va ancora deduplicato, ma GitHub Pages nello stesso repository non è al momento una destinazione plausibile. Non avviare pilota hosted o importazione; completare la deduplicazione e confrontare hosting separato.
-- L'albero Git contiene 1.837 file JS per 125.727.620 byte e 29.785 file HTML per 103.206.135 byte. Sono somme dei file tracciati, non il payload trasferito da una singola visita.
-- remote-media.js assegna le immagini della pagina e attende il completamento dei job, dei font e del documento. Le immagini/layer che compongono la pagina corrente sono essenziali: non vanno differiti se ciò mostra una pagina incompleta.
-- reader.js mantiene una cache di massimo 7 pagine e circa 96 MiB stimati; oggi può precaricare fino a 3 pagine successive (1 su connessione 3G), oltre agli stati galleria. La politica va ridotta e misurata, non cambiata alla cieca.
+**Esito della verifica di fattibilità**
+- La Cache API e i Service Worker consentono di intercettare richieste delle pagine controllate e memorizzare risposte per riutilizzarle nelle visite successive. Il sito è servito via HTTPS da GitHub Pages; occorre rispettare lo scope del progetto `/cinefex-reader-ita/`.
+- La cache browser è storage persistente gestito dal browser, non RAM e non un archivio garantito. Quote, spazio residuo, espulsione, navigazione privata e criteri di persistenza variano per browser e dispositivo. Si devono consultare `navigator.storage.estimate()`, richiedere `persist()` solo dopo consenso e tollerare sempre `QuotaExceededError` e cancellazioni.
+- Le immagini Archive.org possono essere caricate come normali immagini cross-origin senza rendere leggibili a JavaScript i relativi byte. Un Service Worker può intercettare queste richieste; se la risposta è opaque, `Cache.put()` può conservarla, ma il codice non può leggere status, header o contenuto e non può verificarne CRC32. `Cache.add()` non è adatto alle risposte opaque. La compatibilità effettiva degli URL e dei redirect Archive.org va provata prima di attivare il prefetch.
+- Il download massivo mentre la scheda resta aperta è realizzabile con una coda controllata dalla pagina e stato persistito in IndexedDB. Non è invece garantito che un normale task JavaScript o Service Worker continui dopo la chiusura della scheda o del browser. Background Fetch non è una base interoperabile: è sperimentale/di disponibilità limitata e non è implementato in modo uniforme; non farne una dipendenza.
+- I video richiedono un trattamento separato: i player possono usare richieste HTTP Range e risposte 206. Una cache che conserva soltanto una risposta completa o opaque non basta automaticamente a servire correttamente seek e streaming. Non precaricare né servire video dalla Cache API finché il comportamento Range degli endpoint Archive.org e la possibilità di ricostruire risposte 206 non sono dimostrati.
+
+**Dimensioni note, da considerare lorde**
+- Inventario dei 172 `data.js`: 57.334 risorse, di cui 56.399 immagini per 7.602.882.516 byte dichiarati (circa 7,08 GiB) e 935 risorse video/font per 7.050.036.175 byte. Totale lordo: 14.652.918.691 byte. Non è ancora un totale netto deduplicato.
+- Issue 1: 154 immagini mappate, 34.471.243 byte dichiarati; campione iniziale gestibile per il pilota.
+- `BROWSE_SOURCES`: 958 riferimenti per 239.524.040 byte, sottoinsieme del mapping più ampio, non da sommare.
+- Audit dei 172 `reading.js`: 9.382 riferimenti immagine; 9.379 URL presenti in `ISSUE.localAssets`, tre eccezioni negli issue 5, 75 e 86. Queste eccezioni vanno riconciliate prima di includere le relative risorse nella coda.
 
 **Piano di attuazione**
 
-1. **Inventario completo e gate di fattibilità**
-   - [x] Misurata la dimensione attuale dell'albero Git e individuato il peso aggregato dei file JavaScript.
-   - [x] Separato il mapping browse da quello delle immagini dei fascicoli; verificato il caso concreto del fascicolo 1.
-   - [x] Analizzati e validati tutti i 172 `issues/<n>/data.js`: 57.334 voci `localAssets`, di cui 56.399 immagini per 7.602.882.516 byte lordi e 935 video/font per 7.050.036.175 byte.
-   - [x] Classificate separatamente le 751 immagini `local-media` (9.919.926 byte) e le 55.648 immagini non `local-media` (7.592.962.590 byte); verificato che nel repository non esistono ancora immagini sotto `issues/<n>/assets/`.
-   - [x] Campionata la riconciliazione `reading.js`/`localAssets` per issue 1, 2, 11, 40, 127, 140 e 172 e `BROWSE_SOURCES`/`localAssets` per issue 1, 2, 127 e 172; tutte le immagini ReadingView e browse presenti nei campioni risultano già mappate in `localAssets`.
-- [x] Riesaminati tutti i 172 `data.js`: parsing JSON valido per ciascun fascicolo e totali aggregati coerenti con l'inventario (57.334 risorse, 14.652.918.691 byte lordi).
-   - [x] Riconciliati tutti i 172 `reading.js`: 9.382 riferimenti immagine analizzati, 9.379 URL presenti in `ISSUE.localAssets` e tre eccezioni non mappate (issue 5, 75 e 86). Verificati inoltre 714 record `source`, tutti con `sourceBytes` e `sourceCrc` dichiarati.
-   - [ ] Riconciliare il contenuto di tutti i 28.895 HTML pagina con `ISSUE.localAssets` e `BROWSE_SOURCES`. Il connettore disponibile non fornisce un accesso bulk ai contenuti e la ricerca GitHub non restituisce un indice codice utilizzabile; i campioni non bastano a dichiarare conclusa questa verifica.
-   - [ ] Calcolare SHA-256 dei file reali per confermare le candidate deduplicazioni `(size, CRC32)`. L'attuale accesso GitHub MCP restituisce il testo dei mapping ma non consente di leggere i byte binari degli asset Archive.org; non dedurre identità dal solo CRC32.
-   - [ ] Deduplicare globalmente per URL e contenuto: confrontare `size`/CRC32, poi SHA-256 per confermare identità, anche tra fascicoli e gruppi; calcolare il totale netto delle sole immagini e verificare collisioni di percorso e risorse mancanti/non raggiungibili.
-   - [ ] Calcolare il peso del sito pubblicato e il margine residuo. GitHub raccomanda repository sorgente Pages entro 1 GB, limita il sito pubblicato a 1 GB e indica 100 GB/mese come soglia morbida di banda; rispettare anche il limite di 10 minuti per il deploy. Riferimento: [limiti ufficiali GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
-   - [ ] Confermare il totale netto dopo deduplicazione globale. Il totale lordo delle immagini è 7,60 GB: per rientrare sotto 1 GB servirebbe una deduplicazione superiore all'86,8% (circa 90,2% considerando il peso attuale del repository). Non procedere con importazione massiva o pilota hosted nello stesso Pages finché non è dimostrato un margine reale sotto il limite pubblicato.
-   - [ ] Valutare repository/Pages multipli, GitHub Releases o hosting esterno soltanto se interamente gratuito: verificare su documentazione ufficiale prezzi effettivi, quote, spazio, banda/egress, richieste, API, durata del free tier e assenza di addebiti automatici; escludere prove gratuite, overage e componenti fatturabili. Le quote devono coprire il fabbisogno realistico con margine. Non abilitare fatturazione.
-   - [x] Eseguito il primo vaglio documentale dei candidati gratuiti: Cloudflare R2 non garantisce costo zero oltre le quote incluse; DBByte Free offre 5 GB, 100 GB/mese e 10.000 richieste/mese, quindi non copre il volume lordo immagini di 7,60 GB; jsDelivr vieta l'uso come hosting generico di immagini e video in grandi quantità. Nessuno è approvato per la migrazione.
-   - [x] Verificati benchmark pubblici CDN in Europa: i dati disponibili misurano CDN concorrenti ma non includono un confronto omogeneo con gli endpoint immagini di Archive.org; non dimostrano quindi un vantaggio reale per il Reader. Non selezionare un provider sulla sola base dei benchmark generici.
-- [ ] Prima di qualsiasi attivazione, confrontare il provider con Archive.org usando benchmark pubblici attendibili e pertinenti, inclusa la copertura geografica e la cache. Se le evidenze non supportano un vantaggio plausibile, non procedere con quel provider.
-   - [ ] Dopo il vaglio documentale, effettuare unicamente un pilota piccolo sul fascicolo 1. Vietato trasferire in massa gli asset prima di misure comparative dirette, ripetibili e positive su cache fredda/calda e caricamento percepito; mantenere Archive.org come fallback e richiedere l'approvazione dell'utente prima dell'estensione.
-2. **Pilota controllato sul fascicolo 1**
-   - [ ] Scaricare una sola volta l'archivio originale dichiarato da ISSUE.sourceItem; estrarre esclusivamente i file immagine elencati in ISSUE.localAssets, senza ricompressione o conversione.
-   - [ ] Scrivere soltanto nei percorsi path già dichiarati, senza sovrascrivere file esistenti. Per ogni immagine verificare byte length e CRC32 rispetto ai metadati; controllare anche formato e dimensioni originali.
-   - [ ] Includere nel pilota le immagini effettivamente richieste dalle pagine, dal ReadingView e dalle tre voci browse del fascicolo 1; nessuna modifica alle immagini originali o alle fonti editoriali.
-   - [ ] Tenere separati importazione degli asset e attivazione del nuovo resolver: l'aggiunta dei file da sola non deve cambiare il comportamento del sito.
-3. **Risoluzione locale con fallback e attivazione opt-in**
-   - [ ] Riutilizzare i mapping e il servizio CinefexSources; introdurre il recupero same-origin dei file ospitati usando i percorsi già dichiarati, senza creare una seconda cache ZIP o duplicare i dati.
-   - [ ] Preferire l'eventuale cartella/ZIP locale esplicitamente selezionata dall'utente; in assenza di una sorgente locale, usare l'originale ospitato; se il file ospitato manca o non è disponibile, mantenere il fallback all'URL originale Archive.org.
-   - [ ] Per il solo pilota usare un parametro esplicito, proposto ?localMedia=1, disattivato per default e limitato all'issue 1. Verificarne prima le collisioni con i parametri esistenti.
-   - [ ] Evitare copie Blob non necessarie: preferire URL statici same-origin quando compatibili con il protocollo attuale; mantenere deduplicazione, cache, rilascio risorse e compatibilità con ZIP.
-   - [ ] Non riscrivere in massa data.js, reading.js, browse-media.js o tutti gli HTML se i mapping già esistenti bastano. Modificare soltanto il punto centrale di risoluzione e i consumer che risultino realmente non coperti.
-4. **Misura e verifica del pilota**
-   - [ ] Rilevare prima e dopo, sulle stesse pagine e condizioni, tempo fino alla composizione visibile/decodificata, richieste, byte trasferiti, richieste residue ad Archive.org e comportamento con cache fredda/calda.
-   - [ ] Verificare tutte le immagini del pilota con confronto dimensioni e CRC32 lato importazione; controllare visivamente pagine, ReadingView, zoom e immagini in modalità italiana e inglese.
-   - [ ] Verificare fallback con asset ospitato mancante/non raggiungibile e mantenere il Reader utilizzabile senza mostrare pagine parziali.
-   - [ ] Eseguire una sola verifica browser consolidata del pilota; controlli statici e di integrità automatizzati per la copertura restante. Non introdurre Playwright o una matrice manuale ripetitiva.
-5. **Estensione progressiva**
-   - [ ] Solo dopo il pilota positivo, importare gli asset per gruppi di fascicoli, con commit atomici, inventario dei file nuovi e verifica byte/CRC32 prima della pubblicazione.
-   - [ ] Estendere il mapping hosted senza cambiare gli URL originali di provenienza; mantenere Archive.org come fallback finché ogni risorsa non è stata verificata.
-   - [ ] Attivare il percorso locale per un fascicolo soltanto quando tutti gli asset necessari risultano presenti e validati. Nessun passaggio globale basato su conteggi parziali.
-6. **Ottimizzazione del caricamento, dopo aver eliminato il collo di bottiglia di rete**
-   - [ ] Dare precedenza assoluta alla pagina corrente; ridurre il precaricamento speculativo alla sola pagina successiva e avviarlo dopo la readiness della corrente, salvo evidenza misurata contraria. La galleria carica il contenuto successivo solo quando serve.
-   - [ ] Limitare la concorrenza delle richieste speculative, senza serializzare i layer indispensabili della pagina corrente.
-   - [ ] Applicare decoding="async" dove utile, ma attendere il decode di tutte le immagini essenziali prima di mostrare la composizione.
-   - [ ] Mantenere lazy loading per foto ReadingView fuori viewport e anteprime browse; non classificare come secondari i layer che compongono una pagina.
-   - [ ] Correggere il percorso di readiness affinché un errore di un'immagine essenziale non possa essere segnalato anche come pagina pronta. Non rimuovere attese o fallback senza una verifica equivalente.
-   - [ ] Non modificare la cache LRU, CRC32, deduplicazione, Blob URL o fonti ZIP senza una causa misurata.
-7. **Audit JavaScript separato**
-   - [ ] Individuare quali dei 125,7 MB aggregati vengono caricati nei percorsi Home, Reader, ReadingView, ricerca e PDF; distinguere il peso totale del repository dai byte effettivamente richiesti da una sessione.
-   - [ ] Analizzare prima i file più grandi e il caricamento differito dei dati specifici; evitare minificazione indiscriminata, rimozione di contenuti o modifiche non correlate al percorso critico delle immagini.
-8. **Rollback e chiusura**
-   - [ ] Ogni fase produce commit piccoli e autonomi; gli originali sono aggiunti, mai sostituiti o cancellati.
-   - [ ] Il percorso locale resta opt-in finché il pilota non è verificato; il percorso attuale e il fallback Archive.org rimangono disponibili.
-   - [ ] In caso di regressione, disattivare il parametro o revertire il solo commit del resolver; gli asset aggiunti ma non usati restano innocui. Nessun force push o riscrittura della cronologia.
-   - [ ] Non attivare globalmente il nuovo percorso né riprendere RD-03 finché copertura, integrità, prestazioni e rollback non sono stati verificati.
+1. **Verifica preliminare e specifica**
+   - [x] Verificata la disponibilità tecnica generale di Service Worker, Cache API, IndexedDB e Storage API.
+   - [x] Rilevati i limiti di persistenza e quota browser; accertato che non si può promettere un download illimitato o permanente.
+   - [x] Separato il problema delle immagini da quello dei video con richieste Range.
+   - [ ] Verificare su endpoint Archive.org rappresentativi immagini, redirect, errori, header CORS, richieste no-cors e comportamento effettivo della Cache API; non presumere che tutti gli item si comportino allo stesso modo.
+   - [ ] Verificare per i video supporto Range, risposte 206, Content-Range, Content-Length e CORS; documentare quali file sono riproducibili dalla cache e quali devono restare network-only.
+   - [ ] Definire il catalogo delle risorse scaricabili deduplicato per URL esatto, distinguendo immagini, video, font e altri file; riconciliare le tre eccezioni ReadingView.
+
+2. **Architettura di cache immagini**
+   - [ ] Introdurre un Service Worker limitato allo scope del progetto GitHub Pages, senza intercettare navigazioni o richieste estranee.
+   - [ ] Usare un nome Cache Storage dedicato e versionato; intercettare soltanto richieste GET verso host e percorsi Archive.org esplicitamente ammessi.
+   - [ ] Applicare cache-first soltanto agli URL già presenti e validati nella cache; in caso di miss, errore o risposta non utilizzabile, richiedere direttamente Archive.org.
+   - [ ] Per risposte opaque, usare un flusso di conferma dal client basato su caricamento/decodifica dell'immagine e rimuovere dalla cache gli elementi che falliscono; non dichiarare verificati CRC32 o byte che il browser non può leggere.
+   - [ ] Mantenere invariati gli URL originali in `data.js`, `reading.js`, `BROWSE_SOURCES` e HTML. La cache deve essere trasparente ai consumer esistenti, compreso `CinefexSources` e il caricamento nelle pagine iframe.
+
+3. **Download progressivo e controllo utente**
+   - [ ] Attivare il prefetch soltanto dopo una scelta esplicita dell'utente; consentire di disattivarlo, sospenderlo, riprenderlo e cancellare esclusivamente la cache Cinefex.
+   - [ ] Prevedere modalità distinte: cache automatica on-demand delle risorse visualizzate; prefetch del fascicolo corrente; prefetch dell'intero catalogo come azione separata e chiaramente quantificata.
+   - [ ] Dopo l'attivazione esplicita, riprendere nelle visite successive la coda incompleta. Non promettere attività continua a scheda/browser chiusi: la coda riparte quando il sito viene riaperto.
+   - [ ] Salvare in IndexedDB stato, URL completati, tentativi e cursore della coda; evitare di memorizzare i blob in duplicato.
+   - [ ] Limitare concorrenza e priorità (pagina corrente prima, poi successiva, poi prefetch); usare retry con backoff e pause su errori, offline o quota insufficiente.
+   - [ ] Prima e durante il download leggere `navigator.storage.estimate()`; mantenere un margine libero configurato, interrompere in modo pulito su quota insufficiente e gestire `QuotaExceededError`. Richiedere `navigator.storage.persist()` soltanto dopo consenso e trattare un rifiuto come condizione normale.
+   - [ ] Mostrare progresso reale (risorse e byte quando conoscibili), spazio stimato, stato cache, pausa/ripresa e messaggi chiari per risorse non verificabili o non disponibili.
+
+4. **Pilota immagini sull'issue 1**
+   - [ ] Implementare prima un prototipo isolato e disattivato per default; nessuna modifica al percorso attuale quando il flag è assente.
+   - [ ] Provare cache on-demand e prefetch esplicito sulle 154 immagini mappate dell'issue 1, con concorrenza bassa e senza alterare gli originali.
+   - [ ] Misurare cache fredda e calda: tempo di caricamento/decodifica, richieste Archive.org, byte trasferiti, errori, uso storage e impatto sulla navigazione mentre la coda procede.
+   - [ ] Verificare ricarica, cambio pagina, zoom, ReadingView, browse, modalità IT/EN, perdita di rete, quota esaurita, cache cancellata e riapertura del sito con coda incompleta.
+   - [ ] Effettuare una verifica browser consolidata e confrontare il comportamento con il Reader attuale. Il prefetch non deve rallentare né bloccare la pagina corrente.
+
+5. **Video e font**
+   - [ ] Trattare i font separatamente, con cache delle risposte complete solo dopo verifica degli endpoint e del fallback.
+   - [ ] Progettare un pilota video separato basato su Range: cache di risposta completa e generazione di 206 solo se i byte sono leggibili e i metadati verificabili; altrimenti mantenere il video network-only su Archive.org.
+   - [ ] Non precaricare l'intero archivio video per default. Rendere eventuale download completo esplicito e limitato alle quote reali del browser.
+
+6. **Estensione progressiva**
+   - [ ] Dopo il pilota positivo, estendere per fascicolo e categorie, con deduplicazione URL, checkpoint e limiti configurabili.
+   - [ ] Consentire il prefetch dell'intero catalogo soltanto se la stima netta, lo spazio disponibile del browser e i test su più condizioni dimostrano sostenibilità; il valore lordo noto è circa 14,65 GB e può superare la quota disponibile.
+   - [ ] Conservare sempre il percorso diretto Archive.org come fallback, anche quando il download viene interrotto o la cache viene espulsa.
+
+7. **Sicurezza e rollback**
+   - [ ] Feature flag disattivato per default; il Reader legacy resta il percorso effettivo fino all'approvazione del pilota.
+   - [ ] Service Worker con allowlist stretta, soli GET, nessun accesso a credenziali, nessuna riscrittura di URL, nessuna cache di pagine HTML o risorse non autorizzate.
+   - [ ] Cache Cinefex isolata per nome/versione; eliminazione limitata alle sole cache create dal progetto, mai alle cache di altri siti o applicazioni.
+   - [ ] Ogni fase in commit atomici su `main`, senza force push. Per rollback: disattivare il flag, ripristinare il pass-through di rete, rimuovere la registrazione Service Worker e cancellare soltanto la cache Cinefex su richiesta; verificare il ritorno al comportamento Archive.org.
+   - [ ] Il rollback del codice non deve richiedere la cancellazione dei dati locali dell'utente; la cache residua è inerte se il Worker non la usa.
 
 **Fatto quando**
-- [ ] Inventario completo di tutte le immagini originali e gate di capacità GitHub Pages superato.
-- [ ] Pilota issue 1 ospitato con file byte-identici e CRC32 conformi, senza ricompressione.
-- [ ] Il Reader usa gli originali same-origin nel pilota e ricade correttamente su ZIP/Archive.org quando necessario.
-- [ ] Il provider scelto è documentato come completamente gratuito, con quote sufficienti e senza addebiti possibili; i dati pubblici e il pilota comparativo diretto confermano un miglioramento significativo e ripetibile rispetto ad Archive.org, senza perdita di qualità o funzionalità.
-- [ ] Nessun caricamento massivo è avvenuto prima del superamento del pilota e dell'approvazione dell'utente; Archive.org resta fallback.
-- [ ] La migrazione di tutti i fascicoli è completata soltanto se il gate di spazio e banda lo consente; ogni fascicolo è verificato prima dell'attivazione.
-- [ ] Priorità pagina corrente/pagina successiva, lazy loading e decodifica sono ottimizzati senza mostrare composizioni incomplete.
-- [ ] L'audit JavaScript identifica i payload realmente caricati e gli interventi utili, senza regressioni nei percorsi non interessati.
-- [ ] Rollback del codice provato e fallback originale ancora disponibile; utente conferma il risultato prima della ripresa delle traduzioni.
+- [ ] Le immagini dell'issue 1 vengono servite dalla cache locale dopo il primo caricamento, senza cambiare URL o qualità, e Archive.org continua a funzionare come fallback.
+- [ ] Il prefetch esplicito è riprendibile, limitato, osservabile e non interferisce con la navigazione.
+- [ ] Le quote e le politiche di persistenza sono gestite senza assumere spazio illimitato o conservazione garantita.
+- [ ] Il comportamento dei video Range è verificato; i file non compatibili restano serviti direttamente da Archive.org.
+- [ ] Il pilota dimostra un miglioramento misurabile della cache calda senza regressioni sulla cache fredda o sulla pagina corrente.
+- [ ] Rollback provato e percorso legacy ripristinabile con una modifica reversibile.
+- [ ] L'estensione al catalogo avviene soltanto dopo verifica tecnica, misure e approvazione dell'utente.
+
 
 ## PROSSIMO
 
