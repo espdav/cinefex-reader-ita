@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 03:20 CET · Correzione delle didascalie della pagina 37 dell’issue 3
+
+Il controllo incrociato del numero di didascalie per pagina ha rilevato un’associazione incompleta nel record 037: sostituite le didascalie con le tre corrispondenti alle immagini della pagina sorgente 37. La didascalia della pagina sorgente 38 resta nel record 038. Nessuna modifica alle immagini o alla fonte HTML.
+
 ## 22 dicembre 2026 alle ore 03:18 CET · Traduzione issue 3, apertura e pagine 34, 37, 38 e 41
 
 Aggiunto il record della pagina di apertura 4 con titolo, sottotitolo, nomi dei collaboratori e firma tradotti; aggiunti i record completi delle pagine 34, 37, 38 e 41 del primo articolo, comprese le didascalie, la biografia e i crediti finali. Aggiornata la copertura del manifest. Il primo articolo richiede ancora una verifica di copertura pagina per pagina rispetto alla fonte prima di considerarlo concluso; il fascicolo resta in corso e non verificato. Fonti e immagini originali inalterate.
