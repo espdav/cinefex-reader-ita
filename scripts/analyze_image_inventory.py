@@ -14,9 +14,9 @@ import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
-IMAGE_EXT = re.compile(r"\.(?:jpe?g|png|gif|webp|avif|bmp|tiff?)(?:$|[?#])", re.I)
+IMAGE_EXT = re.compile(r"\.(?:jpe?g|png|gif|webp|avif|bmp|tiff?|svg)(?:$|[?#])", re.I)
 URL_IN_CSS = re.compile(r"url\(\s*['\"]?([^'\")]+)", re.I)
 DIMENSION = re.compile(r"(?:^|;)\s*(width|height)\s*:\s*([0-9.]+)\s*(px)?", re.I)
 
@@ -92,8 +92,8 @@ class PageParser(HTMLParser):
         if tag == "img":
             if attrs.get("loading", "").lower() == "lazy":
                 self.lazy += 1
-            source = attrs.get("data-media-src") or attrs.get("src") or attrs.get("data-src")
-            self.add(source, "image", tag, "data-media-src" if attrs.get("data-media-src") else "src", attrs, dims)
+            for attr in ("data-media-src", "src", "data-src"):
+                self.add(attrs.get(attr), "image", tag, attr, attrs, dims)
             if attrs.get("srcset"):
                 for candidate in attrs["srcset"].split(","):
                     url = candidate.strip().split()[0] if candidate.strip() else ""
@@ -195,18 +195,18 @@ def main():
         gallery_pages += sum(bool(p.get("gallery")) for p in pages)
         for p in pages:
             if p.get("preview"):
-                refs.append({"issue": issue, "file": data_path.as_posix(), "kind": "page-preview",
+                refs.append({"issue": issue, "file": data_path.relative_to(root).as_posix(), "kind": "page-preview",
                              "attribute": "pages[].preview", "url": p["preview"], "raw_url": p["preview"]})
         if isinstance(local_assets, dict):
             for url, meta in local_assets.items():
-                refs.append({"issue": issue, "file": data_path.as_posix(), "kind": "local-asset-map",
+                refs.append({"issue": issue, "file": data_path.relative_to(root).as_posix(), "kind": "local-asset-map",
                              "attribute": "localAssets[key]", "url": url, "raw_url": url,
                              "asset_path": meta.get("path") if isinstance(meta, dict) else None,
                              "bytes_declared": meta.get("size") if isinstance(meta, dict) else None,
                              "crc32": meta.get("crc") if isinstance(meta, dict) else None})
         for url, meta in (data.get("mediaSources") or {}).items():
             if isinstance(meta, dict):
-                refs.append({"issue": issue, "file": data_path.as_posix(), "kind": "media-source-map",
+                refs.append({"issue": issue, "file": data_path.relative_to(root).as_posix(), "kind": "media-source-map",
                              "attribute": "mediaSources[key]", "url": meta.get("url") or url, "raw_url": meta.get("url") or url,
                              "bytes_declared": meta.get("bytes"), "crc32": meta.get("crc")})
         articles = reading.get("articles", [])
@@ -216,11 +216,11 @@ def main():
             formats[fmt] += 1
             if article.get("source"):
                 source_count += 1
-                refs.append({"issue": issue, "file": reading_path.as_posix(), "kind": "readingview-source",
+                refs.append({"issue": issue, "file": reading_path.relative_to(root).as_posix(), "kind": "readingview-source",
                              "attribute": f"articles[{article.get('id', '?')}].source", "url": article["source"],
                              "raw_url": article["source"], "bytes_declared": article.get("sourceBytes"),
                              "crc32": article.get("sourceCrc")})
-            walk_json_images(article, issue, reading_path.as_posix(), refs, f"articles[{article.get('id', '?')}]")
+            walk_json_images(article, issue, reading_path.relative_to(root).as_posix(), refs, f"articles[{article.get('id', '?')}]")
         groups = data.get("groups") or []
         group_values = groups.values() if isinstance(groups, dict) else groups if isinstance(groups, list) else []
         group_counts = [len(g.get("states", [])) for g in group_values if isinstance(g, dict)]
@@ -330,6 +330,26 @@ def main():
             runtime[path.relative_to(root).as_posix()] = [name for name, pattern in runtime_patterns.items()
                                                             if re.search(pattern, source, re.I)]
 
+    external_image_refs = [x for x in image_refs if urlsplit(x.get("raw_url", x["url"])).scheme.lower() in ("http", "https")]
+    image_scheme_groups = collections.defaultdict(list)
+    for ref in image_refs:
+        scheme = urlsplit(ref.get("raw_url", ref["url"])).scheme.lower() or "relative"
+        image_scheme_groups[scheme].append(ref)
+    image_scheme_summary = {
+        scheme: {
+            "occurrences": len(items),
+            "unique_urls": len({x["url"] for x in items}),
+            "duplicate_url_groups": sum(1 for n in collections.Counter(x["url"] for x in items).values() if n > 1),
+            "duplicate_occurrences_beyond_first": sum(n - 1 for n in collections.Counter(x["url"] for x in items).values()),
+        }
+        for scheme, items in sorted(image_scheme_groups.items())
+    }
+    dimension_fields = ("width_declared", "height_declared", "width_css_px", "height_css_px", "width_attr", "height_attr")
+    image_dimension_counts = {
+        "with_any_dimension": sum(1 for x in image_refs if any(x.get(k) not in (None, "") for k in dimension_fields)),
+        **{field: sum(1 for x in image_refs if x.get(field) not in (None, "") for field in [field]) for field in dimension_fields},
+    }
+    external_by_url = collections.Counter(x["url"] for x in external_image_refs)
     result = {
         "scope": "offline static repository scan; no downloads and no OCR",
         "issues": issue_rows,
@@ -342,7 +362,13 @@ def main():
                     "browse_source_urls": browse_count, "browse_source_declared_bytes_sum": browse_bytes,
                     "all_reference_occurrences": len(refs), "exact_unique_urls_across_all_sources": len(by_url),
                     "image_reference_occurrences": len(image_refs), "exact_unique_image_urls": len(image_by_url),
-                    "references_with_declared_dimensions": sum(1 for x in image_refs if x.get("width_declared") or x.get("width_css_px") or x.get("width_attr")),
+                    "references_with_declared_dimensions": image_dimension_counts["with_any_dimension"],
+                    "image_dimension_counts": image_dimension_counts,
+                    "image_reference_schemes": image_scheme_summary,
+                    "external_http_image_reference_occurrences": len(external_image_refs),
+                    "external_http_unique_image_urls": len(external_by_url),
+                    "external_http_duplicate_url_groups": sum(1 for n in external_by_url.values() if n > 1),
+                    "external_http_duplicate_occurrences_beyond_first": sum(n - 1 for n in external_by_url.values()),
                     "image_asset_files_in_repository": len(image_asset_files),
                     "duplicate_url_groups": len(duplicates), "duplicate_url_occurrences_beyond_first": sum(len(v)-1 for v in by_url.values()),
                     "duplicate_image_url_groups": len(duplicate_images), "duplicate_image_occurrences_beyond_first": sum(len(v)-1 for v in image_by_url.values())},
