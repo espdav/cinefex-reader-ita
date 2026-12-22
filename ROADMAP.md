@@ -31,13 +31,13 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ### RD-13 · Download preventivo globale e cache locale di immagini e font Archive.org
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03, dopo gate CORS/storage e pilota · **Ambito:** immagini e font dell'intero catalogo, issue 1–172 · **Dipendenze:** inventario URL deduplicato, CORS Archive.org, quote browser, font e quote browser.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03, dopo gate CORS/storage e pilota · **Ambito:** immagini e font dell'intero catalogo, issue 1–172 · **Dipendenze:** inventario URL deduplicato immagini/font, CORS Archive.org, quote browser.
 
 Obiettivo: avviare automaticamente alla prima visita il download globale di tutte le immagini e i font, indipendentemente dai fascicoli visitati; conservare i file completati nello storage locale dopo la chiusura e riprendere i mancanti alla riapertura. I video sono esclusi integralmente: il loro sistema di download, resolver, player, seek e fallback resta totalmente invariato. Internet Archive resta fonte e fallback per entrambi i percorsi. Il dettaglio tecnico e la ricerca sono in [docs/IMAGE-DELIVERY-PLAN.md](docs/IMAGE-DELIVERY-PLAN.md).
 
 **Gate di fattibilità:** le risorse attuali usano URL `archive.org/download/...zip/images%2F...`. La visualizzazione via `img` non dimostra che i byte siano leggibili con `fetch`. Le risposte opaque possono avere un costo di quota molto superiore ai byte effettivi; la stima Chrome di circa 7 MB per risposta opaque renderebbe impraticabile la cache globale. Prima dell'implementazione verificare CORS su URL reali e redirect finali. Non usare Cache API con risposte opaque per il bulk senza prova contraria.
 
-**Inventario lordo:** 56.399 riferimenti immagine (7,60 GB), 935 risorse non immagine (7,05 GB), video e font non ancora separati, video esclusi dal download RD-13; fabbisogno fabbisogno font da separare dai video; deduplicazione URL ancora da completare. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti; il fabbisogno netto immagini/font e lo spazio disponibile vanno misurati.
+**Inventario lordo:** 56.399 riferimenti immagine (7,60 GB), 935 risorse non immagine (7,05 GB), video e font non ancora separati, video esclusi dal download RD-13; fabbisogno dei font da separare dai video; deduplicazione URL ancora da completare. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti; il fabbisogno netto immagini/font e lo spazio disponibile vanno misurati.
 
 **Checklist**
 - [x] Ricerca documentale su Service Worker, Cache API, storage browser, Background Fetch e Range.
