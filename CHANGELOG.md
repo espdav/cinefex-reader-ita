@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 00:32 CET · Collegato il lookup RD-13 al resolver con flag spento
+
+Integrato in `assets/js/local-source.js` il lookup del database `cinefex-rd13-prototype-v1` per sole immagini e font, dietro `localStorage` key `cinefex-rd13-enabled` (disattivato per default). Sono accettati soltanto record completi con Blob/dimensione coerenti e, per le immagini, size/CRC32 conformi ai metadati attesi; ogni miss o errore mantiene il fallback Archive.org. La risoluzione da cartella locale conserva la precedenza esistente. La pagina pilota consente di attivare il flag solo dopo 158/158 risorse complete e di disattivarlo senza cancellare la cache. Nessuna modifica a `reader.js`, mapping, dati dei fascicoli o percorso video. Sintassi di `local-source.js` e script pilota verificata; controlli statici su flag default-off, esclusione video, record completi e fallback superati. Nessun test browser né download eseguito.
+
 ## 23 dicembre 2026 alle ore 00:30 CET · Creato il prototipo isolato RD-13
 
 Aggiunta `diagnostics/rd13/prototype.html`, pagina autonoma non collegata al Reader, con pilota manuale di 154 immagini issue 1 e quattro font (158 URL, 34.617.643 byte dichiarati). Include scheduler unico, priorità issue con fairness, concorrenza 1, IndexedDB dedicato, verifica HTTP/MIME/byte/CRC32, commit atomico, ripresa dai record completi, retry/backoff, pausa/ripresa/arresto e stop sicuro per quota. Nessun download automatico, integrazione produzione, Service Worker o modifica video. Controllo statico: sintassi OK, 154/154 record immagine coerenti con `issues/1/data.js`, 158 URL unici, font presenti e video esclusi. Il pilota browser resta da eseguire su Lenovo e Pixel; nessun asset è stato scaricato da questa pagina.
