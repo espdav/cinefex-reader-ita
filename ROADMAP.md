@@ -85,8 +85,9 @@ Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e ragg
 1. **Fase 1 — Inventario e preparazione del corpus inglese**
    - Analizzare testi inglesi indicizzati, catalogo, identificatori, metadati e URL Reader.
    - Misurare copertura e dimensioni effettive; individuare lacune e limiti del corpus.
-   - Definire uno schema stabile che conservi issue, articolo, pagina sorgente, titolo, autore, tipo di blocco (testo/didascalia), identificatore stabile e URL Reader.
+   - Definire uno schema stabile che conservi issue, articolo, pagina sorgente, titolo, autore, identificatore stabile e URL Reader. La sorgente indicizzata attuale aggrega il testo a livello di pagina e non distingue in modo affidabile prosa e didascalie: registrare la granularità reale come `page_text`, senza inventare classificazioni più fini.
    - Generare un corpus strutturato esclusivamente da dati inglesi già presenti nel fork. Non usare OCR, fonti esterne o ReadingView scaricati automaticamente.
+   - **Prima misurazione completata:** 172 fascicoli, 14.864 pagine associate ad articoli, 81.692 termini e 878 shard; output generato di 68 MB. Tutti i 172 fascicoli hanno dati testuali, metadati ReadingView e almeno una pagina associata a un articolo; il controllo rigoroso della copertura è stato aggiunto alla pipeline e deve restare superato.
    - **Risultato verificabile:** corpus inglese strutturato, versionato e accompagnato da un inventario di copertura.
 
 2. **Fase 2 — Prototipo di ricerca**
@@ -100,13 +101,13 @@ Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e ragg
 3. **Fase 3 — Server MCP**
    - Implementare i quattro strumenti read-only: `search_catalog`, `get_article`, `get_page` e `get_issue`.
    - Definire schemi input/output, errori, limiti, paginazione e riferimenti delle fonti. Descrizioni e schema di `search_catalog` devono dichiarare esplicitamente che `query` può essere in italiano o in inglese e che il client deve convertire/espandere semanticamente la richiesta in termini inglesi prima della chiamata, mantenendo intatti nomi propri, titoli e stringhe da cercare letteralmente. Se utile, prevedere un campo facoltativo per le varianti inglesi, senza richiedere traduzioni del corpus.
-   - Esporre il protocollo MCP tramite Streamable HTTP; predisporre inizialmente l'esecuzione locale esclusivamente per sviluppo e test.
+   - Esporre il protocollo MCP tramite Streamable HTTP; predisporre inizialmente l'esecuzione locale esclusivamente per sviluppo e test. Cloudflare Agents SDK v2 con `createMcpHandler` stateless è il candidato tecnico per il trasporto, da validare con i client effettivi prima di fissare la dipendenza.
    - Applicare validazione degli input, limiti degli estratti, timeout e protezioni di sicurezza.
    - **Risultato verificabile:** server MCP locale funzionante e superamento dei test con MCP Inspector.
 
 4. **Fase 4 — Pubblicazione online**
-   - Scegliere l'hosting serverless dopo aver verificato limiti, costi, quote, dimensione del corpus e modalità di distribuzione.
-   - Pubblicare il server con HTTPS ed endpoint stabile `/mcp`.
+   - Valutare prioritariamente Cloudflare Workers + R2, senza considerarli ancora approvati: il corpus misurato è di 68 MB e rientra ampiamente nella quota R2 Free documentata (10 GB, 10 milioni di operazioni Class B/mese, egress gratuito). Il piano Workers Free documenta 100.000 richieste/giorno ma soltanto 10 ms di CPU per richiesta; misurare il costo CPU della ricerca e il numero di letture R2 per chiamata prima della scelta definitiva. Se necessario, confrontare il piano Workers Paid (minimo 5 USD/mese) con alternative serverless.
+   - Pubblicare il server con HTTPS ed endpoint stabile `/mcp`; per Cloudflare usare un binding R2 per il corpus, non incorporare i 68 MB nel bundle Worker.
    - Collegare la generazione e pubblicazione versionata del solo corpus inglese al flusso GitHub Actions, mantenendo disponibile l'ultima versione valida in caso di errore.
    - **Risultato verificabile:** MCP raggiungibile online senza avviare server sul computer dell'utente.
 
