@@ -1,79 +1,165 @@
-# Inventario statico Cinefex Reader — prima ricognizione
+# Inventario statico Cinefex Reader — copertura completa
 
-**Ambito:** branch main, 22 dicembre 2026. Analisi read-only dei metadati dei 172 fascicoli, dei file condivisi e di pagine HTML rappresentative. Nessun download di immagini, nessun OCR e nessuna modifica alle fonti editoriali.
+**Ambito:** branch `main`, commit analizzato `f39559d7d73f2a59d073c0437577c28401687313`, 22 dicembre 2026. Scansione offline dell'intero checkout. Nessun download di immagini, nessun OCR e nessuna modifica alle fonti editoriali o al comportamento dell'applicazione.
 
-## Copertura verificata
+## Metodo e copertura
 
-Sono stati recuperati e analizzati tutti i 172 file issues/<n>/data.js e tutti i 172 file issues/<n>/reading.js (344 file JSON incorporati in assegnazioni JavaScript). I dati strutturali risultano coerenti con l'albero GitHub:
+Lo scanner riutilizzabile `scripts/analyze_image_inventory.py` è stato eseguito su un checkout completo del repository tramite un workflow GitHub Actions temporaneo. Il workflow ha terminato con esito positivo; il JSON gzip prodotto è stato estratto e validato come JSON. Il file grezzo è rimasto nell'artefatto temporaneo e non viene conservato nel repository; il report aggregato qui sotto è il risultato permanente. Il workflow usa-e-getta viene rimosso dopo questa esecuzione, mentre lo scanner resta disponibile per analisi future.
 
-- 172 fascicoli.
-- 28.895 record pagina in data.js e 28.895 file issues/<n>/pages/*.html.
-- 504 file HTML ReadingView in issues/<n>/assets/.
-- 786 articoli dichiarati nei reading.js.
-- Formati degli articoli: 505 native, 72 indexed, 208 interactive, 1 mank.
-- 7.159 record pagina marcati come galleria, concentrati nei fascicoli 127–172.
-- 57.370 voci complessive nelle mappe localAssets, sommate fascicolo per fascicolo. È un totale di associazioni locali, non un conteggio di URL globalmente uniche: le ripetizioni tra fascicoli devono essere deduplicate separatamente.
-- BROWSE_SOURCES contiene 958 URL distinti per la superficie catalogo, con circa 239,52 MB dichiarati. Questo è un sottoinsieme specifico del catalogo, non il totale delle immagini del Reader.
+Sono stati attraversati:
+- 172 fascicoli, con tutti i 172 `data.js` e i 172 `reading.js`.
+- 28.895 record pagina e 28.895 file `issues/<n>/pages/*.html`.
+- 172 file indice dei fascicoli e 4 HTML nella root.
+- 504 file HTML ReadingView.
+- 29.575 file HTML complessivi, classificati in 103 firme strutturali distinte.
+- 786 articoli: 505 `native`, 72 `indexed`, 208 `interactive`, 1 `mank`; 714 articoli dichiarano una fonte `source`.
+- 7.159 record pagina marcati come galleria.
 
-## Archetipi emersi
+La scansione ha incluso riferimenti nei metadati, HTML delle pagine e ReadingView, CSS, catalogo, mappe media e stringhe JavaScript. Le firme strutturali contano immagini HTML, sfondi, iframe, elementi posizionati, immagini lazy e preload; non sono una misura di peso o tempo di caricamento.
 
-| Fascicoli | Struttura dei contenuti | Note operative |
+## Conteggi globali delle immagini
+
+| Misura | Risultato |
+|---|---:|
+| Occorrenze di riferimenti immagine | 188.739 |
+| URL immagine esatti distinti, tutti gli schemi | 74.755 |
+| Occorrenze di immagini con URL HTTPS | 169.626 |
+| URL HTTPS distinti | 55.656 |
+| Gruppi di URL immagine ripetuti, tutti gli schemi | 55.552 |
+| Occorrenze oltre la prima per URL ripetuto, tutti gli schemi | 113.984 |
+| Gruppi ripetuti di URL HTTPS | 55.538 |
+| Occorrenze HTTPS oltre la prima | 113.970 |
+
+Gli URL distinti sono confrontati come stringhe esatte. Il totale di 74.755 comprende anche riferimenti logici e percorsi relativi: non equivale al numero di immagini remote scaricabili. La distribuzione per schema è:
+
+| Schema | Occorrenze | URL distinti | Occorrenze oltre la prima |
+|---|---:|---:|---:|
+| HTTPS | 169.626 | 55.656 | 113.970 |
+| `ns://` | 8.980 | 8.973 | 7 |
+| Relativi | 9.382 | 9.375 | 7 |
+| `local-media:` | 751 | 751 | 0 |
+
+I riferimenti `ns://` sono collegamenti interni/logici e non richieste HTTP. I riferimenti `local-media:` sono identificatori del percorso di risoluzione locale. I percorsi relativi sono conteggiati separatamente e non vanno sommati agli URL HTTPS come se fossero risorse remote.
+
+## Mappe localAssets e byte dichiarati
+
+| Misura | Risultato |
+|---|---:|
+| Voci complessive in tutte le mappe `localAssets` | 57.334 |
+| URL distinti nelle mappe `localAssets` | 57.154 |
+| Voci/URL con estensione immagine | 56.399 |
+| Byte dichiarati, tutte le voci `localAssets` | 14.652.918.691 |
+| Byte dichiarati, URL immagine distinti | 7.602.882.516 |
+
+Le 56.399 URL immagine nelle mappe hanno tutte un valore byte dichiarato e non presentano conflitti di dimensione tra occorrenze. I valori sono metadati di dimensione dei file, non trasferimenti osservati nel browser. La somma non rappresenta il traffico di una sessione: cache, riuso, selezione delle pagine, richieste effettive e trasferimento cross-origin sono fenomeni distinti.
+
+Le mappe contengono anche risorse non immagine; per questo le 57.334 voci totali non vanno descritte come immagini. La precedente stima preliminare di 57.370 voci è sostituita dal conteggio integrale dello scanner: 57.334.
+
+## Dimensioni dichiarate
+
+Lo scanner ha trovato almeno un campo dimensionale in 54.507 riferimenti immagine. Le occorrenze per tipo di campo sono:
+
+| Campo | Riferimenti |
+|---|---:|
+| Larghezza e altezza nei metadati ReadingView (`size`) | 19.649 ciascuna |
+| Larghezza CSS in pixel | 27.070 |
+| Altezza CSS in pixel | 27.070 |
+| Attributo HTML `width` | 7.788 |
+| Attributo HTML `height` | 7.366 |
+
+Le categorie si sovrappongono: non vanno sommate per ottenere un totale. Le dimensioni CSS descrivono il riquadro di composizione, non necessariamente i pixel del file originale. I metadati `size` di ReadingView sono dimensioni dichiarate nel dato e non una verifica del file scaricato. Non sono state scaricate immagini per misurare le dimensioni intrinseche effettive.
+
+## Classi di riferimenti e duplicati
+
+| Tipo di riferimento | Occorrenze | URL distinti |
+|---|---:|---:|
+| Immagini HTML (`img`) | 66.863 | 61.106 |
+| Mappe `localAssets` (tutte le risorse) | 57.334 | 57.154 |
+| Anteprime pagina | 28.895 | 28.890 |
+| Immagini ReadingView | 19.649 | 19.600 |
+| Link interni a immagini | 8.980 | 8.973 |
+| Immagini di sfondo | 6.823 | 3.807 |
+| Mappa `BROWSE_SOURCES` | 958 | 958 |
+| Mappa `mediaSources` | 751 | 751 |
+| Fonti ReadingView | 714 | 714 |
+| Riferimenti immagine catalogo | 172 | 172 |
+
+Le categorie descrivono punti di riferimento diversi e possono riferirsi alla stessa risorsa. I duplicati sono riusi della medesima stringa URL tra pagine, metadati e superfici: non sono copie fisiche identiche né dimostrano richieste di rete duplicate. Un esempio è il logo Cinefex dell'issue 127, referenziato 155 volte (una voce nella mappa locale e 154 occorrenze HTML). Le icone video degli issue 128–146 ricorrono anch'esse in molte pagine.
+
+## Catalogo e file immagine presenti nel repository
+
+`BROWSE_SOURCES` contiene 958 URL distinti con 239.524.040 byte dichiarati. È il sottoinsieme delle copertine/anteprime gestito dalla superficie catalogo, non il totale delle immagini usate nel Reader.
+
+Sono stati trovati 3 file immagine fisici nel repository, tutti icone dell'interfaccia:
+- `assets/icons/reader-512.png` — 12.822 byte.
+- `assets/icons/reader-192.png` — 3.370 byte.
+- `assets/icons/reader-180.png` — 3.078 byte.
+
+Le immagini editoriali sono referenziate da fonti remote e/o dalle mappe di risoluzione locale; lo scanner non scarica né copia gli asset.
+
+## Archetipi dei fascicoli
+
+| Fascicoli | Articoli e formato | Elementi distintivi |
 |---|---|---|
-| 1–10 | ReadingView native | Pagine statiche a livelli; fonti native dichiarate nei metadati. |
-| 11–40 | ReadingView indexed | Usare il testo già ricostruito nel fork; non cercare fonti native né eseguire OCR. |
-| 41–54 | ReadingView native | Formato ordinario con fonti HTML native. |
-| 55 | native + indexed | Fascicolo misto: non classificare l'intero fascicolo in base a un solo articolo. |
-| 56–69 | ReadingView native | Formato ordinario. |
-| 70 | native + indexed | Fascicolo misto. |
-| 71–112 | ReadingView native | Formato ordinario, con numero di pagine e articoli variabile. |
-| 113 | native + indexed | Fascicolo misto. |
-| 114–126 | ReadingView native | Formato ordinario. |
-| 127–171 | ReadingView interactive | Pagine/gallerie interattive; le gallerie sono una parte sostanziale della struttura, non una semplice variante grafica. |
-| 172 | interactive + mank | Formato misto; mank va trattato come archetipo distinto. |
+| 1–10 | ReadingView `native` | Percorso nativo ordinario. |
+| 11–40 | ReadingView `indexed` | Testo già ricostruito nel fork; non usare OCR o fonti native inesistenti. |
+| 41–54 | ReadingView `native` | Percorso nativo ordinario. |
+| 55 | `native` + `indexed` | Fascicolo misto. |
+| 56–69 | ReadingView `native` | Percorso nativo ordinario. |
+| 70 | `native` + `indexed` | Fascicolo misto. |
+| 71–112 | ReadingView `native` | Percorso nativo ordinario. |
+| 113 | `native` + `indexed` | Fascicolo misto. |
+| 114–126 | ReadingView `native` | Percorso nativo ordinario. |
+| 127–171 | ReadingView `interactive` | Gallerie e stati interattivi; 7.159 record galleria nell'intero intervallo 127–172. |
+| 172 | 4 `interactive` + 1 `mank` | Formato speciale da verificare separatamente. |
 
-I fascicoli 55, 70 e 113 contengono articoli di formati diversi. Il fascicolo 172 contiene quattro articoli interactive e un articolo mank.
+I fascicoli 55, 70 e 113 non vanno classificati usando un solo articolo. L'issue 172 contiene un articolo `mank`, distinto dai 208 articoli `interactive`.
 
-## Dove risiedono i riferimenti e i metadati
+## Firme strutturali HTML
 
-- issues/<n>/data.js: record pagina, preview, gruppi/stati, gallerie e mappa localAssets. Le voci localAssets associano URL a percorso locale, byte dichiarati e CRC32; il campo size qui è la dimensione in byte del file, non la dimensione in pixel.
-- issues/<n>/reading.js: formato articolo, riferimenti alle pagine, URL source, sourceBytes, sourceCrc, immagini e gallerie ReadingView. Nei metadati delle immagini interattive sono presenti anche dimensioni dichiarate [larghezza, altezza].
-- issues/<n>/pages/*.html: sorgenti effettive della composizione pagina. I campioni ispezionati mostrano immagini con data-media-src, immagini sovrapposte con posizionamento CSS, sfondi tramite data-media-background e miniature collegate a stati reader://state/...
-- assets/data/catalog.js e assets/data/browse-media.js: copertine/anteprime della home e mappa locale del catalogo; la mappa browse dichiara byte e CRC32, non dimensioni pixel.
-- HTML/CSS condivisi: icone, sfondi e risorse dell'interfaccia.
+Le 29.575 pagine HTML producono 103 firme distinte. Le firme più frequenti sono:
+- 7.786 file con un elemento immagine, nessuno sfondo o iframe e un elemento posizionato.
+- 7.493 file con un elemento immagine e nessun elemento posizionato, sfondo o iframe.
+- 2.466 file con due immagini e due elementi posizionati.
+- 2.218 file con tre immagini e tre elementi posizionati.
+- 2.021 file con tre immagini e uno sfondo.
+- 1.713 file con un'immagine e uno sfondo.
+- 1.502 file con quattro immagini e quattro elementi posizionati.
+- 1.317 file con cinque immagini e uno sfondo.
 
-Le dimensioni CSS dichiarate nelle pagine descrivono il riquadro di composizione, non necessariamente i pixel dell'immagine originale. Le dimensioni intrinseche vanno ricavate dai metadati ReadingView quando presenti o dalla rilevazione del browser; non vanno confuse con i byte dichiarati in localAssets.
+Queste firme descrivono il markup statico, non la visibilità effettiva, la simultaneità delle richieste o la completezza visiva. I dati confermano che alcune pagine hanno più livelli e sfondi: non è sicuro trattare la prima immagine caricata come prova che la composizione sia pronta.
 
-## Percorsi di caricamento individuati
+## Percorsi di caricamento individuati nel codice
 
-1. **Home e catalogo:** catalog.js/browse-media.js forniscono copertine e riferimenti; library.js e browse-view.js creano le anteprime e ne differiscono il caricamento tramite lazy loading/visibilità.
-2. **Reader a pagine:** reader.js crea e riutilizza iframe per le pagine, mantiene visibile la pagina precedente durante il cambio e gestisce una cache limitata (massimo 7 pagine e budget stimato di circa 96 MiB). Il precaricamento anticipa fino a tre pagine, riducendosi su connessioni lente.
-3. **Immagini remote e sfondi:** remote-media.js raccoglie immagini e sfondi marcati, chiede al parent la risoluzione locale, assegna le sorgenti e attende Promise.all(jobs), le fonti (cinefexFontsReady, quando presenti) e il completamento del documento prima di inviare cinefexMediaReady. Il timeout della risoluzione locale è di 30 secondi. L'attesa aggregata è quindi un punto concreto da misurare, ma non va rimossa senza classificare gli elementi essenziali della composizione.
-4. **Fonti locali/ZIP:** local-source.js risolve file locali, controlla byte/CRC32, deduplica richieste in corso e gestisce URL Blob e cache LRU di circa 48 MiB. Questi controlli sono requisiti da preservare.
-5. **ReadingView:** reading-view.js carica la fonte HTML dichiarata, ne verifica byte e CRC32 e usa IntersectionObserver per le immagini del testo; le immagini ingrandite e le gallerie seguono un percorso dedicato.
-6. **Fascicoli speciali:** font-source.js carica quattro font del fascicolo 172 e pubblica cinefexFontsReady; le pagine interactive possono includere un'immagine di sfondo e più miniature/stati collegati.
+- `reader.js`: crea/riusa iframe, mantiene la pagina precedente durante il cambio, gestisce cache e precaricamento, segnali di cambio pagina e decodifica immagini.
+- `remote-media.js`: risolve immagini e sfondi, coordina richieste e readiness aggregata (`Promise.all(jobs)`), font e completamento del documento prima di inviare `cinefexMediaReady`. L'attesa aggregata resta un'ipotesi da misurare, non una causa dimostrata.
+- `local-source.js`: risoluzione locale/ZIP, verifica byte e CRC32, deduplicazione delle richieste in corso, URL Blob e cache LRU.
+- `reading-view.js`: caricamento ReadingView e immagini del testo tramite osservazione della visibilità, con percorso dedicato per immagini ingrandite/gallerie.
+- `library.js` e `browse-view.js`: anteprime del catalogo e caricamento differito.
+- `font-source.js`: gestione dei font speciali, inclusi quelli del fascicolo 172.
 
-## Limiti della ricognizione attuale
+La scansione statica riconosce pattern nel codice; non dimostra l'ordine effettivo delle richieste, i byte trasferiti, la priorità di rete, il momento in cui la composizione diventa visibile o la resa su dispositivi reali.
 
-La ricognizione dei metadati è completa per tutti i 172 fascicoli; non è ancora completo il conteggio globale delle occorrenze effettive nei 28.895 HTML pagina e nei 504 HTML ReadingView. I campioni HTML confermano strutture con più livelli, sfondi e miniature, ma non consentono di dedurre i totali dell'intero corpus. Non sono ancora stati calcolati in modo esaustivo:
+## Casi browser minimi da derivare dall'inventario
 
-- URL globalmente uniche e gruppi di duplicati tra fascicoli e tra fonti;
-- numero totale di occorrenze per URL e distribuzione per pagina/articolo;
-- dimensioni pixel dichiarate per ogni immagine e distinzione tra dimensioni originali e dimensioni CSS;
-- conteggi completi delle dipendenze iframe/immagini per ogni pagina;
-- archetipi HTML basati sulla firma effettiva di ogni singola pagina.
+Per evitare una matrice completa di 172 fascicoli, i casi distinti da coprire sono:
+1. Issue 40 (`indexed`): baseline cold/warm già raccolte; usare il collector per una sessione integrata con navigazione rapida, galleria/zoom e ReadingView dove disponibili.
+2. Un caso `native` ordinario/multilivello, preferibilmente issue 126.
+3. Un caso `interactive` con gallerie, preferibilmente issue 127.
+4. Issue 172 (`mank`) soltanto se l'ispezione del codice conferma una logica di caricamento distinta da `interactive`.
+5. Un solo controllo mobile rappresentativo, scelto su uno dei casi precedenti.
 
-Per completare questi conteggi senza richieste browser o download di asset è stato predisposto scripts/analyze_image_inventory.py. Lo script legge localmente i file del checkout, attraversa i metadati, tutti gli HTML pagina e ReadingView, CSS, catalogo e mappe media; genera un unico JSON con riferimenti, duplicati, dimensioni dichiarate, strutture e pattern di caricamento. Non esegue richieste di rete e non modifica il repository.
+La selezione è una proposta minima basata sulle differenze strutturali/formato. I test browser non sono stati eseguiti durante questa scansione. Non ripetere le quattro baseline già raccolte; usare il collector in sessioni integrate e ripetere misure cold/warm soltanto se serve a isolare un effetto.
 
-Esecuzione dal root del checkout:
+## Limiti e interpretazione
 
-    python scripts/analyze_image_inventory.py --root . --output docs/performance-baseline/image-inventory.json
+- Nessun download di immagini, nessun OCR e nessuna verifica pixel/intrinseca degli asset.
+- Le occorrenze non equivalgono a richieste di rete; gli URL ripetuti possono essere riusati e serviti da cache.
+- Le URL distinte sono confronti esatti di stringhe; non normalizzano varianti semantiche, redirect, encoding equivalenti o contenuti binari identici.
+- I byte `size`/CRC nelle mappe sono metadati dichiarati; non sono misure di traffico né attestano che il browser scarichi ogni risorsa.
+- Le dimensioni CSS e HTML non sono dimensioni intrinseche dei file.
+- Le firme HTML non misurano visibilità, layout finale, stato delle immagini, ordine delle richieste o readiness.
+- I dati Resource Timing cross-origin possono riportare byte pari a zero senza `Timing-Allow-Origin`; non interpretarli come trasferimento nullo.
+- Il report non sostituisce le sessioni browser necessarie a misurare tempi reali, composizione visibile e comportamento desktop/mobile.
 
-Lo script è stato compilato e provato su un piccolo fixture sintetico che include duplicati, immagini, sfondi, iframe, dimensioni e fonti ReadingView. **Non è stato ancora eseguito sull'intero checkout** in questa sessione: l'ambiente di lavoro non dispone di una copia locale del repository e il tentativo di clone diretto non ha raggiunto GitHub. Perciò questo documento non presenta stime parziali come conteggi globali definitivi.
-
-## Raccoglitore browser passivo
-
-docs/performance-baseline/collector.js è uno snippet indipendente da incollare nella Console DevTools della pagina principale di un fascicolo per una sola sessione integrata. Registra automaticamente navigazione, cambi pagina, azioni riconoscibili di galleria/zoom/ReadingView, caricamento immagini, frame, messaggi di readiness e Resource Timing. Alla fine produce un solo JSON con segmenti temporali e snapshot dei frame.
-
-Il raccoglitore non esegue fetch, non intercetta richieste, non cambia il comportamento dell'applicazione e non salva valori digitati dall'utente. I byte Resource Timing cross-origin possono restare a zero in assenza di Timing-Allow-Origin: non devono essere interpretati come trasferimenti nulli. Il browser resta necessario per tempi reali, resa visiva e conferma della completezza della composizione; non deve essere usato per ricostruire informazioni già presenti nei file.
-
-**Stato:** prima ricognizione dei metadati completata; inventario esaustivo delle pagine HTML e baseline integrata browser ancora da completare. Nessuna modifica al codice applicativo.
+**Stato:** inventario statico completo su tutti i 172 fascicoli; baseline runtime integrata, mappa operativa del contratto readiness e successive fasi RD-13 restano aperte. Nessuna modifica al codice applicativo.
