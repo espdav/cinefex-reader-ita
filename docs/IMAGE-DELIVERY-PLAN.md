@@ -1,6 +1,6 @@
 # RD-13 — Download globale e cache locale di immagini e font
 
-**Stato:** inventario e manifest completati; campione CORS e persistenza IndexedDB verificati; implementazione non ancora iniziata.  
+**Stato:** inventario e manifest completati; prototipo isolato del pilota implementato e controllato staticamente; esecuzione browser del pilota ancora da fare.  
 **Obiettivo:** al primo accesso avviare il download preventivo delle immagini e dei font di tutto il catalogo. La visita di un fascicolo assegna priorità immediata alle sue risorse mancanti. Le due code condividono scheduler, stato e storage; nessun URL deve essere scaricato due volte. I file completi restano disponibili dopo la chiusura e la coda riprende i mancanti al successivo accesso.
 
 ## 1. Ambito e dati già verificati
@@ -46,6 +46,12 @@ Prima dell'avvio e durante il lavoro consultare `navigator.storage.estimate()`; 
 - Nel primo prototipo evitare Service Worker, OPFS, Dedicated Worker, Web Locks e BroadcastChannel: introdurli solo se un limite misurato rende insufficiente la soluzione minima. Nessun framework browser o pipeline di test nuova.
 
 ## 3. Piano minimo di implementazione
+
+### Stato implementazione — prototipo isolato
+
+Creato `diagnostics/rd13/prototype.html`, pagina indipendente dal Reader con manifest statico di 154 immagini issue 1 e quattro font (158 URL; 34.617.643 byte dichiarati). Offre avvio manuale, priorità issue 1, pausa, ripresa e arresto. Usa IndexedDB dedicato, un solo trasferimento alla volta, verifica HTTP/MIME/byte/CRC32 e commit atomico di Blob e metadati; ricostruisce i completati solo da record coerenti, applica retry/backoff agli errori temporanei e si arresta su quota insufficiente. La coda issue ha priorità con fairness (massimo cinque risorse consecutive prima di servire la coda globale). Non è integrato nel Reader, non esegue download automatici e non tocca video o resolver legacy.
+
+Controlli statici già eseguiti: sintassi JavaScript valida; 154 immagini e 4 font; 158 URL unici; tutti i 154 record immagine corrispondono a `issues/1/data.js`; totale 34.617.643 byte; video assenti; commit atomico, verifica dei record e fairness presenti. Questi controlli non sostituiscono il pilota browser, ancora da eseguire.
 
 ### Passo A — Prototipo isolato, flag disattivato
 
