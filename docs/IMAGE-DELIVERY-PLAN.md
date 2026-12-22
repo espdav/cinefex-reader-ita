@@ -18,6 +18,14 @@ Per l'issue 1:
 
 Ogni voce di localAssets contiene già path, name, size e crc. Il percorso è la destinazione prevista nel repository; name identifica il membro nell'archivio. Questi metadati sono la base del pilota e permettono di evitare una riscrittura indiscriminata degli URL. L'inventario dei mapping è stato esteso a tutti i 172 fascicoli; i risultati aggregati e le verifiche ancora aperte sono riportati qui sotto.
 
+**Riconvalida e riconciliazione supplementare (22 dicembre 2026):**
+- Tutti i 172 `data.js` sono stati riletti e il JSON assegnato a `window.ISSUE` è stato parsato correttamente. I conteggi tornano: 57.334 risorse e 14.652.918.691 byte lordi complessivi, inclusi immagini, video e font.
+- L'albero Git aggiornato contiene 32.071 blob, 28.895 HTML sotto `issues/<n>/pages/`, 714 HTML sotto `issues/<n>/assets/` e soltanto tre immagini, tutte icone dell'app. Nessuna immagine originale dei fascicoli è ospitata nel repository.
+- Nei controlli ReadingView aggiuntivi, issue 41 (97 URL), 60 (106), 100 (143) e 126 (106) hanno tutte le URL immagine campionate presenti in `ISSUE.localAssets`. I `reading.js` campionati per issue 127, 128, 130, 131, 140, 146, 160, 171 e 172 non espongono mappe `articles[].images`.
+- Nei `reading.js` degli issue 1–10 sono stati contati 1.136 riferimenti immagine: uno, nell'issue 5, non compare come chiave in `ISSUE.localAssets`. È la variante `images_400/Cinefex-5-p4a-img01.jpg`; il record contiene comunque `local.name`, `local.path`, `local.size` (31.957 byte) e `local.crc` (2882049577). Il file non è presente nel repository. Va mantenuto come eccezione da riconciliare, non conteggiato come asset già ospitato.
+- I confronti `(size, CRC32)` per gruppi di fascicoli hanno confermato ripetizioni, soprattutto negli issue 127–172, incluse risorse con URL identico riutilizzato da più fascicoli. Sono soltanto candidate: non è stato calcolato SHA-256 sui byte dei file e non è autorizzato deduplicare o cambiare i mapping.
+- I campioni HTML delle pagine 1, 127 e 172 confermano che il contenuto pagina usa attributi `data-media-src` con URL esterni. Non è stato possibile estrarre e confrontare automaticamente il contenuto di tutti i 28.895 HTML con i mapping tramite il connettore testuale; la riconciliazione completa resta aperta.
+
 **Inventario lordo completato sui 172 `data.js`:**
 - 57.334 voci `ISSUE.localAssets` complessive.
 - 56.399 immagini per 7.602.882.516 byte dichiarati (circa 7,08 GiB): 55.648 riferimenti non `local-media` per 7.592.962.590 byte e 751 poster `local-media` per 9.919.926 byte.
