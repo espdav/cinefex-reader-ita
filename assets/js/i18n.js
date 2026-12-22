@@ -314,6 +314,25 @@ Object.assign(dict,{
 "Issue":"Fascicolo",
 "issues":"fascicoli"
 });
+Object.assign(dict,{
+"Downloaded":"Scaricate",
+"Checking local file":"Controllo del file locale",
+"Ready to save.":"Pronto per il salvataggio.",
+"Local files are missing or unreadable for":"I file locali sono mancanti o illeggibili per",
+"pages. No PDF was created.":"pagine. Non è stato creato alcun PDF.",
+"A local file for page":"Il file locale della pagina",
+"is no longer available":"non è più disponibile",
+"Recheck the folder and try again.":"Controlla di nuovo la cartella e riprova.",
+"An image on page":"Non è stato possibile leggere un’immagine a pagina",
+"could not be read. No PDF was created.":"Non è stato possibile leggere l’immagine. Non è stato creato alcun PDF.",
+"Saved ":"Salvati ",
+"saved":"salvati",
+"built":"creati",
+"images":"immagini",
+"image":"immagine",
+"page":"pagina",
+"pages":"pagine"
+});
 const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
 const langKey='cinefex-language';
 let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
