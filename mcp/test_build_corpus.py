@@ -70,9 +70,10 @@ class CorpusBuilderTests(unittest.TestCase):
             self.assertEqual([p["articleId"] for p in issue["pages"]], ["1", "1", "2"])
             self.assertEqual(issue["pages"][0]["readerUrl"],
                              "https://espdav.github.io/cinefex-reader-ita/issues/1/index.html?reading=text#page=4")
-            shard = json.loads((output / "words/do.json").read_text(encoding="utf-8"))
-            self.assertIn(1001, shard["douglas"])
-            self.assertIn(1003, shard["designed"])
+            do_shard = json.loads((output / "words/do.json").read_text(encoding="utf-8"))
+            de_shard = json.loads((output / "words/de.json").read_text(encoding="utf-8"))
+            self.assertIn(1001, do_shard["douglas"])
+            self.assertIn(1003, de_shard["designed"])
 
     def test_english_tokenization(self):
         self.assertEqual(
