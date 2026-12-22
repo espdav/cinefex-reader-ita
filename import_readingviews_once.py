@@ -178,9 +178,9 @@ def commit_and_push(relpath: str) -> str:
 def verify_published_asset(relpath: str, size: int, crc: int, commit_sha: str) -> None:
     remote = fetch_remote_asset(relpath, commit_sha)
     if remote is None:
-        raise RuntimeError(f"file non reperibile su origin/main dopo il push: {relpath}")
+        raise PushFailure(f"file non reperibile su origin/main dopo il push: {relpath}")
     if not verified(remote, size, crc):
-        raise RuntimeError(
+        raise PushFailure(
             f"verifica post-commit non conforme per {relpath}: "
             f"ottenuti {len(remote)} bytes/CRC32 {crc32(remote)}, attesi {size}/{crc}"
         )
@@ -243,12 +243,12 @@ def main() -> int:
                 remote_payload = fetch_remote_asset(rel)
                 if remote_payload is not None:
                     if not verified(remote_payload, size, crc):
-                        raise ValueError(
+                        raise PushFailure(
                             f"file già presente su origin/main ma non conforme; "
-                            f"non sarà sovrascritto: {rel}"
+                            f"importazione arrestata senza sovrascrittura: {rel}"
                         )
                     if dest.exists() and not verified(dest.read_bytes(), size, crc):
-                        raise ValueError(
+                        raise PushFailure(
                             f"file locale omonimo non conforme; il file remoto resta intatto: {rel}"
                         )
                     print(f"GIÀ PRESENTE SU origin/main E VERIFICATO: {rel}", flush=True)
@@ -258,7 +258,7 @@ def main() -> int:
                 if dest.exists():
                     payload = dest.read_bytes()
                     if not verified(payload, size, crc):
-                        raise ValueError(
+                        raise PushFailure(
                             f"file locale preesistente non conforme; non sovrascritto: {rel}"
                         )
                     print(f"RECUPERATO FILE LOCALE GIÀ VERIFICATO: {rel}", flush=True)
