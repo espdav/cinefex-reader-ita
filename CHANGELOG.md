@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 00:30 CET · Creato il prototipo isolato RD-13
+
+Aggiunta `diagnostics/rd13/prototype.html`, pagina autonoma non collegata al Reader, con pilota manuale di 154 immagini issue 1 e quattro font (158 URL, 34.617.643 byte dichiarati). Include scheduler unico, priorità issue con fairness, concorrenza 1, IndexedDB dedicato, verifica HTTP/MIME/byte/CRC32, commit atomico, ripresa dai record completi, retry/backoff, pausa/ripresa/arresto e stop sicuro per quota. Nessun download automatico, integrazione produzione, Service Worker o modifica video. Controllo statico: sintassi OK, 154/154 record immagine coerenti con `issues/1/data.js`, 158 URL unici, font presenti e video esclusi. Il pilota browser resta da eseguire su Lenovo e Pixel; nessun asset è stato scaricato da questa pagina.
+
 ## 23 dicembre 2026 alle ore 00:27 CET · Budget RD-13 differenziato per dispositivo
 
 L'utente ha comunicato lo spazio fisico libero: Pixel 10a 32 GB (96/128 GB usati), Lenovo TB-8705F 8,41 GB (23,59/32 GB usati). A fronte di 7.593.418.957 byte lordi di immagini/font, il margine nominale è circa 24,41 GB sul Pixel ma soltanto 0,82 GB sul Lenovo, prima di overhead e variazioni. RD-13 resta sul prototipo isolato e sul pilota issue 1 + quattro font; il Lenovo non deve ricevere il catalogo globale completo e, dopo il pilota, potrà usare solo cache selettiva/prioritaria entro un budget conservativo. Il Pixel è il candidato al rollout globale progressivo, subordinato a pilota, quota Storage API e fallback; `persist()` negato significa best-effort, non blocco del Reader. Aggiornati ROADMAP e piano tecnico. Nessun download massivo avviato.
