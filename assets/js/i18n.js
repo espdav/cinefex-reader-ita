@@ -503,8 +503,9 @@ Object.assign(dict,{'The Empire Strikes Back':"L'Impero colpisce ancora",'Star T
 const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
 const langKey='cinefex-language';
 let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
-function normalizeArchiveBrand(value){return value.replace(/\b(?:Internet\s+(?:Archive|Archivio)|Archive\.org|Archivio\.org)\b/gi,'archive.org')}
-function translate(s){if(Object.prototype.hasOwnProperty.call(dict,s))return normalizeArchiveBrand(dict[s]);let out=s;for(const k of keys){if(!out.includes(k))continue;if(/^[A-Za-z0-9]+$/.test(k)){const rx=new RegExp('(^|[^A-Za-z0-9_])'+k+'($|[^A-Za-z0-9_])','g');out=out.replace(rx,(_,before,after)=>before+dict[k]+after)}else{out=out.split(k).join(dict[k])}}return normalizeArchiveBrand(out)}
+function normalizeArchiveBrand(value){return value.replace(/\b(?:Internet\s+(?:Archive|Archivio)|Archive\.org|Archivio\.org)\b/gi,'Archive.org')}
+function normalizeItalianDateText(value){if(lang!=='it')return value;const months={january:'Gennaio',february:'Febbraio',march:'Marzo',april:'Aprile',may:'Maggio',june:'Giugno',july:'Luglio',august:'Agosto',september:'Settembre',october:'Ottobre',november:'Novembre',december:'Dicembre',gennaio:'Gennaio',febbraio:'Febbraio',marzo:'Marzo',aprile:'Aprile',maggio:'Maggio',giugno:'Giugno',luglio:'Luglio',agosto:'Agosto',settembre:'Settembre',ottobre:'Ottobre',novembre:'Novembre',dicembre:'Dicembre'};return value.replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\s+(\d{4})\b/gi,(match,month,year)=>{const formatted=months[month.toLowerCase()];return (match===match.toUpperCase()?formatted.toUpperCase():formatted)+' '+year})}
+function translate(s){let out;if(Object.prototype.hasOwnProperty.call(dict,s))out=dict[s];else{out=s;for(const k of keys){if(!out.includes(k))continue;if(/^[A-Za-z0-9]+$/.test(k)){const rx=new RegExp('(^|[^A-Za-z0-9_])'+k+'($|[^A-Za-z0-9_])','g');out=out.replace(rx,(_,before,after)=>before+dict[k]+after)}else{out=out.split(k).join(dict[k])}}}return normalizeItalianDateText(normalizeArchiveBrand(out))}
 function localizeIssueDates(root){if(lang!=='it'||!root)return;const selectors='.issue-meta span:nth-child(2),#coverButton small';const nodes=[];if(root.matches?.(selectors))nodes.push(root);nodes.push(...(root.querySelectorAll?.(selectors)||[]));const months={january:'gennaio',february:'febbraio',march:'marzo',april:'aprile',may:'maggio',june:'giugno',july:'luglio',august:'agosto',september:'settembre',october:'ottobre',november:'novembre',december:'dicembre'};for(const el of nodes){const value=el.textContent.trim(),match=value.match(/^(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})$/i);if(!match)continue;const month=months[match[1].toLowerCase()];el.textContent=(value===value.toUpperCase()?month.toUpperCase():month[0].toUpperCase()+month.slice(1))+' '+match[2]}}
 function isEditorialNode(node){return !!node.parentElement?.closest('#articleReading .article-prose,#articleReading .article-figure,#page,#paper,.article-content,.reading-content,.reading-view-content,#chapterList .story h3,#chapterList .story-related a,.stories,.stories,.title-name,.feature-detail,.film-card,.story-preview,#section,#videoTitle,#chooserTitle,.hit-title,.hit-snippet,.saved-page span:first-child')}
 function translateNode(root){
@@ -568,7 +569,7 @@ ${hasHideControls?'<dt>Nascondi i comandi</dt><dd>Scegli <strong>Nascondi i coma
     if(about){
       const textNode=[...about.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.nodeValue.trim());
       if(textNode)textNode.nodeValue='I contenuti della rivista appartengono ai rispettivi proprietari. Le traduzioni italiane sono assistite dall’IA e possono contenere errori o omissioni. ';
-      const link=about.querySelector('a');if(link)link.textContent='File originali su archive.org';
+      const link=about.querySelector('a');if(link)link.textContent='File originali su Archive.org';
     }
     const close=help.querySelector('[data-close="help"]');if(close)close.setAttribute('aria-label','Chiudi la guida');
   }
@@ -590,7 +591,7 @@ ${hasHideControls?'<dt>Nascondi i comandi</dt><dd>Scegli <strong>Nascondi i coma
       }
     }
     const archiveLink=info.querySelector('p a[href*="archive.org/details/cinefex-index"]');
-    if(archiveLink)archiveLink.textContent='archive.org';
+    if(archiveLink)archiveLink.textContent='Archive.org';
   }
 
 }
