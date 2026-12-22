@@ -62,14 +62,14 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 
 ### RD-04 · Importare e validare le fonti native dei fascicoli 5–10 e 41–172
 
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** dry-run avviato in GitHub Codespaces; importazione effettiva soltanto dopo controllo positivo del riepilogo · **Fascicoli:** 5–10 e 41–172. Gli issue 1–4 sono esclusi perché già caricati e verificati; gli issue 11–40 sono sempre esclusi perché usano la base testuale prevista da RL-09.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** download del dry-run completato in GitHub Codespaces; riepilogo ancora da controllare prima dell'importazione effettiva · **Fascicoli:** 5–10 e 41–172. Gli issue 1–4 sono esclusi perché già caricati e verificati; gli issue 11–40 sono sempre esclusi perché usano la base testuale prevista da RL-09.
 
-È autorizzata la procedura straordinaria una tantum prevista da RL-07. Il perimetro usa esclusivamente gli URL, i file attesi e le impronte dichiarati in `READINGVIEW_SOURCES.md` e nei rispettivi `reading.js`: HTML diretti per le fonti che li dichiarano e archivi ZIP per le altre. Lo script temporaneo è mantenuto fuori dal repository. La fase corrente è esclusivamente il `--dry-run`: sta verificando disponibilità e integrità delle fonti, senza scrivere asset, commit o push.
+È autorizzata la procedura straordinaria una tantum prevista da RL-07. Il perimetro usa esclusivamente gli URL, i file attesi e le impronte dichiarati in `READINGVIEW_SOURCES.md` e nei rispettivi `reading.js`: HTML diretti per le fonti che li dichiarano e archivi ZIP per le altre. Lo script temporaneo è mantenuto fuori dal repository. La fase corrente è il `--dry-run`: l'utente ha comunicato che il download è terminato. Il riepilogo completo deve ancora essere esaminato per confermare quali fonti siano state scaricate/estratte e quali verifiche byte/CRC32 siano passate. Il dry-run non scrive asset, commit o push.
 
 Dopo un esito positivo del dry-run, controllare configurazione Git e autorizzazione di push, quindi avviare l'importazione effettiva. Ogni HTML nuovo deve essere verificato byte/CRC32 e pubblicato singolarmente; non sovrascrivere asset preesistenti. Se la procedura fallisce, conservare tutti i ReadingView nuovi già caricati e verificati e rimuovere soltanto eventuali file nuovi non verificati, secondo RL-07. Un dry-run riuscito non equivale al caricamento né alla verifica nell'app Reader.
 
 **Fatto quando**
-- [ ] Il dry-run termina e il riepilogo conferma le fonti attese per tutti gli issue 5–10 e 41–172, senza includere 1–4 o 11–40.
+- [ ] Esaminato l'output completo del dry-run: riepilogo delle fonti attese per tutti gli issue 5–10 e 41–172, esclusione di 1–4 e 11–40 ed esito delle verifiche.
 - [ ] Ogni HTML previsto è stato scaricato/estratto e supera byte length e CRC32 contro `sourceBytes` e `sourceCrc`.
 - [ ] L'importazione effettiva pubblica tutti i file nuovi verificati nelle rispettive cartelle `issues/<n>/assets/`, senza sovrascritture.
 - [ ] Ogni file mantenuto nel branch è verificato; in caso di errore il rollback selettivo conserva i file già caricati e verificati.
