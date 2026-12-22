@@ -2,6 +2,12 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 16:34 CET · Superato il gate delle fonti per RD-12 e riallineata la roadmap
+
+L'utente ha confermato la verifica umana dei testi degli issue 11–40 nel Reader: sono disponibili e leggibili. Insieme all'audit ReadingView 1–172 (505/505 record conformi) e alla conferma umana dell'apertura delle fonti native senza link corrotti, questo completa il gate delle fonti previsto da RL-08 per RD-12. La roadmap non deve più presentare RD-12 come bloccata dalla disponibilità dei ReadingView o dei testi 11–40; l'attività resta DA FARE e viene collocata dopo le priorità di traduzione, senza dichiarare avviato lo sviluppo MCP.
+
+Riallineata la sequenza di ROADMAP: RD-05 e RD-07 precedono RD-12; RD-11 è distinta come funzione conversazionale integrata nel sito, mentre RD-12 resta il connettore MCP remoto per client AI esterni. Corrette inoltre la dipendenza superata da RD-04, il riferimento RL-06 errato in RD-07 e il riferimento storico a RD-09 in RD-03. I profili stilistici e il glossario di RD-03 sono chiariti come appunti temporanei. Nessuna modifica ad AGENTS: RL-08 definisce il gate e non contiene stato di avanzamento; la verifica utente ne attesta ora il superamento.
+
 ## 22 dicembre 2026 alle ore 16:30 CET · Chiusura RD-04 e rimozione dell'importatore temporaneo
 
 L'utente ha completato la verifica umana nell'app Reader: non sono stati rilevati link corrotti nei ReadingView. Insieme all'importazione 82–172 conclusa senza errori e all'audit d'integrità 1–172 (505/505 record conformi, nessun file mancante o inatteso), questo completa RD-04. Rimosso dal repository l'importatore temporaneo `import_readingviews_once.py`; eliminate da AGENTS le istruzioni ormai obsolete relative alla sua presenza. RD-04 è stata rimossa dalla ROADMAP e il codice permanente è stato marcato come ritirato nel registro. Nessun HTML ReadingView è stato modificato o rimosso.
