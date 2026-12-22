@@ -43,7 +43,7 @@ function openRD13Database(){return rd13Database||(rd13Database=new Promise((reso
 async function rd13Blob(url,expected){
  try{if(localStorage.getItem('cinefex-rd13-enabled')!=='1')return null}catch{return null}
  try{
-  const isFont=/\\.(otf|ttf|woff2?)(?:[?#]|$)/i.test(url),isImage=/\\.(png|jpe?g)(?:[?#]|$)/i.test(url);
+  const isFont=/\.(otf|ttf|woff2?)(?:[?#]|$)/i.test(url),isImage=/\.(png|jpe?g)(?:[?#]|$)/i.test(url);
   if(!isFont&&!isImage)return null;
   const d=await openRD13Database(),record=await new Promise((resolve,reject)=>{const tx=d.transaction('assets','readonly'),request=tx.objectStore('assets').get(url);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error)});
   if(!record?.complete||!record.blob||record.blob.size!==record.size||!Number.isInteger(record.crc32))return null;
@@ -61,7 +61,7 @@ async function resolve(url,expected){
   const job=(async()=>{let blob=null;for(const entry of index.zip[key(expected.size,expected.crc)]||[]){try{blob=await extract(await fileAt(entry.path),entry);break}catch{}}
    if(!blob){const names=[expected.name.split('/').at(-1).toLowerCase(),expected.path.split('/').at(-1).toLowerCase()];const paths=[...(index.paths[expected.path]?[expected.path]:[]),...names.flatMap(n=>index.loose[n]||[])];for(const path of new Set(paths)){try{const f=await fileAt(path);if(f.size===expected.size&&await crc(f)===expected.crc){blob=f;break}}catch{}}}
    if(!blob||version!==generation)return null;
-   const video=/\\.(mp4|m4v)(?:[?#]|$)/i.test(url);blob=new Blob([blob],{type:/\\.html(?:[?#]|$)/i.test(url)?'text/html':/\\.(otf|ttf|woff2?)(?:[?#]|$)/i.test(url)?'font/otf':video?'video/mp4':/\\.png(?:[?#]|$)/i.test(url)?'image/png':'image/jpeg'});
+   const video=/\.(mp4|m4v)(?:[?#]|$)/i.test(url);blob=new Blob([blob],{type:/\.html(?:[?#]|$)/i.test(url)?'text/html':/\.(otf|ttf|woff2?)(?:[?#]|$)/i.test(url)?'font/otf':video?'video/mp4':/\.png(?:[?#]|$)/i.test(url)?'image/png':'image/jpeg'});
    if(!video&&blob.size<LIMIT){blobs.set(url,blob);bytes+=blob.size;while(bytes>LIMIT){const k=blobs.keys().next().value;bytes-=blobs.get(k).size;blobs.delete(k)}}return blob})();
   inflight.set(url,job);try{const local=await job;if(local)return local}finally{if(inflight.get(url)===job)inflight.delete(url)}
  }
