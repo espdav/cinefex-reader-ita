@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 22 dicembre 2026 alle ore 21:22 CET · Riconciliazione integrale dei ReadingView RD-13
+
+Recuperati e parsati tutti i 172 `reading.js`: 9.382 riferimenti immagine, di cui 9.379 URL presenti come chiavi esatte in `ISSUE.localAssets`; tre eccezioni non mappate negli issue 5, 75 e 86, non corrispondenti neppure per percorso locale, dimensione e CRC32. Tutti i 714 record `source` dichiarano `sourceBytes` e `sourceCrc` (presenza dei metadati, non verifica dei byte HTML). La scansione dei 28.895 HTML pagina resta aperta: il connettore non espone un recupero bulk e il code search non restituisce risultati indicizzati. Nessuna modifica applicativa, download di immagini o trasferimento eseguiti.
+
 ## 22 dicembre 2026 alle ore 21:16 CET · Riconvalida dei mapping immagini RD-13
 
 Riletti e parsati tutti i 172 `data.js`: 57.334 risorse e 14.652.918.691 byte lordi, in coerenza con l'inventario precedente. Confermato nell'albero Git che i 28.895 HTML pagina e i 714 HTML ReadingView sono presenti ma che le sole tre immagini del repository sono icone dell'app. I campioni ReadingView degli issue 41, 60, 100 e 126 risultano mappati in `localAssets`; per l'issue 5 una variante `images_400` è fuori dal mapping, ma conserva metadati locali nel `reading.js` e non è ospitata nel repository. I campioni HTML 1, 127 e 172 usano URL esterni in `data-media-src`. Ripetizioni `(size, CRC32)` confermate in più gruppi, specialmente 127–172, senza calcolo SHA-256 sui byte. Nessuna deduplicazione, modifica applicativa o trasferimento eseguiti. La riconciliazione completa di tutti i `reading.js`/HTML e la verifica SHA-256 restano aperte; il connettore disponibile non espone i byte binari necessari per questi ultimi controlli.
