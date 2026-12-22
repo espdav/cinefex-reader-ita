@@ -1,6 +1,12 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+
+## 22 dicembre 2026 alle ore 19 CET · Corretto il conteggio ReadingView degli issue 1–66
+
+Il conteggio precedente era incompleto perché considerava soltanto il blocco 41–66. La verifica del tree completo di GitHub (branch main, non il solo log dei commit) rileva **36 fascicoli con almeno un HTML ReadingView, per un totale di 57 file** tra gli issue 1 e 66: issue 1–10 = 10 fascicoli e 23 file; issue 41–66 = 26 fascicoli e 34 file; issue 11–40 = nessun HTML ReadingView nativo previsto. La ROADMAP RD-04 è stata corretta con questi totali. Il lotto 67–126 resta in corso e non è conteggiato come completato.
+
+ Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 22 dicembre 2026 alle ore 06:26 CET · Ripreso il caricamento ReadingView dal fascicolo 67
 
