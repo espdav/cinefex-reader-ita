@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+
+## 22 dicembre 2026 alle ore 03:33 CET · Limite ChatGPT MCP su dispositivi mobili
+
+Aggiornata la fase di collaudo RD-12 sulla base della documentazione ufficiale OpenAI: le connessioni MCP personalizzate sono dichiarate disponibili su ChatGPT web; la FAQ specifica che non è possibile collegare server MCP personalizzati da mobile. Il target ChatGPT garantito dal piano è quindi il browser web. Non assumere che la connessione web si trasferisca o sia utilizzabile nell'app iOS/Android soltanto perché si accede allo stesso account. La pagina ufficiale elenca Business ed Enterprise/Edu per le connessioni MCP personalizzate; l'utente ha riferito un'esperienza positiva di connessione sul proprio account, da verificare sul server concreto senza generalizzare. Nessun codice MCP modificato.
+ Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 22 dicembre 2026 alle ore 03:31 CET · Domande italiane su corpus MCP inglese
 
