@@ -37,7 +37,6 @@ L'ordine di autorità è vincolante:
 | RL-19 | 19 | Revisione documentale e coerenza Markdown |
 | RL-20 | 20 | CHANGELOG: contenuto, timestamp e intestazione |
 | RL-21 | 21 | Commit e resoconto operativo |
-| RL-22 | 22 | Registrazione progressiva dei test RD-13 |
 
 ## Regole
 
@@ -129,7 +128,7 @@ Il renderer deve sostituire una sola volta i blocchi inglesi corrispondenti, man
 
 ### RL-15 · Verifiche tecniche e cache
 
-Validare JSON, riferimenti del manifest, mapping delle pagine, dipendenze e sintassi degli script modificati. Per modifiche al Reader View eseguire `python scripts/verify-reader-view.py` e i test Python pertinenti; per modifiche alla ricerca verificare risultati italiani e layout, senza alterare il percorso inglese quando non richiesto. I controlli statici non attestano il caricamento effettivo nel browser. Quando cambia uno script condiviso, aggiornare la query/cache key `reading-view.js?v=...` negli `issues/<n>/index.html` interessati, senza toccare fascicoli non coinvolti. Se lo switch scompare, controllare prima gli errori JavaScript di parsing in Console: un SyntaxError nel file condiviso impedisce l'esecuzione dell'intero modulo. Dopo la correzione, invalidare la cache degli indici interessati e verificare nel browser con aggiornamento forzato. Non modificare la logica di visibilità o l'integrazione dei controlli senza una causa riproducibile. Non inserire test browser automatizzati nella pipeline di pubblicazione GitHub Pages. Per RD-13, ammetterli esclusivamente in un workflow separato e su richiesta quando una verifica statica o un test isolato non può dimostrare un comportamento rilevante e il beneficio atteso supera chiaramente costi di installazione, esecuzione e manutenzione. Preferire prima analisi dirette del repository e test unitari/integration isolati; mantenere il browser automatizzato limitato agli archetipi e agli scenari realmente distinti. Non introdurre una matrice esaustiva né ripetere test invariati.
+Validare JSON, riferimenti del manifest, mapping delle pagine, dipendenze e sintassi degli script modificati. Per modifiche al Reader View eseguire `python scripts/verify-reader-view.py` e i test Python pertinenti; per modifiche alla ricerca verificare risultati italiani e layout, senza alterare il percorso inglese quando non richiesto. I controlli statici non attestano il caricamento effettivo nel browser. Quando cambia uno script condiviso, aggiornare la query/cache key `reading-view.js?v=...` negli `issues/<n>/index.html` interessati, senza toccare fascicoli non coinvolti. Se lo switch scompare, controllare prima gli errori JavaScript di parsing in Console: un SyntaxError nel file condiviso impedisce l'esecuzione dell'intero modulo. Dopo la correzione, invalidare la cache degli indici interessati e verificare nel browser con aggiornamento forzato. Non modificare la logica di visibilità o l'integrazione dei controlli senza una causa riproducibile. Non introdurre Playwright o test browser automatizzati nella pipeline.
 
 
 
@@ -192,10 +191,6 @@ Inserire ogni nuova voce soltanto dopo titolo e paragrafo.
 Raggruppare modifiche coerenti in commit atomici su `main`, senza force push. Prima del commit eseguire i controlli pertinenti ai file e al comportamento modificati; non introdurre verifiche superflue. Nel resoconto indicare file cambiati, attività completate, controlli effettivamente eseguiti, blocchi residui e hash del commit. Non dichiarare verifiche o risultati non effettuati.
 
 
-
-### RL-22 · Registrazione progressiva dei test RD-13
-
-Per tutta la durata di RD-13, ogni test browser superato e ogni nuova rilevazione valida devono essere registrati nella stessa operazione: aggiornare la ROADMAP con i risultati pertinenti alla baseline e lo stato delle verifiche ancora aperte; aggiornare il CHANGELOG con l'evento effettivamente avvenuto e le sue conseguenze operative. Quando l'utente fornisce il JSON integrale di una rilevazione valida, sia come allegato sia incollandolo direttamente nel messaggio (anche in un blocco di codice), acquisire il contenuto originale dalla conversazione e copiarlo senza alterazioni in un file `.json` sotto `docs/performance-baseline/`, con nome che identifichi data, scenario, fascicolo e condizioni (per esempio cache fredda/calda e desktop/mobile). Il testo incollato è una fonte equivalente all'allegato: non chiedere all'utente di creare o caricare un file quando il JSON integrale è già presente nella conversazione. Non ricostruire né riformattare il JSON: conservarne esattamente il testo ricevuto, quindi verificare che il file sia JSON valido e che il contenuto corrisponda integralmente al testo originale. Se il JSON è in un messaggio precedente, recuperarlo dalla cronologia della conversazione prima di concludere che non è disponibile; chiedere nuovamente il contenuto soltanto se la piattaforma non rende effettivamente accessibile il testo originale. Non archiviare rilevazioni non valide o ripetizioni non rappresentative; documentare nel CHANGELOG l'eventuale esclusione quando rilevante. Non modificare il codice dell'applicazione per il solo fatto di aver raccolto una misura. Applicare questa procedura a ogni test superato fino alla chiusura verificata di RD-13; dopo la chiusura non estenderla automaticamente ad altre attività.
 
 ## Codici storici ritirati — non riutilizzare
 

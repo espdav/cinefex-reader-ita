@@ -13,169 +13,22 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-13 | Migliorare in sicurezza i tempi di caricamento delle immagini senza perdita di qualità | IN CORSO | 🟣 MASSIMA | Prima di riprendere la traduzione del fascicolo 3 | App italiana e inglese; immagini | Baseline e verifiche comparative |
+| RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | **PROSSIMO** | | | | | | |
-| RD-03 | Riprendere la revisione editoriale per autore e completare la traduzione del fascicolo 3 | RIMANDATO | 🔴 ALTA | Solo dopo completamento e verifica di RD-13 | 3 | RD-13; fascicolo 2 completato e verificato |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
 | RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
+| RD-13 | Migliorare i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟠 MEDIA | Dopo le priorità operative correnti | App italiana e inglese; immagini | Analisi prestazioni e verifica visiva comparativa |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM integrata nel sito | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN nel sito | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 
 ---
 
 ## ADESSO
 
-### RD-13 · Migliorare in sicurezza i tempi di caricamento delle immagini senza perdita di qualità
-
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** ADESSO; completare e verificare integralmente prima di riprendere la traduzione del fascicolo 3 (RD-03) · **Ambito:** intera applicazione, modalità italiana e inglese, home/catalogo, Reader, gallerie, immagini editoriali e ReadingView · **Dipendenze:** baseline misurabile dell'applicazione attuale; nessuna modifica alle fonti editoriali o agli asset originali.
-
-Questa attività diventa la priorità operativa assoluta e precede la ripresa della traduzione del fascicolo 3. Il sito attuale funziona e la sua stabilità è un requisito da preservare: l'obiettivo non giustifica regressioni, immagini mancanti, composizioni incomplete, perdita di qualità o differenze tra italiano e inglese. Procedere per passi piccoli, isolati, misurabili e reversibili. Non sostituire il sistema esistente finché il nuovo comportamento non abbia superato verifiche comparative; il comportamento attuale deve rimanere disponibile come percorso di riferimento per tutta la sperimentazione.
-
-L'audit preliminare ha individuato in `assets/js/remote-media.js` un'attesa aggregata delle richieste immagini (`Promise.all(jobs)`) prima dell'invio di `cinefexMediaReady`; `assets/js/reader.js` usa tale segnale nel percorso di preparazione/cache delle pagine. Questo è un candidato collo di bottiglia da misurare nel browser, non una giustificazione per rimuovere direttamente l'attesa: alcune pagine sono composte da più immagini/livelli e devono essere visualizzate integre. L'audit ha inoltre rilevato logiche già esistenti in `local-source.js` per fonti locali/ZIP, integrità e cache, in `reader.js` per page cache e precaricamento e in `reading-view.js` per caricamento differito tramite osservazione della visibilità. Queste capacità sono patrimonio da preservare e integrare, non da riscrivere preventivamente.
-
-La ricognizione statica completa, eseguita sul checkout integrale di `main` con `scripts/analyze_image_inventory.py`, copre 29.575 file HTML (4 root, 172 indici, 28.895 pagine e 504 ReadingView), tutti i 172 fascicoli e 786 articoli. Lo scanner ha contato 57.334 voci `localAssets` complessive (57.154 URL distinti; 56.399 voci/URL riferiti a immagini), correggendo il conteggio preliminare di 57.370. Sono state rilevate 188.739 occorrenze di riferimenti immagine e 74.755 URL esatti distinti tra URL HTTPS, schemi logici e percorsi relativi; le sole immagini HTTPS sono 169.626 occorrenze e 55.656 URL distinti. Dimensioni, duplicati, strutture e limiti sono documentati in `docs/performance-baseline/STATIC-INVENTORY.md`. Le 958 URL di `BROWSE_SOURCES` restano un sottoinsieme del catalogo, non il totale delle immagini. Non confondere occorrenze, URL distinti e file fisici.
-
-**Principi inderogabili di sicurezza**
-- Il comportamento pubblicato attuale è il riferimento di confronto e deve restare ripristinabile per tutta l'attività.
-- Nessuna sostituzione generalizzata, riscrittura completa o modifica simultanea di più sottosistemi critici.
-- Ogni cambiamento funzionale deve essere piccolo, isolato, con un commit atomico e verifiche pertinenti prima del successivo.
-- Le nuove funzionalità devono essere introdotte inizialmente disattivate; il percorso legacy resta quello predefinito finché non è autorizzata e verificata una promozione.
-- Predisporre un selettore centralizzato di modalità, indipendente dalla lingua e condiviso da tutti i componenti. L'eventuale modalità sperimentale deve essere attivabile esplicitamente per prove controllate, senza esporre per errore il nuovo percorso a tutti gli utenti. Evitare due implementazioni distinte IT/EN.
-- Il fallback al percorso legacy deve essere definito prima dell'integrazione e deve coprire errori di inizializzazione, risoluzione e caricamento del nuovo percorso, senza lasciare la pagina in stato bloccato o incompleto.
-- Non avviare in parallelo due pipeline che scarichino la stessa immagine solo per confrontarle: le misurazioni passive non devono alterare banda, cache o comportamento.
-- Prima di ogni modifica recuperare la versione corrente dei file da `main`, controllare le modifiche concorrenti e mantenere intatti asset e fonti preesistenti.
-- Nessun force push. Il rollback avviene con ripristino esplicito tramite commit inverso/correzione atomica su `main`, poi verifica del deploy GitHub Pages e del comportamento reale; non basta constatare che il codice è stato ripristinato.
-- Non rimuovere il percorso legacy, le cache o i fallback finché il nuovo sistema non è stabilizzato e la decisione di rimozione non è trattata in un passaggio separato.
-- Non inserire test browser automatizzati nella pipeline di pubblicazione Pages. Per RD-13 sono ammessi soltanto in un workflow separato, manualmente avviabile e circoscritto, se analisi statiche e test isolati non bastano e il vantaggio netto giustifica manutenzione e tempi. Preferire prima verifiche sul repository e test unitari; usare il browser automatizzato solo per comportamenti reali non dimostrabili altrimenti.
-
-**Piano di attuazione**
-
-1. **Baseline e inventario, senza modificare il comportamento**
-   - Mappare tutti i punti che producono, risolvono, precaricano, decodificano e visualizzano immagini: home/catalogo, Reader a pagine, iframe, gallerie, fonti locali e ZIP, ReadingView e immagini ingrandite.
-   - Contare immagini uniche e occorrenze, raggruppare per fascicolo, formato, origine e modalità d'uso; distinguere immagini editoriali, copertine, miniature e asset UI. Registrare byte dichiarati e, dove possibile senza download massivo, dimensioni effettive.
-   - **Collector manuale declassato:** `docs/performance-baseline/collector.js` resta disponibile solo come strumento diagnostico secondario. Non è più il gate della baseline e non si chiederà all'utente di incollarlo nella Console o ripetere sessioni. I suoi contatori `actionEvents`/`pageChanges` non sono una fonte affidabile per ricostruire tutte le interazioni o l'identità del fascicolo.
-   - **Inventario statico completo:** lo scanner offline `scripts/analyze_image_inventory.py` è stato eseguito con successo sul checkout integrale del commit `f39559d7d73f2a59d073c0437577c28401687313`. Ha analizzato tutti i 29.575 HTML, i 172 fascicoli, le mappe media e i file condivisi; conteggi, distribuzioni per schema, duplicati, dimensioni dichiarate, firme strutturali e limiti sono nel report `docs/performance-baseline/STATIC-INVENTORY.md`. L'output grezzo è stato verificato come JSON valido nell'artefatto temporaneo del workflow, senza inserirlo nel repository; il workflow usa-e-getta viene rimosso, mentre lo scanner resta riutilizzabile. L'inventario statico è completo: non occorre ripetere la scansione per scegliere i casi browser.
-   - **Harness browser iniziale:** il workflow GitHub Actions separato da Pages è disponibile, avviabile su richiesta e automaticamente su push limitati ai file del Reader/test; usa Chromium headless sul checkout servito localmente. Due run legacy (`51149652339` e `51150091663`) sono riusciti sui fascicoli 40, 126 e 172, verificando pagina iniziale e successiva: sei composizioni per run, una sola immagine dichiarata per pagina, nessun errore media e nessuna eccezione JavaScript. Il secondo run ha popolato la cache dei binari Playwright. **Resta uno smoke test di avvio/navigazione, non una baseline prestazionale né una validazione completa degli archetipi:** i test attraversano soltanto le pagine iniziali 000/001; le etichette `indexed`, `native`, `interactive` e `mank` identificano gli issue campione, ma non provano ancora i relativi ReadingView/articoli. Non sono coperti pagine multilivello, gallerie, zoom, sfondi, errori controllati o responsive.
-   - **Estensioni ancora necessarie:** riutilizzare la stessa suite per galleria, zoom, ReadingView, errori essenziali, fallback e comportamento responsive. Aggiungere solo scenari che coprano differenze reali; evitare combinazioni ridondanti. Per confronti prestazionali usare condizioni controllate e metriche di composizione integra, senza trattare i tempi dei runner GitHub come prestazioni dei dispositivi degli utenti.
-   - **Scelta proporzionata degli strumenti:** riutilizzare Python e `unittest`, già presenti nel progetto e nella pipeline Pages, per verifiche statiche e test deterministici. Il repository non ha `package.json`, lockfile Node, moduli JavaScript isolati né una suite JS: introdurre Node.js/`node:test` o rifattorizzare gli IIFE solo per creare un secondo ambiente di test aggiungerebbe manutenzione senza un beneficio dimostrato. Per i soli test end-to-end che richiedono DOM reale, iframe, layout, decodifica o interazioni, preferire Playwright per Python, integrato con `unittest` e installato esclusivamente nel workflow RD-13; non introdurre Puppeteer/WebDriver o servizi browser esterni. Il workflow browser resta separato da Pages e non ne rallenta la pubblicazione.
-   - **Ruolo dei connector MCP:** usare GitHub MCP per leggere sorgenti, consultare workflow, recuperare log e artefatti e analizzare i risultati in ChatGPT. MCP non sostituisce un motore browser: l'esecuzione di Chromium avviene nel runner Actions, mentre ChatGPT interpreta i risultati. Non costruire un MCP dedicato per questa attività.
-   - **Separazione dei test:** test deterministici con fixture e risorse simulate per errori, timeout, priorità, deduplicazione e invalidazione; test browser con risorse reali per caricamento, frame, decodifica e tempi. Non confondere risultati simulati con prestazioni di rete reali e non avviare due pipeline concorrenti per confrontare lo stesso asset.
-   - **Inventario e casi:**
-   - Rilevare separatamente tempo al documento, tempo alla composizione visibile integra e completamento delle risorse secondarie; distinguere immagini essenziali, speculative e fuori schermo. La raccolta deve essere passiva, limitata e priva di dati personali.
-   - Conservare JSON integrali per sessione e una sintesi comparabile; non cambiare ancora priorità, cache o segnali di readiness. La baseline si considera sufficiente quando copre gli archetipi e le transizioni critiche, non quando è stato eseguito ogni possibile incrocio di test.
-
-**Prime misure browser — home desktop, 22 dicembre 2026**
-- Cache fredda (home-desktop-cold, rilevazione delle 18:03:32.889Z): navigazione 3.075 ms, DOMContentLoaded 584 ms, Load 3.075 ms, 62 risorse e 173 elementi immagine nel DOM; 37 immagini avevano dimensioni naturali disponibili.
-- Cache calda (home-desktop-warm, rilevazione delle 18:07:23.408Z): navigazione 738 ms, DOMContentLoaded 536 ms, Load 738 ms, 63 risorse e 173 elementi immagine nel DOM; 37 immagini avevano dimensioni naturali disponibili.
-- La durata della navigazione risulta inferiore di circa il 76% nella seconda prova. È un confronto osservato, non ancora una dimostrazione causale dell'effetto cache: rete e server possono variare. Il campo transferSize (1.617 byte in entrambe le prove) appartiene alla sola risorsa di navigazione principale e non rappresenta il trasferimento complessivo della pagina.
-- Le 173 immagini DOM non equivalgono a 173 immagini scaricate: 136 elementi avevano src vuoto e dimensioni naturali nulle, coerentemente con elementi lazy non ancora attivati; non vanno conteggiati come errori. Per le immagini Archive.org i byte Resource Timing sono esposti come zero, quindi non sono utilizzabili per dedurre il volume trasferito.
-- I due JSON integrali sono conservati in docs/performance-baseline/2026-12-22-home-desktop-cold.json e docs/performance-baseline/2026-12-22-home-desktop-warm.json. La prova warm precedente delle 18:05:55.737Z, con metriche di navigazione identiche alla cold, è stata esclusa perché non rappresentava una nuova navigazione.
-- La baseline runtime è soltanto parziale: manca ancora la misurazione dei fascicoli campione e la copertura desktop/mobile prevista dal piano.
-
-- Fascicolo 40 desktop, cache calda (rilevazione 22 dicembre 2026 alle 18:11:41.892Z): navigazione 5.079 ms, DOMContentLoaded 341 ms, Load 5.079 ms; 38 risorse complessive e due frame. Nella pagina principale sono presenti 5 elementi immagine, 3 con dimensioni naturali; l'iframe della prima pagina contiene un'immagine con dimensioni naturali. Le immagini Archive.org misurate hanno durate di circa 3.360–4.637 ms. I byte Resource Timing cross-origin risultano zero e non consentono di stimare il trasferimento. I placeholder con `src` vuoto non sono errori. Il dato conferma che le immagini remote possono incidere sull'attesa, ma non identifica da solo `Promise.all(jobs)` come causa né misura direttamente il momento di visibilità della composizione. Dopo la correzione richiesta dall'utente, il campo `test` del JSON riporta coerentemente `issue-40-desktop-warm`; il file è archiviato in `docs/performance-baseline/2026-12-22-issue-40-desktop-warm.json`.
-
-- Fascicolo 40 desktop, cache fredda (rilevazione 22 dicembre 2026 alle 18:24:58.708Z): navigazione 10.742 ms, DOMContentLoaded 539 ms, Load 10.742 ms; 43 risorse complessive e cinque frame, di cui tre iframe con pagine 000–002 e uno `about:blank`. La pagina principale registra 5 elementi immagine (3 con dimensioni naturali); i tre iframe di pagina contengono ciascuno un'immagine completa e con dimensioni naturali. Le immagini Archive.org misurate durano 3.160–6.687 ms; la più lenta è quella della pagina 49 (6.687 ms). Il terzo iframe pagina parte a 11.378 ms nella timeline delle risorse, dato da considerare insieme alla composizione dei frame. I byte Resource Timing cross-origin sono zero e non stimano il trasferimento; due elementi con `src` vuoto sono placeholder, non errori. Il confronto numerico con la prova warm precedente (5.079 ms, due frame e 38 risorse) non è direttamente conclusivo: la cattura cold include cinque frame e una diversa composizione di risorse. Non attribuire quindi la differenza alla sola cache né dedurre da `loadEvent` il momento di visibilità della pagina. Il JSON integrale è archiviato in `docs/performance-baseline/2026-12-22-issue-40-desktop-cold.json`.
-
-- **Sessione desktop issue 40 del 22 dicembre 2026, rilevazione parziale:** il JSON `docs/performance-baseline/2026-12-22-issue-40-desktop-session-partial.json` è valido e conservato integralmente. Riporta DCL 625 ms, Load 9.970 ms, 42 risorse e tre frame osservati; nel riepilogo risultano 7 immagini, 5 caricate e nessun errore. Le due pagine iframe osservate (000 e 001) contengono ciascuna un'immagine caricata; la seconda è fuori area visibile nello snapshot (dimensioni renderizzate 0×0). La risorsa Archive.org più lenta registrata dura 7.818 ms; i byte Resource Timing cross-origin sono zero e non misurano il trasferimento. Il collector non ha registrato eventi semantici di azione o cambio pagina, ma i suoi listener sono incompleti: i contatori a zero non dimostrano che l'utente non abbia interagito. La rilevazione resta uno snapshot passivo parziale, non sufficiente come baseline prestazionale né per validare il contratto di readiness.
-
-2. **Mappa delle dipendenze e contratto di readiness**
-   - [x] Ricostruito il flusso tra `reader.js`, iframe, `remote-media.js`, `local-source.js`, `reading-view.js`, renderer editoriali e catalogo; responsabilità e sequenze sono documentate in `docs/performance-baseline/READINESS-CONTRACT.md`.
-   - [x] Definita una classificazione conservativa: immagini e sfondi della pagina corrente sono essenziali per la sua composizione; pagine speculative, anteprime, miniature, gallerie non selezionate e immagini ReadingView fuori viewport sono secondarie. Se la struttura non consente una distinzione certa, la risorsa resta essenziale.
-   - [x] Definiti stati separati per documento disponibile, risorse essenziali caricate e decodificate, composizione visibile integra e risorse secondarie completate. La semantica legacy di `cinefexMediaReady` resta invariata durante la fase di analisi.
-   - [x] Individuata una criticità del percorso legacy: un errore immagine può emettere `cinefexMediaError` e poi `cinefexMediaReady`; il gestore del Reader può quindi marcare pronta una pagina che contiene risorse mancanti. Documentata come rischio da risolvere nel prototipo isolato, senza modificare il percorso attuale.
-   - [ ] Validare il contratto con test deterministici dei componenti e, solo per gli aspetti che richiedono un browser reale, con la suite automatizzata isolata sugli archetipi selezionati; fino a tale verifica non modificare il comportamento legacy di readiness.
-   - Se non è possibile classificare con certezza gli elementi di una pagina, mantenere il comportamento conservativo attuale.
-
-3. **Prototipo isolato e disattivato: componenti aggiuntivi, non una seconda applicazione**
-   - **Vincolo architetturale:** non clonare il sito, non duplicare le cartelle dei 172 fascicoli, le pagine HTML, i dati, le immagini, i ReadingView o gli asset. Non creare copie parallele di `reader.js`, `remote-media.js` o `local-source.js`. L'applicazione, le superfici, i contenuti e le risorse restano unici e condivisi.
-   - Aggiungere soltanto i moduli sperimentali strettamente necessari, in una cartella dedicata (per esempio `assets/js/image-loader/`), dopo aver definito responsabilità e interfacce. La cartella è un confine logico del nuovo codice, non una copia del Reader.
-   - **Punti d'integrazione già individuati:**
-     - `assets/js/reader.js`, funzione privata `createPageCache()`: possiede gli iframe delle pagine, il ciclo di vita, la pagina attiva, il precaricamento, la cache (limite 7 pagine e budget stimato 96 MiB), la pagina precedente mantenuta durante il cambio e la decisione `record.ready`. È il punto centrale per selezione della modalità e consumo dello stato di readiness; conservare queste responsabilità e non costruire una seconda cache di pagine.
-     - `assets/js/remote-media.js`, eseguito dentro ciascun iframe pagina: raccoglie `data-media-src` e `data-media-background`, chiede al parent la risoluzione delle risorse locali, assegna le sorgenti, attende le richieste e comunica `cinefexMediaLoading`, `cinefexMediaError` e `cinefexMediaReady`. È il confine naturale per esporre in modo incrementale gli stati delle risorse della singola pagina. Estendere il protocollo con modifiche circoscritte; non duplicare lo script né avviare una seconda pipeline che richieda gli stessi URL.
-     - `assets/js/local-source.js`: resta l'unica implementazione autorevole per cartelle locali/ZIP, verifica byte e CRC32, deduplicazione in-flight, cache LRU e URL Blob. Il prototipo deve riutilizzare `CinefexSources.resolve()`, `image()` e il bridge già presente; non replicare estrazione ZIP, indicizzazione, cache o gestione dei Blob.
-     - `assets/js/reading-view.js`: continua a usare il servizio condiviso `CinefexSources.image()` per le immagini editoriali differite. Non modificare questo percorso finché i test non dimostrano che rientra nel collo di bottiglia oggetto della sperimentazione.
-   - **Un solo coordinamento per ogni livello:** distinguere lo scheduler delle pagine/iframe già presente in `createPageCache()` dallo scheduling delle risorse dentro una pagina. Prima di introdurre una nuova coda, dimostrare quale livello non è sufficiente; non aggiungere un secondo scheduler che duplichi priorità, richieste o precaricamento già gestiti.
-   - Introdurre un selettore centralizzato: legacy predefinito, sperimentale esplicito, indipendente dalla lingua e non persistente. Verificare i parametri URL già in uso. Il parent deve trasmettere la modalità ai frame in modo esplicito e verificabile; non affidarsi a supposizioni sulla propagazione automatica dei parametri negli iframe.
-   - **Attivazione manuale prevista:** mantenere `?imageLoader=experimental` come proposta, da confermare dopo il controllo delle collisioni. Senza parametro, tutti i fascicoli e tutte le superfici devono seguire il percorso legacy. Rimuoverlo deve ripristinare il comportamento standard senza pulizie o impostazioni persistenti.
-   - Limitare inizialmente la modalità sperimentale agli archetipi 40, 126 e 172; gli altri fascicoli continuano a usare il percorso legacy. I dati e gli asset di tutti i fascicoli restano comunque condivisi e non vengono copiati.
-   - Definire un'interfaccia stabile tra loader e Reader: identificazione del frame/pagina e della sua generazione, stati distinti per risorse essenziali, composizione integra, secondarie ed errore essenziale. Una navigazione successiva deve rendere obsoleti gli esiti precedenti senza annullare richieste condivise ancora necessarie.
-   - Prevedere un pannello diagnostico soltanto in modalità sperimentale, con modalità effettiva, identificativo pagina/frame, stati readiness e errori; non raccogliere dati personali né generare richieste aggiuntive.
-   - **Fallback senza doppia pipeline:** errori di bootstrap, protocollo o risoluzione locale ricadono sul legacy prima di assegnare qualsiasi sorgente alle immagini. La risoluzione locale va completata prima di modificare il DOM. Dopo l'assegnazione, un errore di caricamento/decodifica essenziale diventa `essential-error`: non avviare il legacy in parallelo né dichiarare pronta la pagina; mantenere la pagina precedente o mostrare errore e retry. Rimuovere il parametro resta il ritorno esplicito al legacy.
-   - Prima di scrivere il codice, produrre una mappa finale dei moduli nuovi e dei soli punti di modifica ai file esistenti. Se per isolare il prototipo fosse necessario duplicare un intero sottosistema, fermarsi e ridisegnare l'interfaccia anziché copiare il codice.
-   - [x] Specifica d'integrazione completata in [`docs/performance-baseline/LOADER-INTEGRATION.md`](docs/performance-baseline/LOADER-INTEGRATION.md); definisce selezione, protocollo, readiness, fallback e file coinvolti. Il prototipo non è ancora implementato.
-4. **Scheduler e priorità delle richieste**
-   - Prima stabilire, tramite misure e mappa delle responsabilità, se l'ottimizzazione riguarda lo scheduler delle pagine in `reader.js`, le risorse della singola pagina in `remote-media.js` o entrambi. Non presumere che serva una seconda coda.
-   - Solo se necessario, introdurre una coda condivisa con limiti di concorrenza misurati, deduplicazione delle richieste e priorità per la pagina corrente; integrare o sostituire in modo circoscritto la responsabilità esistente, senza mantenere due scheduler concorrenti per lo stesso livello.
-   - Decisione iniziale: nessuna seconda coda per le immagini del singolo iframe. Tutte le immagini/sfondi della pagina restano essenziali senza prove contrarie; `createPageCache()` resta l'unico scheduler delle pagine. Rivalutare una coda interna solo se le misure dimostrano un collo di bottiglia distinto.
-   - Dare precedenza alle risorse necessarie per completare la composizione della pagina visibile; poi alle immagini visibili, alle pagine immediatamente successive e infine a gallerie/risorse lontane.
-   - Consentire di annullare o de-prioritizzare richieste obsolete quando l'utente cambia pagina rapidamente, senza cancellare risorse condivise ancora necessarie.
-   - Adattare il precaricamento a rete, risparmio dati e memoria soltanto sulla base di segnali affidabili e fallback conservativi. Non aumentare indiscriminatamente il numero di pagine anticipate.
-
-5. **Readiness e caricamento progressivo senza pagine incomplete**
-   - Separare la disponibilità del documento dal completamento di tutte le richieste secondarie, ma rendere visibile la pagina soltanto quando tutti gli elementi necessari alla sua composizione sono pronti.
-   - Consentire il caricamento in background delle risorse non indispensabili alla pagina corrente e delle pagine successive.
-   - Preservare ordine, sovrapposizione, ritagli, didascalie, proporzioni e sincronizzazione dei livelli. Nessun flash di immagini mancanti, pagina bianca o composizione parziale.
-   - Mantenere un timeout/errore esplicito e un recupero controllato; una richiesta secondaria fallita non deve bloccare indefinitamente la navigazione, mentre una risorsa essenziale mancante non deve essere dichiarata come caricamento riuscito.
-
-6. **Cache, fonti locali e decodifica**
-   - Riutilizzare `CinefexSources` come unica autorità per la risoluzione locale/ZIP, i controlli di integrità, la deduplicazione e le cache esistenti; il prototipo non deve introdurre un secondo indice, archivio ZIP, cache Blob o registro di URL. Non indebolire CRC/byte validation né cambiare la precedenza delle fonti.
-   - Misurare e poi ottimizzare cache in memoria e cache del browser, URL Blob, rilascio delle risorse e gestione della memoria. Non introdurre persistenza aggiuntiva senza una valutazione di quota, privacy, invalidazione e comportamento offline.
-   - Valutare `decoding="async"`, `fetchpriority`, dimensioni esplicite e decodifica anticipata solo per gli elementi per cui i test dimostrano un beneficio. Non applicare lazy loading all'immagine principale o agli elementi necessari alla composizione.
-   - Evitare richieste duplicate e decodifiche ripetute; rilasciare URL temporanei solo quando non sono più utilizzati da alcun elemento.
-
-7. **Formati e varianti, soltanto se giustificati**
-   - Considerare questa fase solo se, dopo scheduler/cache/decodifica, le misure dimostrano che il peso dei file è ancora un collo di bottiglia.
-   - Originali, URL e metadati restano intatti. Qualsiasi variante è aggiuntiva, generata in modo lossless, verificata con confronto pixel-per-pixel e servita con fallback affidabile all'originale.
-   - Non applicare compressione lossy, ridimensionamento distruttivo o sostituzione massiva. Le immagini con testo, dettagli fini, trasparenze o composizioni richiedono controlli specifici.
-   - Verificare che hosting e browser supportino realmente la strategia scelta; non presumere capacità di trasformazione dinamica su GitHub Pages.
-
-8. **Collaudo progressivo e promozione**
-   - Selezionare dal vero inventario un campione minimo di archetipi, evitando duplicazioni: un percorso ordinario/multilivello, un caso ReadingView e un caso speciale solo se introduce una logica di caricamento diversa. Galleria, zoom e navigazione rapida vanno inclusi in sessioni integrate, non trasformati in campagne separate.
-   - Automatizzare i controlli statici sull'intero catalogo e i test unitari/integration dei componenti con fixture deterministiche; eseguirli rapidamente prima dei test end-to-end.
-   - Usare Playwright/Chromium solo per gli scenari che richiedono DOM, iframe, composizione, immagini decodificate o interazioni reali. Il workflow è separato da Pages, on-demand e limitato ai tre archetipi; produce un report JSON sintetico, log e screenshot solo in caso di fallimento o quando servono a diagnosticare un difetto.
-   - Eseguire legacy e prototipo in sessioni isolate e sequenziali, con condizioni dichiarate e cache controllata; confrontare metriche pertinenti (tempo a composizione integra, errori essenziali, risorse secondarie, memoria ove misurabile), non il solo `loadEvent`. Ripetere le misure di prestazione solo quanto basta per distinguere un miglioramento stabile dalla variabilità di rete.
-   - Usare emulazione mobile soltanto per verificare layout e interazioni responsive; non presentarla come misura delle prestazioni di un dispositivo fisico. Un controllo manuale è ammesso solo come ultima risorsa per un dubbio visivo non risolvibile automaticamente.
-   - Promuovere il nuovo percorso come predefinito solo dopo tutti i gate e il confronto positivo; mantenere il percorso legacy disponibile per un periodo di stabilizzazione.
-
-9. **Rollback e chiusura**
-   - Prima di ogni attivazione, provare la disattivazione del flag e il ripristino effettivo del percorso legacy.
-   - Definire per ogni fase sintomi di regressione e soglie di arresto: immagini mancanti/alterate, composizione incompleta, peggioramento dei tempi, errori di rete/console, memoria eccessiva, differenze IT/EN o problemi su mobile.
-   - Se un controllo fallisce, fermare la progressione, disattivare la modalità sperimentale o ripristinare il commit precedente; non accumulare ulteriori modifiche sopra una regressione.
-   - Dopo il rollback, attendere il completamento del deploy e verificare sul sito pubblicato che il comportamento sia tornato equivalente alla baseline.
-   - Rimuovere il vecchio percorso soltanto con una modifica separata, dopo stabilizzazione documentata, prove di rollback concluse e nessuna regressione nota.
-
-10. **Chiusura documentale e ritiro della regola temporanea**
-   - Soltanto dopo che tutti i criteri «Fatto quando» di RD-13 sono soddisfatti, le verifiche finali sono superate e RD-13 è formalmente completata, rimuovere da `AGENTS.md` la regola temporanea RL-22 sulla registrazione progressiva dei test RD-13 e la relativa voce nell'indice.
-   - Non rimuovere RL-22 prima della chiusura effettiva di RD-13: la regola resta obbligatoria durante tutta la raccolta, sperimentazione, verifica e stabilizzazione.
-   - Registrare nel CHANGELOG il completamento di RD-13 e il contestuale ritiro della regola temporanea; aggiornare la ROADMAP secondo le regole di chiusura delle attività.
-
-
-**Fatto quando**
-- [ ] Esiste una baseline automatizzata e ripetibile del percorso legacy, con test deterministici dei componenti e misure browser sui soli archetipi distinti; nessuna sessione manuale è richiesta per raccogliere i dati ordinari.
-- [x] L'inventario statico copre tutti i 172 fascicoli e documenta immagini uniche, occorrenze, origini, dimensioni dichiarate, punti di caricamento e archetipi, esplicitando limiti e copertura.
-- [x] Il flusso delle richieste e il contratto di readiness sono documentati; le immagini necessarie a una composizione sono distinte dalle risorse secondarie. La validazione browser del contratto resta un gate separato.
-- [ ] Il prototipo è isolato, inizialmente disattivato e non modifica il comportamento legacy predefinito.
-- [ ] Il prototipo aggiunge soltanto moduli circoscritti: nessuna copia dell'applicazione, dei fascicoli, delle pagine, dei dati o degli asset; cache, fonti e servizi condivisi restano unici.
-- [ ] Il selettore di modalità è unico e condiviso; italiano e inglese usano lo stesso codice e le stesse regole.
-- [ ] Il fallback al percorso legacy è verificato in caso di errore del nuovo sistema.
-- [ ] Scheduler e priorità riducono le attese senza sottrarre risorse alla pagina corrente o generare richieste duplicate.
-- [ ] La pagina visibile non viene mostrata con livelli o immagini essenziali mancanti; il caricamento secondario non blocca inutilmente la navigazione.
-- [ ] Fonti locali/ZIP, precedenza delle fonti, byte/CRC32, gallerie, zoom e ReadingView mantengono il comportamento corretto.
-- [ ] Nessun originale, URL sorgente, ReadingView o asset editoriale è stato alterato; eventuali varianti sono aggiuntive e lossless.
-- [ ] Test statici/unitari pertinenti coprono l'intero catalogo; una suite browser automatizzata separata verifica soltanto gli archetipi e le transizioni non dimostrabili altrimenti; l'intervento manuale resta eccezionale e motivato.
-- [ ] Le misure prima/dopo dimostrano un miglioramento riproducibile senza perdita di qualità, completezza, affidabilità o compatibilità.
-- [ ] La disattivazione e il rollback Git/deploy sono stati provati e riportano il sito pubblicato al comportamento della baseline.
-- [ ] Il nuovo percorso è stato stabilizzato mantenendo disponibile il legacy; ogni eventuale rimozione del legacy è stata rinviata a un intervento separato.
-- [ ] Solo dopo il completamento e la verifica di RD-13 viene ripresa RD-03, cioè la traduzione del fascicolo 3.
-- [ ] Dopo il soddisfacimento di tutti i criteri di completamento e la chiusura formale di RD-13, RL-22 è rimossa da `AGENTS.md` e il ritiro è registrato nel CHANGELOG.
-
-
-## PROSSIMO
-
 ### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
 
-**Stato:** RIMANDATO · **Priorità:** 🔴 ALTA · **Quando:** soltanto dopo completamento e verifica di RD-13 · **Fascicolo:** 3 · **Dipende da:** RD-13; fascicolo 2 completato e verificato.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** procedere articolo per articolo · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
 
 Questa attività è una sperimentazione editoriale. Il metodo descritto sotto si applica al solo fascicolo 3 durante la prova: non è ancora una procedura generale obbligatoria. Dopo aver completato la prova e aver esaminato insieme il risultato, chiedere/attendere la valutazione dell'utente. **Soltanto se la valutazione congiunta è positiva**, formalizzare il metodo approvato in `AGENTS.md` come procedura standard e applicarlo a tutti i fascicoli successivi ancora da tradurre. Se la valutazione non è positiva, correggere il metodo sulla base delle osservazioni e non estenderlo agli altri fascicoli.
 
@@ -204,6 +57,8 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 - [ ] Superati i controlli tecnici e il gate editoriale prima della verifica umana; completata infine la verifica browser consolidata dell'intero fascicolo secondo RL-12.
 - [ ] Completata la valutazione congiunta della prova editoriale con l'utente; registrato l'esito e le eventuali correzioni richieste.
 - [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md` e resa applicabile a tutti i fascicoli successivi ancora da tradurre; in caso contrario, non estesa la procedura e rivisto il metodo.
+
+## PROSSIMO
 
 ### RD-05 · Tradurre i fascicoli 4–10
 
@@ -306,6 +161,21 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [ ] Copertura, provenienza, aggiornamento, costi e manutenzione sono documentati e l'utente ha valutato positivamente il connettore.
 
 ## PIÙ AVANTI
+
+### RD-13 · Migliorare i tempi di caricamento delle immagini senza perdita di qualità
+
+**Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo le priorità operative correnti · **Ambito:** modalità italiana e inglese dell'app, tutte le immagini del Reader e del catalogo interessate dal caricamento.
+
+Ridurre i tempi di attesa e la quantità di dati trasferiti dove possibile, senza degradare la qualità visiva delle immagini. L'intervento dovrà partire da misurazioni e dall'analisi del caricamento effettivo: individuare immagini, pagine o percorsi più lenti e distinguere i problemi di trasferimento, dimensionamento, caching e priorità di caricamento. Valutare soluzioni compatibili con le immagini originali e con i diversi schermi, come varianti responsive adatte alla dimensione visualizzata, formati moderni con fallback, caricamento differito delle immagini fuori schermo e caching efficace. Non modificare o sostituire gli asset originali e non applicare compressioni con perdita che riducano la qualità percepibile.
+
+**Fatto quando**
+- [ ] Rilevati tempi e dimensioni di caricamento iniziali per percorsi rappresentativi dell'app italiana e inglese, su desktop e mobile.
+- [ ] Individuate le cause principali dei ritardi, distinguendo rete, peso, dimensioni, formato, caching e priorità.
+- [ ] Definiti interventi misurabili che mantengano la qualità visiva originale; ogni eventuale variante è confrontata con l'originale alla dimensione d'uso.
+- [ ] Implementate le ottimizzazioni senza alterare o eliminare gli asset immagine originali.
+- [ ] Verificati caricamento progressivo, immagini fuori schermo, fallback dei formati e comportamento con cache fredda e calda.
+- [ ] Confrontati i tempi prima/dopo nelle stesse condizioni per entrambe le lingue e per desktop/mobile, documentando i risultati.
+- [ ] Confermata con controllo visivo che non vi siano perdita di dettaglio, artefatti, ritagli o variazioni indesiderate.
 
 ### RD-11 · Valutare una ricerca conversazionale assistita da LLM integrata nel sito
 
