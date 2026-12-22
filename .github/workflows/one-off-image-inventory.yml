@@ -21,12 +21,12 @@ jobs:
         with:
           python-version: '3.x'
       - name: Run full repository inventory
-        run: python scripts/analyze_image_inventory.py --root . --output image-inventory.json
+        run: python scripts/analyze_image_inventory.py --root . --output image-inventory.json.gz
       - name: Validate generated JSON
-        run: python -m json.tool image-inventory.json > /dev/null
+        run: python -c "import gzip, json; json.load(gzip.open('image-inventory.json.gz', 'rt', encoding='utf-8'))"
       - uses: actions/upload-artifact@v4
         with:
           name: cinefex-image-inventory
-          path: image-inventory.json
+          path: image-inventory.json.gz
           if-no-files-found: error
           retention-days: 1
