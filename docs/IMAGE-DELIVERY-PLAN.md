@@ -277,6 +277,14 @@ La pagina rileva `navigator.storage.estimate()`, prova una scrittura/lettura Ind
 
 **Esito:** la pagina è stata eseguita dall'utente su Chrome 159 desktop. I 12 campioni CORS hanno superato fetch leggibile, byte/CRC32 e decodifica/caricamento; `navigator.storage.persist()` è stato concesso. La quota effettiva, la prova IndexedDB/Cache e la sopravvivenza dei dati dopo chiusura/riapertura non sono ancora confermate. Le prove su browser e dispositivi ulteriori restano limitate alla matrice che si intende supportare.
 
+### Esito diagnostica Pixel 10a — 23 dicembre 2026
+
+La diagnostica isolata è stata eseguita su Android 10, Chrome 159. Fetch CORS riusciti: 11/12. Sette immagini e quattro font hanno restituito HTTP 200, byte e CRC32 conformi; le immagini sono state decodificate e i quattro font caricati. `Cinefex-1-p56-img01.png` ha restituito `Failed to fetch` dopo 106.731 ms, con redirect finale su `ia800407.us.archive.org`. Il report mostra `85566253` nel campo dei byte non leggibili: è un valore anomalo del report e non dimostra che siano stati trasferiti 85.566.253 byte. Non attribuire la causa a rete, nodo o file senza ulteriori evidenze.
+
+`navigator.storage.estimate()` ha riportato uso 611.747 byte, quota 10.738.029.987 byte e disponibilità stimata 10.737.418.240 byte. IndexedDB scrittura/lettura OK con il campione da 19.041 byte (`c94f3693`); il report non documenta una verifica dopo chiusura/riapertura. Cache API ha accettato una risposta opaque di prova, poi cancellata; non usare risposte opaque nel bulk. La precedente richiesta `navigator.storage.persist()` sul Pixel era stata negata: lo storage resta best-effort e può essere espulso. RAM e spazio fisico libero non sono stati rilevati.
+
+**Valutazione:** prova CORS positiva solo per 11 campioni su 12; la singola anomalia e la persistenza negata impediscono di considerare superato il gate. Non ripetere l'intera diagnostica. Prima di un nuovo test, controllare staticamente nel manifest candidato size/CRC32 attesi per il file fallito e il relativo mapping; eventuali ulteriori prove devono essere circoscritte alla sola risorsa e motivate dall'esito dell'analisi. Nessun prototipo bulk, modifica al Reader o al sistema video è autorizzato da questo risultato.
+
 ### Fase 3 — Prototipo downloader isolato
 - [ ] Creare un prototipo separato, non attivo nel percorso di produzione e con feature flag disabilitato.
 - [ ] Implementare manifest minimo, IndexedDB per stato e coda, Dedicated Worker, concorrenza limitata, retry/backoff, pause e ripresa.

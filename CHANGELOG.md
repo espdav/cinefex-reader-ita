@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 00:12 CET · Diagnostica RD-13 sul Pixel 10a: un campione CORS fallito
+
+L'utente ha condiviso il report Pixel 10a (Android 10, Chrome 159): 11/12 Fetch CORS riusciti; sette immagini e quattro font con byte/CRC32 conformi e decodifica/caricamento OK. `Cinefex-1-p56-img01.png` ha fallito `fetch` dopo 106.731 ms, redirect su `ia800407.us.archive.org`; il valore `85566253` nel campo byte non leggibili è anomalo e non prova un trasferimento di tale entità. IndexedDB scrittura/lettura OK su 19.041 byte (`c94f3693`), Cache API opaque di prova accettata e cancellata; quota stimata 10.738.029.987 byte, disponibili 10.737.418.240, uso 611.747. La precedente richiesta `persist()` era stata negata; non è documentata la sopravvivenza IndexedDB dopo riapertura e non sono noti RAM/spazio fisico. Aggiornati ROADMAP e piano RD-13: gate ancora chiuso. Prossimo passo circoscritto: confronto statico size/CRC del campione con il manifest, senza ripetere la diagnostica completa. Nessun cambiamento a Reader, Service Worker di produzione o video.
+
+
 ## 23 dicembre 2026 alle ore 00:04 CET · Richiesta di persistenza negata sul Pixel 10a
 
 L'utente ha riferito che sul Google Pixel 10a la richiesta `navigator.storage.persist()` è stata negata. Registrato come risultato parziale della Fase 2: lo storage resta utilizzabile in modalità best-effort, ma può essere espulso dal browser; la negazione non dimostra che IndexedDB non funzioni e non blocca di per sé il Reader. Restano da acquisire quota/uso, test IndexedDB e Cache API, sopravvivenza del campione dopo riapertura e dati hardware/browser. Nessun prototipo bulk autorizzato e nessuna modifica applicativa, Reader, Service Worker di produzione o sistema video.
