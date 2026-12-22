@@ -13,18 +13,150 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
+| RD-13 | Migliorare in sicurezza i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟣 MASSIMA | Prima di riprendere la traduzione del fascicolo 3 | App italiana e inglese; immagini | Baseline e verifiche comparative |
 | **PROSSIMO** | | | | | | |
+| RD-03 | Riprendere la revisione editoriale per autore e completare la traduzione del fascicolo 3 | RIMANDATO | 🔴 ALTA | Solo dopo completamento e verifica di RD-13 | 3 | RD-13; fascicolo 2 completato e verificato |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
 | RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
-| RD-13 | Migliorare i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟠 MEDIA | Dopo le priorità operative correnti | App italiana e inglese; immagini | Analisi prestazioni e verifica visiva comparativa |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM integrata nel sito | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN nel sito | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 
 ---
 
 ## ADESSO
+
+### RD-13 · Migliorare in sicurezza i tempi di caricamento delle immagini senza perdita di qualità
+
+**Stato:** DA FARE · **Priorità:** 🟣 MASSIMA · **Quando:** ADESSO; completare e verificare integralmente prima di riprendere la traduzione del fascicolo 3 (RD-03) · **Ambito:** intera applicazione, modalità italiana e inglese, home/catalogo, Reader, gallerie, immagini editoriali e ReadingView · **Dipendenze:** baseline misurabile dell'applicazione attuale; nessuna modifica alle fonti editoriali o agli asset originali.
+
+Questa attività diventa la priorità operativa assoluta e precede la ripresa della traduzione del fascicolo 3. Il sito attuale funziona e la sua stabilità è un requisito da preservare: l'obiettivo non giustifica regressioni, immagini mancanti, composizioni incomplete, perdita di qualità o differenze tra italiano e inglese. Procedere per passi piccoli, isolati, misurabili e reversibili. Non sostituire il sistema esistente finché il nuovo comportamento non abbia superato verifiche comparative; il comportamento attuale deve rimanere disponibile come percorso di riferimento per tutta la sperimentazione.
+
+L'audit preliminare ha individuato in `assets/js/remote-media.js` un'attesa aggregata delle richieste immagini (`Promise.all(jobs)`) prima dell'invio di `cinefexMediaReady`; `assets/js/reader.js` usa tale segnale nel percorso di preparazione/cache delle pagine. Questo è un candidato collo di bottiglia da misurare nel browser, non una giustificazione per rimuovere direttamente l'attesa: alcune pagine sono composte da più immagini/livelli e devono essere visualizzate integre. L'audit ha inoltre rilevato logiche già esistenti in `local-source.js` per fonti locali/ZIP, integrità e cache, in `reader.js` per page cache e precaricamento e in `reading-view.js` per caricamento differito tramite osservazione della visibilità. Queste capacità sono patrimonio da preservare e integrare, non da riscrivere preventivamente.
+
+L'inventario preliminare ha contato 28.895 pagine HTML statiche, 958 riferimenti nel catalogo `BROWSE_SOURCES` (circa 239,5 MB dichiarati) e 505 file ReadingView HTML nativi. Questi numeri descrivono inventari distinti e non equivalgono al numero totale di immagini effettivamente richieste dall'intera applicazione: la prima fase deve produrre un inventario riproducibile di URL, occorrenze, dimensioni, duplicati, sorgenti e percorsi d'uso, senza scaricare indiscriminatamente l'intero archivio né alterare le fonti.
+
+**Principi inderogabili di sicurezza**
+- Il comportamento pubblicato attuale è il riferimento di confronto e deve restare ripristinabile per tutta l'attività.
+- Nessuna sostituzione generalizzata, riscrittura completa o modifica simultanea di più sottosistemi critici.
+- Ogni cambiamento funzionale deve essere piccolo, isolato, con un commit atomico e verifiche pertinenti prima del successivo.
+- Le nuove funzionalità devono essere introdotte inizialmente disattivate; il percorso legacy resta quello predefinito finché non è autorizzata e verificata una promozione.
+- Predisporre un selettore centralizzato di modalità, indipendente dalla lingua e condiviso da tutti i componenti. L'eventuale modalità sperimentale deve essere attivabile esplicitamente per prove controllate, senza esporre per errore il nuovo percorso a tutti gli utenti. Evitare due implementazioni distinte IT/EN.
+- Il fallback al percorso legacy deve essere definito prima dell'integrazione e deve coprire errori di inizializzazione, risoluzione e caricamento del nuovo percorso, senza lasciare la pagina in stato bloccato o incompleto.
+- Non avviare in parallelo due pipeline che scarichino la stessa immagine solo per confrontarle: le misurazioni passive non devono alterare banda, cache o comportamento.
+- Prima di ogni modifica recuperare la versione corrente dei file da `main`, controllare le modifiche concorrenti e mantenere intatti asset e fonti preesistenti.
+- Nessun force push. Il rollback avviene con ripristino esplicito tramite commit inverso/correzione atomica su `main`, poi verifica del deploy GitHub Pages e del comportamento reale; non basta constatare che il codice è stato ripristinato.
+- Non rimuovere il percorso legacy, le cache o i fallback finché il nuovo sistema non è stabilizzato e la decisione di rimozione non è trattata in un passaggio separato.
+- Non introdurre Playwright o test browser automatizzati nella pipeline. Usare test statici/unitari pertinenti e verifiche manuali nel browser secondo le regole del progetto.
+
+**Piano di attuazione**
+
+1. **Baseline e inventario, senza modificare il comportamento**
+   - Mappare tutti i punti che producono, risolvono, precaricano, decodificano e visualizzano immagini: home/catalogo, Reader a pagine, iframe, gallerie, fonti locali e ZIP, ReadingView e immagini ingrandite.
+   - Contare immagini uniche e occorrenze, raggruppare per fascicolo, formato, origine e modalità d'uso; distinguere immagini editoriali, copertine, miniature e asset UI. Registrare byte dichiarati e, dove possibile senza download massivo, dimensioni effettive.
+   - Misurare cache fredda/calda e condizioni di rete controllate: apertura home/fascicolo, prima pagina integra, pagina successiva, navigazione rapida, galleria, zoom e passaggio a ReadingView. Rilevare tempo alla prima immagine essenziale, tempo alla composizione completa, tempi di navigazione, richieste, byte, errori, retry e uso memoria.
+   - Separare misure desktop/mobile e verificare che la telemetria diagnostica sia passiva, limitata e non raccolga dati personali.
+   - Conservare risultati e casi di prova come baseline confrontabile; non cambiare ancora priorità, cache o segnali di readiness.
+
+2. **Mappa delle dipendenze e contratto di readiness**
+   - Ricostruire il flusso tra `reader.js`, iframe, `remote-media.js`, `local-source.js`, `reading-view.js` e cataloghi immagini; documentare chi crea le richieste, chi le risolve e chi dichiara pronta la pagina.
+   - Classificare, sulla base della struttura effettiva delle pagine, risorse indispensabili alla composizione visibile, livelli correlati e risorse secondarie/fuori schermo. Non dedurre che la prima immagine equivalga alla pagina pronta.
+   - Definire stati distinti per documento disponibile, risorse essenziali risolte, composizione visibile integra e risorse secondarie completate. La semantica attuale di `cinefexMediaReady` non va cambiata finché il nuovo contratto non è verificato e integrato in modo compatibile.
+   - Se non è possibile classificare con certezza gli elementi di una pagina, mantenere il comportamento conservativo attuale.
+
+3. **Prototipo isolato e disattivato**
+   - Implementare prima soltanto componenti autonomi e testabili, senza sostituire il percorso legacy né cambiare il comportamento predefinito.
+   - Introdurre un selettore centralizzato con modalità legacy predefinita e modalità sperimentale esplicita, condiviso da IT/EN e da tutte le superfici. Documentare esattamente come attivare/disattivare la prova e come verificare la modalità effettiva.
+   - La nuova modalità deve poter essere provata su un insieme ristretto e dichiarato di fascicoli/pagine, senza rollout casuale o dipendente dalla lingua.
+   - Prima dell'integrazione, verificare che l'errore del componente sperimentale riporti al percorso legacy e non comprometta la pagina corrente.
+
+4. **Scheduler e priorità delle richieste**
+   - Solo dopo la baseline, introdurre una coda condivisa con limiti di concorrenza misurati, deduplicazione delle richieste e priorità per la pagina corrente.
+   - Dare precedenza alle risorse necessarie per completare la composizione della pagina visibile; poi alle immagini visibili, alle pagine immediatamente successive e infine a gallerie/risorse lontane.
+   - Consentire di annullare o de-prioritizzare richieste obsolete quando l'utente cambia pagina rapidamente, senza cancellare risorse condivise ancora necessarie.
+   - Adattare il precaricamento a rete, risparmio dati e memoria soltanto sulla base di segnali affidabili e fallback conservativi. Non aumentare indiscriminatamente il numero di pagine anticipate.
+
+5. **Readiness e caricamento progressivo senza pagine incomplete**
+   - Separare la disponibilità del documento dal completamento di tutte le richieste secondarie, ma rendere visibile la pagina soltanto quando tutti gli elementi necessari alla sua composizione sono pronti.
+   - Consentire il caricamento in background delle risorse non indispensabili alla pagina corrente e delle pagine successive.
+   - Preservare ordine, sovrapposizione, ritagli, didascalie, proporzioni e sincronizzazione dei livelli. Nessun flash di immagini mancanti, pagina bianca o composizione parziale.
+   - Mantenere un timeout/errore esplicito e un recupero controllato; una richiesta secondaria fallita non deve bloccare indefinitamente la navigazione, mentre una risorsa essenziale mancante non deve essere dichiarata come caricamento riuscito.
+
+6. **Cache, fonti locali e decodifica**
+   - Integrare, non duplicare, la risoluzione locale/ZIP, i controlli di integrità, la deduplicazione e le cache esistenti. Non indebolire CRC/byte validation né cambiare la precedenza delle fonti.
+   - Misurare e poi ottimizzare cache in memoria e cache del browser, URL Blob, rilascio delle risorse e gestione della memoria. Non introdurre persistenza aggiuntiva senza una valutazione di quota, privacy, invalidazione e comportamento offline.
+   - Valutare `decoding="async"`, `fetchpriority`, dimensioni esplicite e decodifica anticipata solo per gli elementi per cui i test dimostrano un beneficio. Non applicare lazy loading all'immagine principale o agli elementi necessari alla composizione.
+   - Evitare richieste duplicate e decodifiche ripetute; rilasciare URL temporanei solo quando non sono più utilizzati da alcun elemento.
+
+7. **Formati e varianti, soltanto se giustificati**
+   - Considerare questa fase solo se, dopo scheduler/cache/decodifica, le misure dimostrano che il peso dei file è ancora un collo di bottiglia.
+   - Originali, URL e metadati restano intatti. Qualsiasi variante è aggiuntiva, generata in modo lossless, verificata con confronto pixel-per-pixel e servita con fallback affidabile all'originale.
+   - Non applicare compressione lossy, ridimensionamento distruttivo o sostituzione massiva. Le immagini con testo, dettagli fini, trasparenze o composizioni richiedono controlli specifici.
+   - Verificare che hosting e browser supportino realmente la strategia scelta; non presumere capacità di trasformazione dinamica su GitHub Pages.
+
+8. **Collaudo progressivo e promozione**
+   - Selezionare dal vero inventario un campione rappresentativo: pagina semplice, pagina multi-livello, galleria, immagini pesanti, fonte locale/ZIP, ReadingView nativo e formato speciale/interattivo ove pertinente.
+   - Collaudare prima in modalità sperimentale e solo sul campione; verificare poi fascicoli aggiuntivi e infine la copertura complessiva.
+   - Per ogni fase confrontare baseline e nuova versione nelle stesse condizioni. Controllare completezza e qualità visiva, tempi, byte, richieste, errori, memoria e stabilità.
+   - Verificare manualmente il sito pubblicato dopo ogni rilascio significativo, in italiano e inglese, desktop e mobile. La verifica statica non sostituisce quella browser.
+   - Promuovere il nuovo percorso come predefinito solo dopo tutti i gate e il confronto positivo; mantenere il percorso legacy disponibile per un periodo di stabilizzazione.
+
+9. **Rollback e chiusura**
+   - Prima di ogni attivazione, provare la disattivazione del flag e il ripristino effettivo del percorso legacy.
+   - Definire per ogni fase sintomi di regressione e soglie di arresto: immagini mancanti/alterate, composizione incompleta, peggioramento dei tempi, errori di rete/console, memoria eccessiva, differenze IT/EN o problemi su mobile.
+   - Se un controllo fallisce, fermare la progressione, disattivare la modalità sperimentale o ripristinare il commit precedente; non accumulare ulteriori modifiche sopra una regressione.
+   - Dopo il rollback, attendere il completamento del deploy e verificare sul sito pubblicato che il comportamento sia tornato equivalente alla baseline.
+   - Rimuovere il vecchio percorso soltanto con una modifica separata, dopo stabilizzazione documentata, prove di rollback concluse e nessuna regressione nota.
+
+**Fatto quando**
+- [ ] Esiste una baseline riproducibile e un inventario documentato di immagini uniche, occorrenze, origini, dimensioni e punti di caricamento, con limiti e copertura esplicitati.
+- [ ] Il flusso delle richieste e il contratto di readiness sono documentati; le immagini necessarie a una composizione sono distinte dalle risorse secondarie.
+- [ ] Il prototipo è isolato, inizialmente disattivato e non modifica il comportamento legacy predefinito.
+- [ ] Il selettore di modalità è unico e condiviso; italiano e inglese usano lo stesso codice e le stesse regole.
+- [ ] Il fallback al percorso legacy è verificato in caso di errore del nuovo sistema.
+- [ ] Scheduler e priorità riducono le attese senza sottrarre risorse alla pagina corrente o generare richieste duplicate.
+- [ ] La pagina visibile non viene mostrata con livelli o immagini essenziali mancanti; il caricamento secondario non blocca inutilmente la navigazione.
+- [ ] Fonti locali/ZIP, precedenza delle fonti, byte/CRC32, gallerie, zoom e ReadingView mantengono il comportamento corretto.
+- [ ] Nessun originale, URL sorgente, ReadingView o asset editoriale è stato alterato; eventuali varianti sono aggiuntive e lossless.
+- [ ] Test statici/unitari pertinenti e controlli manuali browser sono superati sul campione e poi sul catalogo, in IT/EN e desktop/mobile.
+- [ ] Le misure prima/dopo dimostrano un miglioramento riproducibile senza perdita di qualità, completezza, affidabilità o compatibilità.
+- [ ] La disattivazione e il rollback Git/deploy sono stati provati e riportano il sito pubblicato al comportamento della baseline.
+- [ ] Il nuovo percorso è stato stabilizzato mantenendo disponibile il legacy; ogni eventuale rimozione del legacy è stata rinviata a un intervento separato.
+- [ ] Solo dopo il completamento e la verifica di RD-13 viene ripresa RD-03, cioè la traduzione del fascicolo 3.
+
+### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
+
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** procedere articolo per articolo · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
+
+Questa attività è una sperimentazione editoriale. Il metodo descritto sotto si applica al solo fascicolo 3 durante la prova: non è ancora una procedura generale obbligatoria. Dopo aver completato la prova e aver esaminato insieme il risultato, chiedere/attendere la valutazione dell'utente. **Soltanto se la valutazione congiunta è positiva**, formalizzare il metodo approvato in `AGENTS.md` come procedura standard e applicarlo a tutti i fascicoli successivi ancora da tradurre. Se la valutazione non è positiva, correggere il metodo sulla base delle osservazioni e non estenderlo agli altri fascicoli.
+
+Le fonti native del fascicolo 3 risultano già presenti e validate. Prima di tradurre, ricontrollare nel repository che i file attesi e le impronte dichiarate in `reading.js` siano ancora coerenti. I fascicoli 1 e 2 restano completati e verificati: non riaprire, modificare o usare come bersaglio di revisione le loro traduzioni e i relativi Reader View.
+
+La priorità di questa attività non è soltanto la copertura: ogni articolo deve diventare un testo italiano naturale e fedele alla voce del suo autore. Non applicare uno stile Cinefex uniforme. Il profilo stilistico va ricavato dalla fonte di ciascun articolo e usato come guida flessibile, senza trasformarlo in una formula o riscrivere l'autore. Nelle interviste e nelle citazioni preservare anche la voce distinta degli intervistati e delle persone citate.
+
+**Metodo editoriale, da applicare a ogni articolo**
+1. **Inventario e comprensione integrale:** identificare autore, titolo, struttura, pagine, paragrafi, citazioni, interviste, crediti e didascalie; leggere l'articolo originale nel suo insieme prima di tradurre i singoli blocchi.
+2. **Profilo stilistico specifico:** annotare in modo sintetico tono, registro, ritmo dei periodi, livello tecnico, lessico, uso di ironia o narrazione e rapporto con il lettore. Distinguere la voce del giornalista da quella di intervistati e citazioni. Non dedurre caratteristiche non supportate dal testo.
+3. **Traduzione editoriale:** tradurre il significato e l'intenzione, non la sintassi inglese; riformulare liberamente quando necessario per ottenere italiano idiomatico, mantenendo fatti, sfumature, enfasi, ambiguità intenzionali e personalità della voce originale. Non aggiungere spiegazioni, abbellimenti o interpretazioni assenti dalla fonte.
+4. **Confronto bilingue semantico:** verificare ogni blocco rispetto alla fonte per omissioni, aggiunte, errori di interpretazione, relazioni logiche, tempi, soggetti, dati, nomi, riferimenti tecnici e tono. Il confronto non si limita al numero dei paragrafi o alla corrispondenza uno-a-uno: deve accertare che il contenuto e l'intenzione siano preservati anche quando la frase italiana è stata ristrutturata.
+5. **Revisione monolingue italiana:** rileggere l'articolo senza appoggiarsi all'inglese; eliminare calchi, rigidità, ripetizioni, transizioni innaturali e uniformità artificiale. Conservare il ritmo e il registro specifici dell'autore, senza rendere tutti gli articoli ugualmente colloquiali o letterari.
+6. **Coerenza terminologica contestuale:** registrare le scelte tecniche e ricorrenti in un glossario progressivo, come appunto di lavoro temporaneo; distinguere termini da tradurre, termini da mantenere in inglese ed equivalenti italiani consolidati. La coerenza non deve prevalere sul significato specifico del contesto.
+7. **Verifica strutturale e tecnica:** controllare copertura di tutti i testi e didascalie, associazione delle didascalie alle figure, ordine, confini dei blocchi, JSON e manifest; preservare immagini e asset originali.
+8. **Gate editoriale:** non sottoporre l'articolo alla verifica umana del Reader View finché non sono conclusi sia il confronto bilingue sia la revisione monolingue. La verifica umana/browser consolidata dell'intero fascicolo resta l'ultimo passaggio secondo RL-12.
+
+**Fatto quando**
+- [ ] Inventariati tutti gli articoli, le pagine, i blocchi editoriali e le didascalie; verificate le fonti native e le impronte dichiarate.
+- [ ] Definito un profilo stilistico di lavoro per ogni articolo, conservato in appunti temporanei, basato sulla lettura integrale della fonte e distinto per autore, intervistati e citazioni.
+- [ ] Tradotti integralmente tutti i testi editoriali e tutte le didascalie, senza alterare immagini, ordine o associazioni alle figure.
+- [ ] Completato per ogni articolo il confronto bilingue semantico e fattuale, con correzione di omissioni, aggiunte e interpretazioni errate.
+- [ ] Completata la revisione monolingue italiana: prosa idiomatica, ritmo e tono coerenti con la voce specifica, senza calchi o abbellimenti infedeli.
+- [ ] Registrate in appunti temporanei e applicate coerentemente le scelte terminologiche, rispettando le differenze contestuali.
+- [ ] Creati e validati i record italiani e aggiornato il manifest soltanto per i contenuti effettivamente tradotti.
+- [ ] Superati i controlli tecnici e il gate editoriale prima della verifica umana; completata infine la verifica browser consolidata dell'intero fascicolo secondo RL-12.
+- [ ] Completata la valutazione congiunta della prova editoriale con l'utente; registrato l'esito e le eventuali correzioni richieste.
+- [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md` e resa applicabile a tutti i fascicoli successivi ancora da tradurre; in caso contrario, non estesa la procedura e rivisto il metodo.
+
+## PROSSIMO
 
 ### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
 

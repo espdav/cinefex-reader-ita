@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 18:44 CET · Portata RD-13 a priorità massima prima del fascicolo 3
+
+Su decisione dell'utente, RD-13 diventa la priorità operativa massima e precede la ripresa della traduzione del fascicolo 3: RD-03 è stata spostata a PROSSIMO e posta in stato RIMANDATO fino al completamento verificato delle ottimizzazioni. La scheda RD-13 è stata ampliata con piano per fasi, baseline e inventario, mappa delle dipendenze/readiness, prototipo disattivato, selettore unico IT/EN, scheduler, caricamento progressivo senza composizioni incomplete, cache/fonti locali/decodifica, eventuali varianti lossless, collaudo graduale e rollback. È esplicitato che il comportamento legacy resta predefinito e disponibile, che ogni modifica è atomica e reversibile e che nessun originale o asset viene alterato. L'audit preliminare su `remote-media.js` e `reader.js` è registrato come ipotesi da misurare nel browser, non come autorizzazione a rimuovere l'attesa delle immagini. Nessun codice applicativo o asset è stato modificato.
+
 ## 22 dicembre 2026 alle ore 18:29 CET · Uniformata la grafia del titolo Star Trek: Il film
 
 Precisata RL-10: nelle traduzioni dei titoli delle opere è vietato il trattino lungo `–`; se occorre un trattino, usare il trattino breve `-`. Uniformata la resa italiana del titolo *Star Trek: The Motion Picture* in `Star Trek: Il film` nei metadati della home, nelle sidebar dei fascicoli 1 e 2, nel dizionario di localizzazione e nel credito tradotto a pagina 33 del fascicolo 1. Le keyword che riportano soltanto `Star Trek` restano invariate; non risultano campi `related` o `keywords` valorizzati nei dati delle sidebar dei fascicoli 1 e 2.
