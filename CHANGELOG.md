@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 · Chiusura RD-06: pipeline di sincronizzazione dei badge
+
+La run GitHub Actions `50950318253` (commit `5e1c5e59175f26b4ffcd732b14c06536c20c3868`) si è conclusa con `success`. Tutti i passaggi del job `deploy` sono riusciti: sincronizzazione del manifest, test dell'automazione, validazione del repository e Reader View, build dell'indice italiano e pubblicazione GitHub Pages. RD-06 è chiusa; nessuna verifica visiva aggiuntiva è necessaria, poiché era già stata confermata dall'utente.
+
 ## 22 dicembre 2026 alle ore 03:01 CET · Automazione dello stato dei badge di traduzione
 
 La verifica visiva dei badge è stata confermata dall'utente per home/Fascicoli, Esplora e Cerca; modalità inglese e assenza del badge per i fascicoli completati risultano corrette. RD-06 è stata quindi ristretta alla sincronizzazione automatica dei dati. Introdotto `scripts/sync_translation_status.py`: deriva `translated_pages`, `not_started` e `in_progress` dai record JSON reali; non assegna mai `completed` né `verified: true`, che restano subordinati alla verifica finale e alla conferma esplicita dell'utente. La pipeline Pages esegue sincronizzazione, controllo di coerenza e test dedicati prima della pubblicazione. AGENTS RL-13 definisce la procedura normativa; ROADMAP RD-06 registra il lavoro automatizzato residuo.

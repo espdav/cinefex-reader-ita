@@ -16,7 +16,6 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | **PROSSIMO** | | | | | | |
 | RD-04 | Caricare manualmente e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | Dopo i caricamenti manuali dell'utente; validazione in parallelo a RD-03 senza rallentarlo | 5–10 | File caricati dall'utente; URL e impronte nel catalogo fonti |
-| RD-06 | Automatizzare la sincronizzazione degli stati dei badge dal manifest ai record tradotti | IN CORSO | 🟠 MEDIA | Implementare sync script e controllo nella pipeline Pages; verifica visiva già confermata dall'utente | — | Renderer badge già implementato; RL-13 |
 | **PIÙ AVANTI** | | | | | | |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 | RD-05 | Tradurre il fascicolo 11 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 11 | RD-03; corpus indicizzato |
@@ -71,18 +70,6 @@ Il recupero degli HTML e il loro caricamento nei rispettivi percorsi `issues/<n>
 - [ ] Aggiornato il catalogo con lo stato effettivo, distinguendo file mancanti, caricati e verificati.
 - [ ] Nessun file non verificato viene considerato fonte disponibile.
 
-### RD-06 · Automatizzare la sincronizzazione degli stati dei badge di traduzione
-
-**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** implementare la sincronizzazione dei dati e integrarla nella pipeline Pages; non blocca il lavoro editoriale.
-
-La verifica visiva è stata confermata dall'utente: le etichette sono corrette in home/Fascicoli, Esplora e Cerca; in modalità inglese non compaiono e i fascicoli completati non mostrano badge. Il lavoro residuo riguarda esclusivamente l'automazione dei dati che alimentano il renderer.
-
-**Fatto quando**
-- [ ] Uno script ricava automaticamente `translated_pages` dai record JSON effettivamente presenti.
-- [ ] Lo script imposta `not_started` o `in_progress` senza interventi manuali sullo stato ordinario.
-- [ ] Il completamento resta protetto: solo la conferma esplicita della verifica finale può impostare `completed` e `verified: true`.
-- [ ] La pipeline Pages sincronizza il manifest prima della pubblicazione e ne controlla la coerenza.
-- [ ] Test automatici coprono copertura, transizioni di stato e protezione dal completamento prematuro.
 
 ## PIÙ AVANTI
 
@@ -175,7 +162,7 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-03 | ATTIVO |
 | RD-04 | ATTIVO |
 | RD-05 | ATTIVO |
-| RD-06 | ATTIVO |
+| RD-06 | RITIRATO |
 | RD-07 | ATTIVO |
 | RD-08 | ATTIVO |
 | RD-09 | RITIRATO |
