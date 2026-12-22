@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 08:49 CET · Verifica remota ReadingView basata sul branch Git
+
+Durante l'importazione 82–172, la verifica post-push HTTP ha segnalato come assente `issues/82/assets/3.ReadingView.html`, benché il file fosse già presente su `main`. La lettura indipendente del file dal repository ha confermato 44.567 byte e CRC32 796483558, conformi ai metadati del `reading.js`. Corretto `import_readingviews_once.py`: la verifica remota ora aggiorna il riferimento `origin/main` con `git fetch` e legge il blob con `git show` in modalità binaria, evitando falsi 404 e conversioni di newline dei servizi HTTP. La verifica resta obbligatoria prima di passare al file successivo.
+
+
 
 ## 22 dicembre 2026 alle ore 08:45 CET · Fallback API per la verifica post-pubblicazione dei ReadingView
 
