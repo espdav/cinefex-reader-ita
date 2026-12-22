@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 17:05 CET · Estesa la traduzione italiana dell’interfaccia
+
+Esteso il dizionario runtime e il catalogo italiano con le etichette mancanti e le stringhe dinamiche della navigazione, della modalità lettura, dei comandi, delle gallerie, dei segnalibri, dei filmati, delle finestre informative e delle istruzioni di aiuto, comprese le sezioni visualizzate solo in determinate condizioni. Corretto il caso «Mark as read» che veniva tradotto in modo frammentario («Mark come letto»). Il traduttore ora esclude esplicitamente il testo editoriale del pannello Reading View e le figure, così da limitare la localizzazione all’interfaccia. Aggiornati i riferimenti cache della libreria, della ricerca, dell’indice titoli e del lettore condiviso. La verifica effettuata è statica sul codice e sulle stringhe; non è stata eseguita una verifica visiva nel browser.
+
 ## 22 dicembre 2026 alle ore 17:01 CET · Aggiunta informativa sul progetto e sulle traduzioni
 
 Aggiornato il pannello Informazioni, visibile dalla libreria e dal lettore, con due avvisi in inglese e italiano: il sito è una versione indipendente del Cinefex Reader e non è il sito ufficiale della rivista; le traduzioni italiane sono state realizzate con l'aiuto dell'intelligenza artificiale, possono contenere errori o parti mancanti e non sono ufficiali. Aggiunto il supporto alla lingua scelta anche nella finestra informativa della sessione di lettura. Aggiornate le versioni dei file richiamati dalla libreria e dalla pagina di sessione per mostrare subito le modifiche.
