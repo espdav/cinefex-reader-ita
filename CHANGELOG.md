@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 18:29 CET · Uniformata la grafia del titolo Star Trek: Il film
+
+Precisata RL-10: nelle traduzioni dei titoli delle opere è vietato il trattino lungo `–`; se occorre un trattino, usare il trattino breve `-`. Uniformata la resa italiana del titolo *Star Trek: The Motion Picture* in `Star Trek: Il film` nei metadati della home, nelle sidebar dei fascicoli 1 e 2, nel dizionario di localizzazione e nel credito tradotto a pagina 33 del fascicolo 1. Le keyword che riportano soltanto `Star Trek` restano invariate; non risultano campi `related` o `keywords` valorizzati nei dati delle sidebar dei fascicoli 1 e 2.
+
 ## 22 dicembre 2026 alle ore 18:23 CET · Precisata la localizzazione dei titoli delle opere
 
 Aggiornata RL-10: per titoli di film, serie, libri e altre opere si usa la versione italiana ufficiale quando esiste; ogni applicazione va segnalata all'utente indicando titolo originale e resa italiana, senza richiedere conferma preventiva. Restano invariati i nomi di persone, aziende, studi e marchi. I nomi dei franchise si valutano caso per caso; `Star Wars` resta un'eccezione esplicita e non va tradotto. La regola evita sia la conservazione automatica dei titoli inglesi sia la traduzione indiscriminata dei nomi di franchise.
