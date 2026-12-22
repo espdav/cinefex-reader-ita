@@ -10,11 +10,10 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ## Riepilogo
 
-| Codice | Attività | Stato | Priorità | Quando | Fascicolo | Dipende da |
-|---|---|---|---|---|---:|---|
+| Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
+|---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
-
 | **PROSSIMO** | | | | | | |
 | RD-04 | Caricare manualmente e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | Dopo i caricamenti manuali dell'utente; validazione in parallelo a RD-03 senza rallentarlo | 5–10 | File caricati dall'utente; URL e impronte nel catalogo fonti |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Solo dopo caricamento, verifica d'integrità e apertura nell'app di tutti gli HTML ReadingView nativi previsti | ReadingView nativi; testi 11–40 | RD-04; tutte le fonti native caricate e verificate nell'app; testi 11–40 disponibili |
