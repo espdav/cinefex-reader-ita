@@ -118,6 +118,12 @@ L'inventario preliminare ha contato 28.895 pagine HTML statiche, 958 riferimenti
    - Dopo il rollback, attendere il completamento del deploy e verificare sul sito pubblicato che il comportamento sia tornato equivalente alla baseline.
    - Rimuovere il vecchio percorso soltanto con una modifica separata, dopo stabilizzazione documentata, prove di rollback concluse e nessuna regressione nota.
 
+10. **Chiusura documentale e ritiro della regola temporanea**
+   - Soltanto dopo che tutti i criteri «Fatto quando» di RD-13 sono soddisfatti, le verifiche finali sono superate e RD-13 è formalmente completata, rimuovere da `AGENTS.md` la regola temporanea RL-22 sulla registrazione progressiva dei test RD-13 e la relativa voce nell'indice.
+   - Non rimuovere RL-22 prima della chiusura effettiva di RD-13: la regola resta obbligatoria durante tutta la raccolta, sperimentazione, verifica e stabilizzazione.
+   - Registrare nel CHANGELOG il completamento di RD-13 e il contestuale ritiro della regola temporanea; aggiornare la ROADMAP secondo le regole di chiusura delle attività.
+
+
 **Fatto quando**
 - [ ] Esiste una baseline riproducibile e un inventario documentato di immagini uniche, occorrenze, origini, dimensioni e punti di caricamento, con limiti e copertura esplicitati.
 - [ ] Il flusso delle richieste e il contratto di readiness sono documentati; le immagini necessarie a una composizione sono distinte dalle risorse secondarie.
@@ -133,6 +139,7 @@ L'inventario preliminare ha contato 28.895 pagine HTML statiche, 958 riferimenti
 - [ ] La disattivazione e il rollback Git/deploy sono stati provati e riportano il sito pubblicato al comportamento della baseline.
 - [ ] Il nuovo percorso è stato stabilizzato mantenendo disponibile il legacy; ogni eventuale rimozione del legacy è stata rinviata a un intervento separato.
 - [ ] Solo dopo il completamento e la verifica di RD-13 viene ripresa RD-03, cioè la traduzione del fascicolo 3.
+- [ ] Dopo il soddisfacimento di tutti i criteri di completamento e la chiusura formale di RD-13, RL-22 è rimossa da `AGENTS.md` e il ritiro è registrato nel CHANGELOG.
 
 ### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
 
