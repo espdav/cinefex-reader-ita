@@ -7,25 +7,25 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 Dopo il caricamento dei file mancanti fino all'issue 81, l'utente ha eseguito `scripts/audit_readingview_integrity.py` sul branch `main`, intervallo 1–81 con esclusione automatica 11–40. Esaminati 51 fascicoli e 300 record/file: 300 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED`, 0 `READING_JS_ERROR`. Tutti i ReadingView attesi risultano presenti e conformi a byte length e CRC32; nessun HTML inatteso. Report locale: `/tmp/readingview-integrity-1-81-final.json`. L'esito chiude la verifica d'integrità del blocco fino all'81 e conferma che non risultano file attesi saltati nell'inventario dei `reading.js`. RD-04 resta aperta: il prossimo passo è il dry-run dell'importatore unificato per gli issue 82–172; non è ancora iniziato alcun download di quel blocco.
 
 
-## 22 dicembre 2026 alle ore 19:23 CET · Unificato l'importatore ReadingView e rimosso lo script dedicato
+## 22 dicembre 2026 alle ore 07:24 CET · Unificato l'importatore ReadingView e rimosso lo script dedicato
 
 L'importatore `import_readingviews_once.py` è stato corretto per includere tutti gli articoli che dichiarano `source`, `sourceBytes` e `sourceCrc`, senza filtro sul campo `format`: sono quindi coperti anche ReadingView `interactive`, `mank` e formati equivalenti. Lo script gestisce HTML diretti e membri HTML di ZIP su archive.org, retry, cache degli archivi, verifica byte length/CRC32 prima e dopo la scrittura, skip dei file già conformi e protezione degli asset preesistenti. In caso di push rifiutato interrompe il lotto senza proseguire con working tree sporco e conserva il file verificato per il riallineamento. Rimosso `import_readingviews_127_172_once.py`; aggiornati RL-07, la documentazione degli strumenti e RD-04 per imporre prima l'audit 1–81, poi dry-run/import 82–172 e audit finale.
 
 
-## 22 dicembre 2026 alle ore 19:00 CET · Primo audit ReadingView e correzione del parser URL
+## 22 dicembre 2026 alle ore 06:53 CET · Primo audit ReadingView e correzione del parser URL
 
 Eseguito in Codespaces l'audit read-only degli issue 1–81, con esclusione automatica degli issue 11–40: 51 fascicoli esaminati, 310 record/file, con 96 `OK`, 194 `MISSING`, 0 `MISMATCH`, 10 `UNEXPECTED` e 10 `READING_JS_ERROR`. I dieci errori riguardano le fonti degli issue 41–44, i cui URL contengono uno slash codificato (`%2F`) nel nome del membro ZIP. Il parser estraeva il basename prima di decodificare l'URL, facendo fallire il riconoscimento e classificando erroneamente come inattesi i dieci HTML locali corrispondenti. Corretto `source_filename()` per decodificare prima il percorso completo e ricavare successivamente il basename. Nessun file HTML è stato modificato; non è stato rilevato alcun mismatch tra i file riconosciuti. Il conteggio dei mancanti resta provvisorio finché l'audit non sarà ripetuto con la versione corretta dello script. La ROADMAP RD-04 è stata aggiornata: prima di riprendere l'importazione 82–126 occorre aggiornare il Codespace, ripetere l'audit e analizzare gli esiti definitivi.
 
 
-## 22 dicembre 2026 · Preparato audit automatico d'integrità ReadingView
+## 22 dicembre 2026 alle ore 06:46 CET · Preparato audit automatico d'integrità ReadingView
 
 Aggiunto `scripts/audit_readingview_integrity.py` per controllare in un'unica esecuzione i ReadingView del checkout locale: legge i metadati da ciascun `issues/<n>/reading.js`, ricava il nome del file dal campo `source` e confronta dimensione e CRC32 effettivi con `sourceBytes` e `sourceCrc`. L'intervallo predefinito è 1–172, così lo stesso script potrà essere riutilizzato a caricamento completato; per l'audit corrente fino all'issue 81 si specificano esplicitamente gli estremi. Gli issue 11–40 sono sempre esclusi. Il report distingue `OK`, `MISSING`, `MISMATCH`, `UNEXPECTED` e `READING_JS_ERROR`, con output testuale e JSON. È uno strumento read-only: non scarica, corregge, elimina o sovrascrive asset. Il controllo puntuale già eseguito sull'issue 81 è conforme (57.284 byte; CRC32 509215085); l'audit completo deve ancora essere eseguito nel Codespace sul checkout aggiornato di `main`. L'apertura nell'app Reader resta fuori dall'audit e sarà eseguita manualmente dall'utente.
 
-## 22 dicembre 2026 alle ore 19:00 CET · Avvio audit d'integrità dei ReadingView fino all'issue 81
+## 22 dicembre 2026 alle ore 06:37 CET · Avvio audit d'integrità dei ReadingView fino all'issue 81
 
 Prima di riprendere l'importazione dal lotto 82–126, viene eseguito un audit read-only dei ReadingView già presenti su `main` per gli issue 1–81, esclusi 11–40. Il precedente controllo aveva contato i percorsi HTML, ma non aveva confrontato i byte effettivi con `sourceBytes` e `sourceCrc` nei rispettivi `reading.js`; quel conteggio non equivale quindi a una verifica d'integrità. L'audit distingue file validi, mancanti e non conformi e non modifica né sovrascrive gli asset esistenti. L'apertura effettiva nell'app Reader resta una verifica separata.
 
-## 22 dicembre 2026 alle ore 19 CET · Corretto il conteggio ReadingView degli issue 1–66
+## 22 dicembre 2026 alle ore 06:28 CET · Corretto il conteggio ReadingView degli issue 1–66
 
 Il conteggio precedente era incompleto perché considerava soltanto il blocco 41–66. La verifica del tree completo di GitHub (branch main, non il solo log dei commit) rileva **36 fascicoli con almeno un HTML ReadingView, per un totale di 57 file** tra gli issue 1 e 66: issue 1–10 = 10 fascicoli e 23 file; issue 41–66 = 26 fascicoli e 34 file; issue 11–40 = nessun HTML ReadingView nativo previsto. La ROADMAP RD-04 è stata corretta con questi totali. Il lotto 67–126 resta in corso e non è conteggiato come completato.
 
@@ -52,7 +52,7 @@ L'utente ha avviato in Codespaces il caricamento effettivo dei ReadingView per g
 
 L'utente ha comunicato che la fase di download avviata con `python /tmp/import_readingviews_once.py --dry-run` in Codespaces è terminata. La ROADMAP RD-04 registra il download concluso, ma mantiene l'attività IN CORSO: l'output completo non è ancora stato esaminato e non è quindi possibile attestare che tutte le fonti previste siano state scaricate/estratte o abbiano superato byte length e CRC32. Nessuna importazione effettiva, scrittura di asset, commit o push è autorizzata sulla sola base del download. Prossimo passaggio: acquisire e controllare il riepilogo completo del dry-run, quindi decidere se procedere all'importazione effettiva. Restano esclusi issue 1–4 e 11–40; ogni ReadingView nuovo già caricato e verificato dovrà essere conservato in caso di errore successivo.
 
-## 22 dicembre 2026 alle ore ore 05:11 CET · Inserita RD-13 per le prestazioni di caricamento delle immagini
+## 22 dicembre 2026 alle ore 05:11 CET · Inserita RD-13 per le prestazioni di caricamento delle immagini
 
 Aggiunta alla ROADMAP RD-13, con priorità media, per ridurre i tempi di caricamento delle immagini nell'app italiana e inglese senza comprometterne la qualità visiva. L'attività parte da misurazioni e diagnosi; richiede di preservare gli asset originali, confrontare eventuali varianti con le immagini di partenza e verificare i risultati su desktop e mobile, con cache fredda e calda. Non sono state apportate modifiche al codice o alle immagini.
 
@@ -70,7 +70,7 @@ Su ulteriore decisione dell'utente, RL-07 è stata precisata: un errore nella pr
 
 Su decisione esplicita dell'utente, rimossi integralmente il generatore del corpus precedente, i relativi test, il Worker, le configurazioni e le dipendenze MCP. Rimossi anche dalla pipeline Pages i build, i test e il dry-run del prototipo: il sito torna a non avere dipendenze dal progetto MCP. Il prototipo precedente usava assets/data/search/text come fonte e non è approvato per il connettore futuro; nessuno dei suoi file, risultati, conteggi o implementazioni va riutilizzato. La roadmap RD-12 è stata riportata a DA FARE e subordinata al caricamento, alla verifica d'integrità e all'apertura nell'app di tutti i ReadingView HTML nativi previsti dal catalogo, oltre alla verifica dei testi editoriali già presenti per gli issue 11–40. Regola permanente aggiunta ad AGENTS RL-08: il futuro MCP potrà basarsi esclusivamente sui ReadingView HTML nativi locali verificati e sui testi già disponibili per 11–40; è vietato qualsiasi corpus OCR o derivato da indici non autorizzati. Nessun endpoint MCP è stato pubblicato.
 
-## 22 dicembre 2026 alle ore 19:00 CET · Primo Worker MCP e build verificato
+## 22 dicembre 2026 alle ore 03:50 CET · Primo Worker MCP e build verificato
 
 Aggiunti mcp/worker.js, mcp/package.json, mcp/wrangler.toml e mcp/README.md. Il Worker usa Cloudflare Agents SDK 0.37.1 con MCP Server/Client 2.4.0 e trasporto Streamable HTTP stateless; espone search_catalog, get_article, get_page e get_issue, tutti read-only. La ricerca usa i postings inglesi, AND, frasi, fino a tre varianti inglesi, filtri per fascicolo/anno, ranking deterministico e paginazione. Gli estratti sono limitati; i risultati dichiarano la granularità page_text, senza distinguere artificialmente prosa e didascalie. Le richieste di ricerca sono limitate a 15 shard e 24 fascicoli candidati per chiamata; eventuale copertura ridotta viene dichiarata.
 
@@ -80,7 +80,7 @@ Il codice non è ancora stato collegato a un bucket R2 reale: il nome in wrangle
 
 
 
-## 22 dicembre 2026 alle ore 19:00 CET · Inventario reale del corpus inglese per RD-12
+## 22 dicembre 2026 alle ore 03:44 CET · Inventario reale del corpus inglese per RD-12
 
 Aggiunto mcp/build_corpus.py, che riutilizza esclusivamente gli indici inglesi già presenti in assets/data/search/text/, il catalogo e i metadati issues/<n>/reading.js: nessun OCR, download o contenuto italiano. Il builder associa le pagine agli articoli tramite gli indici esistenti, produce JSON per fascicolo e shard lessicali, e genera link Reader nel formato verificato ?reading=text#page=<ref>. Aggiunti tre test unitari e i relativi controlli nella pipeline Pages. Il primo build reale ha prodotto 172 fascicoli, 14.864 pagine, 81.692 termini, 878 shard e 68 MB; non sono emerse lacune di copertura a livello di fascicolo. La pipeline è stata aggiornata per ripetere il build in modalità rigorosa, fuori dalla directory pubblicata su Pages. L'indice sorgente aggrega il testo per pagina e non consente una distinzione affidabile tra prosa e didascalie: il corpus mantiene quindi la granularità page_text, senza inventare classificazioni.
 
@@ -89,7 +89,7 @@ Valutato Cloudflare Workers + R2 come candidato, non ancora approvato: la quota 
 
 
 
-## 22 dicembre 2026 alle ore 19:00 CET · Avvio dello sviluppo MCP e verifica delle superfici mobile
+## 22 dicembre 2026 alle ore 03:38 CET · Avvio dello sviluppo MCP e verifica delle superfici mobile
 
 Su richiesta dell'utente, RD-12 è passata da DA FARE a IN CORSO ed è stata portata in ADESSO, in parallelo alla traduzione del fascicolo 3. La fase di collegamento ai client è stata aggiornata sulla base della ricerca documentale: ChatGPT mobile non supporta la connessione MCP diretta; va sperimentato separatamente il percorso ChatGPT Remote, che richiede un computer host attivo. Anthropic documenta invece i connettori MCP remoti nell'app Claude iOS/Android, con configurazione mobile ancora in beta; il piano prevede di configurare prima dal web e verificare l'uso dall'app senza computer acceso. L'avvio operativo parte dall'inventario del corpus inglese esistente e da un prototipo, senza introdurre traduzioni o indicizzazione italiana. Nessun server remoto è ancora pubblicato.
 
@@ -131,7 +131,7 @@ Aggiunti i record italiani per le pagine 29, 30, 32 e 33 del primo articolo, *Ta
 
 Aggiunti i record italiani per cinque pagine del primo articolo, *Tauntauns Walkers & Probots* (Paul Mandell), con testo editoriale e didascalie tradotti dalla fonte ReadingView nativa. Aggiornata la copertura del manifest; il fascicolo resta in corso e non verificato. Nessuna modifica alla fonte HTML o alle immagini originali.
 
-## 22 dicembre 2026 · Chiusura RD-06: pipeline di sincronizzazione dei badge
+## 22 dicembre 2026 alle ore 03:05 CET · Chiusura RD-06: pipeline di sincronizzazione dei badge
 
 La run GitHub Actions `50950318253` (commit `5e1c5e59175f26b4ffcd732b14c06536c20c3868`) si è conclusa con `success`. Tutti i passaggi del job `deploy` sono riusciti: sincronizzazione del manifest, test dell'automazione, validazione del repository e Reader View, build dell'indice italiano e pubblicazione GitHub Pages. RD-06 è chiusa; nessuna verifica visiva aggiuntiva è necessaria, poiché era già stata confermata dall'utente.
 
@@ -151,7 +151,7 @@ Aggiunta data e ora locali alla sezione «Mappatura dei codici precedenti» di A
 
 Corretto l'ordine iniziale su indicazione dell'utente: RL-01 è «Lingua» e RL-02 è «Precedenza e conflitti», mantenute come prime due regole. La gerarchia normativa e la lettura obbligatoria di AGENTS passano a RL-03; repository canonico e autonomia operativa diventano RL-04 e RL-05. Le regole RL-06–RL-21 conservano i rispettivi codici. Aggiornati indice, sezioni e mappatura storica; nessuna modifica a ROADMAP o codice applicativo.
 
-## 22 dicembre 2026 · 19:00 CET · Audit e rinumerazione delle regole AGENTS
+## 22 dicembre 2026 alle ore 02:49 CET · Audit e rinumerazione delle regole AGENTS
 
 Eseguito l'audit completo di AGENTS.md e riorganizzate le regole per priorità operativa, rinominandole in sequenza da RL-01 (gerarchia normativa) a RL-21 (commit e resoconto). Accorpate le sovrapposizioni tra gerarchia, responsabilità documentali, fonte unica, revisione Markdown e gestione del CHANGELOG; distinti i controlli editoriali, l'integrità del Reader e le verifiche tecniche. Corretti anche il riferimento alla catalogazione delle fonti e i rimandi ai codici nella ROADMAP. I codici storici RL-22, RL-23, RL-24 e RL-26 restano ritirati e riservati. Nessun codice applicativo, traduzione, fonte o stato operativo è stato modificato.
 
@@ -219,13 +219,6 @@ Completate le traduzioni editoriali e le didascalie delle pagine 9 e 10 del prim
 - Ricollocati in apertura il titolo e il paragrafo introduttivo permanenti, che erano stati separati e dispersi nel corpo della cronologia.
 - Aggiunta RL-27 ad AGENTS.md per impedire che futuri aggiornamenti spostino, riscrivano o rimuovano questi elementi.
 
-## 22 dicembre 2026 alle ore 01:40 CET · Prima generazione reale riuscita dell'indice italiano
-
-- La pipeline Pages ha completato `build-search-it.py` sul corpus effettivo: 3 fascicoli, 92 pagine, 9.686 parole, 258 shard e indice di circa 0,66 MB. Le 92 pagine corrispondono ai record registrati per i fascicoli 1, 2 e 11, incluse le traduzioni parziali.
-- Il deploy ha avuto esito positivo sia sul commit che ha introdotto la generazione sia sul successivo commit documentale. I controlli Reader View e i 6 test Python della pipeline sono passati.
-- RD-10 registra completate la generazione reale e la rigenerazione completa a ogni deploy. Restano da implementare il loader dell'indice italiano e l'allineamento funzionale della ricerca; il motore italiano attuale continua a leggere manifest e JSON pagina per pagina. Il percorso inglese non è stato modificato.
-
-
 ## 22 dicembre 2026 alle ore 01:44 CET · Integrazione della ricerca italiana con il nuovo indice
 
 - `assets/js/search.js` ora carica nel solo ramo italiano `assets/data/search/it/`: metadati, shard dei postings e testi pagina generati dalla pipeline Pages. Rimossa la scansione del manifest e dei JSON editoriali a ogni ricerca.
@@ -233,7 +226,14 @@ Completate le traduzioni editoriali e le didascalie delle pagine 9 e 10 del prim
 - Il percorso inglese e il generatore inglese non sono stati modificati. Aggiornata la cache key dello script in `search.html`.
 - La verifica nel sito dei casi di ricerca italiani resta aperta: il completamento funzionale è implementato, ma non va considerato convalidato nel browser finché non vengono provati query, filtri e link.
 
-## 22 dicembre 2026 · Condizione per standardizzare il metodo editoriale
+## 22 dicembre 2026 alle ore 01:40 CET · Prima generazione reale riuscita dell'indice italiano
+
+- La pipeline Pages ha completato `build-search-it.py` sul corpus effettivo: 3 fascicoli, 92 pagine, 9.686 parole, 258 shard e indice di circa 0,66 MB. Le 92 pagine corrispondono ai record registrati per i fascicoli 1, 2 e 11, incluse le traduzioni parziali.
+- Il deploy ha avuto esito positivo sia sul commit che ha introdotto la generazione sia sul successivo commit documentale. I controlli Reader View e i 6 test Python della pipeline sono passati.
+- RD-10 registra completate la generazione reale e la rigenerazione completa a ogni deploy. Restano da implementare il loader dell'indice italiano e l'allineamento funzionale della ricerca; il motore italiano attuale continua a leggere manifest e JSON pagina per pagina. Il percorso inglese non è stato modificato.
+
+
+## 22 dicembre 2026 alle ore 01:39 CET · Condizione per standardizzare il metodo editoriale
 
 - Precisata RD-03 come sperimentazione limitata al fascicolo 3: il metodo non diventa automaticamente una regola generale.
 - Dopo la prova, l'adozione richiede una valutazione congiunta positiva dell'utente. Solo allora la procedura approvata sarà formalizzata in AGENTS.md e applicata a tutti i fascicoli successivi ancora da tradurre; se l'esito è negativo, il metodo sarà rivisto e non esteso.
@@ -283,6 +283,13 @@ Completate le traduzioni editoriali e le didascalie delle pagine 9 e 10 del prim
 - Il manifest resta `in_progress` e `verified: false`: non è stata dichiarata la chiusura del fascicolo né modificata la copertura delle traduzioni.
 - Corretta anche la formulazione residua in RL-16 che prescriveva ancora la sincronizzazione meccanica a ogni modifica, in contrasto con RL-17.
 
+## 22 dicembre 2026 alle ore 01:03 CET · Sincronizzazione bidirezionale dei documenti
+
+- Chiarita in RL-17 la regola richiesta: ogni modifica alla ROADMAP comporta un aggiornamento contestuale del CHANGELOG e ogni modifica al CHANGELOG comporta un aggiornamento contestuale della ROADMAP, sempre nello stesso commit.
+- La sincronizzazione è bidirezionale ma non comporta duplicazione: la ROADMAP mantiene stato e pianificazione; il CHANGELOG conserva gli eventi, le motivazioni e le conseguenze. Quando il contenuto sostanziale dell'altro documento non cambia, si aggiorna il relativo riferimento di allineamento.
+- Aggiornati contestualmente AGENTS.md, ROADMAP.md e CHANGELOG.md. Da ora non sono ammesse modifiche isolate a uno solo dei due documenti.
+
+
 ## 22 dicembre 2026 alle ore 01:01 CET · Sincronizzazione documentale basata sugli eventi
 
 - Ridefinita RL-17: ROADMAP conserva soltanto il lavoro aperto o futuro; al completamento o abbandono, l'attività viene rimossa integralmente e l'esito resta nella cronologia del CHANGELOG.
@@ -293,13 +300,6 @@ Completate le traduzioni editoriali e le didascalie delle pagine 9 e 10 del prim
 - Rettificata la valutazione precedente: l'assenza di una voce riepilogativa nel CHANGELOG non significava che il confronto editoriale non fosse stato eseguito. Le sessioni di lavoro del 21 dicembre avevano già attestato il completamento editoriale degli articoli 1 e 2; i relativi commit confermano il completamento dei record e le correzioni delle pagine 34, 37 e 41 dell'articolo 2.
 - L'articolo 1 era stato dichiarato completato con 10 sezioni native, 72 paragrafi e 27 didascalie. L'articolo 2 (*Miniature Giant*) era stato confrontato con la fonte HTML per testi, interviste, didascalie, biografia e crediti. Per l'articolo 3, i commit `b21437e`, `58d225d`, `cc8ab96` e `29a7e2a` documentano la traduzione integrale delle 12 sezioni native e delle didascalie; il commit `5bb0228` registra inoltre una revisione editoriale della pagina 59. L'utente conferma che i controlli editoriali dell'intero fascicolo sono conclusi.
 - Corretto RD-02: non resta da ripetere l'audit editoriale; l'unico passaggio finale ancora da eseguire è la verifica umana/browser consolidata secondo RL-10. Il manifest rimane correttamente `in_progress` e `verified: false` fino a tale verifica.
-
-
-## 22 dicembre 2026 alle ore 19:00 CET · Sincronizzazione bidirezionale dei documenti
-
-- Chiarita in RL-17 la regola richiesta: ogni modifica alla ROADMAP comporta un aggiornamento contestuale del CHANGELOG e ogni modifica al CHANGELOG comporta un aggiornamento contestuale della ROADMAP, sempre nello stesso commit.
-- La sincronizzazione è bidirezionale ma non comporta duplicazione: la ROADMAP mantiene stato e pianificazione; il CHANGELOG conserva gli eventi, le motivazioni e le conseguenze. Quando il contenuto sostanziale dell'altro documento non cambia, si aggiorna il relativo riferimento di allineamento.
-- Aggiornati contestualmente AGENTS.md, ROADMAP.md e CHANGELOG.md. Da ora non sono ammesse modifiche isolate a uno solo dei due documenti.
 
 
 ## 22 dicembre 2026 alle ore 00:53 CET · Semplificazione delle regole documentali
