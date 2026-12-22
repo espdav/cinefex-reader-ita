@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 00:21 CET · Confermata persistenza IndexedDB sul Pixel 10a
+
+L'utente ha confermato che, dopo chiusura completa e riapertura della PWA/Chrome, il campione IndexedDB RD-13 da 19.041 byte (`c94f3693`) è stato ritrovato. Chiuso il controllo specifico di sopravvivenza dopo riapertura sul Pixel 10a; restano best-effort la persistenza browser (il precedente `persist()` negato), lo spazio fisico e la quota effettivamente scrivibile. Non ripetere la diagnostica CORS né i download campione; nessun bulk autorizzato.
+
 ## 23 dicembre 2026 alle ore 00:20 CET · Riconciliazione statica del manifest e margine storage
 
 Verificati staticamente i sei shard e lo shard ReadingView extra, con confronto dei quattro font canonici: 55.651 immagini e 4 font, 55.655 URL, 7.593.418.957 byte; nessun conflitto per URL e metadati dei font coerenti. La distribuzione per fascicolo è 138–857 riferimenti (mediana 232), per 24,55–91,98 MB dichiarati (mediana 43,00 MB). Lenovo e Pixel riportano entrambi 10.737.418.240 byte disponibili stimati: il margine aritmetico sul catalogo lordo è 3.143.999.283 byte (2,93 GiB; 29,28%), ma non dimostra spazio fisico o capacità realmente scrivibile e non include overhead/variazioni della quota. Verificato anche che `Cinefex-1-p56-img01.png` è mappata a 230.548 byte e CRC32 `2237030995` (`85566253` hex), quindi il valore diagnostico è coerente. Nessun asset scaricato; gate storage e compatibilità restano aperti; Reader e video invariati.
