@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "wrangler dev --config wrangler.toml",
     "dry-run": "wrangler deploy --dry-run --config wrangler.toml",
+    "test": "node --test worker.test.mjs",
     "deploy": "wrangler deploy --config wrangler.toml"
   },
   "dependencies": {
