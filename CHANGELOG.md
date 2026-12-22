@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 17:53 CET · Reso più conciso il disclaimer delle traduzioni
+
+Riformulata l’avvertenza già presente nel paragrafo informativo del pannello «Comandi di lettura»: «Le traduzioni italiane sono assistite dall’IA e possono contenere errori o omissioni». Il testo resta nello stesso paragrafo dell’attribuzione e prima del link ad Archive.org; non sono stati aggiunti righe, elementi o sezioni al pannello. Aggiornata la cache dello script i18n caricato dal Reader iframe. L’utente ha confermato il corretto funzionamento della verifica umana del Reader.
+
 ## 22 dicembre 2026 alle ore 17:52 CET · Aggiunto il disclaimer breve delle traduzioni
 
 Nel testo informativo del pannello «Comandi di lettura», aggiunta in italiano una breve avvertenza sulle traduzioni assistite dall’IA, mantenendo il testo nella stessa riga/paragrafo dell’attribuzione e prima del collegamento ad Archive.org. Nessuna nuova riga o sezione. L’utente ha confermato che la verifica umana del Reader funziona.
