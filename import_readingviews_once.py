@@ -119,56 +119,35 @@ def extract_member(archive_data: bytes, member: str) -> bytes:
 
 
 def fetch_remote_asset(relpath: str, cache_key: str = "precheck") -> bytes | None:
-    encoded_path = urllib.parse.quote(relpath, safe="/")
-    url = f"{RAW}/{encoded_path}?verify={urllib.parse.quote(cache_key)}"
-    last = None
-    for attempt in range(RETRIES):
-        try:
-            req = urllib.request.Request(
-                url, headers={"User-Agent": USER_AGENT, "Cache-Control": "no-cache"}
-            )
-            with urllib.request.urlopen(req, timeout=60) as response:
-                return response.read()
-        except urllib.error.HTTPError as exc:
-            if exc.code == 404:
-                # Raw GitHub può propagare il nuovo commit con ritardo.
-                # Verificare tramite API prima di concludere che il file manchi.
-                last = exc
-                break
-            last = exc
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            last = exc
-        if attempt + 1 < RETRIES:
-            time.sleep(2 ** attempt)
+    """Legge il blob dal branch remoto aggiornando prima origin/main.
 
-    api_url = (
-        f"https://api.github.com/repos/{REPO}/contents/{encoded_path}"
-        f"?ref={BRANCH}"
+    Non usa Raw GitHub né Contents API: entrambi possono restituire un 404
+    transitorio subito dopo un push. Il contenuto viene letto dal commit
+    raggiunto da origin/main e acquisito come bytes, senza conversioni newline.
+    """
+    git(
+        "fetch", "--quiet", "origin",
+        f"refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}",
     )
-    try:
-        req = urllib.request.Request(
-            api_url,
-            headers={
-                "User-Agent": USER_AGENT,
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28",
-            },
+    spec = f"origin/{BRANCH}:{relpath}"
+    exists = subprocess.run(
+        ["git", "cat-file", "-e", spec],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    if exists.returncode:
+        return None
+    result = subprocess.run(
+        ["git", "show", spec],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if result.returncode:
+        raise RuntimeError(
+            f"lettura del blob remoto fallita per {relpath}: "
+            f"{result.stderr.decode('utf-8', errors='replace').strip()}"
         )
-        with urllib.request.urlopen(req, timeout=60) as response:
-            metadata = json.loads(response.read().decode("utf-8"))
-        if metadata.get("type") != "file" or not metadata.get("content"):
-            raise RuntimeError(f"risposta GitHub Contents API inattesa per {relpath}")
-        return base64.b64decode(metadata["content"], validate=True)
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return None
-        raise RuntimeError(
-            f"verifica remota fallita via raw GitHub e Contents API per {relpath}: {exc}"
-        ) from exc
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError, KeyError) as exc:
-        raise RuntimeError(
-            f"verifica remota fallita via raw GitHub e Contents API per {relpath}: {exc}"
-        ) from exc
+    return result.stdout
 
 def validate_worktree(start_issue: int, end_issue: int) -> None:
     staged = git("diff", "--cached", "--name-only").stdout.splitlines()
