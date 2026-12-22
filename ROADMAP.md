@@ -27,8 +27,6 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ## ADESSO
 
-## ADESSO
-
 ### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
 
 **Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** avviata dopo la chiusura tecnica di RD-09; procedere articolo per articolo · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
