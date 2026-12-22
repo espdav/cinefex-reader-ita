@@ -17,7 +17,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | **PROSSIMO** | | | | | | |
 | RD-04 | Caricare manualmente e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | Dopo i caricamenti manuali dell'utente; validazione in parallelo a RD-03 senza rallentarlo | 5–10 | File caricati dall'utente; URL e impronte nel catalogo fonti |
 | **PIÙ AVANTI** | | | | | | |
-| RD-12 | MCP remoto per ChatGPT e Claude, prima versione inglese | DA FARE | 🔴 ALTA | Dopo RD-03; progettazione preparabile in parallelo | Catalogo EN | Inventario corpus inglese; hosting HTTPS |
+| RD-12 | MCP remoto per ChatGPT e Claude: query italiane/inglesi su corpus inglese | DA FARE | 🔴 ALTA | Dopo RD-03; progettazione preparabile in parallelo | Corpus EN; query IT/EN | Inventario corpus inglese; hosting HTTPS |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 | RD-05 | Tradurre il fascicolo 11 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 11 | RD-03; corpus indicizzato |
 | RD-07 | Tradurre i fascicoli 12–40 | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza | 12–40 | RD-05; flusso indicizzato RL-09 |
