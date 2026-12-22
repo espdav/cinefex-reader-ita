@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore ore 05:11 CET · Inserita RD-13 per le prestazioni di caricamento delle immagini
+
+Aggiunta alla ROADMAP RD-13, con priorità media, per ridurre i tempi di caricamento delle immagini nell'app italiana e inglese senza comprometterne la qualità visiva. L'attività parte da misurazioni e diagnosi; richiede di preservare gli asset originali, confrontare eventuali varianti con le immagini di partenza e verificare i risultati su desktop e mobile, con cache fredda e calda. Non sono state apportate modifiche al codice o alle immagini.
+
 ## 22 dicembre 2026 alle ore 04:22 CET · Avvio del dry-run per l'importazione una tantum dei ReadingView
 
 L'utente ha avviato la procedura autorizzata da RL-07 in GitHub Codespaces. Il primo tentativo si è interrotto correttamente perché lo script temporaneo non tracciato si trovava nella root del repository e rendeva sporco il working tree. Lo script è stato quindi spostato fuori dal repository in `/tmp/import_readingviews_once.py`; il dry-run è stato rilanciato ed è attualmente in esecuzione con download delle fonti. Nessun risultato finale è ancora disponibile e non è stata autorizzata né avviata l'importazione effettiva: nessun asset nuovo, commit o push è da considerarsi eseguito in questa fase.
