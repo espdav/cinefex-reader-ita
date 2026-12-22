@@ -37,6 +37,7 @@ L'ordine di autorità è vincolante:
 | RL-19 | 19 | Revisione documentale e coerenza Markdown |
 | RL-20 | 20 | CHANGELOG: contenuto, timestamp e intestazione |
 | RL-21 | 21 | Commit e resoconto operativo |
+| RL-22 | 22 | Registrazione progressiva dei test RD-13 |
 
 ## Regole
 
@@ -191,6 +192,10 @@ Inserire ogni nuova voce soltanto dopo titolo e paragrafo.
 Raggruppare modifiche coerenti in commit atomici su `main`, senza force push. Prima del commit eseguire i controlli pertinenti ai file e al comportamento modificati; non introdurre verifiche superflue. Nel resoconto indicare file cambiati, attività completate, controlli effettivamente eseguiti, blocchi residui e hash del commit. Non dichiarare verifiche o risultati non effettuati.
 
 
+
+### RL-22 · Registrazione progressiva dei test RD-13
+
+Per tutta la durata di RD-13, ogni test browser superato e ogni nuova rilevazione valida devono essere registrati nella stessa operazione: aggiornare la ROADMAP con i risultati pertinenti alla baseline e lo stato delle verifiche ancora aperte; aggiornare il CHANGELOG con l'evento effettivamente avvenuto e le sue conseguenze operative. Quando l'utente fornisce il JSON integrale di una rilevazione valida, conservarlo senza alterazioni in `docs/performance-baseline/`, con nome che identifichi data, scenario, fascicolo e condizioni (per esempio cache fredda/calda e desktop/mobile). Verificare che il file archiviato sia JSON valido e corrisponda integralmente alla rilevazione ricevuta. Non archiviare rilevazioni non valide o ripetizioni non rappresentative; documentare nel CHANGELOG l'eventuale esclusione quando rilevante. Non modificare il codice dell'applicazione per il solo fatto di aver raccolto una misura. Applicare questa procedura a ogni test superato fino alla chiusura verificata di RD-13; dopo la chiusura non estenderla automaticamente ad altre attività.
 
 ## Codici storici ritirati — non riutilizzare
 
