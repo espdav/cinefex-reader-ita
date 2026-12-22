@@ -218,6 +218,7 @@ async function getIssueData(env, issue) {
 }
 
 async function getArticle(env, args) {
+  if (!args.article_id && !args.title) throw new Error("Specificare article_id oppure il titolo originale dell'articolo.");
   const data = await getIssueData(env, args.issue);
   const titleQuery = args.title ? fold(args.title) : "";
   const article = (data.articles ?? []).find((item) =>
