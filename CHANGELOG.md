@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 05:20 CET · Completato il download del dry-run ReadingView
+
+L'utente ha comunicato che la fase di download avviata con `python /tmp/import_readingviews_once.py --dry-run` in Codespaces è terminata. La ROADMAP RD-04 registra il download concluso, ma mantiene l'attività IN CORSO: l'output completo non è ancora stato esaminato e non è quindi possibile attestare che tutte le fonti previste siano state scaricate/estratte o abbiano superato byte length e CRC32. Nessuna importazione effettiva, scrittura di asset, commit o push è autorizzata sulla sola base del download. Prossimo passaggio: acquisire e controllare il riepilogo completo del dry-run, quindi decidere se procedere all'importazione effettiva. Restano esclusi issue 1–4 e 11–40; ogni ReadingView nuovo già caricato e verificato dovrà essere conservato in caso di errore successivo.
+
 ## 22 dicembre 2026 alle ore ore 05:11 CET · Inserita RD-13 per le prestazioni di caricamento delle immagini
 
 Aggiunta alla ROADMAP RD-13, con priorità media, per ridurre i tempi di caricamento delle immagini nell'app italiana e inglese senza comprometterne la qualità visiva. L'attività parte da misurazioni e diagnosi; richiede di preservare gli asset originali, confrontare eventuali varianti con le immagini di partenza e verificare i risultati su desktop e mobile, con cache fredda e calda. Non sono state apportate modifiche al codice o alle immagini.
