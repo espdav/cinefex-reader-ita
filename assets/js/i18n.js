@@ -561,7 +561,7 @@ ${hasHideControls?'<dt>Nascondi i comandi</dt><dd>Scegli <strong>Nascondi i coma
     const about=help.querySelector('.about');
     if(about){
       const textNode=[...about.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.nodeValue.trim());
-      if(textNode)textNode.nodeValue='I contenuti della rivista appartengono ai rispettivi proprietari.';
+      if(textNode)textNode.nodeValue='I contenuti della rivista appartengono ai rispettivi proprietari. Le traduzioni in italiano sono state realizzate con l’aiuto dell’IA e possono contenere errori. ';
       const link=about.querySelector('a');if(link)link.textContent='File originali su Archive.org';
     }
     const close=help.querySelector('[data-close="help"]');if(close)close.setAttribute('aria-label','Chiudi la guida');
