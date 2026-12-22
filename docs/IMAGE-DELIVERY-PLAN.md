@@ -18,7 +18,9 @@ Per l'issue 1:
 
 Ogni voce di localAssets contiene già path, name, size e crc. Il percorso è la destinazione prevista nel repository; name identifica il membro nell'archivio. Questi metadati sono la base del pilota e permettono di evitare una riscrittura indiscriminata degli URL. Prima di generalizzare il dato dell'issue 1, l'inventario deve essere eseguito su tutti i 172 fascicoli e distinguere immagini, video, font e altri file.
 
-**Conclusione:** i 958 elementi del browse mapping non giustificano una stima del peso totale di tutte le immagini Cinefex. Il totale effettivo è ancora da calcolare.
+**Nuovo vincolo emerso dall'inventario:** la scansione dei 172 `data.js` conferma che i mapping `ISSUE.localAssets` sono molto più ampi del browse mapping. Gli issue 1–40 contengono 6.789 immagini JPEG/PNG per 1.251.108.446 byte dichiarati (1,165 GiB), prima della deduplicazione tra fascicoli. Il subtotale grezzo supera già il massimo di 1 GB del sito pubblicato Pages. Non è ancora il totale netto: occorre deduplicare globalmente URL e contenuti e riconciliare `reading.js`/HTML per evitare doppi conteggi. Dal 127 in poi `localAssets` comprende anche video e font, che vanno esclusi dal conteggio immagini.
+
+**Conclusione operativa:** non importare tutte le immagini nello stesso sito Pages né avviare il pilota hosted sulla base della stima iniziale. Prima completare deduplicazione e riconciliazione, poi confrontare una soluzione GitHub suddivisa o un hosting statico alternativo; nessun provider esterno viene scelto senza decisione dell'utente.
 
 ## 2. Capacità GitHub Pages
 
