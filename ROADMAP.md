@@ -20,7 +20,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
-| RD-13 | Ospitare le immagini originali su GitHub e velocizzare il Reader | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; pilota issue 1 e poi estensione condizionata | Reader, ReadingView, catalogo; issue 1–172 | Inventario completo, gate capacità Pages e pilota verificato |
+
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM integrata nel sito | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN nel sito | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 
 ---
