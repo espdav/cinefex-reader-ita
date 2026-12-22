@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 22 dicembre 2026 alle ore 21:10 CET · Primo vaglio dei provider gratuiti RD-13
+
+Esaminati Cloudflare R2, DBByte e jsDelivr. R2 include 10 GB-mese e quote operative gratuite, ma oltre tali quote applica tariffe usage-based e non soddisfa da solo il vincolo assoluto di nessun addebito. DBByte Free dichiara 5 GB storage, 100 GB di banda e 10.000 richieste per finestra di 30 giorni; il limite storage è inferiore ai 7,60 GB lordi delle sole immagini. jsDelivr è gratuito ma vieta l'uso come hosting generico di immagini e l'hosting di video o grandi quantità di media. I benchmark CDN pubblici consultati non includono Archive.org in condizioni comparabili e non provano un miglioramento del Reader. Nessun provider approvato; nessun upload eseguito. RD-13 prosegue con deduplicazione e riconciliazione prima di riaprire la selezione. Fonti: https://developers.cloudflare.com/r2/pricing/ ; https://dbbyte.com/pricing ; https://dbbyte.com/docs ; https://www.jsdelivr.com/terms/acceptable-use-policy ; https://www.jsdelivr.com/network ; https://www.cdnchart.com/en/regions/eu.
+
 
 ## 22 dicembre 2026 alle ore 21:09 CET · Vincolo di hosting esclusivamente gratuito
 

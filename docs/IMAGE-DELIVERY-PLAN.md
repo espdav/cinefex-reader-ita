@@ -30,6 +30,18 @@ Ogni voce di localAssets contiene già path, name, size e crc. Il percorso è la
 **Gate preliminare GitHub Pages:** i 7,60 GB lordi di immagini sono 7,6 volte il limite pubblicato di 1 GB. Per rientrare sotto 1 GB servirebbe una riduzione di almeno l'86,8%; considerando anche i 255,6 MB già tracciati e il margine teorico di circa 744 MB entro 1 GB, la riduzione richiesta sarebbe circa il 90,2%. Il totale netto dopo deduplicazione non è ancora noto, ma Pages nello stesso repository non è attualmente una destinazione plausibile.
 
 **Conclusione operativa:** non importare immagini e non avviare il pilota hosted nello stesso sito Pages. Completare riconciliazione e deduplicazione SHA-256; poi confrontare repository/hosting separati e limiti di pubblicazione, banda, CORS/cache e rollback. Nessun provider esterno viene scelto senza una decisione dell'utente.
+## 2. Vaglio preliminare dei provider gratuiti
+
+Il primo controllo documentale non individua ancora un servizio che superi contemporaneamente i requisiti di costo zero, capacità e prestazioni dimostrate:
+
+- **Cloudflare R2:** il livello gratuito Standard comprende 10 GB-mese, 1 milione di operazioni Class A e 10 milioni Class B; l'egress è gratuito. Oltre le quote si applicano tariffe per storage e operazioni: il modello è quindi usage-based e non offre la garanzia richiesta di nessun addebito in caso di superamento. Non approvato senza una configurazione che impedisca in modo verificabile qualsiasi fatturazione; non assumere che la quota gratuita equivalga a un tetto di spesa. Fonte: https://developers.cloudflare.com/r2/pricing/.
+- **DBByte Free:** la documentazione pubblica dichiara 5 GB di storage, 100 GB di banda ogni 30 giorni e 10.000 richieste; il superamento porta al rifiuto delle richieste/degli upload, senza addebito automatico. Il limite di 5 GB è inferiore ai 7,60 GB lordi di immagini Cinefex, prima ancora di conteggiare video e font. La documentazione non fornisce un benchmark indipendente confrontabile con Archive.org né una garanzia di prestazioni per il nostro carico. Candidato non idoneo allo stato attuale. Fonti: https://dbbyte.com/pricing e https://dbbyte.com/docs.
+- **jsDelivr:** è gratuito e dichiara CDN multi-provider, ma i termini vietano espressamente l'uso come servizio generico di hosting di immagini e l'hosting di video o grandi quantità di file media. Non è quindi una destinazione ammessa per il corpus Cinefex. Fonti: https://www.jsdelivr.com/terms/acceptable-use-policy e https://www.jsdelivr.com/network.
+
+Un benchmark pubblico consultato per l'Europa riporta latenze mediane per diversi CDN (tra cui jsDelivr e Cloudflare), ma non misura Archive.org nelle stesse condizioni, non usa il nostro insieme di immagini e non dimostra tempi di pagina o decodifica del Reader. È utile solo come indicazione generale sulla rete, non come prova che un candidato sia più veloce di Archive.org. Fonte: https://www.cdnchart.com/en/regions/eu.
+
+**Esito:** nessun provider esterno è approvato e non va effettuato alcun upload. Proseguire con la riconciliazione e deduplicazione dell'inventario; ripetere la ricerca solo quando emergano candidati che rispettino i limiti di capacità e il vincolo di costo zero. Il test diretto resta obbligatorio se e quando un candidato supererà il vaglio documentale.
+
 ## 2. Capacità GitHub Pages
 
 La documentazione GitHub indica:
