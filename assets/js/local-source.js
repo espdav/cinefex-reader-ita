@@ -38,7 +38,35 @@ async function choose(){if(persistent)return connect(await showDirectoryPicker({
 }
 async function reconnect(){await ready;if(!saved)return choose();if(await saved.handle.requestPermission({mode:'read'})!=='granted')throw Error('Folder access was not allowed.');root=saved.handle;index=saved.index;reset();state.connected=true;state.needsPermission=false;notify();dispatchEvent(new Event('cinefexsourcechange'))}
 async function forget(){await ready;if(persistent)await save(null);root=null;index=null;saved=null;reset();Object.assign(state,{connected:false,needsPermission:false,name:''});notify();dispatchEvent(new Event('cinefexsourcechange'))}
-async function resolve(url,expected){await ready;if(!root||!index||!expected)return null;if(blobs.has(url)){const b=blobs.get(url);blobs.delete(url);blobs.set(url,b);return b}if(inflight.has(url))return inflight.get(url);const version=generation;const job=(async()=>{let blob=null;for(const entry of index.zip[key(expected.size,expected.crc)]||[]){try{blob=await extract(await fileAt(entry.path),entry);break}catch{}}if(!blob){const names=[expected.name.split('/').at(-1).toLowerCase(),expected.path.split('/').at(-1).toLowerCase()];const paths=[...(index.paths[expected.path]?[expected.path]:[]),...names.flatMap(n=>index.loose[n]||[])];for(const path of new Set(paths)){try{const f=await fileAt(path);if(f.size===expected.size&&await crc(f)===expected.crc){blob=f;break}}catch{}}}if(!blob||version!==generation)return null;const video=/\.(mp4|m4v)(?:[?#]|$)/i.test(url);blob=new Blob([blob],{type:/\.html(?:[?#]|$)/i.test(url)?'text/html':/\.(otf|ttf|woff2?)(?:[?#]|$)/i.test(url)?'font/otf':video?'video/mp4':/\.png(?:[?#]|$)/i.test(url)?'image/png':'image/jpeg'});if(!video&&blob.size<LIMIT){blobs.set(url,blob);bytes+=blob.size;while(bytes>LIMIT){const k=blobs.keys().next().value;bytes-=blobs.get(k).size;blobs.delete(k)}}return blob})();inflight.set(url,job);try{return await job}finally{if(inflight.get(url)===job)inflight.delete(url)}}
+const RD13_DB='cinefex-rd13-prototype-v1';let rd13Database=null;
+function openRD13Database(){return rd13Database||(rd13Database=new Promise((resolve,reject)=>{const request=indexedDB.open(RD13_DB,1);request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains('assets'))d.createObjectStore('assets',{keyPath:'url'});if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'key'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)}))}
+async function rd13Blob(url,expected){
+ try{if(localStorage.getItem('cinefex-rd13-enabled')!=='1')return null}catch{return null}
+ try{
+  const isFont=/\\.(otf|ttf|woff2?)(?:[?#]|$)/i.test(url),isImage=/\\.(png|jpe?g)(?:[?#]|$)/i.test(url);
+  if(!isFont&&!isImage)return null;
+  const d=await openRD13Database(),record=await new Promise((resolve,reject)=>{const tx=d.transaction('assets','readonly'),request=tx.objectStore('assets').get(url);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error)});
+  if(!record?.complete||!record.blob||record.blob.size!==record.size||!Number.isInteger(record.crc32))return null;
+  if(record.type!==(isFont?'font':'image'))return null;
+  if(expected&&(record.size!==expected.size||(record.crc32>>>0)!==(expected.crc>>>0)))return null;
+  return record.blob;
+ }catch{return null}
+}
+async function resolve(url,expected){
+ await ready;
+ if(root&&index&&expected){
+  if(blobs.has(url)){const b=blobs.get(url);blobs.delete(url);blobs.set(url,b);return b}
+  if(inflight.has(url))return inflight.get(url);
+  const version=generation;
+  const job=(async()=>{let blob=null;for(const entry of index.zip[key(expected.size,expected.crc)]||[]){try{blob=await extract(await fileAt(entry.path),entry);break}catch{}}
+   if(!blob){const names=[expected.name.split('/').at(-1).toLowerCase(),expected.path.split('/').at(-1).toLowerCase()];const paths=[...(index.paths[expected.path]?[expected.path]:[]),...names.flatMap(n=>index.loose[n]||[])];for(const path of new Set(paths)){try{const f=await fileAt(path);if(f.size===expected.size&&await crc(f)===expected.crc){blob=f;break}}catch{}}}
+   if(!blob||version!==generation)return null;
+   const video=/\\.(mp4|m4v)(?:[?#]|$)/i.test(url);blob=new Blob([blob],{type:/\\.html(?:[?#]|$)/i.test(url)?'text/html':/\\.(otf|ttf|woff2?)(?:[?#]|$)/i.test(url)?'font/otf':video?'video/mp4':/\\.png(?:[?#]|$)/i.test(url)?'image/png':'image/jpeg'});
+   if(!video&&blob.size<LIMIT){blobs.set(url,blob);bytes+=blob.size;while(bytes>LIMIT){const k=blobs.keys().next().value;bytes-=blobs.get(k).size;blobs.delete(k)}}return blob})();
+  inflight.set(url,job);try{const local=await job;if(local)return local}finally{if(inflight.get(url)===job)inflight.delete(url)}
+ }
+ return rd13Blob(url,expected);
+}
 const imageURLs=new WeakMap(),tokens=new WeakMap();function releaseImage(im){tokens.delete(im);const u=imageURLs.get(im);if(u){URL.revokeObjectURL(u);imageURLs.delete(im)}}async function image(im,url){im.dataset.readerSrc=url;releaseImage(im);const token={};tokens.set(im,token);const b=await resolve(url,(window.ISSUE?.localAssets||window.BROWSE_SOURCES)?.[url]);if(tokens.get(im)!==token)return;if(b){const u=URL.createObjectURL(b);imageURLs.set(im,u);im.src=u}else if(url.startsWith('local-media:')){im.removeAttribute('src');im.alt='Image unavailable';im.title='This image is unavailable from Internet Archive.'}else im.src=url}
 addEventListener('cinefexsourcechange',()=>{for(const im of document.querySelectorAll('img[data-reader-src]'))image(im,im.dataset.readerSrc)});
 window.CinefexSources={ready,choose,connect,connectFiles:files=>connect(selectedFolder(files)),reconnect,forget,refresh:async()=>{await ready;return root?connect(root):reconnect()},resolve,image,releaseImage,status:()=>({...state}),supported,persistent};
