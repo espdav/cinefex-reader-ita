@@ -345,9 +345,13 @@ def main():
         for scheme, items in sorted(image_scheme_groups.items())
     }
     dimension_fields = ("width_declared", "height_declared", "width_css_px", "height_css_px", "width_attr", "height_attr")
+    dimension_field_counts = {
+        field: sum(1 for x in image_refs if x.get(field) not in (None, ""))
+        for field in dimension_fields
+    }
     image_dimension_counts = {
         "with_any_dimension": sum(1 for x in image_refs if any(x.get(k) not in (None, "") for k in dimension_fields)),
-        **{field: sum(1 for x in image_refs if x.get(field) not in (None, "") for field in [field]) for field in dimension_fields},
+        **dimension_field_counts,
     }
     external_by_url = collections.Counter(x["url"] for x in external_image_refs)
     result = {
@@ -359,6 +363,7 @@ def main():
                     "declared_page_records": page_count, "gallery_page_records": gallery_pages,
                     "readingview_articles": article_count, "readingview_formats": dict(formats),
                     "articles_with_native_source": source_count, "local_asset_map_entries_sum": local_asset_entries,
+                    "local_asset_map_image_entries": sum(1 for x in refs if x["kind"] == "local-asset-map" and IMAGE_EXT.search(x["url"])),
                     "browse_source_urls": browse_count, "browse_source_declared_bytes_sum": browse_bytes,
                     "all_reference_occurrences": len(refs), "exact_unique_urls_across_all_sources": len(by_url),
                     "image_reference_occurrences": len(image_refs), "exact_unique_image_urls": len(image_by_url),
