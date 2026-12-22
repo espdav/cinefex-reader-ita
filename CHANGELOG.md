@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 23 dicembre 2026 alle ore 00:33 CET · Invalidata la cache del resolver per il pilota
+
+Aggiornata la query cache key di `local-source.js` a `rd13-1` nei tre punti di ingresso del pilota: `index.html`, `session.html` e `issues/1/index.html`. La sessione Reader usa il resolver aggiornato nel contenitore; il frame dell'issue continua a delegare le risoluzioni al contenitore. Gli altri 171 indici non sono stati toccati: l'invalidazione estesa andrà eseguita soltanto quando il rollout verrà esteso oltre l'issue 1 o quando sarà necessario supportare l'apertura diretta di altri fascicoli con la nuova cache.
+
 
 ## 23 dicembre 2026 alle ore 00:32 CET · Collegato il lookup RD-13 al resolver con flag spento
 
