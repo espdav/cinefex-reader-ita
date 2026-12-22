@@ -98,6 +98,8 @@ Per gli issue 11–40, che non dichiarano fonti native ReadingView, usare esclus
 
 Tradurre integralmente ogni testo editoriale: titoli, sottotitoli, firme, paragrafi, citazioni, elenchi, biografie, crediti e ogni altro testo leggibile appartenente all'articolo. Tradurre tutte le didascalie testuali. Procedere un fascicolo alla volta. Non dichiarare un fascicolo completo finché ogni articolo, pagina, blocco e didascalia non è stato confrontato con la fonte autorizzata.
 
+La traduzione comprende anche i metadati visibili dell'interfaccia del fascicolo: titoli delle storie nella home e nella sidebar Contents/Stories, etichette della sidebar e parole chiave o voci correlate mostrate sotto ciascuna storia. Per ogni fascicolo aggiungere le forme italiane nei dati della home (`stories_it` in `assets/data/catalog.js`) e nei dati della sidebar (`title_it` in `issues/<n>/data.js`), mantenendo intatti i titoli originali inglesi. Tradurre le etichette funzionali (per esempio «Stories», «Related» e «Companies») e le parole chiave descrittive quando hanno un equivalente italiano appropriato; non tradurre nomi di persone, aziende, studi, marchi e franchise. In particolare, `Star Wars` deve restare sempre `Star Wars`, mai «Guerre stellari». Prima di dichiarare concluso un fascicolo e impostarlo come `completed`/`verified` nel manifest, verificare in modalità italiana e inglese la home, tutti i titoli delle storie nella sidebar e le rispettive voci correlate; controllare che non restino frammenti di traduzione, forme inglesi non tradotte o alterazioni di nomi propri.
+
 
 
 ### RL-11 · Didascalie e integrità delle immagini

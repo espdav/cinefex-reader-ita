@@ -49,7 +49,7 @@ const dict={
 "Advertiser index":"Indice degli inserzionisti",
 "ISSUE":"FASCICOLO",
 "THE ISSUE":"IL FASCICOLO",
-"05 STORIES":"05 ARTICOLI",
+"05 STORIES":"05 ARTICOLI"," STORIES":" ARTICOLI",
 "CONTINUE READING":"CONTINUA A LEGGERE",
 "Related:":"Correlati:",
 "Companies":"Aziende",
@@ -505,7 +505,7 @@ let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
 function normalizeArchiveBrand(value){return value.replace(/\b(?:Internet\s+(?:Archive|Archivio)|Archive\.org|Archivio\.org)\b/gi,'archive.org')}
 function translate(s){if(Object.prototype.hasOwnProperty.call(dict,s))return normalizeArchiveBrand(dict[s]);let out=s;for(const k of keys){if(!out.includes(k))continue;if(/^[A-Za-z0-9]+$/.test(k)){const rx=new RegExp('(^|[^A-Za-z0-9_])'+k+'($|[^A-Za-z0-9_])','g');out=out.replace(rx,(_,before,after)=>before+dict[k]+after)}else{out=out.split(k).join(dict[k])}}return normalizeArchiveBrand(out)}
 function localizeIssueDates(root){if(lang!=='it'||!root)return;const selectors='.issue-meta span:nth-child(2),#coverButton small';const nodes=[];if(root.matches?.(selectors))nodes.push(root);nodes.push(...(root.querySelectorAll?.(selectors)||[]));const months={january:'gennaio',february:'febbraio',march:'marzo',april:'aprile',may:'maggio',june:'giugno',july:'luglio',august:'agosto',september:'settembre',october:'ottobre',november:'novembre',december:'dicembre'};for(const el of nodes){const value=el.textContent.trim(),match=value.match(/^(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})$/i);if(!match)continue;const month=months[match[1].toLowerCase()];el.textContent=(value===value.toUpperCase()?month.toUpperCase():month[0].toUpperCase()+month.slice(1))+' '+match[2]}}
-function isEditorialNode(node){return !!node.parentElement?.closest('#articleReading .article-prose,#articleReading .article-figure,#page,#paper,.article-content,.reading-content,.reading-view-content,#chapterList .story h3,#chapterList .story-related a,.title-name,.feature-detail,.film-card,.story-preview,#section,#videoTitle,#chooserTitle,.hit-title,.hit-snippet,.saved-page span:first-child')}
+function isEditorialNode(node){return !!node.parentElement?.closest('#articleReading .article-prose,#articleReading .article-figure,#page,#paper,.article-content,.reading-content,.reading-view-content,#chapterList .story h3,#chapterList .story-related a,.stories,.title-name,.feature-detail,.film-card,.story-preview,#section,#videoTitle,#chooserTitle,.hit-title,.hit-snippet,.saved-page span:first-child')}
 function translateNode(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
