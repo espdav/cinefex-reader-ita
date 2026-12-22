@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 18:10 CET · Corrette le localizzazioni della sezione File locali
+
+Corretto il pannello «Informazioni su questo lettore»: la sezione «File locali» ora viene resa con una frase italiana completa e con il collegamento al file ZIP mantenuto nella posizione corretta. La sostituzione diretta evita che le traduzioni frammentarie di «downloaded» e «issue» producano testo misto. Uniformati i riferimenti al servizio al nome esatto `archive.org` in tutte le stringhe italiane, comprese le varianti «Internet Archive», «Internet Archivio» e «Archivio.org»; resta tradotto «Archivio» quando indica la categoria editoriale. Un audit della localizzazione ha inoltre rilevato cache obsolete in `search.html` e `titles.html`: la cache di `i18n.js` è stata uniformata alla versione `v19` in index, session, search e titles; gli asset Info di search e titles sono stati riallineati a `view4`/`view2`. Verificati parsing JavaScript, output delle traduzioni interessate e assenza di varianti errate del nome del servizio nel dizionario. Non eseguita una verifica visiva nel browser. Nessun aggiornamento ROADMAP o AGENTS necessario.
+
 ## 22 dicembre 2026 alle ore 18:03 CET · Confermata la visualizzazione dei disclaimer nel Reader
 
 L’utente ha confermato che ora funziona tutto: l’avvertenza breve sulle traduzioni IA è visibile in fondo al pannello «Comandi di lettura» e la sezione completa «AI-assisted translations» è presente nel pannello «Informazioni su questo lettore», insieme a «Independent version». La doppia collocazione è intenzionale. Nessun aggiornamento ROADMAP o AGENTS necessario: non cambia lo stato delle attività né le regole permanenti.
