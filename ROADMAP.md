@@ -85,9 +85,12 @@ La ricognizione statica completa, eseguita sul checkout integrale di `main` con 
 
 3. **Prototipo isolato e disattivato**
    - Implementare prima soltanto componenti autonomi e testabili, senza sostituire il percorso legacy né cambiare il comportamento predefinito.
-   - Introdurre un selettore centralizzato con modalità legacy predefinita e modalità sperimentale esplicita, condiviso da IT/EN e da tutte le superfici. Documentare esattamente come attivare/disattivare la prova e come verificare la modalità effettiva.
-   - La nuova modalità deve poter essere provata su un insieme ristretto e dichiarato di fascicoli/pagine, senza rollout casuale o dipendente dalla lingua.
-   - Prima dell'integrazione, verificare che l'errore del componente sperimentale riporti al percorso legacy e non comprometta la pagina corrente.
+   - Introdurre un selettore centralizzato con modalità legacy predefinita e modalità sperimentale esplicita, condiviso da IT/EN e da tutte le superfici. La scelta non deve dipendere dalla lingua né essere persistente o globale.
+   - **Attivazione manuale prevista:** usare un parametro esplicito nell'URL, proposto come `?imageLoader=experimental`; senza parametro deve restare attivo il Reader legacy. Prima dell'implementazione verificare che il nome non confligga con parametri già usati e, se necessario, scegliere un identificatore non ambiguo. Rimuovere il parametro deve bastare per tornare al Reader standard; non usare impostazioni permanenti, localStorage o attivazioni automatiche.
+   - Limitare inizialmente la modalità sperimentale ai fascicoli campione dichiarati (40, 126 e 172) e alle relative superfici necessarie. Gli altri fascicoli devono continuare a usare il percorso legacy.
+   - **Verifica personale dell'utente:** dopo il deploy, fornire gli URL esatti con e senza parametro e indicare come riconoscere la modalità attiva. L'utente potrà aprire il fascicolo in italiano e inglese, ripetere navigazione, gallerie, zoom e ReadingView e confrontare il comportamento ricaricando l'URL standard.
+   - Prevedere un pannello diagnostico visibile soltanto quando il parametro sperimentale è attivo. Deve mostrare almeno modalità effettiva, stato delle risorse essenziali, stato della composizione, completamento secondario ed eventuali errori; non raccogliere dati personali né avviare richieste aggiuntive.
+   - Prima dell'integrazione, verificare che ogni errore del componente sperimentale riporti al percorso legacy e non comprometta la pagina corrente. Il fallback deve essere osservabile e la modalità effettiva deve essere chiaramente indicata.
 
 4. **Scheduler e priorità delle richieste**
    - Solo dopo la baseline, introdurre una coda condivisa con limiti di concorrenza misurati, deduplicazione delle richieste e priorità per la pagina corrente.
