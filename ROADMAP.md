@@ -13,50 +13,90 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
+| RD-13 | Ospitare le immagini originali su GitHub e velocizzare il Reader | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; pilota issue 1 e poi estensione condizionata | Reader, ReadingView, catalogo; issue 1–172 | Inventario completo, gate capacità Pages e pilota verificato |
 | **PROSSIMO** | | | | | | |
+| RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | RIMANDATO | 🔴 ALTA | Dopo completamento e verifica di RD-13 | 3 | RD-13; fascicolo 2 completato e verificato |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
 | RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
-| RD-13 | Migliorare i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟠 MEDIA | Dopo le priorità operative correnti | App italiana e inglese; immagini | Analisi prestazioni e verifica visiva comparativa |
+| RD-13 | Ospitare le immagini originali su GitHub e velocizzare il Reader | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; pilota issue 1 e poi estensione condizionata | Reader, ReadingView, catalogo; issue 1–172 | Inventario completo, gate capacità Pages e pilota verificato |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM integrata nel sito | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN nel sito | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 
 ---
 
 ## ADESSO
 
-### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
 
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** procedere articolo per articolo · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
 
-Questa attività è una sperimentazione editoriale. Il metodo descritto sotto si applica al solo fascicolo 3 durante la prova: non è ancora una procedura generale obbligatoria. Dopo aver completato la prova e aver esaminato insieme il risultato, chiedere/attendere la valutazione dell'utente. **Soltanto se la valutazione congiunta è positiva**, formalizzare il metodo approvato in `AGENTS.md` come procedura standard e applicarlo a tutti i fascicoli successivi ancora da tradurre. Se la valutazione non è positiva, correggere il metodo sulla base delle osservazioni e non estenderlo agli altri fascicoli.
+### RD-13 · Ospitare le immagini originali su GitHub e velocizzare il Reader
 
-Le fonti native del fascicolo 3 risultano già presenti e validate. Prima di tradurre, ricontrollare nel repository che i file attesi e le impronte dichiarate in `reading.js` siano ancora coerenti. I fascicoli 1 e 2 restano completati e verificati: non riaprire, modificare o usare come bersaglio di revisione le loro traduzioni e i relativi Reader View.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03 · **Ambito:** immagini delle pagine, ReadingView, copertine e anteprime del catalogo, issue 1–172 · **Dipendenze:** inventario completo, verifica dei limiti GitHub Pages e pilota sul fascicolo 1.
 
-La priorità di questa attività non è soltanto la copertura: ogni articolo deve diventare un testo italiano naturale e fedele alla voce del suo autore. Non applicare uno stile Cinefex uniforme. Il profilo stilistico va ricavato dalla fonte di ciascun articolo e usato come guida flessibile, senza trasformarlo in una formula o riscrivere l'autore. Nelle interviste e nelle citazioni preservare anche la voce distinta degli intervistati e delle persone citate.
+Obiettivo: servire dal repository/GitHub Pages le immagini originali JPEG e PNG, byte per byte identiche alle fonti autorizzate, riducendo o eliminando le richieste a Internet Archive durante la lettura. Non convertire, ricomprimere, ridimensionare o ritagliare gli originali. Le anteprime derivate sono facoltative e fuori dal primo intervento; se mai introdotte, gli originali restano sempre disponibili per zoom e consultazione.
 
-**Metodo editoriale, da applicare a ogni articolo**
-1. **Inventario e comprensione integrale:** identificare autore, titolo, struttura, pagine, paragrafi, citazioni, interviste, crediti e didascalie; leggere l'articolo originale nel suo insieme prima di tradurre i singoli blocchi.
-2. **Profilo stilistico specifico:** annotare in modo sintetico tono, registro, ritmo dei periodi, livello tecnico, lessico, uso di ironia o narrazione e rapporto con il lettore. Distinguere la voce del giornalista da quella di intervistati e citazioni. Non dedurre caratteristiche non supportate dal testo.
-3. **Traduzione editoriale:** tradurre il significato e l'intenzione, non la sintassi inglese; riformulare liberamente quando necessario per ottenere italiano idiomatico, mantenendo fatti, sfumature, enfasi, ambiguità intenzionali e personalità della voce originale. Non aggiungere spiegazioni, abbellimenti o interpretazioni assenti dalla fonte.
-4. **Confronto bilingue semantico:** verificare ogni blocco rispetto alla fonte per omissioni, aggiunte, errori di interpretazione, relazioni logiche, tempi, soggetti, dati, nomi, riferimenti tecnici e tono. Il confronto non si limita al numero dei paragrafi o alla corrispondenza uno-a-uno: deve accertare che il contenuto e l'intenzione siano preservati anche quando la frase italiana è stata ristrutturata.
-5. **Revisione monolingue italiana:** rileggere l'articolo senza appoggiarsi all'inglese; eliminare calchi, rigidità, ripetizioni, transizioni innaturali e uniformità artificiale. Conservare il ritmo e il registro specifici dell'autore, senza rendere tutti gli articoli ugualmente colloquiali o letterari.
-6. **Coerenza terminologica contestuale:** registrare le scelte tecniche e ricorrenti in un glossario progressivo, come appunto di lavoro temporaneo; distinguere termini da tradurre, termini da mantenere in inglese ed equivalenti italiani consolidati. La coerenza non deve prevalere sul significato specifico del contesto.
-7. **Verifica strutturale e tecnica:** controllare copertura di tutti i testi e didascalie, associazione delle didascalie alle figure, ordine, confini dei blocchi, JSON e manifest; preservare immagini e asset originali.
-8. **Gate editoriale:** non sottoporre l'articolo alla verifica umana del Reader View finché non sono conclusi sia il confronto bilingue sia la revisione monolingue. La verifica umana/browser consolidata dell'intero fascicolo resta l'ultimo passaggio secondo RL-12.
+**Risultati dell'analisi iniziale già verificati**
+- L'albero Git corrente contiene 32.070 file per 255.559.162 byte complessivi; 1.837 file JS pesano 125.727.620 byte e 29.785 file HTML 103.206.135 byte. Sono somme delle dimensioni dei file tracciati, non il peso trasferito a ogni visitatore.
+- assets/data/browse-media.js contiene 958 voci BROWSE_SOURCES, con 239.524.040 byte complessivi dichiarati. È il mapping delle immagini browse/catalogo, non l'inventario completo delle immagini delle pagine dei 172 fascicoli: per il fascicolo 1 contiene soltanto 3 voci.
+- issues/1/data.js contiene 154 risorse locali mappate, tutte JPEG/PNG, per 34.471.243 byte dichiarati; issues/1/reading.js contiene 90 riferimenti immagine ReadingView univoci e il fascicolo ha 72 record pagina. In issues/1/assets/ sono presenti al momento soltanto i due HTML ReadingView, non le 154 immagini.
+- Le mappe ISSUE.localAssets e BROWSE_SOURCES forniscono già, per le risorse mappate, percorso di destinazione, nome nell'archivio, dimensione e CRC32. local-source.js usa oggi tali metadati per trovare i file in una cartella/ZIP scelta dall'utente; non offre ancora il recupero degli stessi file ospitati nel sito.
+- remote-media.js assegna le immagini della pagina e attende il completamento dei job, dei font e del documento. Le immagini/layer che compongono la pagina corrente sono essenziali: non vanno differiti se ciò mostra una pagina incompleta.
+- reader.js mantiene una cache di massimo 7 pagine e circa 96 MiB stimati; oggi può precaricare fino a 3 pagine successive (1 su connessione 3G), oltre agli stati galleria. La politica va ridotta e misurata, non cambiata alla cieca.
+
+**Piano di attuazione**
+
+1. **Inventario completo e gate di fattibilità**
+   - [x] Misurata la dimensione attuale dell'albero Git e individuato il peso aggregato dei file JavaScript.
+   - [x] Separato il mapping browse da quello delle immagini dei fascicoli; verificato il caso concreto del fascicolo 1.
+   - [ ] Analizzare tutti i 172 data.js, reading.js, HTML pagina e riferimenti catalogo; classificare immagini di pagina, immagini ReadingView, copertine/preview, sfondi e risorse non immagine.
+   - [ ] Deduplicare per URL originale e, quando disponibili, per dimensione/CRC32; calcolare numero e byte effettivi degli originali da ospitare, segnalando metadati mancanti, collisioni di percorso e risorse non raggiungibili.
+   - [ ] Calcolare il peso del sito pubblicato e il margine residuo. GitHub raccomanda repository sorgente Pages entro 1 GB, limita il sito pubblicato a 1 GB e indica 100 GB/mese come soglia morbida di banda; rispettare anche il limite di 10 minuti per il deploy. Riferimento: [limiti ufficiali GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+   - [ ] Procedere con hosting nello stesso repository soltanto se l'inventario completo lascia margine adeguato. Se il totale non è compatibile, fermare l'importazione massiva e valutare una soluzione GitHub separata senza cambiare provider autonomamente.
+2. **Pilota controllato sul fascicolo 1**
+   - [ ] Scaricare una sola volta l'archivio originale dichiarato da ISSUE.sourceItem; estrarre esclusivamente i file immagine elencati in ISSUE.localAssets, senza ricompressione o conversione.
+   - [ ] Scrivere soltanto nei percorsi path già dichiarati, senza sovrascrivere file esistenti. Per ogni immagine verificare byte length e CRC32 rispetto ai metadati; controllare anche formato e dimensioni originali.
+   - [ ] Includere nel pilota le immagini effettivamente richieste dalle pagine, dal ReadingView e dalle tre voci browse del fascicolo 1; nessuna modifica alle immagini originali o alle fonti editoriali.
+   - [ ] Tenere separati importazione degli asset e attivazione del nuovo resolver: l'aggiunta dei file da sola non deve cambiare il comportamento del sito.
+3. **Risoluzione locale con fallback e attivazione opt-in**
+   - [ ] Riutilizzare i mapping e il servizio CinefexSources; introdurre il recupero same-origin dei file ospitati usando i percorsi già dichiarati, senza creare una seconda cache ZIP o duplicare i dati.
+   - [ ] Preferire l'eventuale cartella/ZIP locale esplicitamente selezionata dall'utente; in assenza di una sorgente locale, usare l'originale ospitato; se il file ospitato manca o non è disponibile, mantenere il fallback all'URL originale Archive.org.
+   - [ ] Per il solo pilota usare un parametro esplicito, proposto ?localMedia=1, disattivato per default e limitato all'issue 1. Verificarne prima le collisioni con i parametri esistenti.
+   - [ ] Evitare copie Blob non necessarie: preferire URL statici same-origin quando compatibili con il protocollo attuale; mantenere deduplicazione, cache, rilascio risorse e compatibilità con ZIP.
+   - [ ] Non riscrivere in massa data.js, reading.js, browse-media.js o tutti gli HTML se i mapping già esistenti bastano. Modificare soltanto il punto centrale di risoluzione e i consumer che risultino realmente non coperti.
+4. **Misura e verifica del pilota**
+   - [ ] Rilevare prima e dopo, sulle stesse pagine e condizioni, tempo fino alla composizione visibile/decodificata, richieste, byte trasferiti, richieste residue ad Archive.org e comportamento con cache fredda/calda.
+   - [ ] Verificare tutte le immagini del pilota con confronto dimensioni e CRC32 lato importazione; controllare visivamente pagine, ReadingView, zoom e immagini in modalità italiana e inglese.
+   - [ ] Verificare fallback con asset ospitato mancante/non raggiungibile e mantenere il Reader utilizzabile senza mostrare pagine parziali.
+   - [ ] Eseguire una sola verifica browser consolidata del pilota; controlli statici e di integrità automatizzati per la copertura restante. Non introdurre Playwright o una matrice manuale ripetitiva.
+5. **Estensione progressiva**
+   - [ ] Solo dopo il pilota positivo, importare gli asset per gruppi di fascicoli, con commit atomici, inventario dei file nuovi e verifica byte/CRC32 prima della pubblicazione.
+   - [ ] Estendere il mapping hosted senza cambiare gli URL originali di provenienza; mantenere Archive.org come fallback finché ogni risorsa non è stata verificata.
+   - [ ] Attivare il percorso locale per un fascicolo soltanto quando tutti gli asset necessari risultano presenti e validati. Nessun passaggio globale basato su conteggi parziali.
+6. **Ottimizzazione del caricamento, dopo aver eliminato il collo di bottiglia di rete**
+   - [ ] Dare precedenza assoluta alla pagina corrente; ridurre il precaricamento speculativo alla sola pagina successiva e avviarlo dopo la readiness della corrente, salvo evidenza misurata contraria. La galleria carica il contenuto successivo solo quando serve.
+   - [ ] Limitare la concorrenza delle richieste speculative, senza serializzare i layer indispensabili della pagina corrente.
+   - [ ] Applicare decoding="async" dove utile, ma attendere il decode di tutte le immagini essenziali prima di mostrare la composizione.
+   - [ ] Mantenere lazy loading per foto ReadingView fuori viewport e anteprime browse; non classificare come secondari i layer che compongono una pagina.
+   - [ ] Correggere il percorso di readiness affinché un errore di un'immagine essenziale non possa essere segnalato anche come pagina pronta. Non rimuovere attese o fallback senza una verifica equivalente.
+   - [ ] Non modificare la cache LRU, CRC32, deduplicazione, Blob URL o fonti ZIP senza una causa misurata.
+7. **Audit JavaScript separato**
+   - [ ] Individuare quali dei 125,7 MB aggregati vengono caricati nei percorsi Home, Reader, ReadingView, ricerca e PDF; distinguere il peso totale del repository dai byte effettivamente richiesti da una sessione.
+   - [ ] Analizzare prima i file più grandi e il caricamento differito dei dati specifici; evitare minificazione indiscriminata, rimozione di contenuti o modifiche non correlate al percorso critico delle immagini.
+8. **Rollback e chiusura**
+   - [ ] Ogni fase produce commit piccoli e autonomi; gli originali sono aggiunti, mai sostituiti o cancellati.
+   - [ ] Il percorso locale resta opt-in finché il pilota non è verificato; il percorso attuale e il fallback Archive.org rimangono disponibili.
+   - [ ] In caso di regressione, disattivare il parametro o revertire il solo commit del resolver; gli asset aggiunti ma non usati restano innocui. Nessun force push o riscrittura della cronologia.
+   - [ ] Non attivare globalmente il nuovo percorso né riprendere RD-03 finché copertura, integrità, prestazioni e rollback non sono stati verificati.
 
 **Fatto quando**
-- [ ] Inventariati tutti gli articoli, le pagine, i blocchi editoriali e le didascalie; verificate le fonti native e le impronte dichiarate.
-- [ ] Definito un profilo stilistico di lavoro per ogni articolo, conservato in appunti temporanei, basato sulla lettura integrale della fonte e distinto per autore, intervistati e citazioni.
-- [ ] Tradotti integralmente tutti i testi editoriali e tutte le didascalie, senza alterare immagini, ordine o associazioni alle figure.
-- [ ] Completato per ogni articolo il confronto bilingue semantico e fattuale, con correzione di omissioni, aggiunte e interpretazioni errate.
-- [ ] Completata la revisione monolingue italiana: prosa idiomatica, ritmo e tono coerenti con la voce specifica, senza calchi o abbellimenti infedeli.
-- [ ] Registrate in appunti temporanei e applicate coerentemente le scelte terminologiche, rispettando le differenze contestuali.
-- [ ] Creati e validati i record italiani e aggiornato il manifest soltanto per i contenuti effettivamente tradotti.
-- [ ] Superati i controlli tecnici e il gate editoriale prima della verifica umana; completata infine la verifica browser consolidata dell'intero fascicolo secondo RL-12.
-- [ ] Completata la valutazione congiunta della prova editoriale con l'utente; registrato l'esito e le eventuali correzioni richieste.
-- [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md` e resa applicabile a tutti i fascicoli successivi ancora da tradurre; in caso contrario, non estesa la procedura e rivisto il metodo.
+- [ ] Inventario completo di tutte le immagini originali e gate di capacità GitHub Pages superato.
+- [ ] Pilota issue 1 ospitato con file byte-identici e CRC32 conformi, senza ricompressione.
+- [ ] Il Reader usa gli originali same-origin nel pilota e ricade correttamente su ZIP/Archive.org quando necessario.
+- [ ] Il confronto prima/dopo mostra un miglioramento ripetibile senza perdita di qualità o funzionalità.
+- [ ] La migrazione di tutti i fascicoli è completata soltanto se il gate di spazio e banda lo consente; ogni fascicolo è verificato prima dell'attivazione.
+- [ ] Priorità pagina corrente/pagina successiva, lazy loading e decodifica sono ottimizzati senza mostrare composizioni incomplete.
+- [ ] L'audit JavaScript identifica i payload realmente caricati e gli interventi utili, senza regressioni nei percorsi non interessati.
+- [ ] Rollback del codice provato e fallback originale ancora disponibile; utente conferma il risultato prima della ripresa delle traduzioni.
 
 ## PROSSIMO
 
@@ -160,22 +200,41 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [ ] Gli otto scenari sono superati in italiano e inglese con riferimenti e link Reader verificabili.
 - [ ] Copertura, provenienza, aggiornamento, costi e manutenzione sono documentati e l'utente ha valutato positivamente il connettore.
 
-## PIÙ AVANTI
 
-### RD-13 · Migliorare i tempi di caricamento delle immagini senza perdita di qualità
+### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
 
-**Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo le priorità operative correnti · **Ambito:** modalità italiana e inglese dell'app, tutte le immagini del Reader e del catalogo interessate dal caricamento.
+**Stato:** RIMANDATO · **Priorità:** 🔴 ALTA · **Quando:** soltanto dopo completamento e verifica di RD-13 · **Fascicolo:** 3 · **Dipende da:** RD-13; fascicolo 2 completato e verificato.
 
-Ridurre i tempi di attesa e la quantità di dati trasferiti dove possibile, senza degradare la qualità visiva delle immagini. L'intervento dovrà partire da misurazioni e dall'analisi del caricamento effettivo: individuare immagini, pagine o percorsi più lenti e distinguere i problemi di trasferimento, dimensionamento, caching e priorità di caricamento. Valutare soluzioni compatibili con le immagini originali e con i diversi schermi, come varianti responsive adatte alla dimensione visualizzata, formati moderni con fallback, caricamento differito delle immagini fuori schermo e caching efficace. Non modificare o sostituire gli asset originali e non applicare compressioni con perdita che riducano la qualità percepibile.
+Questa attività è una sperimentazione editoriale. Il metodo descritto sotto si applica al solo fascicolo 3 durante la prova: non è ancora una procedura generale obbligatoria. Dopo aver completato la prova e aver esaminato insieme il risultato, chiedere/attendere la valutazione dell'utente. **Soltanto se la valutazione congiunta è positiva**, formalizzare il metodo approvato in `AGENTS.md` come procedura standard e applicarlo a tutti i fascicoli successivi ancora da tradurre. Se la valutazione non è positiva, correggere il metodo sulla base delle osservazioni e non estenderlo agli altri fascicoli.
+
+Le fonti native del fascicolo 3 risultano già presenti e validate. Prima di tradurre, ricontrollare nel repository che i file attesi e le impronte dichiarate in `reading.js` siano ancora coerenti. I fascicoli 1 e 2 restano completati e verificati: non riaprire, modificare o usare come bersaglio di revisione le loro traduzioni e i relativi Reader View.
+
+La priorità di questa attività non è soltanto la copertura: ogni articolo deve diventare un testo italiano naturale e fedele alla voce del suo autore. Non applicare uno stile Cinefex uniforme. Il profilo stilistico va ricavato dalla fonte di ciascun articolo e usato come guida flessibile, senza trasformarlo in una formula o riscrivere l'autore. Nelle interviste e nelle citazioni preservare anche la voce distinta degli intervistati e delle persone citate.
+
+**Metodo editoriale, da applicare a ogni articolo**
+1. **Inventario e comprensione integrale:** identificare autore, titolo, struttura, pagine, paragrafi, citazioni, interviste, crediti e didascalie; leggere l'articolo originale nel suo insieme prima di tradurre i singoli blocchi.
+2. **Profilo stilistico specifico:** annotare in modo sintetico tono, registro, ritmo dei periodi, livello tecnico, lessico, uso di ironia o narrazione e rapporto con il lettore. Distinguere la voce del giornalista da quella di intervistati e citazioni. Non dedurre caratteristiche non supportate dal testo.
+3. **Traduzione editoriale:** tradurre il significato e l'intenzione, non la sintassi inglese; riformulare liberamente quando necessario per ottenere italiano idiomatico, mantenendo fatti, sfumature, enfasi, ambiguità intenzionali e personalità della voce originale. Non aggiungere spiegazioni, abbellimenti o interpretazioni assenti dalla fonte.
+4. **Confronto bilingue semantico:** verificare ogni blocco rispetto alla fonte per omissioni, aggiunte, errori di interpretazione, relazioni logiche, tempi, soggetti, dati, nomi, riferimenti tecnici e tono. Il confronto non si limita al numero dei paragrafi o alla corrispondenza uno-a-uno: deve accertare che il contenuto e l'intenzione siano preservati anche quando la frase italiana è stata ristrutturata.
+5. **Revisione monolingue italiana:** rileggere l'articolo senza appoggiarsi all'inglese; eliminare calchi, rigidità, ripetizioni, transizioni innaturali e uniformità artificiale. Conservare il ritmo e il registro specifici dell'autore, senza rendere tutti gli articoli ugualmente colloquiali o letterari.
+6. **Coerenza terminologica contestuale:** registrare le scelte tecniche e ricorrenti in un glossario progressivo, come appunto di lavoro temporaneo; distinguere termini da tradurre, termini da mantenere in inglese ed equivalenti italiani consolidati. La coerenza non deve prevalere sul significato specifico del contesto.
+7. **Verifica strutturale e tecnica:** controllare copertura di tutti i testi e didascalie, associazione delle didascalie alle figure, ordine, confini dei blocchi, JSON e manifest; preservare immagini e asset originali.
+8. **Gate editoriale:** non sottoporre l'articolo alla verifica umana del Reader View finché non sono conclusi sia il confronto bilingue sia la revisione monolingue. La verifica umana/browser consolidata dell'intero fascicolo resta l'ultimo passaggio secondo RL-12.
 
 **Fatto quando**
-- [ ] Rilevati tempi e dimensioni di caricamento iniziali per percorsi rappresentativi dell'app italiana e inglese, su desktop e mobile.
-- [ ] Individuate le cause principali dei ritardi, distinguendo rete, peso, dimensioni, formato, caching e priorità.
-- [ ] Definiti interventi misurabili che mantengano la qualità visiva originale; ogni eventuale variante è confrontata con l'originale alla dimensione d'uso.
-- [ ] Implementate le ottimizzazioni senza alterare o eliminare gli asset immagine originali.
-- [ ] Verificati caricamento progressivo, immagini fuori schermo, fallback dei formati e comportamento con cache fredda e calda.
-- [ ] Confrontati i tempi prima/dopo nelle stesse condizioni per entrambe le lingue e per desktop/mobile, documentando i risultati.
-- [ ] Confermata con controllo visivo che non vi siano perdita di dettaglio, artefatti, ritagli o variazioni indesiderate.
+- [ ] Inventariati tutti gli articoli, le pagine, i blocchi editoriali e le didascalie; verificate le fonti native e le impronte dichiarate.
+- [ ] Definito un profilo stilistico di lavoro per ogni articolo, conservato in appunti temporanei, basato sulla lettura integrale della fonte e distinto per autore, intervistati e citazioni.
+- [ ] Tradotti integralmente tutti i testi editoriali e tutte le didascalie, senza alterare immagini, ordine o associazioni alle figure.
+- [ ] Completato per ogni articolo il confronto bilingue semantico e fattuale, con correzione di omissioni, aggiunte e interpretazioni errate.
+- [ ] Completata la revisione monolingue italiana: prosa idiomatica, ritmo e tono coerenti con la voce specifica, senza calchi o abbellimenti infedeli.
+- [ ] Registrate in appunti temporanei e applicate coerentemente le scelte terminologiche, rispettando le differenze contestuali.
+- [ ] Creati e validati i record italiani e aggiornato il manifest soltanto per i contenuti effettivamente tradotti.
+- [ ] Superati i controlli tecnici e il gate editoriale prima della verifica umana; completata infine la verifica browser consolidata dell'intero fascicolo secondo RL-12.
+- [ ] Completata la valutazione congiunta della prova editoriale con l'utente; registrato l'esito e le eventuali correzioni richieste.
+- [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md` e resa applicabile a tutti i fascicoli successivi ancora da tradurre; in caso contrario, non estesa la procedura e rivisto il metodo.
+
+## PIÙ AVANTI
+
 
 ### RD-11 · Valutare una ricerca conversazionale assistita da LLM integrata nel sito
 
