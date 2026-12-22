@@ -56,7 +56,7 @@ async function resolve(url,expected){
  await ready;
  if(root&&index&&expected){
   if(blobs.has(url)){const b=blobs.get(url);blobs.delete(url);blobs.set(url,b);return b}
-  if(inflight.has(url))return inflight.get(url);
+  if(inflight.has(url)){const existing=await inflight.get(url);if(existing)return existing;}
   const version=generation;
   const job=(async()=>{let blob=null;for(const entry of index.zip[key(expected.size,expected.crc)]||[]){try{blob=await extract(await fileAt(entry.path),entry);break}catch{}}
    if(!blob){const names=[expected.name.split('/').at(-1).toLowerCase(),expected.path.split('/').at(-1).toLowerCase()];const paths=[...(index.paths[expected.path]?[expected.path]:[]),...names.flatMap(n=>index.loose[n]||[])];for(const path of new Set(paths)){try{const f=await fileAt(path);if(f.size===expected.size&&await crc(f)===expected.crc){blob=f;break}}catch{}}}
