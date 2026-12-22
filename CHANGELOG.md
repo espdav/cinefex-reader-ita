@@ -305,3 +305,5 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 - **2026-12-21:** Removed the obsolete `content/TRANSLATION_STATUS.md` pointer file. `AGENTS.md` remains the sole human-readable progress and handoff document; `content/it/manifest.json` remains the machine-readable tracker.
 
 - **2026-12-21:** Added this mandatory per-commit status and handoff contract. Reorganized the repository overview in `README.md` so it documents application architecture and usage rather than translation progress. No editorial translations were added in this documentation change.
+
+- **22 dicembre 2026 alle ore 01:56 CET:** Allineata l'evidenziazione degli snippet nel solo percorso italiano. La ricerca italiana ora individua i termini nei token normalizzati dell'indice e li evidenzia sugli intervalli del testo originale, evitando mancate evidenziazioni dovute ad accenti e apostrofi. Il percorso inglese e il generatore degli indici non sono stati modificati. La verifica interattiva nel sito e la valutazione delle diverse strategie di caricamento restano aperte.

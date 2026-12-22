@@ -55,7 +55,9 @@ La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclus
 - [x] Generato e verificato l'indice reale per tutte le pagine italiane registrate nel manifest, comprese le traduzioni parziali: la pipeline Pages ha completato la generazione su 92 pagine di 3 fascicoli.
 - [x] Integrato un loader italiano autonomo nel solo ramo italiano: legge `meta.json`, gli shard `words/*.json` e i testi `text/*.json` del nuovo indice, senza caricare manifest o JSON editoriali pagina per pagina.
 - [x] Allineati lookup per token, AND, frasi esatte, prefissi, filtri anno/tipo, ordinamento, card e paginazione al percorso inglese, mantenendo separato il ramo italiano e senza toccare il codice del percorso inglese.
-- [ ] Verificati nel sito i casi italiani: parole singole, query multiple, frasi, prefissi, accenti, apostrofi, didascalie, filtri e collegamenti ai Reader View.
+- [ ] Verificati nel sito i casi italiani: parole singole, query multiple, frasi, prefissi, accenti, apostrofi, didascalie, filtri, evidenziazione degli snippet e collegamenti ai Reader View.
+- [x] Corretta l'evidenziazione degli snippet italiani: i termini sono individuati sul testo normalizzato con le stesse regole di tokenizzazione dell'indice, mantenendo gli intervalli originali per mostrare correttamente accenti e apostrofi.
+- [ ] Valutata con test su corpus più ampio la differenza di caricamento: il percorso italiano prepara tutte le corrispondenze prima di presentare i gruppi da 25, mentre quello inglese carica progressivamente il testo delle pagine.
 - [x] Definita la rigenerazione completa dell'indice a ogni deploy Pages, senza modificare i JSON editoriali.
 
 ## PROSSIMO
