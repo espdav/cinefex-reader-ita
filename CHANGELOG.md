@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 19:xx CET · Audit ReadingView 1–81 superato integralmente
+
+Dopo il caricamento dei file mancanti fino all'issue 81, l'utente ha eseguito `scripts/audit_readingview_integrity.py` sul branch `main`, intervallo 1–81 con esclusione automatica 11–40. Esaminati 51 fascicoli e 300 record/file: 300 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED`, 0 `READING_JS_ERROR`. Tutti i ReadingView attesi risultano presenti e conformi a byte length e CRC32; nessun HTML inatteso. Report locale: `/tmp/readingview-integrity-1-81-final.json`. L'esito chiude la verifica d'integrità del blocco fino all'81 e conferma che non risultano file attesi saltati nell'inventario dei `reading.js`. RD-04 resta aperta: il prossimo passo è il dry-run dell'importatore unificato per gli issue 82–172; non è ancora iniziato alcun download di quel blocco.
+
+
 ## 22 dicembre 2026 alle ore 19:23 CET · Unificato l'importatore ReadingView e rimosso lo script dedicato
 
 L'importatore `import_readingviews_once.py` è stato corretto per includere tutti gli articoli che dichiarano `source`, `sourceBytes` e `sourceCrc`, senza filtro sul campo `format`: sono quindi coperti anche ReadingView `interactive`, `mank` e formati equivalenti. Lo script gestisce HTML diretti e membri HTML di ZIP su archive.org, retry, cache degli archivi, verifica byte length/CRC32 prima e dopo la scrittura, skip dei file già conformi e protezione degli asset preesistenti. In caso di push rifiutato interrompe il lotto senza proseguire con working tree sporco e conserva il file verificato per il riallineamento. Rimosso `import_readingviews_127_172_once.py`; aggiornati RL-07, la documentazione degli strumenti e RD-04 per imporre prima l'audit 1–81, poi dry-run/import 82–172 e audit finale.

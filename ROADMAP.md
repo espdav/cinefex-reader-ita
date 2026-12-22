@@ -15,7 +15,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | **ADESSO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | **PROSSIMO** | | | | | | |
-| RD-04 | Importare e validare le fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Audit 1–81 da correggere e ripetere: 96 OK, 194 MISSING, nessun MISMATCH; parser non gestisce correttamente gli slash codificati negli URL degli issue 41–44 | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
+| RD-04 | Importare e validare le fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Audit 1–81 superato: 300 OK, nessun file mancante o anomalo; prossimo dry-run 82–172 | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Solo dopo caricamento, verifica d'integrità e apertura nell'app di tutti gli HTML ReadingView nativi previsti | ReadingView nativi; testi 11–40 | RD-04; tutte le fonti native caricate e verificate nell'app; testi 11–40 disponibili |
 | RD-13 | Migliorare i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟠 MEDIA | Dopo le priorità operative correnti | App italiana e inglese; immagini | Analisi prestazioni e verifica visiva comparativa |
 | **PIÙ AVANTI** | | | | | | |
@@ -64,22 +64,20 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 
 **Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** prima completare audit e riconciliazione degli issue 1–81; poi usare l'importatore unificato per i mancanti 82–172 · **Fascicoli:** 5–10 e 41–172, con esclusione permanente 11–40 e senza interventi sui fascicoli 1–4.
 
-La procedura straordinaria una tantum prevista da RL-07 è in corso. L'utente ha completato il caricamento manuale/importazione dei file mancanti fino all'issue 81. Prima di procedere oltre occorre verificare il contenuto effettivo di `main` confrontando ogni `source`, `sourceBytes` e `sourceCrc` dei rispettivi `reading.js` con i file locali, e controllare che non siano stati omessi articoli o formati. L'audit è read-only e non sostituisce la verifica manuale di apertura nell'app Reader.
+La procedura straordinaria una tantum prevista da RL-07 è in corso. L'utente ha completato il caricamento dei file mancanti fino all'issue 81. L'audit read-only eseguito nel Codespace sul branch `main`, per gli issue 1–81 con esclusione 11–40, ha esaminato 51 fascicoli e 300 record/file: 300 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED` e 0 `READING_JS_ERROR`. Tutti i ReadingView attesi risultano presenti e conformi a `sourceBytes` e `sourceCrc`; non sono emersi file inattesi né articoli saltati nell'inventario dichiarato dai `reading.js`. Report: `/tmp/readingview-integrity-1-81-final.json`. L'audit è read-only e non sostituisce la verifica manuale di apertura nell'app Reader.
 
 È stato unificato l'importatore in `import_readingviews_once.py`: non filtra per `format`, quindi include `native`, `interactive`, `mank` e ogni formato equivalente purché siano presenti fonte e impronte verificabili. Gestisce URL HTML diretti e membri HTML di ZIP su HTTPS archive.org, retry dei download, cache ZIP per fascicolo, verifica byte length/CRC32 prima e dopo la scrittura, skip dei file già conformi e rifiuto di sovrascrivere file mancanti/non conformi. Ogni file nuovo viene pubblicato con commit separato. Se il push fallisce, lo script si arresta immediatamente e conserva il file verificato nel working tree per il riallineamento manuale; non prosegue con working tree sporco. Il vecchio importatore dedicato 127–172 è stato rimosso.
 
 **Passi operativi**
-1. Aggiornare il Codespace da `main` e ripetere l'audit read-only degli issue 1–81, escludendo 11–40.
-2. Esaminare tutti gli esiti e riconciliare gli eventuali `MISSING`, `MISMATCH`, `UNEXPECTED` e `READING_JS_ERROR`; non proseguire finché l'audit 1–81 non è pulito.
-3. Controllare che il numero di record/file attesi derivi dai `reading.js` e che ogni formato con metadati completi sia incluso, senza omissioni.
-4. Solo dopo l'audit pulito, eseguire un dry-run dell'importatore unificato sugli issue 82–172; esaminare il riepilogo prima dell'importazione reale.
-5. Eseguire l'importazione reale 82–172 con lo stesso script, risolvendo ogni errore senza sovrascrivere asset preesistenti.
-6. Ripetere l'audit d'integrità completo 1–172, sempre escludendo 11–40, e riconciliare tutti gli esiti.
-7. L'utente verifica manualmente nell'app Reader l'apertura delle fonti locali.
+1. Audit read-only 1–81 completato: 300 record/file esaminati, tutti conformi e nessuna anomalia.
+2. Eseguire un dry-run dell'importatore unificato sugli issue 82–172; esaminare il riepilogo e accertare che includa tutti i formati con metadati completi prima dell'importazione reale.
+3. Eseguire l'importazione reale 82–172 con lo stesso script, risolvendo ogni errore senza sovrascrivere asset preesistenti.
+4. Ripetere l'audit d'integrità completo 1–172, sempre escludendo 11–40, e riconciliare tutti gli esiti.
+5. L'utente verifica manualmente nell'app Reader l'apertura delle fonti locali.
 
 **Fatto quando**
-- [ ] Audit 1–81 ripetuto dopo il caricamento dichiarato dall'utente, senza MISSING, MISMATCH, UNEXPECTED o READING_JS_ERROR.
-- [ ] Inventario dei record attesi confrontato con i file presenti, includendo tutti i formati con source e impronte, senza articoli saltati.
+- [x] Audit 1–81 ripetuto dopo il caricamento: 300 OK, 0 MISSING, 0 MISMATCH, 0 UNEXPECTED e 0 READING_JS_ERROR.
+- [x] Inventario dei record attesi confrontato con i file presenti: 300 record/file conformi, inclusi tutti i formati dichiarati con source e impronte; nessun articolo atteso saltato.
 - [ ] Dry-run 82–172 esaminato e senza anomalie non risolte.
 - [ ] Importazione 82–172 completata; ogni file nuovo verificato byte/CRC32 prima e dopo la scrittura e pubblicato.
 - [ ] Audit finale 1–172 superato, con esclusione 11–40 e nessun file atteso omesso.
