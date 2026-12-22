@@ -4,8 +4,8 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 ## 22 dicembre 2026 alle ore 02:14 CET · Ripristino dell'evidenziazione precedente nella ricerca italiana
 
-- Annullata la personalizzazione di `snippetItalian()` introdotta da `eb6b9b1`: il ramo italiano torna a usare `snippet()` con `query.mark`, come prima del commit. Non sono state modificate le regole di ricerca, il matching delle frasi, l'indice o il percorso inglese.
-- Aggiornata la cache key dello script in `search.html`; la verifica nel sito resta da eseguire.
+- Ripristinato `assets/js/search.js` allo stato precedente a `eb6b9b1`, eliminando `snippetItalian()` e tornando alla funzione comune `snippet()` con `query.mark`. Il commit intermedio `9ff3b4c` aveva aggiunto l'evidenziazione delle stopword nelle frasi tra virgolette, ma interveniva soltanto sulla resa degli snippet: non cambiava parsing, matching delle frasi o insieme dei risultati. Anche tale modifica è stata rimossa dal revert `6989780`.
+- Aggiornata la cache key in `search.html` a `search.js?v=italian5`. Matching, indice e percorso inglese restano invariati; eventuali differenze nell'elenco delle pagine non sono spiegate da questi interventi e richiedono un'indagine separata. La verifica live dopo il deploy resta aperta.
 
 
 ## 22 dicembre 2026 alle ore 02:00 CET · Ripristino dell'intestazione permanente del CHANGELOG
