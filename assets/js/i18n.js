@@ -333,6 +333,10 @@ Object.assign(dict,{
 "page":"pagina",
 "pages":"pagine"
 });
+Object.assign(dict,{
+"An image on page":"Impossibile leggere l’immagine a pagina",
+"could not be read. No PDF was created.":". Non è stato creato alcun PDF."
+});
 const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
 const langKey='cinefex-language';
 let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
