@@ -218,14 +218,24 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 
 ### Fase 2 — Prova CORS e storage, gate bloccante
 - [x] Preparare la pagina diagnostica isolata con 8 immagini issue 1 e i 4 font OTF unici issue 172 (12 URL totali).
-- [ ] Eseguire la pagina diagnostica in Chrome, Firefox e Safari dalla distribuzione GitHub Pages; registrare risultati e versioni browser.
+- [x] Eseguire la pagina diagnostica in Chrome 159 desktop dalla distribuzione GitHub Pages: 12/12 campioni CORS-readable, byte/CRC32 conformi, immagini decodificate e persistenza concessa.
+- [ ] Verificare altri browser e dispositivi della matrice soltanto per le combinazioni che si intendono supportare; il risultato Chrome non è generalizzabile.
 - [ ] Selezionare ulteriori URL solo se il campione iniziale rivela differenze per item, anno o nodo Archive.org.
 - [ ] In Chrome, Firefox e Safari testare `fetch(mode:"cors")`, `fetch(mode:"no-cors")`, `<img>`, redirect e URL finale; rilevare response type, status, MIME, `Content-Length`, `Cache-Control`, `ETag`, `Accept-Ranges` e `Content-Range`. Verificare `Access-Control-Allow-Origin` nella scheda Network quando non è esposto a JavaScript.
 - [ ] Verificare un eventuale endpoint pubblico CORS dell'Internet Archive con prova byte-per-byte rispetto agli originali e stabilità del percorso.
 - [ ] Misurare l'effetto quota delle risposte opaque in Cache API; non usare il solo valore dichiarato da `Content-Length`.
-- [ ] Misurare `navigator.storage.estimate()`, quota effettiva e comportamento a quota piena. Richiedere `persist()` soltanto con azione esplicita, dopo averne spiegato lo scopo.
+- [x] Richiedere `navigator.storage.persist()` con azione esplicita: concessa su Chrome 159 desktop.
+- [ ] Rilevare `navigator.storage.estimate()`, quota effettiva e comportamento a quota piena; verificare scrittura/lettura IndexedDB e persistenza dei dati dopo chiusura/riapertura.
 - [ ] Valutare il riscaldamento della cache HTTP nativa con elementi immagine e verificare, dopo chiusura/riapertura, se il browser riutilizza realmente gli asset; trattarlo come best-effort.
 - [ ] **Gate:** proseguire con la cache applicativa soltanto se esiste un percorso CORS-readable, stabile, senza proxy fatturabile e con storage sostenibile. Se non esiste, fermare l'implementazione della cache globale controllata e documentare il limite; non aggirarlo con risposte opaque.
+
+### Esito della prima esecuzione — 22 dicembre 2026
+
+La diagnostica è stata eseguita dall'utente su Chrome 159 desktop, da GitHub Pages. Tutti i 12 campioni (8 immagini e 4 font) hanno superato `fetch(mode:"cors")`: HTTP 200, byte letti integralmente e CRC32 corrispondenti ai mapping; tutte le immagini sono state decodificate e i quattro font caricati. I redirect finali a `view_archive.php` hanno consentito la lettura CORS. `navigator.storage.persist()` ha restituito **concessa**. Gli header CORS non esposti a JavaScript non costituiscono un errore, poiché Fetch CORS ha avuto esito positivo.
+
+Il tempo complessivo dei 12 trasferimenti sequenziali è stato 110,359 secondi per circa 1,7 MB. È un singolo campione, influenzato da rete, redirect e nodo Archive.org: non va usato per stimare direttamente la durata del catalogo. È però un segnale che impone di completare prima l'inventario programmatico e valutare il costo di latenza per richiesta. La concessione di `persist()` non dimostra da sola la quota disponibile, la riuscita dei test IndexedDB/Cache API né la sopravvivenza dei dati dopo chiusura e riapertura.
+
+Il gate CORS è quindi **superato soltanto in via preliminare sui 12 URL e su questo browser**. Nessun download massivo è autorizzato; non sono stati scaricati altri asset e non sono state apportate modifiche al Reader o al sistema video.
 
 ### Strumento diagnostico isolato
 
