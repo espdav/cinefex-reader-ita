@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+## 22 dicembre 2026 alle ore 23:31 CET · Corretto errore di sintassi nella diagnostica metadati RD-13
+
+Dopo la segnalazione che il pulsante «Avvia verifica metadati» non produceva alcun effetto, è stato individuato un errore di sintassi JavaScript nella regex di normalizzazione dei percorsi (`normalize`): impediva il parsing dell'intero script, quindi il listener del pulsante non veniva mai registrato. Corretta la regex per rimuovere gli slash iniziali, invalidata la cache dello script (v=2) e aggiunto un messaggio visibile per gli errori JavaScript della pagina. Nessuna richiesta Archive.org o download media è stato eseguito da questa diagnostica durante la correzione; Reader e sistema video invariati.
+
+
 ## 22 dicembre 2026 alle ore 23:26 CET · Verificata la raggiungibilità dell'API metadata per la chiusura della Fase 1 RD-13
 
 Completati i controlli statici sul manifesto di audit: 43 identificativi Archive.org, 160 contenitori ZIP e 2.025 file diretti, senza riferimenti a identificativi mancanti o duplicati nei due elenchi. Tentata l'esecuzione dell'API metadata dagli strumenti disponibili: il browser web non apre gli endpoint `archive.org/metadata`, il runtime container non risolve `archive.org` e il connettore GitHub rifiuta URL esterni al dominio GitHub. Nessun risultato sui metadati è stato quindi acquisito e nessun esito sui file viene presunto. La diagnostica browser isolata resta l'unico passaggio necessario: eseguirla una volta e acquisire il report JSON. Nessun media è stato scaricato; Reader e sistema video invariati.

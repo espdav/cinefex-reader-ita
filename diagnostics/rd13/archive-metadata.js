@@ -1,7 +1,7 @@
 (function(){'use strict';
 var start=document.getElementById('start'),download=document.getElementById('download'),status=document.getElementById('status'),summary=document.getElementById('summary'),output=document.getElementById('output'),report=null,working=false;
 function decode(value){try{return decodeURIComponent(value)}catch(e){return value}}
-function normalize(value){return decode(String(value||'').replace(/^\\/+/,''))}
+function normalize(value){return decode(String(value||'').replace(/^\/+/,''))}
 function hex32(value){if(value===null||value===undefined||value==='')return null;var s=String(value).replace(/^0x/i,'').trim();var n=parseInt(s,16);return isNaN(n)?null:(n>>>0)}
 function setStatus(value){status.textContent=value}
 function makeIndex(files){var map=Object.create(null);for(var i=0;i<files.length;i++){var f=files[i];if(!f||!f.name)continue;var key=normalize(f.name);if(!map[key]||map[key].source!=='original'&&f.source==='original')map[key]=f}return map}

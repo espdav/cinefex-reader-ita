@@ -10,4 +10,5 @@
 <div id="status" role="status">Pronto. Nessuna richiesta è stata ancora eseguita.</div><div id="summary"></div>
 <label for="output">Report JSON</label><textarea id="output" readonly placeholder="Il report apparirà qui al termine."></textarea>
 <p><small>La pagina è isolata e non è collegata al Reader. Se l'API non è leggibile via CORS o alcuni item non rispondono, il report registra gli errori senza tentare download alternativi.</small></p>
-<script src="archive-metadata.js?v=1"></script></body></html>
+<script>window.addEventListener("error",function(event){var node=document.getElementById("status");if(node)node.textContent="Errore JavaScript: "+(event.message||"controllare la Console del browser");});</script>
+<script src="archive-metadata.js?v=2"></script></body></html>
