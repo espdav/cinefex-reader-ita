@@ -90,6 +90,8 @@ const dict={
 "About this reader":"Informazioni su questo lettore",
 "Independent version":"Versione indipendente",
 "AI-assisted translations":"Traduzioni realizzate con l’aiuto dell’intelligenza artificiale",
+"Put your downloaded issue files and the ":"Inserisci in un’unica cartella i file scaricati dei fascicoli e il ",
+" in one folder, then choose it below. ZIPs can stay zipped. Extracted folders work too. Subfolders are checked automatically.":", poi selezionala qui sotto. I file ZIP possono restare compressi. Puoi usare anche le cartelle già estratte. Vengono controllate automaticamente anche le sottocartelle.",
 "Local files":"File locali",
 "Reconnect folder":"Ricollega la cartella",
 "Change folder":"Cambia cartella",
