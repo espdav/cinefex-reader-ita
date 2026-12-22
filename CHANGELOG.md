@@ -1,3 +1,11 @@
+## 22 dicembre 2026 alle ore 01:17 CET · Chiusura del fascicolo 2 e avvio dell'indice italiano
+
+- L'utente ha confermato che la verifica umana/browser finale del fascicolo 2 è superata. Aggiornato subito il manifest a `status: completed` e `verified: true`; `completed_issues` passa da 1 a 2. Il fascicolo 1 era già completato e verificato.
+- Rimosso RD-02 dalla ROADMAP perché concluso. Il badge «Traduzione in corso» non è un'etichetta GitHub separata: viene generato dal renderer in base allo stato del manifest; la correzione dei campi elimina il badge del fascicolo 2.
+- Rafforzata RL-11: alla conferma esplicita dell'utente che la verifica finale è superata, il manifest va aggiornato subito, senza attendere una richiesta successiva.
+- Avviata RD-10. Creato un generatore autonomo per l'indice italiano, separato dal generatore inglese. La prova su fixture isolata conferma che testo tradotto e didascalie entrano nell'indice, mentre il testo inglese resta escluso.
+- La generazione sull'intero corpus reale e l'integrazione nel solo ramo italiano restano le fasi successive. Nessuna modifica a `search.js` o al comportamento inglese.
+
 ## 22 dicembre 2026 alle ore 01:05 CET · Conferma del caricamento Reader View del fascicolo 2
 
 - L'utente conferma che il Reader View funziona per tutti e tre gli articoli del fascicolo 2. Registrato questo esito nella checklist RD-02; non equivale ancora alla verifica consolidata completa prevista da RL-10, che include anche la modalità inglese e gli altri controlli di resa.

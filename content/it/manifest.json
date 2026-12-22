@@ -3,7 +3,7 @@
   "source": "assets/data/search/text/{issue}.js",
   "locale": "it-IT",
   "total_issues": 172,
-  "completed_issues": 1,
+  "completed_issues": 2,
   "issues": {
     "1": {
       "status": "completed",
@@ -70,7 +70,7 @@
       "verified": true
     },
     "2": {
-      "status": "in_progress",
+      "status": "completed",
       "source_file": "assets/data/search/text/2.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [
@@ -110,7 +110,7 @@
         "68",
         "71"
       ],
-      "verified": false
+      "verified": true
     },
     "3": {
       "status": "not_started",

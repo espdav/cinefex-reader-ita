@@ -13,10 +13,10 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo | Dipende da |
 |---|---|---|---|---|---:|---|
 | **ADESSO** | | | | | | |
+| RD-10 | Costruire e integrare l'indice di ricerca italiano | IN CORSO | 🔴 ALTA | In fasi isolate, senza modificare il percorso inglese | Ricerca IT | Manifest e JSON delle traduzioni |
 | RD-09 | Verificare loader e collegamenti del Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 4–172, secondo la strategia delle fonti | Fix condiviso già implementato |
-| RD-02 | Audit e verifica finale del fascicolo 2 | IN CORSO | 🔴 ALTA | Ora; prima di avviare il fascicolo 3 | 2 | Traduzioni dei tre articoli presenti |
 | **PROSSIMO** | | | | | | |
-| RD-03 | Tradurre il fascicolo 3 | DA FARE | 🔴 ALTA | Subito dopo la chiusura verificata del fascicolo 2 | 3 | RD-02 |
+| RD-03 | Tradurre il fascicolo 3 | DA FARE | 🔴 ALTA | Ora che il fascicolo 2 è completato e verificato | 3 | RD-02 |
 | RD-04 | Recuperare e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | In parallelo a RD-03, senza rallentarlo | 5–10 | URL e impronte nel catalogo fonti |
 | RD-06 | Verificare visivamente i badge di traduzione | DA FARE | 🟠 MEDIA | Al prossimo ciclo di verifica UI | — | Renderer badge già implementato |
 | **PIÙ AVANTI** | | | | | | |
@@ -43,26 +43,26 @@ Lo switch Page / Fit text / Reader view è stato confermato dall'utente funziona
 - [ ] I collegamenti editoriali interni e `mailto:` sono verificati nei casi pertinenti.
 - [ ] Le verifiche statiche e i test Python pertinenti passano sullo stato corrente.
 
-### RD-02 · Audit e verifica finale del fascicolo 2
+### RD-10 · Costruire e integrare l'indice di ricerca italiano
 
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** adesso; precede l'avvio del fascicolo 3 · **Fascicolo:** 2 · **Dipende da:** traduzioni dei tre articoli presenti.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** avviata; procedere per fasi isolate senza modificare il percorso inglese · **Ambito:** ricerca italiana del catalogo · **Dipendenze:** manifest e JSON delle traduzioni.
 
-Il confronto editoriale dei tre articoli è già stato completato: non va ripetuto. Le sessioni di lavoro hanno attestato per l'articolo 1 dieci sezioni native, 72 paragrafi e 27 didascalie; per l'articolo 2 dodici sezioni con testi, interviste, didascalie, biografia e crediti, confrontati con l'HTML; per l'articolo 3 sono presenti i record italiani di tutte le 12 sezioni native. L'utente conferma che i controlli editoriali sono conclusi. Resta soltanto la verifica umana/browser consolidata prevista da RL-10; fino al suo esito il manifest resta `in_progress` e `verified: false`.
+La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclusivamente i record di traduzione registrati nel manifest e usa i file inglesi soltanto per ricavare mapping stabile delle pagine, date, copertine e metadati degli annunci. Il testo inglese non entra nel corpus. Ogni esecuzione ricostruirà l'intero indice per includere anche le traduzioni parziali già presenti.
 
 **Fatto quando**
-- [x] Confronto editoriale completato per tutti e tre gli articoli e tutte le sezioni native.
-- [x] Verificati testi editoriali, titoli, byline, crediti e didascalie.
-- [x] Verificate posizione e associazione delle didascalie alle figure originali; corretti anche i mapping delle pagine 34/37 e la didascalia della pagina 41.
-- [x] Completati i controlli editoriali e strutturali registrati durante la lavorazione.
-- [x] Confermato dall'utente che il Reader View carica e visualizza tutti e tre gli articoli.
-- [ ] Eseguita la verifica umana/browser consolidata, in italiano e in inglese, secondo RL-10.
-- [ ] Aggiornato il manifest a completed e verified: true solo dopo il superamento di tutti i controlli.
+- [x] Creato un generatore italiano autonomo, separato da `build-search.py`.
+- [x] Verificata la generazione su fixture isolata: testo tradotto e didascalie indicizzati, testo inglese escluso, postings e metadati coerenti.
+- [ ] Generato e verificato l'indice reale per tutte le pagine italiane registrate nel manifest, comprese le traduzioni parziali.
+- [ ] Integrato un loader italiano autonomo nel solo ramo italiano della ricerca.
+- [ ] Allineati tokenizer, AND, frasi esatte, prefissi, filtri, ordinamento, risultati e paginazione al comportamento inglese senza modificarlo.
+- [ ] Verificati i casi italiani: parole singole, query multiple, frasi, prefissi, accenti, apostrofi, didascalie, filtri e collegamenti ai Reader View.
+- [ ] Definita la rigenerazione completa dell'indice a ogni aggiornamento delle traduzioni, senza modificare i JSON editoriali.
 
 ## PROSSIMO
 
 ### RD-03 · Tradurre il fascicolo 3
 
-**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** immediatamente dopo la chiusura verificata del fascicolo 2 · **Fascicolo:** 3 · **Dipende da:** RD-02.
+**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** immediatamente dopo la chiusura verificata del fascicolo 2 · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
 
 Le fonti native del fascicolo 3 risultano già presenti e validate. Prima di tradurre, ricontrollare nel repository che i file attesi e le impronte dichiarate in reading.js siano ancora coerenti.
 
