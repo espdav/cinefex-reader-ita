@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 03:31 CET · Domande italiane su corpus MCP inglese
+
+Chiarito il requisito linguistico di RD-12: l'utente deve poter interrogare in italiano il corpus che, nella prima versione, resta esclusivamente inglese. Il modello conversazionale del client traduce/espande la query breve in inglese prima della ricerca e restituisce la sintesi in italiano; il server restituisce estratti inglesi e riferimenti verificabili. Non si traducono né si indicizzano preventivamente gli articoli italiani. La roadmap include ora test cross-lingua e casi d'uso italiani/inglesi. La ricerca documentale ha confermato che la traduzione delle query è una strategia consolidata di cross-language information retrieval, ma l'efficacia va misurata sul lessico Cinefex/VFX. Nessun codice MCP è stato implementato.
+
+
 ## 22 dicembre 2026 alle ore 03:29 CET · Prima versione MCP limitata al corpus inglese
 
 Riformulata RD-12 su decisione dell'utente: le fasi iniziali e il primo MCP useranno esclusivamente i contenuti editoriali inglesi e i relativi metadati. Rimossa l'integrazione italiana dal perimetro di inventario, schema, ricerca, server e collaudo iniziali. L'eventuale corpus italiano sarà valutato soltanto dopo il collaudo dell'MCP inglese e una decisione esplicita dell'utente; non verrà aggiunto automaticamente. Nessun codice applicativo o infrastruttura è stato modificato.
