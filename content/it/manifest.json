@@ -117,6 +117,7 @@
       "source_file": "assets/data/search/text/3.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [
+        "4",
         "5",
         "6",
         "7",
@@ -133,7 +134,11 @@
         "29",
         "30",
         "32",
-        "33"
+        "33",
+        "34",
+        "37",
+        "38",
+        "41"
       ],
       "verified": false
     },
