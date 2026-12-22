@@ -37,6 +37,7 @@ L'ordine di autorità è vincolante:
 | RL-19 | 19 | Revisione documentale e coerenza Markdown |
 | RL-20 | 20 | CHANGELOG: contenuto, timestamp e intestazione |
 | RL-21 | 21 | Commit e resoconto operativo |
+| RL-29 | 22 | Hosting gratuito, verifica preventiva e pilota prestazionale |
 
 ## Regole
 
@@ -191,6 +192,14 @@ Inserire ogni nuova voce soltanto dopo titolo e paragrafo.
 Raggruppare modifiche coerenti in commit atomici su `main`, senza force push. Prima del commit eseguire i controlli pertinenti ai file e al comportamento modificati; non introdurre verifiche superflue. Nel resoconto indicare file cambiati, attività completate, controlli effettivamente eseguiti, blocchi residui e hash del commit. Non dichiarare verifiche o risultati non effettuati.
 
 
+
+### RL-29 · Hosting gratuito, verifica preventiva e pilota prestazionale
+
+Per immagini e video del Reader sono ammessi esclusivamente servizi, storage, CDN, API e trasferimenti utilizzabili stabilmente a costo zero. È vietato attivare piani a pagamento, prove gratuite che possano trasformarsi in addebiti, API a pagamento, componenti con consumo fatturabile o qualsiasi configurazione che possa generare anche un solo centesimo di spesa. Non basta che un servizio dichiari un livello gratuito: verificare sulle fonti ufficiali prezzi, quote, limiti di spazio, banda/egress, richieste, operazioni API, durata del livello gratuito, condizioni di scadenza e possibili addebiti automatici. Le quote gratuite devono essere sufficienti per il fabbisogno realistico del progetto e del traffico previsto, con margine; se non lo sono, non usare quel servizio. Non abilitare fatturazione o overage per superare i limiti.
+
+Prima di scegliere un provider, verificare preventivamente le sue prestazioni usando dati pubblici attendibili e pertinenti (misure indipendenti, benchmark geografici e informazioni tecniche sulla rete/cache), confrontandole con Internet Archive per quanto i dati consentono. Non presentare come garantito un vantaggio che le evidenze non dimostrano. Se i dati pubblici non bastano a dimostrare una ragionevole probabilità di miglioramento, mantenere Archive.org e non avviare trasferimenti.
+
+Anche dopo la selezione preliminare, effettuare soltanto un pilota piccolo e rappresentativo, mai un caricamento massivo iniziale. Confrontare direttamente il provider con Archive.org nelle stesse condizioni, includendo cache fredda e calda, tempi di visualizzazione/decodifica, byte trasferiti, richieste, stabilità e fallback. Il caricamento massivo è vietato finché il pilota non dimostra in modo ripetibile un miglioramento significativo del caricamento effettivamente percepito, senza regressioni, e l'utente non approva l'estensione. Archive.org deve restare disponibile come fallback. Se nessuna soluzione gratuita supera questi gate, conservare l'hosting attuale e limitarsi alle ottimizzazioni compatibili con le regole presenti.
 
 ## Codici storici ritirati — non riutilizzare
 
