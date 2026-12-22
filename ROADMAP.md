@@ -56,7 +56,7 @@ La ricognizione statica completa, eseguita sul checkout integrale di `main` con 
    - Contare immagini uniche e occorrenze, raggruppare per fascicolo, formato, origine e modalità d'uso; distinguere immagini editoriali, copertine, miniature e asset UI. Registrare byte dichiarati e, dove possibile senza download massivo, dimensioni effettive.
    - **Collector manuale declassato:** `docs/performance-baseline/collector.js` resta disponibile solo come strumento diagnostico secondario. Non è più il gate della baseline e non si chiederà all'utente di incollarlo nella Console o ripetere sessioni. I suoi contatori `actionEvents`/`pageChanges` non sono una fonte affidabile per ricostruire tutte le interazioni o l'identità del fascicolo.
    - **Inventario statico completo:** lo scanner offline `scripts/analyze_image_inventory.py` è stato eseguito con successo sul checkout integrale del commit `f39559d7d73f2a59d073c0437577c28401687313`. Ha analizzato tutti i 29.575 HTML, i 172 fascicoli, le mappe media e i file condivisi; conteggi, distribuzioni per schema, duplicati, dimensioni dichiarate, firme strutturali e limiti sono nel report `docs/performance-baseline/STATIC-INVENTORY.md`. L'output grezzo è stato verificato come JSON valido nell'artefatto temporaneo del workflow, senza inserirlo nel repository; il workflow usa-e-getta viene rimosso, mentre lo scanner resta riutilizzabile. L'inventario statico è completo: non occorre ripetere la scansione per scegliere i casi browser.
-   - **Harness browser iniziale:** il workflow GitHub Actions separato da Pages è stato creato, si avvia su richiesta e automaticamente su push limitati ai file del Reader/test e usa Chromium headless sul checkout servito localmente. Due run legacy (51149652339 e 51150091663) sono riusciti sui tre archetipi 40 (`indexed`), 126 (`native`) e 172 (`interactive` + `mank`): per ciascuno hanno verificato la pagina iniziale e la successiva, con tutte le immagini dichiarate caricate, nessun errore media e nessuna eccezione JavaScript. Il secondo run ha popolato la cache dei binari Playwright; il beneficio sui tempi sarà misurabile soltanto dai run successivi. Questo è uno smoke test di avvio/navigazione, non ancora una baseline prestazionale né la validazione completa del contratto.
+   - **Harness browser iniziale:** il workflow GitHub Actions separato da Pages è disponibile, avviabile su richiesta e automaticamente su push limitati ai file del Reader/test; usa Chromium headless sul checkout servito localmente. Due run legacy (`51149652339` e `51150091663`) sono riusciti sui fascicoli 40, 126 e 172, verificando pagina iniziale e successiva: sei composizioni per run, una sola immagine dichiarata per pagina, nessun errore media e nessuna eccezione JavaScript. Il secondo run ha popolato la cache dei binari Playwright. **Resta uno smoke test di avvio/navigazione, non una baseline prestazionale né una validazione completa degli archetipi:** i test attraversano soltanto le pagine iniziali 000/001; le etichette `indexed`, `native`, `interactive` e `mank` identificano gli issue campione, ma non provano ancora i relativi ReadingView/articoli. Non sono coperti pagine multilivello, gallerie, zoom, sfondi, errori controllati o responsive.
    - **Estensioni ancora necessarie:** riutilizzare la stessa suite per galleria, zoom, ReadingView, errori essenziali, fallback e comportamento responsive. Aggiungere solo scenari che coprano differenze reali; evitare combinazioni ridondanti. Per confronti prestazionali usare condizioni controllate e metriche di composizione integra, senza trattare i tempi dei runner GitHub come prestazioni dei dispositivi degli utenti.
    - **Scelta proporzionata degli strumenti:** riutilizzare Python e `unittest`, già presenti nel progetto e nella pipeline Pages, per verifiche statiche e test deterministici. Il repository non ha `package.json`, lockfile Node, moduli JavaScript isolati né una suite JS: introdurre Node.js/`node:test` o rifattorizzare gli IIFE solo per creare un secondo ambiente di test aggiungerebbe manutenzione senza un beneficio dimostrato. Per i soli test end-to-end che richiedono DOM reale, iframe, layout, decodifica o interazioni, preferire Playwright per Python, integrato con `unittest` e installato esclusivamente nel workflow RD-13; non introdurre Puppeteer/WebDriver o servizi browser esterni. Il workflow browser resta separato da Pages e non ne rallenta la pubblicazione.
    - **Ruolo dei connector MCP:** usare GitHub MCP per leggere sorgenti, consultare workflow, recuperare log e artefatti e analizzare i risultati in ChatGPT. MCP non sostituisce un motore browser: l'esecuzione di Chromium avviene nel runner Actions, mentre ChatGPT interpreta i risultati. Non costruire un MCP dedicato per questa attività.
@@ -101,11 +101,13 @@ La ricognizione statica completa, eseguita sul checkout integrale di `main` con 
    - Limitare inizialmente la modalità sperimentale agli archetipi 40, 126 e 172; gli altri fascicoli continuano a usare il percorso legacy. I dati e gli asset di tutti i fascicoli restano comunque condivisi e non vengono copiati.
    - Definire un'interfaccia stabile tra loader e Reader: identificazione del frame/pagina e della sua generazione, stati distinti per risorse essenziali, composizione integra, secondarie ed errore essenziale. Una navigazione successiva deve rendere obsoleti gli esiti precedenti senza annullare richieste condivise ancora necessarie.
    - Prevedere un pannello diagnostico soltanto in modalità sperimentale, con modalità effettiva, identificativo pagina/frame, stati readiness e errori; non raccogliere dati personali né generare richieste aggiuntive.
-   - Definire e testare il fallback prima di affidare al prototipo la visualizzazione: errori di inizializzazione, protocollo, risoluzione o caricamento devono lasciare disponibile il percorso legacy e non mostrare una composizione incompleta.
+   - **Fallback senza doppia pipeline:** errori di bootstrap, protocollo o risoluzione locale ricadono sul legacy prima di assegnare qualsiasi sorgente alle immagini. La risoluzione locale va completata prima di modificare il DOM. Dopo l'assegnazione, un errore di caricamento/decodifica essenziale diventa `essential-error`: non avviare il legacy in parallelo né dichiarare pronta la pagina; mantenere la pagina precedente o mostrare errore e retry. Rimuovere il parametro resta il ritorno esplicito al legacy.
    - Prima di scrivere il codice, produrre una mappa finale dei moduli nuovi e dei soli punti di modifica ai file esistenti. Se per isolare il prototipo fosse necessario duplicare un intero sottosistema, fermarsi e ridisegnare l'interfaccia anziché copiare il codice.
+   - [x] Specifica d'integrazione completata in [`docs/performance-baseline/LOADER-INTEGRATION.md`](docs/performance-baseline/LOADER-INTEGRATION.md); definisce selezione, protocollo, readiness, fallback e file coinvolti. Il prototipo non è ancora implementato.
 4. **Scheduler e priorità delle richieste**
    - Prima stabilire, tramite misure e mappa delle responsabilità, se l'ottimizzazione riguarda lo scheduler delle pagine in `reader.js`, le risorse della singola pagina in `remote-media.js` o entrambi. Non presumere che serva una seconda coda.
    - Solo se necessario, introdurre una coda condivisa con limiti di concorrenza misurati, deduplicazione delle richieste e priorità per la pagina corrente; integrare o sostituire in modo circoscritto la responsabilità esistente, senza mantenere due scheduler concorrenti per lo stesso livello.
+   - Decisione iniziale: nessuna seconda coda per le immagini del singolo iframe. Tutte le immagini/sfondi della pagina restano essenziali senza prove contrarie; `createPageCache()` resta l'unico scheduler delle pagine. Rivalutare una coda interna solo se le misure dimostrano un collo di bottiglia distinto.
    - Dare precedenza alle risorse necessarie per completare la composizione della pagina visibile; poi alle immagini visibili, alle pagine immediatamente successive e infine a gallerie/risorse lontane.
    - Consentire di annullare o de-prioritizzare richieste obsolete quando l'utente cambia pagina rapidamente, senza cancellare risorse condivise ancora necessarie.
    - Adattare il precaricamento a rete, risparmio dati e memoria soltanto sulla base di segnali affidabili e fallback conservativi. Non aumentare indiscriminatamente il numero di pagine anticipate.
@@ -168,9 +170,12 @@ La ricognizione statica completa, eseguita sul checkout integrale di `main` con 
 - [ ] Solo dopo il completamento e la verifica di RD-13 viene ripresa RD-03, cioè la traduzione del fascicolo 3.
 - [ ] Dopo il soddisfacimento di tutti i criteri di completamento e la chiusura formale di RD-13, RL-22 è rimossa da `AGENTS.md` e il ritiro è registrato nel CHANGELOG.
 
+
+## PROSSIMO
+
 ### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
 
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** procedere articolo per articolo · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
+**Stato:** RIMANDATO · **Priorità:** 🔴 ALTA · **Quando:** soltanto dopo completamento e verifica di RD-13 · **Fascicolo:** 3 · **Dipende da:** RD-13; fascicolo 2 completato e verificato.
 
 Questa attività è una sperimentazione editoriale. Il metodo descritto sotto si applica al solo fascicolo 3 durante la prova: non è ancora una procedura generale obbligatoria. Dopo aver completato la prova e aver esaminato insieme il risultato, chiedere/attendere la valutazione dell'utente. **Soltanto se la valutazione congiunta è positiva**, formalizzare il metodo approvato in `AGENTS.md` come procedura standard e applicarlo a tutti i fascicoli successivi ancora da tradurre. Se la valutazione non è positiva, correggere il metodo sulla base delle osservazioni e non estenderlo agli altri fascicoli.
 
@@ -199,42 +204,6 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 - [ ] Superati i controlli tecnici e il gate editoriale prima della verifica umana; completata infine la verifica browser consolidata dell'intero fascicolo secondo RL-12.
 - [ ] Completata la valutazione congiunta della prova editoriale con l'utente; registrato l'esito e le eventuali correzioni richieste.
 - [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md` e resa applicabile a tutti i fascicoli successivi ancora da tradurre; in caso contrario, non estesa la procedura e rivisto il metodo.
-
-## PROSSIMO
-
-### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
-
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** procedere articolo per articolo · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
-
-Questa attività è una sperimentazione editoriale. Il metodo descritto sotto si applica al solo fascicolo 3 durante la prova: non è ancora una procedura generale obbligatoria. Dopo aver completato la prova e aver esaminato insieme il risultato, chiedere/attendere la valutazione dell'utente. **Soltanto se la valutazione congiunta è positiva**, formalizzare il metodo approvato in `AGENTS.md` come procedura standard e applicarlo a tutti i fascicoli successivi ancora da tradurre. Se la valutazione non è positiva, correggere il metodo sulla base delle osservazioni e non estenderlo agli altri fascicoli.
-
-Le fonti native del fascicolo 3 risultano già presenti e validate. Prima di tradurre, ricontrollare nel repository che i file attesi e le impronte dichiarate in `reading.js` siano ancora coerenti. I fascicoli 1 e 2 restano completati e verificati: non riaprire, modificare o usare come bersaglio di revisione le loro traduzioni e i relativi Reader View.
-
-La priorità di questa attività non è soltanto la copertura: ogni articolo deve diventare un testo italiano naturale e fedele alla voce del suo autore. Non applicare uno stile Cinefex uniforme. Il profilo stilistico va ricavato dalla fonte di ciascun articolo e usato come guida flessibile, senza trasformarlo in una formula o riscrivere l'autore. Nelle interviste e nelle citazioni preservare anche la voce distinta degli intervistati e delle persone citate.
-
-**Metodo editoriale, da applicare a ogni articolo**
-1. **Inventario e comprensione integrale:** identificare autore, titolo, struttura, pagine, paragrafi, citazioni, interviste, crediti e didascalie; leggere l'articolo originale nel suo insieme prima di tradurre i singoli blocchi.
-2. **Profilo stilistico specifico:** annotare in modo sintetico tono, registro, ritmo dei periodi, livello tecnico, lessico, uso di ironia o narrazione e rapporto con il lettore. Distinguere la voce del giornalista da quella di intervistati e citazioni. Non dedurre caratteristiche non supportate dal testo.
-3. **Traduzione editoriale:** tradurre il significato e l'intenzione, non la sintassi inglese; riformulare liberamente quando necessario per ottenere italiano idiomatico, mantenendo fatti, sfumature, enfasi, ambiguità intenzionali e personalità della voce originale. Non aggiungere spiegazioni, abbellimenti o interpretazioni assenti dalla fonte.
-4. **Confronto bilingue semantico:** verificare ogni blocco rispetto alla fonte per omissioni, aggiunte, errori di interpretazione, relazioni logiche, tempi, soggetti, dati, nomi, riferimenti tecnici e tono. Il confronto non si limita al numero dei paragrafi o alla corrispondenza uno-a-uno: deve accertare che il contenuto e l'intenzione siano preservati anche quando la frase italiana è stata ristrutturata.
-5. **Revisione monolingue italiana:** rileggere l'articolo senza appoggiarsi all'inglese; eliminare calchi, rigidità, ripetizioni, transizioni innaturali e uniformità artificiale. Conservare il ritmo e il registro specifici dell'autore, senza rendere tutti gli articoli ugualmente colloquiali o letterari.
-6. **Coerenza terminologica contestuale:** registrare le scelte tecniche e ricorrenti in un glossario progressivo, come appunto di lavoro temporaneo; distinguere termini da tradurre, termini da mantenere in inglese ed equivalenti italiani consolidati. La coerenza non deve prevalere sul significato specifico del contesto.
-7. **Verifica strutturale e tecnica:** controllare copertura di tutti i testi e didascalie, associazione delle didascalie alle figure, ordine, confini dei blocchi, JSON e manifest; preservare immagini e asset originali.
-8. **Gate editoriale:** non sottoporre l'articolo alla verifica umana del Reader View finché non sono conclusi sia il confronto bilingue sia la revisione monolingue. La verifica umana/browser consolidata dell'intero fascicolo resta l'ultimo passaggio secondo RL-12.
-
-**Fatto quando**
-- [ ] Inventariati tutti gli articoli, le pagine, i blocchi editoriali e le didascalie; verificate le fonti native e le impronte dichiarate.
-- [ ] Definito un profilo stilistico di lavoro per ogni articolo, conservato in appunti temporanei, basato sulla lettura integrale della fonte e distinto per autore, intervistati e citazioni.
-- [ ] Tradotti integralmente tutti i testi editoriali e tutte le didascalie, senza alterare immagini, ordine o associazioni alle figure.
-- [ ] Completato per ogni articolo il confronto bilingue semantico e fattuale, con correzione di omissioni, aggiunte e interpretazioni errate.
-- [ ] Completata la revisione monolingue italiana: prosa idiomatica, ritmo e tono coerenti con la voce specifica, senza calchi o abbellimenti infedeli.
-- [ ] Registrate in appunti temporanei e applicate coerentemente le scelte terminologiche, rispettando le differenze contestuali.
-- [ ] Creati e validati i record italiani e aggiornato il manifest soltanto per i contenuti effettivamente tradotti.
-- [ ] Superati i controlli tecnici e il gate editoriale prima della verifica umana; completata infine la verifica browser consolidata dell'intero fascicolo secondo RL-12.
-- [ ] Completata la valutazione congiunta della prova editoriale con l'utente; registrato l'esito e le eventuali correzioni richieste.
-- [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md` e resa applicabile a tutti i fascicoli successivi ancora da tradurre; in caso contrario, non estesa la procedura e rivisto il metodo.
-
-## PROSSIMO
 
 ### RD-05 · Tradurre i fascicoli 4–10
 
@@ -337,21 +306,6 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [ ] Copertura, provenienza, aggiornamento, costi e manutenzione sono documentati e l'utente ha valutato positivamente il connettore.
 
 ## PIÙ AVANTI
-
-### RD-13 · Migliorare i tempi di caricamento delle immagini senza perdita di qualità
-
-**Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo le priorità operative correnti · **Ambito:** modalità italiana e inglese dell'app, tutte le immagini del Reader e del catalogo interessate dal caricamento.
-
-Ridurre i tempi di attesa e la quantità di dati trasferiti dove possibile, senza degradare la qualità visiva delle immagini. L'intervento dovrà partire da misurazioni e dall'analisi del caricamento effettivo: individuare immagini, pagine o percorsi più lenti e distinguere i problemi di trasferimento, dimensionamento, caching e priorità di caricamento. Valutare soluzioni compatibili con le immagini originali e con i diversi schermi, come varianti responsive adatte alla dimensione visualizzata, formati moderni con fallback, caricamento differito delle immagini fuori schermo e caching efficace. Non modificare o sostituire gli asset originali e non applicare compressioni con perdita che riducano la qualità percepibile.
-
-**Fatto quando**
-- [ ] Rilevati tempi e dimensioni di caricamento iniziali per percorsi rappresentativi dell'app italiana e inglese, su desktop e mobile.
-- [ ] Individuate le cause principali dei ritardi, distinguendo rete, peso, dimensioni, formato, caching e priorità.
-- [ ] Definiti interventi misurabili che mantengano la qualità visiva originale; ogni eventuale variante è confrontata con l'originale alla dimensione d'uso.
-- [ ] Implementate le ottimizzazioni senza alterare o eliminare gli asset immagine originali.
-- [ ] Verificati caricamento progressivo, immagini fuori schermo, fallback dei formati e comportamento con cache fredda e calda.
-- [ ] Confrontati i tempi prima/dopo nelle stesse condizioni per entrambe le lingue e per desktop/mobile, documentando i risultati.
-- [ ] Confermata con controllo visivo che non vi siano perdita di dettaglio, artefatti, ritagli o variazioni indesiderate.
 
 ### RD-11 · Valutare una ricerca conversazionale assistita da LLM integrata nel sito
 
