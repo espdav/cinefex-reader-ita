@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 · 19:00 CET · Audit e rinumerazione delle regole AGENTS
+
+Eseguito l'audit completo di AGENTS.md e riorganizzate le regole per priorità operativa, rinominandole in sequenza da RL-01 (gerarchia normativa) a RL-21 (commit e resoconto). Accorpate le sovrapposizioni tra gerarchia, responsabilità documentali, fonte unica, revisione Markdown e gestione del CHANGELOG; distinti i controlli editoriali, l'integrità del Reader e le verifiche tecniche. Corretti anche il riferimento alla catalogazione delle fonti e i rimandi ai codici nella ROADMAP. I codici storici RL-22, RL-23, RL-24 e RL-26 restano ritirati e riservati. Nessun codice applicativo, traduzione, fonte o stato operativo è stato modificato.
+
 ## 22 dicembre 2026 · 02:49 CET · Registro RD in fondo alla ROADMAP
 
 Recepita la disposizione dell'utente: il registro permanente dei codici RD è ora l'ultima sezione della ROADMAP e la relativa tabella ne costituisce l'ultima riga. RL-14, RL-16 e RL-28 precisano questa collocazione vincolante. Il registro mantiene esclusivamente codice e stato; nessuna attività o contenuto operativo è stato modificato.

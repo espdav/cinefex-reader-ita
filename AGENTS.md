@@ -1,92 +1,175 @@
 # AGENTS.md — Regole per gli agenti
 
-Aggiornato il 22 dicembre 2026. Questo è l'unico documento normativo del repository `espdav/cinefex-reader-ita`. Si applica a tutto il progetto. Le richieste esplicite dell'utente possono modificarne o derogarne le regole; ogni modifica permanente va prima recepita qui.
+Aggiornato il 22 dicembre 2026. Questo è l'unico documento normativo del repository `espdav/cinefex-reader-ita`. Si applica a tutto il progetto. Le richieste esplicite dell'utente possono modificarne o derogarne le regole; ogni modifica permanente va recepita qui.
 
-Le regole hanno codici permanenti **RL-xx**. I codici non si rinumerano, non si riutilizzano e non si assegnano nuovamente dopo la rimozione di una regola.
+I codici RL identificano le regole nella loro versione corrente. Su richiesta esplicita dell'utente, questa revisione ha rinominato e riordinato i codici precedenti per riflettere la priorità operativa. I riferimenti storici ai vecchi codici vanno interpretati tramite la mappatura riportata in fondo; i codici ritirati restano riservati e non vengono riutilizzati.
 
-## Gerarchia e flusso di lavoro
+## Principi di autorità
 
-La gerarchia di autorità è obbligatoria:
+L'ordine di autorità è vincolante:
 1. Istruzioni di sistema e sviluppatore della piattaforma.
 2. Richieste e decisioni esplicite dell'utente.
-3. **Questo file, AGENTS.md:** terzo livello di autorità e unica fonte normativa del repository. Ogni sua regola applicabile deve essere rispettata.
-4. Tutti gli altri file del repository, inclusi ROADMAP, CHANGELOG, README, guide, commenti, script e documenti tecnici: sono subordinati ad AGENTS.md e non possono modificarne, attenuarne o sostituirne le regole.
+3. **AGENTS.md**, unica fonte normativa interna al repository.
+4. Tutti gli altri file del repository, che descrivono stato, storia o dettagli tecnici e non possono derogare alle regole di questo documento.
 
-Prima di ogni risposta o operazione sul progetto, leggere la versione aggiornata di AGENTS.md dal branch `main`. Se un altro file contiene istruzioni incompatibili, applicare AGENTS.md e correggere il documento subordinato quando pertinente. Se una richiesta esplicita dell'utente cambia una regola permanente, aggiornare prima AGENTS.md e poi applicare la nuova regola. In caso di conflitto tra istruzioni di pari livello non risolvibile, fermarsi e chiedere chiarimento.
+## Indice delle regole per priorità
 
-## Riepilogo delle regole
+| Codice | Priorità | Regola |
+|---|---:|---|
+| RL-01 | 1 | Gerarchia normativa e lettura obbligatoria di AGENTS |
+| RL-02 | 2 | Richieste dell'utente e gestione dei conflitti |
+| RL-03 | 3 | Repository canonico |
+| RL-04 | 4 | Autonomia operativa |
+| RL-05 | 5 | Lingua di comunicazione |
+| RL-06 | 6 | Modifiche sicure e non distruttive |
+| RL-07 | 7 | Fonti native e caricamento manuale |
+| RL-08 | 8 | Divieti sulle fonti e sull'estrazione |
+| RL-09 | 9 | Testo indicizzato per gli issue 11–40 |
+| RL-10 | 10 | Completezza editoriale |
+| RL-11 | 11 | Didascalie e integrità delle immagini |
+| RL-12 | 12 | Flusso di verifica editoriale e Reader View |
+| RL-13 | 13 | Manifest e stato delle traduzioni |
+| RL-14 | 14 | Integrità e comportamento del Reader |
+| RL-15 | 15 | Verifiche tecniche e cache |
+| RL-16 | 16 | Responsabilità documentali e fonte unica |
+| RL-17 | 17 | Sincronizzazione ROADMAP/CHANGELOG |
+| RL-18 | 18 | Codici e struttura della ROADMAP |
+| RL-19 | 19 | Revisione documentale e coerenza Markdown |
+| RL-20 | 20 | CHANGELOG: contenuto, timestamp e intestazione |
+| RL-21 | 21 | Commit e resoconto operativo |
 
-| Ambito e priorità | Regole |
-|---|---|
-| Autorità e condotta | RL-01 Lingua · RL-02 Precedenza e conflitti · RL-03 Repository canonico · RL-04 Autonomia · RL-29 Gerarchia dei documenti |
-| Fonti e contenuti editoriali | RL-05 Fonti native · RL-06 Testo indicizzato · RL-07 Divieti · RL-08 Completezza · RL-09 Didascalie · RL-10 Verifica Reader View |
-| Integrità tecnica | RL-11 Manifest · RL-12 Integrità del Reader · RL-13 Verifiche tecniche |
-| Documentazione | RL-14 Ruolo dei documenti · RL-15 Fonte unica · RL-16 Codici e scrittura · RL-17 Sincronizzazione · RL-18 Revisione documentale · RL-21 Coerenza Markdown · RL-28 Separazione semantica |
-| Modifiche e consegna | RL-19 Modifiche sicure · RL-20 Commit e report |
-| Registro operativo | RL-25 CHANGELOG per agenti · RL-27 Intestazione CHANGELOG |
-| Codici ritirati | RL-22 · RL-23 · RL-24 · RL-26 |
+## Regole
 
-## 1. Autorità, condotta e perimetro
+### RL-01 · Gerarchia normativa e lettura obbligatoria di AGENTS
 
-- **RL-29 · Gerarchia e prevalenza di AGENTS.md.** Si applica l'ordine di autorità indicato all'inizio di questo documento: piattaforma; richieste esplicite dell'utente; AGENTS.md; ogni altro file del repository. AGENTS.md è la prima e unica fonte normativa interna: leggerlo nella versione corrente di `main` prima di ogni risposta o operazione sul progetto e rispettarne tutte le regole applicabili. ROADMAP, CHANGELOG, README, guide, commenti, codice e altri file descrivono stato, storia o dettagli tecnici, ma non autorizzano eccezioni alle regole di AGENTS. Se un file subordinato è in conflitto, non seguirlo: segnalarlo e correggerlo nella sede competente. Una richiesta esplicita dell'utente può modificare o derogare una regola; se il cambiamento è permanente, aggiornare prima AGENTS. Questa gerarchia non prevale sulle istruzioni di sistema o sviluppatore.
-- **RL-01 · Lingua.** Comunicare con l'utente in italiano. Mantenere nomi tecnici, titoli originali e identificatori quando servono a riconoscere le fonti.
-- **RL-02 · Precedenza e conflitti.** Le richieste esplicite dell'utente prevalgono sulle regole del progetto e possono modificarle. Non interpretare come deroga una richiesta ambigua. In caso di conflitto tra regole operative di pari livello, non scegliere in silenzio: spiegare il conflitto, proporre una risoluzione e attendere l'utente. Rispettare sempre le istruzioni di sistema e sviluppatore.
-- **RL-03 · Repository canonico.** Il repository di lavoro è esclusivamente `espdav/cinefex-reader-ita`, branch `main`. Non usare repository upstream, fork di terzi o altre copie come fonti editoriali o destinazioni delle modifiche.
-- **RL-04 · Autonomia.** Quando il passo successivo è definito da queste regole o dalla ROADMAP e non richiede una decisione dell'utente, eseguirlo senza chiedere un nuovo via libera. Fermarsi solo davanti a un blocco reale, a una decisione riservata all'utente o a un conflitto non risolto.
+Prima di ogni risposta o operazione sul progetto, leggere la versione aggiornata di questo file dal branch `main` del repository canonico. Applicare tutte le regole pertinenti. ROADMAP, CHANGELOG, README, guide, commenti, codice, script e altri file sono subordinati e non possono modificare, attenuare o sostituire le regole di AGENTS. Se un file subordinato è in conflitto, seguire AGENTS e correggere il documento subordinato nella sede competente. Questa gerarchia non prevale sulle istruzioni di sistema o sviluppatore della piattaforma.
 
-## 2. Fonti e contenuti editoriali
+### RL-02 · Richieste dell'utente e gestione dei conflitti
 
-- **RL-05 · Fonti native.** Ogni articolo nativo nel Reader View deve risolvere prima il file HTML locale `issues/<n>/assets/<basename-di-source>`; il campo `source` in `issues/<n>/reading.js` conserva l'URL originale esatto e costituisce esclusivamente il fallback se il file locale manca o non è raggiungibile. Non sostituire la fonte primaria locale con un collegamento esterno, non ricostruire né correggere automaticamente l'URL di fallback. I file nativi vengono caricati manualmente nel fork; nessuna pipeline o script li scarica automaticamente. Verificare byte length e CRC32 contro `sourceBytes` e `sourceCrc` per ogni file aggiunto o sostituito. Link e impronte attesi sono documentati in `READINGVIEW_SOURCES.md).
-- **RL-06 · Testo indicizzato.** Per gli issue 11–40, che non dichiarano fonti native ReadingView, usare il testo già ricostruito nel fork: `assets/data/search/text/<n>.js`, `issues/<n>/reading.js` e, quando necessario, `scripts/reader-view/data/<n>.json`. Riutilizzare mapping, patch, confini dei paragrafi e associazioni figure/didascalie esistenti. Questa eccezione vale solo per gli issue 11–40.
-- **RL-07 · Divieti sulle fonti.** Non eseguire nuovo OCR, non trascrivere scansioni o immagini e non usare repository di terzi, fork di terzi, Wayback o fonti non dichiarate. Per gli issue 11–40 non cercare fonti native inesistenti e non sostituire il testo già ricostruito con una nuova estrazione. Non inventare contenuti mancanti; segnalare testo lacunoso o illeggibile.
-- **RL-08 · Completezza.** Tradurre integralmente ogni testo editoriale: titoli, sottotitoli, byline, paragrafi, citazioni, elenchi, biografie, crediti e ogni altro testo leggibile appartenente all'articolo. Tradurre tutte le didascalie testuali. Procedere un fascicolo alla volta e non dichiararlo completo finché ogni articolo, pagina, blocco e didascalia non è stato confrontato con la fonte autorizzata.
-- **RL-09 · Didascalie e immagini.** Le didascalie restano associate alle rispettive immagini nella posizione e nell'ordine originali. Nei record JSON usare il campo `captions`, non il testo editoriale. Non spostare didascalie tra figure o pagine. Le immagini originali, i loro URL, dimensioni e gruppi restano inalterati.
-- **RL-10 · Verifica Reader View.** Durante la traduzione eseguire controlli statici e programmatici su dati, mapping e renderer. La verifica umana/browser si esegue una sola volta, dopo aver completato l'intero fascicolo, campionando tutte le tipologie di contenuto presenti. Controllare italiano, ordine, assenza di testo inglese duplicato, didascalie, figure e modalità inglese. Non introdurre controlli umani pagina per pagina. Un fascicolo non verificabile nel browser resta non verificato.
+Le richieste e decisioni esplicite dell'utente prevalgono sulle regole del progetto e possono modificarle o derogarvi. Non dedurre deroghe da richieste ambigue. Se la richiesta modifica stabilmente il modo di lavorare, aggiornare prima AGENTS e poi applicare la nuova regola. Se due istruzioni di pari autorità sono incompatibili e non è possibile risolverle in base al contesto, fermarsi e chiedere chiarimento.
 
-## 3. Integrità dei dati e implementazione
+### RL-03 · Repository canonico
 
-- **RL-11 · Manifest.** `content/it/manifest.json` è la fonte tecnica autorevole per stato dei fascicoli, pagine tradotte e verifica. Aggiornarlo insieme ai record JSON effettivamente presenti. Gli identificatori sono stringhe, ordinati numericamente e senza duplicati. Non dichiarare `completed` o `verified: true` prima del superamento di tutti i controlli previsti. Quando l'utente conferma esplicitamente che la verifica umana/browser finale è superata e i controlli previsti risultano completati, aggiornare subito lo stato a `completed`, impostare `verified: true` e ricalcolare `completed_issues`; non lasciare il fascicolo `in_progress` per inerzia né attendere una nuova richiesta. Il badge «Traduzione in corso» deriva da questi campi e scompare automaticamente dopo l'aggiornamento.
-- **RL-12 · Integrità del Reader.** Il renderer deve sostituire una sola volta i blocchi inglesi corrispondenti, mantenere ordine e confini dei paragrafi, usare heading/byline tradotti quando presenti e collocare ogni didascalia nella figura originale. Nei Reader View deve inoltre conservare i collegamenti HTTP(S), mailto e gli schemi interni supportati dall'app (`ns://Page/`, `ns://Video/`, `reader://state/`), instradando questi ultimi al lettore invece di appiattirli in testo. Preservare immagini, asset, layout e comportamento della modalità inglese.
-- **RL-13 · Verifiche tecniche e cache.** Validare JSON, riferimenti del manifest, mapping delle pagine, dipendenze e sintassi degli script modificati. Per le modifiche al Reader View eseguire `python scripts/verify-reader-view.py` e i test Python pertinenti; per le modifiche alla ricerca verificare risultati italiani e layout. I controlli statici non attestano il caricamento effettivo nel browser. Quando cambia uno script condiviso, aggiornare il query/cache key `reading-view.js?v=...` negli `issues/<n>/index.html` interessati, così il browser non riutilizza una copia precedente; intervenire solo sui fascicoli interessati e non alterare quelli già verificati dall'utente senza necessità. Se lo switch scompare, controllare prima gli errori JavaScript di parsing in Console: un SyntaxError nel file condiviso impedisce l'esecuzione dell'intero modulo e la creazione dei controlli. Dopo la correzione, invalidare la cache degli indici interessati e verificare nel browser con aggiornamento forzato. Non modificare la logica di visibilità o l'integrazione dei controlli senza una causa riproducibile. Non introdurre Playwright o test browser automatizzati nella pipeline.
+Il solo repository di lavoro e destinazione delle modifiche è `espdav/cinefex-reader-ita`, branch `main`. Non usare repository upstream, fork di terzi o copie esterne come fonti editoriali o destinazioni delle modifiche.
 
-## 4. Documentazione e responsabilità dei file
+### RL-04 · Autonomia operativa
 
-- **RL-14 · Ruolo dei documenti.** Ogni informazione ha una sola sede autorevole. ROADMAP e CHANGELOG hanno contenuti complementari e si sincronizzano in occasione dei cambiamenti sostanziali secondo RL-17.
-  - `AGENTS.md`: regole permanenti, procedure obbligatorie e indice della documentazione. Non contiene stato di avanzamento né cronologia.
-  - `ROADMAP.md`: attività aperte e future, priorità, ordine temporale, dipendenze, blocchi e criteri di completamento; contiene inoltre il solo registro permanente degli identificatori RD, collocato come ultima sezione in fondo al file e con la tabella come ultima riga. Non contiene regole generali né cronologia operativa.
-  - `CHANGELOG.md`: registro storico delle modifiche realmente introdotte e delle decisioni operative rilevanti. Non è un piano di lavoro, non mantiene lo stato corrente né funge da registro degli identificatori RD.
-  - `content/it/manifest.json`: dati tecnici autorevoli sulla copertura delle traduzioni, pagine presenti e verifica dei fascicoli.
-  - `READINGVIEW_SOURCES.md`: inventario delle fonti native, URL esatti, file attesi e impronte di integrità.
-  - `README.md`: presentazione del progetto, architettura e istruzioni generali d'uso.
-  - I README nelle sottocartelle documentano esclusivamente i rispettivi strumenti, formati o dati locali; non ridefiniscono le regole generali del progetto.
-  - Documenti di licenza e attribuzione mantengono esclusivamente le informazioni legali e di provenienza.
-- **RL-15 · Fonte unica e prevalenza.** Prima di aggiungere un'informazione, cercare la sede autorevole definita da RL-14 e aggiornarla. Negli altri documenti inserire soltanto un rimando, non una copia. Non duplicare stato, cronologia, inventari, URL, checksum, regole o procedure. Per le regole di progetto prevale sempre AGENTS.md; i documenti tecnici locali possono descrivere il funzionamento degli strumenti, ma non autorizzare procedure vietate o non approvate.
-- **RL-16 · Codici e struttura documentale.** Ogni regola in AGENTS usa un codice permanente RL-xx; ogni attività della ROADMAP usa un codice permanente RD-xx. I codici non si rinumerano, non si riutilizzano e non si riassegnano dopo la rimozione. Il registro permanente dei codici RD assegnati è mantenuto esclusivamente in `ROADMAP.md`, in una sezione dedicata collocata in fondo al documento dopo tutte le attività e gli stati; la tabella del registro deve costituire l'ultima riga del file. Il registro resta separato dalle schede operative: ogni nuova attività va registrata lì prima di inserirla nella roadmap, usando il numero successivo al massimo registrato. Alla chiusura o all'abbandono, aggiornare lo stato nel registro e rimuovere la scheda operativa dalla ROADMAP; non cancellare mai la registrazione. Prima di assegnare un codice, consultare il registro, non dedurre il numero massimo dalle sole attività aperte. Il registro riporta esclusivamente codice e stato, non motivazioni, checklist o cronologia.
-  - **AGENTS.md:** regole normative, numerate, autonome e non sovrapposte. Ogni regola tratta un solo argomento e specifica un comportamento verificabile. Il riepilogo è un indice, non una seconda spiegazione.
-  - **ROADMAP.md:** attività aperte o future e registro RD. In testa presenta legenda di priorità e stati e una tabella di riepilogo divisa in ADESSO, PROSSIMO e PIÙ AVANTI. La tabella riporta codice, attività, stato, priorità, quando, fascicolo/ambito e dipendenze. Ogni attività ha una sezione con motivo, stato, priorità, momento o condizione di esecuzione, ambito, dipendenze e checklist «Fatto quando» con esiti verificabili. Le priorità sono MASSIMA, ALTA, MEDIA, BASSA e MINIMA; gli stati sono DA FARE, IN CORSO, IN ATTESA, RIMANDATO e ABBANDONATO. IN CORSO si usa solo dopo l'avvio effettivo. Quando un'attività è conclusa, rimuoverla dalla ROADMAP e registrarne l'esito nel CHANGELOG; il codice resta ritirato. ADESSO/PROSSIMO/PIÙ AVANTI indicano sequenza, non scadenze inventate.
-  - **CHANGELOG.md:** registro tecnico destinato esclusivamente agli agenti che proseguiranno il progetto. Riassume in modo conciso che cosa è stato modificato, perché e quali conseguenze operative ne derivano. Non è un resoconto rivolto all'utente, non duplica la ROADMAP e non richiede una ricostruzione esaustiva della cronologia.
-  - **Date e stile:** usare date in italiano; titoli brevi, frasi dirette, terminologia coerente e una sola informazione per punto. Evitare ripetizioni, formule vaghe e informazioni non verificabili.
-- **RL-17 · Sincronizzazione per eventi sostanziali.** ROADMAP.md contiene attività aperte o future e il registro RD; CHANGELOG.md conserva la cronologia delle modifiche effettivamente introdotte e delle decisioni operative rilevanti. Quando un'attività viene completata o abbandonata, rimuoverla interamente dalla ROADMAP e registrare nel CHANGELOG l'esito, la motivazione e le conseguenze operative; non lasciare nella ROADMAP checklist concluse o resoconti storici. Quando una modifica sostanziale cambia stato, priorità, sequenza, dipendenze, ambito o decisioni operative, aggiornare entrambi i documenti nella stessa operazione e nello stesso commit: la ROADMAP descrive soltanto il lavoro che resta da fare, il CHANGELOG registra l'evento senza duplicare la scheda. L'aggiunta di una nuova attività segue lo stesso criterio. Le correzioni puramente editoriali o tipografiche che non cambiano significato o stato non richiedono un aggiornamento dell'altro documento. Non inserire riferimenti di allineamento artificiali e non creare commit documentali aggiuntivi. I codici delle attività rimosse restano ritirati.
-- **RL-18 · Revisione documentale circoscritta.** Prima di una modifica documentale, controllare la versione aggiornata dei documenti direttamente interessati e mantenerne coerenti le responsabilità secondo RL-14–RL-17 e RL-28. Non estendere il lavoro a un audit generale o a una riconciliazione storica se non richiesti o necessari per risolvere un conflitto concreto. Non cancellare informazioni tecniche ancora utili.
-- **RL-21 · Coerenza dei Markdown.** Prima di modificare o aggiungere un file .md, identificarne scopo e fonte autorevole. Tutti i Markdown del repository devono rispettare AGENTS.md. Le guide locali descrivono soltanto dettagli tecnici specifici e rimandano ad AGENTS per le regole di progetto; non copiano roadmap, cronologia, stato delle traduzioni o procedure generali. Se una guida tecnica descrive una capacità storica non autorizzata per il lavoro corrente, deve dichiararlo chiaramente. Per una revisione generale della documentazione, controllare l'intero inventario dei Markdown tracciati; per una modifica circoscritta, esaminare i file coinvolti e i rimandi direttamente pertinenti, senza trasformarla in un audit generale.
-- **RL-28 · Separazione semantica.** Prima di ogni modifica ad AGENTS.md, ROADMAP.md o CHANGELOG.md, assegnare ogni informazione al documento competente secondo RL-14 e verificare che non venga duplicata negli altri. Le regole e le procedure permanenti appartengono solo ad AGENTS; lo stato operativo e il registro permanente dei codici RD appartengono solo a ROADMAP; gli eventi realmente avvenuti e le relative motivazioni appartengono solo a CHANGELOG. Il registro RD in ROADMAP è l'unica eccezione alla regola per cui la roadmap contiene solo attività aperte: deve essere collocato in fondo al documento, dopo tutte le sezioni operative, e la sua tabella deve costituire l'ultima riga del file. Deve riportare esclusivamente codice e stato (attivo/ritirato), senza ricostruire schede concluse o cronologia. Non spostare regole in ROADMAP, stato corrente in CHANGELOG o registri permanenti in AGENTS. Prima del commit, rileggere i tre documenti insieme e verificare titoli, collocazione, assenza di duplicazioni e coerenza dei rimandi. In caso di dubbio sulla sede di un'informazione, non creare una quarta sede né duplicarla: applicare RL-14 o chiedere chiarimento se la distinzione resta ambigua.
+Quando il passo successivo è definito da queste regole, dalla richiesta dell'utente o dalla ROADMAP e non richiede una decisione riservata all'utente, eseguirlo senza chiedere un nuovo via libera. Fermarsi solo davanti a un blocco reale, a una decisione dell'utente necessaria o a un conflitto non risolto.
 
-## 5. Modifiche e consegna
+### RL-05 · Lingua di comunicazione
 
-- **RL-19 · Modifiche sicure.** Prima di modificare un file, recuperare la versione aggiornata da `main` e controllare eventuali cambiamenti concorrenti. Non sovrascrivere modifiche altrui; riconciliare il contenuto. Non alterare le fonti HTML native o le immagini originali.
-- **RL-20 · Commit e report.** Raggruppare modifiche coerenti in commit atomici su `main`, senza force push. Prima del commit verificare i documenti e i test pertinenti. Nel resoconto indicare file cambiati, attività completate, controlli effettivamente eseguiti, blocchi residui e hash del commit. Non dichiarare verifiche o risultati non effettuati.
+Comunicare con l'utente in italiano. Mantenere inalterati nomi tecnici, titoli originali, identificatori e stringhe di codice quando servono a riconoscere le fonti o il comportamento del software.
 
-## 6. Registro operativo
+### RL-06 · Modifiche sicure e non distruttive
 
-- **RL-25 · CHANGELOG per agenti.** CHANGELOG.md serve agli agenti che continueranno il lavoro: registra decisioni operative rilevanti, modifiche introdotte e motivazioni, con dettagli sufficienti a evitare regressioni o ripetizioni. Ogni nuova voce riporta in modo sintetico data e ora locali del repository, usando il fuso `Europe/Rome` (CET/CEST). Aggiornarlo dopo operazioni effettive su GitHub e quando una nuova decisione dell'utente cambia il modo di lavorare. Non riconciliare l'intera cronologia, non raccogliere tutti i run CI, non inseguire hash mancanti e non creare controlli o commit aggiuntivi per mantenere il log formalmente completo. Non generare log automatici o report grezzi.
-- **RL-27 · Intestazione CHANGELOG.** `CHANGELOG.md` deve mantenere sempre in apertura, prima di qualsiasi voce cronologica, il titolo `# CHANGELOG — Registro operativo per agenti` e il paragrafo introduttivo: «Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.» Il titolo e il paragrafo sono elementi permanenti: non spostarli, riscriverli o rimuoverli; inserire le nuove voci soltanto dopo di essi.
+Prima di modificare un file, recuperare la versione aggiornata da `main` e controllare eventuali cambiamenti concorrenti. Non sovrascrivere modifiche altrui: riconciliare il contenuto. Non alterare le fonti HTML native, le immagini originali o altri asset sorgente. Raggruppare modifiche coerenti e limitare l'ambito a quanto richiesto o necessario per correggere un difetto concreto.
 
-## 7. Codici ritirati — non riutilizzare
+### RL-07 · Fonti native e caricamento manuale
 
-- **RL-22 · Ritirata.** I test browser Playwright e la relativa integrazione CI sono stati rimossi su richiesta dell'utente. Non reintrodurli.
-- **RL-23 · Ritirata.** Il controllo automatico di completezza e riconciliazione del CHANGELOG è stato rimosso perché generava lavoro di manutenzione non utile. Non reintrodurlo.
-- **RL-24 · Ritirata.** La precedente procedura di generazione automatica di rapporti GitHub Actions è stata rimossa su richiesta dell'utente. Non reintrodurla.
-- **RL-26 · Ritirata.** La sincronizzazione tra ROADMAP e CHANGELOG è disciplinata da RL-17; questa regola separata è stata ritirata perché duplicava la stessa responsabilità. Non riutilizzare il codice.
+Per gli articoli con ReadingView nativo, il Reader deve risolvere prima il file HTML locale `issues/<n>/assets/<basename-di-source>`. Il campo `source` in `issues/<n>/reading.js` conserva l'URL originale esatto ed è esclusivamente il fallback se il file locale manca o non è raggiungibile. Non sostituire la fonte locale con un collegamento esterno e non ricostruire o correggere automaticamente l'URL di fallback. I file nativi vengono caricati manualmente nel fork: nessuna pipeline o script li scarica o li carica automaticamente. Per ogni file aggiunto o sostituito verificare byte length e CRC32 contro `sourceBytes` e `sourceCrc`. URL, file attesi e impronte sono catalogati in `READINGVIEW_SOURCES.md`.
+
+### RL-08 · Divieti sulle fonti e sull'estrazione
+
+Non eseguire nuovo OCR, non trascrivere scansioni o immagini e non usare repository o fork di terzi, Wayback o fonti non dichiarate. Non inventare contenuti mancanti: segnalare testo lacunoso o illeggibile. Per gli issue 11–40 non cercare fonti native inesistenti e non sostituire il testo già ricostruito con una nuova estrazione.
+
+### RL-09 · Testo indicizzato per gli issue 11–40
+
+Per gli issue 11–40, che non dichiarano fonti native ReadingView, usare esclusivamente il testo già ricostruito nel fork: `assets/data/search/text/<n>.js`, `issues/<n>/reading.js` e, quando necessario, `scripts/reader-view/data/<n>.json`. Riutilizzare mapping, patch, confini dei paragrafi e associazioni figure/didascalie esistenti. Questa modalità è limitata agli issue 11–40.
+
+### RL-10 · Completezza editoriale
+
+Tradurre integralmente ogni testo editoriale: titoli, sottotitoli, firme, paragrafi, citazioni, elenchi, biografie, crediti e ogni altro testo leggibile appartenente all'articolo. Tradurre tutte le didascalie testuali. Procedere un fascicolo alla volta. Non dichiarare un fascicolo completo finché ogni articolo, pagina, blocco e didascalia non è stato confrontato con la fonte autorizzata.
+
+### RL-11 · Didascalie e integrità delle immagini
+
+Le didascalie devono restare associate alle rispettive immagini nella posizione e nell'ordine originali. Nei record JSON usare il campo `captions`, non il testo editoriale. Non spostare didascalie tra figure o pagine. Immagini originali, URL, dimensioni, gruppi e asset devono restare inalterati.
+
+### RL-12 · Flusso di verifica editoriale e Reader View
+
+Durante la traduzione eseguire controlli statici e programmatici su contenuti, mapping e renderer. La verifica umana/browser si esegue una sola volta, dopo aver completato l'intero fascicolo, campionando tutte le tipologie di contenuto presenti. Controllare resa italiana, ordine, assenza di testo inglese duplicato, didascalie, figure e modalità inglese. Non introdurre controlli umani pagina per pagina. Se la verifica browser non è stata possibile, il fascicolo resta non verificato. Non dichiarare completato un fascicolo sulla sola base dei controlli statici.
+
+### RL-13 · Manifest e stato delle traduzioni
+
+`content/it/manifest.json` è la fonte tecnica autorevole per stato dei fascicoli, pagine tradotte e verifica. Aggiornarlo insieme ai record JSON effettivamente presenti. Gli identificatori sono stringhe, ordinati numericamente e senza duplicati. Non dichiarare `completed` o `verified: true` prima del superamento di tutti i controlli previsti. Quando l'utente conferma esplicitamente che la verifica umana/browser finale è superata e i controlli previsti risultano completati, aggiornare subito lo stato a `completed`, impostare `verified: true` e ricalcolare `completed_issues`; non attendere una nuova richiesta. Il badge «Traduzione in corso» deriva da questi campi e scompare automaticamente dopo l'aggiornamento.
+
+### RL-14 · Integrità e comportamento del Reader
+
+Il renderer deve sostituire una sola volta i blocchi inglesi corrispondenti, mantenere ordine e confini dei paragrafi, usare heading/byline tradotti quando presenti e collocare ogni didascalia nella figura originale. Deve conservare i collegamenti HTTP(S), `mailto:` e gli schemi interni supportati (`ns://Page/`, `ns://Video/`, `reader://state/`), instradando questi ultimi al lettore invece di appiattirli in testo. Preservare immagini, asset, layout e comportamento della modalità inglese.
+
+### RL-15 · Verifiche tecniche e cache
+
+Validare JSON, riferimenti del manifest, mapping delle pagine, dipendenze e sintassi degli script modificati. Per modifiche al Reader View eseguire `python scripts/verify-reader-view.py` e i test Python pertinenti; per modifiche alla ricerca verificare risultati italiani e layout, senza alterare il percorso inglese quando non richiesto. I controlli statici non attestano il caricamento effettivo nel browser. Quando cambia uno script condiviso, aggiornare la query/cache key `reading-view.js?v=...` negli `issues/<n>/index.html` interessati, senza toccare fascicoli non coinvolti. Se lo switch scompare, controllare prima gli errori JavaScript di parsing in Console: un SyntaxError nel file condiviso impedisce l'esecuzione dell'intero modulo. Dopo la correzione, invalidare la cache degli indici interessati e verificare nel browser con aggiornamento forzato. Non modificare la logica di visibilità o l'integrazione dei controlli senza una causa riproducibile. Non introdurre Playwright o test browser automatizzati nella pipeline.
+
+### RL-16 · Responsabilità documentali e fonte unica
+
+Ogni informazione ha una sola sede autorevole. Prima di aggiungerla o modificarla, individuare la sede competente:
+- `AGENTS.md`: regole permanenti e procedure obbligatorie; non contiene stato di avanzamento o cronologia.
+- `ROADMAP.md`: attività aperte e future, priorità, sequenza, dipendenze, blocchi, criteri di completamento e registro permanente dei codici RD.
+- `CHANGELOG.md`: eventi realmente avvenuti, modifiche introdotte, decisioni operative rilevanti, motivazioni e conseguenze.
+- `content/it/manifest.json`: copertura tecnica, pagine tradotte e stato di verifica.
+- `READINGVIEW_SOURCES.md`: fonti native, URL esatti, file attesi e impronte di integrità.
+- `README.md`: presentazione, architettura e istruzioni generali d'uso.
+- I README nelle sottocartelle: dettagli specifici dei rispettivi strumenti, formati o dati locali.
+- Documenti di licenza e attribuzione: esclusivamente informazioni legali e di provenienza.
+
+Negli altri documenti inserire soltanto rimandi, non copie. I documenti tecnici locali possono descrivere il funzionamento degli strumenti, ma non autorizzare procedure vietate o non approvate. Non spostare regole in ROADMAP, stato corrente in CHANGELOG o registri permanenti in AGENTS.
+
+### RL-17 · Sincronizzazione ROADMAP/CHANGELOG
+
+ROADMAP descrive soltanto il lavoro che resta da fare; CHANGELOG registra gli eventi effettivamente avvenuti senza duplicare schede, checklist o stato corrente. Quando un'attività viene completata o abbandonata, rimuoverla interamente dalla ROADMAP e registrare nel CHANGELOG esito, motivazione e conseguenze operative. Quando una modifica sostanziale cambia stato, priorità, sequenza, dipendenze, ambito o decisioni operative, aggiornare entrambi i documenti nella stessa operazione e nello stesso commit, ciascuno secondo la propria responsabilità. L'aggiunta di una nuova attività segue lo stesso criterio. Correzioni puramente editoriali o tipografiche che non cambiano significato o stato non richiedono un aggiornamento artificiale dell'altro documento. Non creare riferimenti di allineamento artificiali o commit documentali aggiuntivi.
+
+### RL-18 · Codici e struttura della ROADMAP
+
+Ogni regola usa un codice RL e ogni attività un codice RD. I codici RD sono permanenti, non si rinumerano e non si riutilizzano. Prima di assegnare un codice RD, consultare il registro permanente in fondo a `ROADMAP.md` e usare il numero successivo al massimo registrato. Alla chiusura o all'abbandono, aggiornare lo stato nel registro e rimuovere la scheda operativa dalla ROADMAP. Il registro deve essere l'ultima sezione del file e la tabella l'ultima riga; deve contenere esclusivamente codice e stato (attivo/ritirato), senza motivazioni, checklist o cronologia.
+
+La ROADMAP inizia con legenda di priorità e stati e una tabella di riepilogo divisa in ADESSO, PROSSIMO e PIÙ AVANTI. La tabella riporta codice, attività, stato, priorità, quando, fascicolo/ambito e dipendenze. Ogni attività ha una sezione con motivo, stato, priorità, momento o condizione di esecuzione, ambito, dipendenze e checklist «Fatto quando» con esiti verificabili. Le priorità sono MASSIMA, ALTA, MEDIA, BASSA e MINIMA; gli stati sono DA FARE, IN CORSO, IN ATTESA, RIMANDATO e ABBANDONATO. IN CORSO si usa solo dopo l'avvio effettivo. ADESSO/PROSSIMO/PIÙ AVANTI indicano sequenza, non scadenze inventate.
+
+### RL-19 · Revisione documentale e coerenza Markdown
+
+Prima di modificare documenti, leggere le versioni aggiornate dei file direttamente interessati e mantenere coerenti le loro responsabilità secondo RL-16–RL-18. Per una modifica circoscritta, esaminare i file coinvolti e i rimandi direttamente pertinenti; non estendere il lavoro a un audit generale o a una riconciliazione storica se non richiesti o necessari a risolvere un conflitto concreto. Per un audit generale della documentazione, controllare l'intero inventario dei Markdown tracciati. Tutti i Markdown devono rispettare AGENTS: le guide locali descrivono dettagli tecnici specifici e rimandano alle regole generali senza copiarle. Se una guida descrive una capacità storica non autorizzata per il lavoro corrente, deve dichiararlo chiaramente. Non cancellare informazioni tecniche ancora utili. Usare date in italiano, titoli brevi, frasi dirette, terminologia coerente e una sola informazione per punto; evitare ripetizioni, formule vaghe e informazioni non verificabili.
+
+### RL-20 · CHANGELOG: contenuto, timestamp e intestazione
+
+CHANGELOG è destinato esclusivamente agli agenti che proseguiranno il progetto. Registra in modo conciso decisioni operative rilevanti, modifiche realmente introdotte, motivazioni e conseguenze sufficienti a evitare regressioni o ripetizioni; non è un resoconto per l'utente, non duplica la ROADMAP e non richiede una ricostruzione esaustiva della cronologia. Aggiornarlo dopo operazioni effettive su GitHub e quando una nuova decisione dell'utente cambia il modo di lavorare. Ogni nuova voce riporta data e ora locali in `Europe/Rome` (CET/CEST). Non riconciliare l'intera cronologia, non raccogliere tutti i run CI, non inseguire hash mancanti e non creare controlli o commit aggiuntivi per mantenere il log formalmente completo. Non generare log automatici o report grezzi.
+
+`CHANGELOG.md` deve mantenere in apertura, prima di ogni voce cronologica, il titolo `# CHANGELOG — Registro operativo per agenti` e il seguente paragrafo introduttivo, senza spostarli, riscriverli o rimuoverli:
+
+> Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+Inserire ogni nuova voce soltanto dopo titolo e paragrafo.
+
+### RL-21 · Commit e resoconto operativo
+
+Raggruppare modifiche coerenti in commit atomici su `main`, senza force push. Prima del commit eseguire i controlli pertinenti ai file e al comportamento modificati; non introdurre verifiche superflue. Nel resoconto indicare file cambiati, attività completate, controlli effettivamente eseguiti, blocchi residui e hash del commit. Non dichiarare verifiche o risultati non effettuati.
+
+## Codici storici ritirati — non riutilizzare
+
+I seguenti identificatori erano già stati ritirati prima della rinumerazione e restano riservati: RL-22 (test browser Playwright e integrazione CI rimossi), RL-23 (controllo automatico di completezza/riconciliazione CHANGELOG rimosso), RL-24 (rapporti automatici GitHub Actions rimossi), RL-26 (regola duplicata sulla sincronizzazione documentale). Non reintrodurre tali procedure e non riutilizzare questi codici.
+
+## Mappatura dei codici precedenti
+
+Per interpretare note, commit e riferimenti storici:
+- precedente RL-29 → attuale RL-01
+- precedente RL-02 → attuale RL-02
+- precedente RL-03 → attuale RL-03
+- precedente RL-04 → attuale RL-04
+- precedente RL-01 → attuale RL-05
+- precedente RL-19 → attuale RL-06
+- precedente RL-05 → attuale RL-07
+- precedente RL-07 → attuale RL-08
+- precedente RL-06 → attuale RL-09
+- precedente RL-08 → attuale RL-10
+- precedente RL-09 → attuale RL-11
+- precedente RL-10 → attuale RL-12
+- precedente RL-11 → attuale RL-13
+- precedente RL-12 → attuale RL-14
+- precedente RL-13 → attuale RL-15
+- precedenti RL-14, RL-15 e RL-28 → attuale RL-16
+- precedente RL-17 → attuale RL-17
+- precedente RL-16 → attuale RL-18
+- precedenti RL-18 e RL-21 → attuale RL-19
+- precedenti RL-25 e RL-27 → attuale RL-20
+- precedente RL-20 → attuale RL-21
 
 ## Documenti di riferimento
 
