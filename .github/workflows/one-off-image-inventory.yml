@@ -1,0 +1,32 @@
+name: One-off static image inventory
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/one-off-image-inventory.yml'
+      - 'scripts/analyze_image_inventory.py'
+      - 'issues/**'
+      - 'assets/**'
+permissions:
+  contents: read
+  actions: write
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Run full repository inventory
+        run: python scripts/analyze_image_inventory.py --root . --output image-inventory.json
+      - name: Validate generated JSON
+        run: python -m json.tool image-inventory.json > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinefex-image-inventory
+          path: image-inventory.json
+          if-no-files-found: error
+          retention-days: 1
