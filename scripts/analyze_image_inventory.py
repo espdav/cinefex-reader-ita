@@ -221,7 +221,9 @@ def main():
                              "raw_url": article["source"], "bytes_declared": article.get("sourceBytes"),
                              "crc32": article.get("sourceCrc")})
             walk_json_images(article, issue, reading_path.as_posix(), refs, f"articles[{article.get('id', '?')}]")
-        group_counts = [len(g.get("states", [])) for g in (data.get("groups") or {}).values() if isinstance(g, dict)]
+        groups = data.get("groups") or []
+        group_values = groups.values() if isinstance(groups, dict) else groups if isinstance(groups, list) else []
+        group_counts = [len(g.get("states", [])) for g in group_values if isinstance(g, dict)]
         issue_rows.append({"issue": issue, "pages": len(pages), "groups": len(data.get("groups") or {}),
                            "gallery_pages": sum(bool(p.get("gallery")) for p in pages),
                            "gallery_groups": sum(n > 1 for n in group_counts),
