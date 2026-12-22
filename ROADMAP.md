@@ -66,15 +66,22 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 
 È autorizzata la procedura straordinaria una tantum prevista da RL-07. Il perimetro usa esclusivamente gli URL, i file attesi e le impronte dichiarati in `READINGVIEW_SOURCES.md` e nei rispettivi `reading.js`; issue 1–4 sono già caricati e verificati, mentre 11–40 restano esclusi. L'utente ha avviato il caricamento effettivo in Codespaces per gli issue 5–10 e 41–126; il processo pubblica gli HTML verificati singolarmente e conserva quelli già caricati in caso di errori successivi. L'avanzamento effettivo e il numero di file pubblicati non sono ancora stati verificati indipendentemente su GitHub.
 
-Resta da correggere lo script temporaneo, prima di estendere l'importazione agli issue 127–172: alcune fonti native sono dichiarate con `format: "interactive"` (e altri formati non `native`) ma contengono comunque `source`, `sourceBytes` e `sourceCrc` per un ReadingView HTML. Il filtro non deve limitarsi a `format == "native"`: deve includere le voci con fonte e impronte attese, verificando che la risorsa sia effettivamente l'HTML ReadingView. La correzione deve mantenere esclusi 11–40, evitare sovrascritture, gestire gli errori per singolo articolo e conservare tutti i file nuovi già caricati e verificati. Dopo il fix, eseguire il caricamento per 127–172 e verificare byte length/CRC32 per ogni file. La verifica di apertura nell'app Reader resta successiva per tutte le fonti importate.
+Per completare il blocco 127–172 è stato preparato uno script autonomo e monouso, separato da `import_readingviews_once.py`: `import_readingviews_127_172_once.py`. Il nuovo script non filtra per `format`: considera soltanto articoli con `source`, `sourceBytes` e `sourceCrc`, e accetta esclusivamente URL HTTPS di archive.org che puntano a HTML diretto o a un membro HTML di ZIP. Gestisce gli errori per singolo articolo, ritenta i download temporaneamente falliti, non sovrascrive file esistenti, verifica dimensione/CRC32 prima e dopo la scrittura e pubblica ogni file con commit/push separato. Gli issue 11–40 non rientrano nell'intervallo. Lo script va scaricato ed eseguito da `/tmp` in Codespaces, dalla root del repository; non va aggiunto al repository né trasformato in pipeline. I file già pubblicati e verificati restano nel branch se un elemento successivo fallisce.
+
+**Passi operativi**
+1. Attendere che l'importazione 5–126 sia terminata e che il working tree in Codespaces sia pulito; aggiornare `main` con `git pull --ff-only origin main`.
+2. Scaricare `import_readingviews_127_172_once.py` nella root del Codespace, quindi spostarlo in `/tmp` (istruzioni di esecuzione fornite all'utente).
+3. Eseguire lo script dalla root del repository. Prima di scrivere controlla branch `main` e working tree pulito; poi importa esclusivamente 127–172.
+4. Esaminare il riepilogo: ogni file deve risultare già presente e verificato oppure caricato e verificato; gli eventuali errori vanno risolti puntualmente senza rimuovere file validati.
+5. Aggiornare `READINGVIEW_SOURCES.md` in base ai file effettivamente presenti e verificati.
+6. Aprire nell'app Reader tutte le fonti importate e verificare che ciascun ReadingView si carichi correttamente.
 
 **Fatto quando**
-- [ ] Completato il caricamento effettivo degli HTML previsti per gli issue 5–10 e 41–126, verificando byte length e CRC32 e senza sovrascrivere asset esistenti.
-- [ ] Corretto e controllato lo script affinché includa i ReadingView HTML dichiarati come `interactive` (e gli altri formati equivalenti con fonte e impronte) per gli issue 127–172.
-- [ ] Completato il caricamento effettivo degli HTML previsti per gli issue 127–172, verificando byte length e CRC32.
-- [ ] Ogni file mantenuto nel branch è verificato; in caso di errore il rollback selettivo conserva i file già caricati e verificati.
+- [ ] Importazione 5–10 e 41–126 completata e verificata su GitHub.
+- [ ] Importazione 127–172 completata con il nuovo script; ogni file previsto verificato byte/CRC32.
+- [ ] Nessun asset preesistente è stato sovrascritto e i file già pubblicati e verificati sono stati conservati.
 - [ ] Il catalogo `READINGVIEW_SOURCES.md` riflette lo stato reale dei file.
-- [ ] Tutte le fonti native previste si aprono correttamente nell'app Reader; il solo download o controllo CRC non basta.
+- [ ] Tutte le fonti native previste si aprono correttamente nell'app Reader.
 
 
 
