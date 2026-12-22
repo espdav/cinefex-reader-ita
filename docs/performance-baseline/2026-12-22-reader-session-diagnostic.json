@@ -997,7 +997,8 @@
       "loadedImages": 1,
       "failedImages": 0,
       "images": [
-        {          "url": "https://archive.org/download/Cinefex_2011/CineFex%202011%20No%20124-127/CineFex%202011%20No%20127.zip/images%2FCA8.png",
+        {
+          "url": "https://archive.org/download/Cinefex_2011/CineFex%202011%20No%20124-127/CineFex%202011%20No%20127.zip/images%2FCA8.png",
           "originalUrl": "https://archive.org/download/Cinefex_2011/CineFex%202011%20No%20124-127/CineFex%202011%20No%20127.zip/images%2FCA8.png",
           "complete": true,
           "naturalWidth": 2048,
@@ -1996,7 +1997,8 @@
     },
     {
       "frame": "https://espdav.github.io/cinefex-reader-ita/issues/127/index.html?reading=text#page=98.24",
-      "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-view.js?v=complete4",      "initiatorType": "script",
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-view.js?v=complete4",
+      "initiatorType": "script",
       "startTime": 251.5,
       "duration": 275.5,
       "transferSize": 6557,
@@ -2995,7 +2997,8 @@
       "responseStatus": 200
     },
     {
-      "frame": "https://espdav.github.io/cinefex-reader-ita/issues/127/pages/026.html?v=touch1",      "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/font-source.js?v=code1",
+      "frame": "https://espdav.github.io/cinefex-reader-ita/issues/127/pages/026.html?v=touch1",
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/font-source.js?v=code1",
       "initiatorType": "script",
       "startTime": 176.9,
       "duration": 0,
