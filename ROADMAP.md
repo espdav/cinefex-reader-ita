@@ -76,9 +76,9 @@ Il recupero degli HTML e il loro caricamento nei rispettivi percorsi `issues/<n>
 
 ### RD-12 · Progettare e realizzare un MCP remoto per ChatGPT e Claude — prima versione inglese
 
-**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** prossimo progetto tecnico prioritario dopo RD-03; la progettazione può essere preparata senza interrompere la traduzione del fascicolo 3 · **Ambito iniziale:** esclusivamente contenuti editoriali inglesi e metadati del catalogo · **Dipende da:** inventario affidabile dei contenuti e metadati; scelta e configurazione di un hosting HTTPS remoto.
+**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** prossimo progetto tecnico prioritario dopo RD-03; la progettazione può essere preparata senza interrompere la traduzione del fascicolo 3 · **Corpus indicizzato:** esclusivamente contenuti editoriali inglesi e metadati del catalogo · **Lingua delle domande:** italiano e inglese (e, in linea di principio, altre lingue gestite dal modello client) · **Dipende da:** inventario affidabile dei contenuti e metadati; scelta e configurazione di un hosting HTTPS remoto.
 
-Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e raggiungibile senza avviare processi sul computer dell'utente. Deve usare un'unica implementazione e un endpoint HTTPS stabile basato su Streamable HTTP, con strumenti di sola lettura interoperabili con ChatGPT e Claude. **La prima versione deve interrogare soltanto i contenuti editoriali inglesi** già disponibili nel fork e i relativi metadati. Non integrare, indicizzare né esporre contenuti italiani in questa fase: l'MCP deve essere completato e valutato sulla base del corpus inglese. Soltanto dopo il collaudo e una valutazione esplicita dell'utente, si deciderà se avviare una seconda fase per aggiungere anche i contenuti italiani.
+Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e raggiungibile senza avviare processi sul computer dell'utente. Deve usare un'unica implementazione e un endpoint HTTPS stabile basato su Streamable HTTP, con strumenti di sola lettura interoperabili con ChatGPT e Claude. **Il corpus interrogabile nella prima versione contiene esclusivamente testi editoriali inglesi** già disponibili nel fork e i relativi metadati. Questo non impedisce all'utente di formulare domande in italiano: l'interazione è multilingue, mentre la ricerca viene ricondotta all'inglese prima di interrogare l'indice. Il modello del client (ChatGPT o Claude) interpreta la richiesta italiana, conserva nomi propri e titoli originali e prepara una o più formulazioni/varianti inglesi da passare allo strumento di ricerca. Il server cerca soltanto nel corpus inglese e restituisce prove, estratti originali e riferimenti; il modello risponde in italiano, traducendo e spiegando i risultati senza presentare la traduzione come testo originale. Non si traducono né si indicizzano in anticipo gli articoli italiani. Se la query è ambigua, il sistema può chiedere un chiarimento o mostrare le formulazioni inglesi usate. Soltanto dopo il collaudo e una valutazione esplicita dell'utente, si deciderà se aggiungere anche i contenuti italiani.
 
 **Piano di attuazione**
 
@@ -92,13 +92,14 @@ Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e ragg
 2. **Fase 2 — Prototipo di ricerca**
    - Implementare la ricerca sul corpus inglese reale: termini, frasi, nomi, titoli e filtri per fascicolo/anno.
    - Supportare paginazione e ranking deterministico e spiegabile.
-   - Provare ricerche su film, persone, studi, tecniche, temi e pagine specifiche.
-   - Verificare che ogni risultato rimandi a una fonte reale e a un URL Reader corretto.
-   - **Risultato verificabile:** prototipo di ricerca funzionante sui contenuti inglesi, con risultati riproducibili e riferimenti verificabili.
+   - Provare ricerche formulate in italiano e in inglese su film, persone, studi, tecniche, temi, frasi e pagine specifiche; per le query italiane verificare la traduzione/espansione in inglese eseguita dal modello client.
+   - Conservare la query originale e registrare le varianti inglesi effettivamente usate, così da poter diagnosticare errori di traduzione o recupero.
+   - Verificare che ogni risultato rimandi a una fonte inglese reale e a un URL Reader corretto.
+   - **Risultato verificabile:** prototipo cross-lingua che accetta domande italiane e inglesi ma interroga soltanto l'indice inglese, con risultati riproducibili e riferimenti verificabili.
 
 3. **Fase 3 — Server MCP**
    - Implementare i quattro strumenti read-only: `search_catalog`, `get_article`, `get_page` e `get_issue`.
-   - Definire schemi input/output, errori, limiti, paginazione e riferimenti delle fonti.
+   - Definire schemi input/output, errori, limiti, paginazione e riferimenti delle fonti. Descrizioni e schema di `search_catalog` devono dichiarare esplicitamente che `query` può essere in italiano o in inglese e che il client deve convertire/espandere semanticamente la richiesta in termini inglesi prima della chiamata, mantenendo intatti nomi propri, titoli e stringhe da cercare letteralmente. Se utile, prevedere un campo facoltativo per le varianti inglesi, senza richiedere traduzioni del corpus.
    - Esporre il protocollo MCP tramite Streamable HTTP; predisporre inizialmente l'esecuzione locale esclusivamente per sviluppo e test.
    - Applicare validazione degli input, limiti degli estratti, timeout e protezioni di sicurezza.
    - **Risultato verificabile:** server MCP locale funzionante e superamento dei test con MCP Inspector.
@@ -116,29 +117,29 @@ Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e ragg
    - **Risultato verificabile:** connettori utilizzabili da entrambi i client sul corpus inglese.
 
 6. **Fase 6 — Collaudo completo e valutazione**
-   - Provare tutti gli otto scenari iniziali sul corpus inglese: film, tecniche VFX, persone/studi, recupero articolo e pagine, temi collegati, ricerca tematica e confronto temporale.
+   - Provare tutti gli otto scenari iniziali sul corpus inglese, formulando ogni scenario almeno in italiano e in inglese: film, tecniche VFX, persone/studi, recupero articolo e pagine, temi collegati, ricerca tematica e confronto temporale.
    - Controllare accuratezza, completezza rispetto all'inventario, estratti, riferimenti, link Reader, gestione delle query senza risultati e dichiarazione dei limiti.
    - Valutare con l'utente la qualità e l'utilità dell'MCP inglese prima di ampliare il progetto.
    - **Risultato verificabile:** collaudo documentato e decisione esplicita dell'utente sull'eventuale estensione italiana.
 
 **Vincoli architetturali**
-- La prima versione non richiede un LLM server-side, embeddings o database vettoriale: il modello conversazionale del client interpreta la domanda e sintetizza i risultati forniti dagli strumenti. Valutare tecniche semantiche soltanto se i test mostrano lacune concrete.
+- La prima versione non richiede un LLM server-side, embeddings, traduzione preventiva degli articoli o database vettoriale: il modello conversazionale già usato nel client interpreta la domanda italiana, la traduce/espande in inglese al momento della richiesta, invoca il tool e sintetizza i risultati in italiano. In questo modo si elabora linguisticamente soltanto la query breve, non l'intero corpus. Il server può aggiungere un piccolo glossario EN/IT di termini VFX e varianti lessicali, senza analizzare o tradurre gli articoli italiani. Valutare un servizio di traduzione o tecniche semantiche lato server soltanto se i test dimostrano lacune che il modello client e il glossario non risolvono.
 - Gli strumenti restano read-only: nessun accesso GitHub write, account o dati privati. Non restituire indiscriminatamente articoli integrali; fornire estratti pertinenti e brevi, con riferimenti e link Reader.
 - Applicare rate limiting, limiti di dimensione, timeout, cache e protezione dagli abusi. Non registrare prompt o contenuti integrali nei log.
 - Il sito GitHub Pages e la ricerca tradizionale devono restare indipendenti dal server MCP.
-- L'eventuale corpus italiano è **fuori ambito per le fasi 1–6**. Dopo la valutazione positiva dell'utente, potrà essere pianificata una seconda fase separata, con inventario, schema bilingue, indicizzazione e nuovi collaudi; non va aggiunto automaticamente.
+- L'indicizzazione dei contenuti italiani resta **fuori ambito per le fasi 1–6**. L'utente può comunque interrogare il corpus inglese in italiano: la lingua della domanda e quella dei documenti non devono coincidere. Dopo la valutazione dell'utente si deciderà se i risultati cross-lingua sono sufficienti o se pianificare una seconda fase che analizzi e indicizzi anche i testi italiani.
 
 **Fatto quando**
 - [ ] Inventariati copertura, formati, identificatori, metadati e dimensioni del solo corpus inglese.
 - [ ] Definito e validato lo schema dati e generato il corpus inglese strutturato e versionato.
-- [ ] Implementata e collaudata la ricerca deterministica su contenuti inglesi reali, senza regressioni alla ricerca tradizionale.
+- [ ] Implementata e collaudata la ricerca cross-lingua su contenuti inglesi reali: query in italiano e inglese, traduzione/espansione lato client, termini tecnici VFX, nomi propri, frasi e filtri; nessuna analisi preventiva del corpus italiano.
 - [ ] Implementati i quattro strumenti MCP read-only e superati i test MCP Inspector.
 - [ ] Verificate sicurezza, limiti, gestione errori e pubblicazione versionata del corpus.
 - [ ] Pubblicato il server con endpoint HTTPS stabile e funzionante senza avvio locale.
 - [ ] Verificati collegamento ed esecuzione degli strumenti su ChatGPT e Claude.
-- [ ] Superati gli otto scenari di collaudo sul corpus inglese, con estratti e link Reader verificabili.
+- [ ] Superati gli otto scenari di collaudo formulati sia in italiano sia in inglese, con estratti inglesi e link Reader verificabili e risposte finali nella lingua dell'utente.
 - [ ] Documentati connessione, aggiornamento del corpus, costi/quote, limiti e manutenzione.
-- [ ] Ottenuta la valutazione dell'utente sull'MCP inglese; soltanto dopo tale valutazione si decide se pianificare una seconda fase italiana.
+- [ ] Verificato che l'utente possa porre domande in italiano ottenendo risultati affidabili dal solo corpus inglese; valutata con l'utente l'utilità del recupero cross-lingua prima di decidere se analizzare anche il corpus italiano.
 
 ### RD-05 · Tradurre il fascicolo 11
 
