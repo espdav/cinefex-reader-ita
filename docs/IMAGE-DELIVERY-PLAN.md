@@ -37,6 +37,14 @@ Prima dell'avvio e durante il lavoro consultare `navigator.storage.estimate()`; 
 
 **Budget differenziato per dispositivo:** il Pixel 10a dispone di 32 GB fisici liberi e può essere candidato al download globale progressivo dopo il pilota; la negazione di `persist()` impone comunque una cache best-effort, con fallback sempre disponibile. Il Lenovo TB-8705F dispone di 8,41 GB liberi: rispetto ai ~7,59 GB lordi del catalogo, resterebbero soltanto ~0,82 GB prima di overhead e variazioni. Non avviare quindi il bulk globale completo sul Lenovo. Dopo il pilota, limitarlo a risorse prioritarie/fascicoli visitati entro un budget conservativo, rispettando quota Storage API, margine configurato e arresto immediato su `QuotaExceededError`. Il Reader resta utilizzabile anche senza cache.
 
+### 2.3 Integrazione e fallback
+
+- Integrare il lookup persistente nei resolver esistenti di immagini e font, senza introdurre un secondo percorso di visualizzazione.
+- Mantenere inalterati URL originali, `data.js`, `reading.js`, `BROWSE_SOURCES`, HTML e codice video.
+- Il resolver prova la risorsa locale solo se risulta completa e verificata; altrimenti usa l'URL Archive.org originale.
+- Feature flag centrale, disattivato per default durante prototipo e pilota. Con flag spento il Reader deve comportarsi esattamente come oggi.
+- Nel primo prototipo evitare Service Worker, OPFS, Dedicated Worker, Web Locks e BroadcastChannel: introdurli solo se un limite misurato rende insufficiente la soluzione minima. Nessun framework browser o pipeline di test nuova.
+
 ### 2.4 Budget configurabile, priorità di visita ed espulsione LRU
 
 La cache RD-13 ha un tetto applicativo configurabile nelle preferenze del Reader: **1–8 GB, default 6 GB**, con slider e input numerico sincronizzati e salvataggio automatico (debounce breve, senza pulsante Salva). Usare GB decimali (1 GB = 1.000.000.000 byte) in modo coerente. Conservare il solo valore scalare nelle preferenze localStorage; non usare localStorage per i dati binari. Il limite è riferito alla somma esatta dei Blob.size RD-13, non allo spazio fisico libero e non alla quota dell'intero origin. La UI deve distinguere:
@@ -51,16 +59,8 @@ Il pulsante «Cancella cache Cinefex» richiede conferma e pulisce esclusivament
 - Prima di aggiungere una risorsa, calcolare lo spazio applicativo necessario dal byte dichiarato nel manifest. Se il budget sarebbe superato, espellere le risorse RD-13 complete meno recentemente usate (LRU), escluse quelle protette/attive, fino a rientrare nel tetto. Aggiornare lastAccess con scritture parsimoniose o raggruppate, non per ogni singolo accesso se ciò produce overhead eccessivo.
 - La risorsa nuova è servibile soltanto dopo fetch CORS leggibile, verifica HTTP/MIME/byte/CRC32 e commit completo. Le risorse espulse non sono perse editorialmente: vengono recuperate da Archive.org quando richieste di nuovo.
 - La quota effettiva del browser è un limite indipendente dal budget. Controllare estimate() prima e durante i trasferimenti, mantenere un margine conservativo e gestire sempre QuotaExceededError. In caso di errore, interrompere il bulk; se possibile espellere ulteriori asset non attivi e tentare una sola volta la scrittura, altrimenti usare il fallback remoto. Non promettere spazio fisico disponibile né persistenza assoluta.
-- Coordinare pulizia, eviction e download concorrenti con un contatore generation/epoch nel meta store. La cancellazione incrementa l'epoch e svuota gli store RD-13 nella stessa transazione; ogni download cattura l'epoch all'avvio e lo ricontrolla prima del commit, scartando il risultato se è cambiato. Nessun download tardivo può ricreare dati dopo la pulizia.
+- Coordinare pulizia, eviction e download concorrenti con un contatore generation/epoch nel meta store. La cancellazione incrementa l'epoch e svuota asset e progressi nella stessa transazione, conservando nel meta store il record di epoch aggiornato; ogni download cattura l'epoch all'avvio e lo ricontrolla prima del commit, scartando il risultato se è cambiato. Nessun download tardivo può ricreare dati dopo la pulizia.
 - Per evitare perdita non necessaria di asset già presenti, l'eviction può essere eseguita in transazioni brevi per gruppi limitati; la risorsa in ingresso resta comunque invisibile fino al proprio commit atomico. Un errore dopo l'eviction lascia al massimo una cache più piccola, mai record parziali o contenuti corrotti; il fallback Archive.org mantiene la lettura.
-
-### 2.3 Integrazione e fallback
-
-- Integrare il lookup persistente nei resolver esistenti di immagini e font, senza introdurre un secondo percorso di visualizzazione.
-- Mantenere inalterati URL originali, `data.js`, `reading.js`, `BROWSE_SOURCES`, HTML e codice video.
-- Il resolver prova la risorsa locale solo se risulta completa e verificata; altrimenti usa l'URL Archive.org originale.
-- Feature flag centrale, disattivato per default durante prototipo e pilota. Con flag spento il Reader deve comportarsi esattamente come oggi.
-- Nel primo prototipo evitare Service Worker, OPFS, Dedicated Worker, Web Locks e BroadcastChannel: introdurli solo se un limite misurato rende insufficiente la soluzione minima. Nessun framework browser o pipeline di test nuova.
 
 ## 3. Piano minimo di implementazione
 
