@@ -2,6 +2,9 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 03:24 CET · Priorità alta per MCP remoto multipiattaforma
+
+Aggiunta RD-12 per progettare e realizzare un server MCP remoto del fork, con corpus editoriale inglese primario e traduzioni italiane integrative. La ricerca preliminare delle specifiche e della documentazione ufficiale indica Streamable HTTP come trasporto remoto comune; Claude supporta custom connector remoti, mentre la connessione MCP personalizzata in ChatGPT web è attualmente limitata ai workspace Business ed Enterprise/Edu. La compatibilità effettiva va quindi verificata sulla superficie e sul piano ChatGPT disponibili, senza promettere supporto all'account personale. Cloudflare Workers è un candidato serverless da valutare, non una scelta approvata. L'impostazione iniziale è read-only e retrieval lessicale sul corpus del fork: niente LLM server-side, embeddings o fine-tuning nella prima versione; il modello client formula la risposta a partire dagli estratti con riferimenti. Nessun server, codice applicativo o hosting è stato creato o attivato in questa fase.
 ## 22 dicembre 2026 alle ore 03:20 CET · Correzione delle didascalie della pagina 37 dell’issue 3
 
 Il controllo incrociato del numero di didascalie per pagina ha rilevato un’associazione incompleta nel record 037: sostituite le didascalie con le tre corrispondenti alle immagini della pagina sorgente 37. La didascalia della pagina sorgente 38 resta nel record 038. Nessuna modifica alle immagini o alla fonte HTML.

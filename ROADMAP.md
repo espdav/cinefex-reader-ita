@@ -73,6 +73,47 @@ Il recupero degli HTML e il loro caricamento nei rispettivi percorsi `issues/<n>
 
 ## PIÙ AVANTI
 
+### RD-12 · Progettare e realizzare un MCP remoto bilingue per ChatGPT e Claude
+
+**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** prossimo progetto tecnico prioritario dopo RD-03; la progettazione può essere preparata senza interrompere la traduzione del fascicolo 3 · **Ambito:** catalogo Cinefex del fork, con corpus editoriale inglese come base primaria e italiano come livello integrativo progressivo · **Dipende da:** inventario affidabile dei contenuti e metadati; scelta e configurazione di un hosting HTTPS remoto.
+
+Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e raggiungibile senza avviare processi sul computer dell'utente. Deve usare un'unica implementazione e un endpoint HTTPS stabile basato su Streamable HTTP, con strumenti di sola lettura interoperabili con ChatGPT e Claude. Il server interroga i contenuti editoriali inglesi e i metadati del fork; integra le traduzioni italiane quando disponibili, dichiarando sempre lingua e copertura. L'italiano non è requisito per rendere ricercabile un articolo.
+
+**Architettura di riferimento da validare nel prototipo**
+1. **Corpus e build:** generare dal repository un artefatto dati versionato a partire dai testi editoriali inglesi già indicizzati e dai metadati del catalogo; aggiungere i JSON italiani presenti nel manifest senza sovrascrivere o confondere le fonti. Ogni blocco conserva issue, articolo, pagina sorgente, titolo, autore, lingua, tipo (testo/didascalia), identificatore stabile e URL Reader. Non usare OCR né fonti esterne. Non caricare l'intero corpus a ogni chiamata.
+2. **Ricerca deterministica:** riutilizzare e, se necessario, adattare logica e indici esistenti per ricerca lessicale, frasi, termini, nomi, filtri per fascicolo/anno/lingua e paginazione. Restituire risultati tracciabili e ranking spiegabile. La prima versione non richiede un LLM, embeddings o database vettoriale: il modello conversazionale del client interpreta la domanda e sintetizza i risultati forniti dagli strumenti. Valutare ricerca semantica solo se i test dimostrano lacune concrete.
+3. **Server MCP:** esporre un endpoint remoto /mcp con Streamable HTTP e pochi tool read-only: search_catalog (query, lingua, filtri, limite/cursore), get_article (metadati e struttura), get_page (contenuto di pagina e didascalie) e get_issue (metadati/indice articoli). Ogni risultato include riferimenti stabili e URL assoluti apribili nel Reader. Valutare gli schemi search e fetch richiesti dalle eventuali modalità ChatGPT come strumenti aggiuntivi o alias, senza legare il server a un solo client.
+4. **Hosting:** valutare prioritariamente un runtime serverless HTTPS; Cloudflare Workers è candidato, non decisione irrevocabile. Verificare limiti del piano gratuito, CPU per richiesta, dimensione e distribuzione del corpus, caching, quote, log, disponibilità e costi di crescita. Il server deve essere online in modo persistente, non un processo locale né una GitHub Action mantenuta in esecuzione.
+5. **Aggiornamento dati:** collegare la generazione del corpus al normale flusso CI/deploy, pubblicando una nuova versione dell'indice dopo modifiche a contenuti o metadati. Non scaricare ReadingView originali: rispettare le regole sulle fonti e il caricamento manuale. Un aggiornamento fallito non deve rendere indisponibile l'ultima versione valida.
+6. **Accesso e sicurezza:** iniziare con strumenti esclusivamente read-only, senza accesso GitHub write, account o dati privati. Verificare che corpus ed estratti possano essere esposti pubblicamente; applicare limiti per richiesta/utente/IP, dimensione massima degli estratti, timeout, rate limit, cache e protezione da abuso. Non restituire interi articoli indiscriminatamente: usare estratti pertinenti e brevi, con riferimenti e link Reader. Validare Origin quando presente, Host e input; usare CORS solo per eventuali client browser. Non registrare prompt o contenuti integrali nei log. Se serve autenticazione, scegliere un meccanismo supportato da entrambi i client e documentare il setup; non presumere che OAuth o API key abbiano supporto identico su ogni superficie.
+7. **Compatibilità dei client:** verificare separatamente ChatGPT web/app e Claude.ai/Claude Desktop: supporto, piani e procedure non sono identici e possono cambiare. Claude offre custom connector remoti; ChatGPT web limita attualmente la connessione MCP personalizzata ai workspace Business ed Enterprise/Edu, mentre Codex e altre superfici OpenAI hanno percorsi distinti. Non promettere disponibilità su un account ChatGPT personale finché non è verificata. La compatibilità si misura con test reali sui client, non soltanto con MCP Inspector.
+8. **Qualità delle risposte:** il server restituisce dati e prove, non genera affermazioni non documentate. Ogni risultato indica issue, articolo, pagina, lingua, tipo di blocco, estratto e link. Distinguere risultati inglesi da traduzioni italiane, segnalare traduzioni assenti/parziali e non presentare una pagina non indicizzata come prova di assenza. Gestire sinonimi e varianti di titoli come metadati verificati, non inferenze.
+9. **Osservabilità e continuità:** endpoint health/version, versione e data del corpus, errori comprensibili, limiti d'uso e fallback. Il sito statico e la ricerca tradizionale restano indipendenti dal server MCP e funzionano anche se hosting o MCP non sono disponibili.
+
+**Casi di collaudo**
+- Cercare gli articoli su Jurassic Park.
+- Cercare miniature, animatronica e matte painting.
+- Trovare Dennis Muren e Industrial Light & Magic.
+- Recuperare Blade Runner con fascicolo, pagine e link.
+- Trovare articoli associati a un film.
+- Recuperare issue 100, pagina 12, con estratto e Reader URL.
+- Preparare una ricerca su effetti pratici e CGI nei film degli anni Novanta.
+- Confrontare nel tempo i riferimenti alla motion capture.
+- Ripetere i casi in inglese e in italiano, verificando il comportamento quando la traduzione italiana non esiste.
+
+**Fatto quando**
+- [ ] Inventariati formati, copertura, identificatori e metadati dei testi editoriali EN e delle traduzioni IT; documentati limiti e lacune.
+- [ ] Definito e validato uno schema corpus con provenienza, lingua, issue/articolo/pagina, testo, didascalie e URL Reader.
+- [ ] Definita una strategia di ricerca e dimostrato un prototipo sui contenuti reali senza regressioni alla ricerca tradizionale.
+- [ ] Scelti hosting, distribuzione dati, aggiornamento, cache, monitoraggio e piano di costo sulla base dei limiti correnti.
+- [ ] Implementato un server remoto conforme a MCP Streamable HTTP, con endpoint stabile HTTPS e soli tool read-only.
+- [ ] Superati test MCP Inspector per inizializzazione, discovery, schemi, query valide/errate, limiti, paginazione e risposte.
+- [ ] Verificate sicurezza, rate limit, protezione da abuso, gestione errori e pubblicazione atomica del corpus.
+- [ ] Verificata connessione ed esecuzione dei casi di collaudo su Claude e su una superficie ChatGPT effettivamente abilitata; documentate le limitazioni di piano/account.
+- [ ] Ogni risultato include estratto circoscritto, lingua, riferimento issue/articolo/pagina e link Reader verificabile.
+- [ ] Documentati URL, procedura di connessione, aggiornamento corpus, costi/quote, limiti e manutenzione; il server resta disponibile senza avvio locale.
+- [ ] Dimostrato che GitHub Pages e la ricerca EN/IT esistente funzionano indipendentemente dal server MCP.
+
 ### RD-05 · Tradurre il fascicolo 11
 
 **Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo il fascicolo 3, rispettando la lavorazione di un fascicolo alla volta · **Fascicolo:** 11.
@@ -168,3 +209,4 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-09 | RITIRATO |
 | RD-10 | RITIRATO |
 | RD-11 | ATTIVO |
+| RD-12 | ATTIVO |
