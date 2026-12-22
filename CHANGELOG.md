@@ -1,3 +1,9 @@
+## 22 dicembre 2026 alle ore 01:40 CET · Prima generazione reale riuscita dell'indice italiano
+
+- La pipeline Pages ha completato `build-search-it.py` sul corpus effettivo: 3 fascicoli, 92 pagine, 9.686 parole, 258 shard e indice di circa 0,66 MB. Le 92 pagine corrispondono ai record registrati per i fascicoli 1, 2 e 11, incluse le traduzioni parziali.
+- Il deploy ha avuto esito positivo sia sul commit che ha introdotto la generazione sia sul successivo commit documentale. I controlli Reader View e i 6 test Python della pipeline sono passati.
+- RD-10 registra completate la generazione reale e la rigenerazione completa a ogni deploy. Restano da implementare il loader dell'indice italiano e l'allineamento funzionale della ricerca; il motore italiano attuale continua a leggere manifest e JSON pagina per pagina. Il percorso inglese non è stato modificato.
+
 ## 22 dicembre 2026 · Condizione per standardizzare il metodo editoriale
 
 - Precisata RD-03 come sperimentazione limitata al fascicolo 3: il metodo non diventa automaticamente una regola generale.
