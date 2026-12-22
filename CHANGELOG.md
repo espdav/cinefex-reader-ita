@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 00:00 CET · Diagnostica storage RD-13 superata sul Lenovo TB-8705F
+
+L'utente ha eseguito una sola volta la diagnostica isolata sul Lenovo TB-8705F (Android 10, Chrome 159, PWA già installata). Tutti i 12 campioni (8 immagini e 4 font) hanno superato Fetch CORS, HTTP 200, byte/CRC32; immagini decodificate e font caricati. `navigator.storage.estimate()` ha riportato quota 10.740.943.298 byte e disponibili stimati 10.737.418.240 byte; uso dopo i test 3.525.058 byte. IndexedDB scrittura/lettura OK e campione 19.041 byte (`c94f3693`) ritrovato dopo chiusura completa e riapertura del browser. Cache API ha accettato una risposta opaque di prova, poi eliminata. `navigator.storage.persist()` non è stato richiesto sul Lenovo: esito sconosciuto. La disponibilità stimata supera nominalmente il fabbisogno lordo catalogo immagini/font (7.593.418.957 byte) di circa 2,93 GiB, ma non basta ad autorizzare il bulk: quota variabile, overhead e spazio fisico libero non verificati. Nessuna modifica applicativa, Reader, Service Worker di produzione o sistema video.
+
+
 ## 22 dicembre 2026 alle ore 23:42 CET · Chiusura Fase 1 RD-13 e avvio Fase 2 senza dipendenza dal deploy diagnostico
 
 Rivalutato il run Pages 51188545041: build, controlli e upload dell'artefatto sono riusciti; il solo deploy ha ricevuto zero artefatti dalla lettura dei metadati (`Found 0 artifact(s)`). L'audit metadata Archive.org (43 item, 160 ZIP, 2.025 file diretti) non è stato eseguito e non attesta presenza o checksum remoti. Per evitare ulteriori tentativi Pages, è stato riclassificato come controllo supplementare non bloccante. La Fase 1 inventario/manifest è chiusa sulla base del confronto globale size/CRC e del manifest candidato generato dai mapping del repository; la Fase 2 parte con quota/storage IndexedDB, persistenza dopo riapertura, benchmark su Lenovo TB-8705F e Pixel 10a e valutazione prestazionale. Nessuna modifica applicativa, Reader, Service Worker di produzione o sistema video.
