@@ -187,7 +187,7 @@ function run(){
   return saved.then(function(idbResult){
    return opaqueProbe().then(function(opaque){
     return storageEstimate().then(function(after){
-     $('storage').textContent='Persistenza: non richiesta automaticamente.\\nPrima: '+before+'\\nDopo: '+after+'\\n'+idbResult+'\\n'+opaque+'\\nLa quota opaque è indicativa: le stime possono aggiornarsi in ritardo e includere altre attività del sito. Per Access-Control-Allow-Origin, controllare anche la scheda Network degli strumenti sviluppatore: il browser può non esporre quell’header a JavaScript.';
+     $('storage').textContent='Persistenza: non richiesta automaticamente.\nPrima: '+before+'\nDopo: '+after+'\n'+idbResult+'\n'+opaque+'\nLa quota opaque è indicativa: le stime possono aggiornarsi in ritardo e includere altre attività del sito. Per Access-Control-Allow-Origin, controllare anche la scheda Network degli strumenti sviluppatore: il browser può non esporre quell’header a JavaScript.';
      $('summary').textContent='Diagnostica terminata. Fetch CORS riusciti: '+good+'/12. Controllare separatamente byte, CRC32, caricamento visuale, font e header.';
     });
    });
@@ -230,7 +230,7 @@ $('clear').addEventListener('click',clearData);
  if(!window.Promise||!window.indexedDB)return;
  idb().then(function(db){
   return tx(db,'readonly',function(store){return store.get('sample');}).then(function(got){
-   if(got)$('storage').textContent='Campione persistente trovato da una visita precedente: '+fmt(got.bytes)+' byte · CRC32 '+('00000000'+got.crc.toString(16)).slice(-8)+' · salvato '+got.savedAt+'.\\n'+ 'Controllo quota disponibile con il pulsante diagnostica.';
+   if(got)$('storage').textContent='Campione persistente trovato da una visita precedente: '+fmt(got.bytes)+' byte · CRC32 '+('00000000'+got.crc.toString(16)).slice(-8)+' · salvato '+got.savedAt+'.\n'+ 'Controllo quota disponibile con il pulsante diagnostica.';
    db.close();
   });
  }).then(null,function(){});

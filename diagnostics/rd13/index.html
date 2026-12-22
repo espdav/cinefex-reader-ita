@@ -31,9 +31,12 @@ progress{width:100%;height:14px}
 <li>Il test scarica soltanto 12 campioni (circa 1,7 MB dichiarati), in sequenza, senza concorrenza.</li>
 <li>Non registra Service Worker, non modifica il Reader, non tocca video e non avvia il download globale.</li>
 <li>Il test IndexedDB conserva un solo campione binario (se CORS lo consente) fino a quando si preme «Cancella dati di prova».</li>
-<li>Il test Cache API opaque usa un solo campione e cancella subito la cache temporanea al termine.</li>\n<li>La richiesta di persistenza dello storage è separata: viene inviata soltanto premendo il pulsante dedicato, dopo una spiegazione e una conferma.</li>\n<li>La diagnostica usa sintassi JavaScript ES5 e rileva le API Fetch/Promise; browser troppo vecchi ricevono un messaggio esplicito senza compromettere il Reader.</li>
+<li>Il test Cache API opaque usa un solo campione e cancella subito la cache temporanea al termine.</li>
+<li>La richiesta di persistenza dello storage è separata: viene inviata soltanto premendo il pulsante dedicato, dopo una spiegazione e una conferma.</li>
+<li>La diagnostica usa sintassi JavaScript ES5 e rileva le API Fetch/Promise; browser troppo vecchi ricevono un messaggio esplicito senza compromettere il Reader.</li>\n<li>La richiesta di persistenza dello storage è separata: viene inviata soltanto premendo il pulsante dedicato, dopo una spiegazione e una conferma.</li>\n<li>La diagnostica usa sintassi JavaScript ES5 e rileva le API Fetch/Promise; browser troppo vecchi ricevono un messaggio esplicito senza compromettere il Reader.</li>
 </ul>
 <button id="run">Esegui diagnostica</button>
+<button id="persist" type="button">Richiedi persistenza dello storage</button>
 <button id="clear" type="button">Cancella dati di prova</button>
 <progress id="progress" max="12" value="0"></progress>
 <div id="summary" class="small muted">In attesa. Nessuna richiesta viene eseguita finché non avvii il test.</div>
