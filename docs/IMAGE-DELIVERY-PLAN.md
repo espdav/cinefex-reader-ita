@@ -10,7 +10,7 @@
 - Esclusi 751 video, 751 poster `local-media` e qualsiasi modifica a `reader.js`, player, seek, Range o fallback video.
 - CORS: 12/12 campioni leggibili, con byte/CRC32 conformi, su Chrome desktop, Lenovo TB-8705F e Pixel 10a nell'ultima esecuzione. Un errore isolato Pixel non si è riprodotto. Il campione non certifica ogni URL, quindi il downloader deve gestire gli errori per singola risorsa e lasciare il fallback. Non ripetere la diagnostica manuale.
 - IndexedDB: scrittura/lettura e persistenza del campione dopo chiusura/riapertura confermate su Lenovo e Pixel. `navigator.storage.persist()` è stato negato sul Pixel: nessuna garanzia di conservazione assoluta.
-- Quota stimata disponibile su entrambi: 10.737.418.240 byte. Margine nominale rispetto al catalogo lordo: 3.143.999.283 byte (2,93 GiB; 29,28%). È una stima browser, non spazio fisico garantito; non serve un'altra rilevazione manuale.
+- Quota Storage API stimata disponibile su entrambi: 10.737.418.240 byte; non equivale allo spazio fisico libero. Spazio fisico comunicato dall'utente: Pixel 10a 32 GB liberi (96/128 GB usati), Lenovo TB-8705F 8,41 GB liberi (23,59/32 GB usati). Il catalogo lordo richiede 7.593.418.957 byte (~7,59 GB): il margine nominale sarebbe ~24,41 GB sul Pixel e ~0,82 GB sul Lenovo, prima di overhead e variazioni. Il Lenovo non è candidato al download globale completo; limitare il suo uso a pilota e cache selettiva/prioritaria. Il Pixel resta candidato al rollout progressivo dopo pilota, sempre subordinato ai controlli runtime e senza garanzia di persistenza (`persist()` negato). Non servono altre misure manuali.
 - Distribuzione per fascicolo: 138–857 riferimenti, mediana 232; 24,55–91,98 MB dichiarati, mediana 43 MB.
 - Audit del codice: `local-source.js` mantiene gli asset locali risolti in LRU RAM da 48 MiB; `remote-media.js` tratta richieste della pagina fino a 100 URL. Non riutilizzare questi meccanismi come coda bulk.
 
@@ -34,6 +34,8 @@ Usare inizialmente **IndexedDB**, già verificato sui due dispositivi reali. Con
 Prima del commit verificare risposta HTTP, MIME atteso, byte e CRC32. Una risorsa è servibile soltanto se Blob e metadati risultano entrambi registrati; un trasferimento interrotto o un errore non lascia uno stato «completo». Non memorizzare risposte opaque. Se la risposta non è CORS-readable, mantenere l'URL Archive.org e proseguire con le altre risorse.
 
 Prima dell'avvio e durante il lavoro consultare `navigator.storage.estimate()`; lasciare un margine configurabile, fermarsi su quota insufficiente o `QuotaExceededError` e non cancellare dati preesistenti. Non subordinare il Reader a `persist()`: la richiesta negata non blocca il funzionamento, ma la UI deve descrivere la cache come best-effort.
+
+**Budget differenziato per dispositivo:** il Pixel 10a dispone di 32 GB fisici liberi e può essere candidato al download globale progressivo dopo il pilota; la negazione di `persist()` impone comunque una cache best-effort, con fallback sempre disponibile. Il Lenovo TB-8705F dispone di 8,41 GB liberi: rispetto ai ~7,59 GB lordi del catalogo, resterebbero soltanto ~0,82 GB prima di overhead e variazioni. Non avviare quindi il bulk globale completo sul Lenovo. Dopo il pilota, limitarlo a risorse prioritarie/fascicoli visitati entro un budget conservativo, rispettando quota Storage API, margine configurato e arresto immediato su `QuotaExceededError`. Il Reader resta utilizzabile anche senza cache.
 
 ### 2.3 Integrazione e fallback
 
