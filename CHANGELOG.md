@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 · 02:34 CET · Traduzione issue 3, pagine 9–10
+
+Completate le traduzioni editoriali e le didascalie delle pagine 9 e 10 del primo articolo, *Tauntauns Walkers & Probots*. Aggiunti i record JSON e aggiornato il manifest; la lavorazione dell'articolo e del fascicolo resta in corso. Nessuna fonte HTML o immagine originale è stata modificata.
+
+
 ## 22 dicembre 2026 alle ore 02:31 CET · Chiusura RD-09 e avvio della traduzione del fascicolo 3
 
 - La revisione mirata di `reader-content.js` conferma che gli href HTTP(S), `mailto:`, `ns://Page/`, `ns://Video/` e `reader://state/` sono preservati e instradati al router condiviso; `reader.js` gestisce le destinazioni interne e apre i collegamenti HTTP(S)/mailto. Non è emerso un difetto concreto e non sono state necessarie modifiche al codice.
