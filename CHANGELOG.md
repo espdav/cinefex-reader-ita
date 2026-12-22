@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 22:06 CET · Esteso il gate RD-13 ai dispositivi Android datati
+
+L'utente ha chiarito che Cinefex Reader dovrà essere utilizzabile anche come PWA installata da Chrome su telefoni e tablet Android fino a circa dieci anni di età, con RAM e hardware limitati. Aggiunta RL-30 in AGENTS come requisito permanente: test su dispositivi reali, progressive enhancement, priorità assoluta alla lettura, concorrenza adattiva, buffering/memoria limitati, pausa/ripresa e fallback legacy quando API o downloader non sono compatibili. Estesa RD-13 e il piano tecnico con matrice Android/Chrome, prove PWA, misure di reattività, memoria, storage, batteria e stabilità. Nessuna soglia minima di RAM o versione Android è stata inventata; va determinata tramite test. La diagnostica CORS appena aggiunta non è ancora stata eseguita sui browser o dispositivi target. Il deploy del commit precedente è riuscito. Nessuna modifica al Reader o al sistema video.
+
 ## 22 dicembre 2026 alle ore 22:04 CET · Creata diagnostica isolata CORS e storage RD-13
 
 Aggiunta `diagnostics/rd13/index.html` con logica in `diagnostics/rd13/diagnostic.js`, non collegata al Reader e senza avvio automatico. Il test manuale usa 8 immagini reali dell'issue 1 e i quattro font OTF unici dell'issue 172 (12 URL), in sequenza. Registra fetch CORS, redirect/URL finale, MIME, byte, CRC32, caricamento visuale indipendente, FontFace, stima quota, richiesta persist, scrittura/lettura IndexedDB e prova Cache API opaque temporanea. Il campione IndexedDB resta cancellabile dall'interfaccia; la cache opaque viene eliminata al termine. Non sono stati eseguiti test browser né download di massa; il gate CORS/storage resta aperto. Nessuna modifica al Reader, al percorso video o ai Service Worker di produzione.

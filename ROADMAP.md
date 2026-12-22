@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-13 | Download preventivo globale e cache locale di immagini e font Archive.org | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; dopo il gate CORS/storage e il pilota | Reader, ReadingView, catalogo; issue 1–172 | Manifest deduplicato immagini/font, CORS binario, quote browser |
+| RD-13 | Download preventivo globale e cache locale di immagini e font Archive.org, compatibile con Android datati | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; dopo i gate CORS/storage, dispositivi e pilota | Reader/PWA Android, ReadingView, catalogo; issue 1–172 | Manifest deduplicato immagini/font, CORS binario, quote browser, matrice hardware/browser |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | RIMANDATO | 🔴 ALTA | Dopo completamento e verifica di RD-13 | 3 | RD-13; fascicolo 2 completato e verificato |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
@@ -35,7 +35,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 Obiettivo: avviare automaticamente alla prima visita il download globale di tutte le immagini e i font, indipendentemente dai fascicoli visitati; quando si visita un fascicolo, prefetchare subito tutte le sue risorse mancanti. Le due code sono priorità distinte di un unico scheduler, con registro URL e storage condivisi: i download già in corso vengono riutilizzati, quelli verificati saltati e la priorità del fascicolo non azzera né interrompe la coda globale. I file completati restano nello storage locale dopo la chiusura e quelli mancanti vengono ripresi alla riapertura. I video sono esclusi integralmente: il loro sistema di download, resolver, player, seek e fallback resta totalmente invariato. Internet Archive resta fonte e fallback. Il dettaglio tecnico e la ricerca sono in [docs/IMAGE-DELIVERY-PLAN.md](docs/IMAGE-DELIVERY-PLAN.md).
 
-**Gate di fattibilità:** le risorse attuali usano URL `archive.org/download/...zip/images%2F...`. La visualizzazione via `img` non dimostra che i byte siano leggibili con `fetch`. Le risposte opaque possono avere un costo di quota molto superiore ai byte effettivi; la stima Chrome di circa 7 MB per risposta opaque renderebbe impraticabile la cache globale. Prima dell'implementazione verificare CORS su URL reali e redirect finali. Non usare Cache API con risposte opaque per il bulk senza prova contraria.
+**Gate di fattibilità:** la soluzione deve essere verificata anche su telefoni e tablet Android fino a circa dieci anni di età, installati come PWA da Chrome e con RAM/CPU/storage limitati. La compatibilità non si presume da test desktop o emulatori. Il Reader deve restare reattivo e funzionare anche se il downloader o un'API opzionale non sono supportati; il download globale non può bloccare la lettura né materializzare l'intero archivio in RAM. La matrice hardware/browser, i limiti di memoria, concorrenza, spazio, batteria e stabilità sono gate separati da CORS e storage. Le risorse attuali usano URL `archive.org/download/...zip/images%2F...`. La visualizzazione via `img` non dimostra che i byte siano leggibili con `fetch`. Le risposte opaque possono avere un costo di quota molto superiore ai byte effettivi; la stima Chrome di circa 7 MB per risposta opaque renderebbe impraticabile la cache globale. Prima dell'implementazione verificare CORS su URL reali e redirect finali. Non usare Cache API con risposte opaque per il bulk senza prova contraria.
 
 **Inventario lordo:** 56.399 riferimenti immagine (7,60 GB, inclusi 751 poster `local-media`); le immagini remote sono 55.648 riferimenti per 7.592.962.590 byte (circa 7,07 GiB). Le 935 voci non immagine sono state separate: 751 riferimenti video (7.043.301.775 byte, esclusi) e 184 riferimenti font nei fascicoli 127–172, corrispondenti a soli 4 URL OTF unici per 146.400 byte. I quattro font sono ripetuti in 46 fascicoli e vanno scaricati una volta sola. Il fabbisogno immagini+font resta da misurare dopo deduplicazione delle immagini. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti.
 
@@ -48,6 +48,11 @@ Obiettivo: avviare automaticamente alla prima visita il download globale di tutt
 - [ ] Verificare che lo scheduler unico agganci i download già in corso, salti i file verificati e non interrompa la coda globale.
 - [x] Creare la pagina diagnostica isolata `diagnostics/rd13/` con 12 URL reali, test CORS/redirect/byte/CRC32, decodifica immagini, FontFace e storage.
 - [ ] Eseguire la diagnostica su Chrome, Firefox e Safari e salvare i risultati; la sola creazione della pagina non supera il gate.
+- [ ] Definire la matrice minima di compatibilità PWA: versioni Android/Chrome, almeno un telefono/tablet reale datato e uno recente, RAM e spazio disponibili.
+- [ ] Verificare installazione PWA, avvio, navigazione, Reader, immagini/font, storage, Service Worker e fallback sui dispositivi della matrice.
+- [ ] Misurare reattività e pressione memoria durante il download; verificare che la UI resti fluida, senza picchi dovuti a Blob/ArrayBuffer/bitmap e senza blocchi del thread principale.
+- [ ] Verificare pausa/ripresa, chiusura scheda, riavvio, batteria/risparmio energetico, rete mobile/Wi-Fi e storage quasi esaurito sui dispositivi meno potenti.
+- [ ] Definire concorrenza adattiva con modalità conservativa (un trasferimento alla volta sui dispositivi limitati), back-pressure e rilascio delle risorse decodificate.
 - [ ] Misurare quota, padding opaque, persistenza e riscaldamento della cache HTTP nativa.
 - [ ] **Gate:** approvare il downloader applicativo solo con risposte CORS-readable stabili e spazio sufficiente; altrimenti fermare la cache globale controllata.
 - [ ] Prototipo isolato con scheduler condiviso, coda globale automatica, priorità per fascicolo visitato, deduplicazione, checkpoint, pause, ripresa e controllo quota.
@@ -64,6 +69,7 @@ Obiettivo: avviare automaticamente alla prima visita il download globale di tutt
 - [ ] I file completati restano disponibili dopo la chiusura nei browser supportati e la coda riprende quelli mancanti.
 - [ ] Immagini e font sono verificati; il percorso video legacy non subisce modifiche.
 - [ ] Il caricamento caldo migliora senza rallentare la navigazione e Archive.org resta fallback.
+- [ ] Su tutti i dispositivi dichiarati supportati, il Reader resta reattivo e stabile anche con downloader attivo; i dispositivi incompatibili continuano a usare il Reader senza cache globale.
 - [ ] Il rollback ripristina il percorso legacy anche con Service Worker già installato.
 
 

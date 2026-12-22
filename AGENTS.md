@@ -38,6 +38,7 @@ L'ordine di autorità è vincolante:
 | RL-20 | 20 | CHANGELOG: contenuto, timestamp e intestazione |
 | RL-21 | 21 | Commit e resoconto operativo |
 | RL-29 | 22 | Hosting gratuito, verifica preventiva e pilota prestazionale |
+| RL-30 | 23 | Compatibilità con PWA Android datate e dispositivi a risorse limitate |
 
 ## Regole
 
@@ -192,6 +193,18 @@ Inserire ogni nuova voce soltanto dopo titolo e paragrafo.
 Raggruppare modifiche coerenti in commit atomici su `main`, senza force push. Prima del commit eseguire i controlli pertinenti ai file e al comportamento modificati; non introdurre verifiche superflue. Nel resoconto indicare file cambiati, attività completate, controlli effettivamente eseguiti, blocchi residui e hash del commit. Non dichiarare verifiche o risultati non effettuati.
 
 
+
+### RL-30 · Compatibilità PWA Android datate e dispositivi a risorse limitate
+
+La compatibilità mobile è un requisito architetturale, non un controllo finale facoltativo. Cinefex Reader deve restare utilizzabile come sito e come web app installata da Chrome su telefoni e tablet Android, includendo dispositivi fino a circa dieci anni di età, con RAM, CPU, memoria interna, batteria e versioni browser limitate. Non dichiarare compatibilità universale senza prove su dispositivi e versioni effettivamente testati.
+
+Prima di approvare RD-13 verificare separatamente: apertura e installabilità PWA; funzionamento completo del Reader; caricamento e decodifica di immagini e font; Service Worker e storage; download in background con scheda aperta; ripresa dopo chiusura o riavvio; comportamento con poco spazio e memoria; modalità offline. Rilevare versione Android, Chrome/WebView, RAM disponibile quando esposta, spazio libero, quota stimata e API effettivamente supportate. Includere almeno un dispositivo reale rappresentativo della fascia più datata che si intende supportare e un dispositivo Android recente; gli emulatori e i test desktop non sostituiscono le prove su hardware reale.
+
+Il percorso principale del Reader deve avere priorità sul downloader. L'interfaccia deve restare reattiva durante il lavoro; usare concorrenza minima e adattiva, code limitate, pause/yield, back-pressure e controlli pausa/ripresa. Non caricare archivi interi in memoria, non accumulare Blob/ArrayBuffer o bitmap decodificate e non mantenere in RAM l'intero catalogo. Scrivere risorse complete in storage persistente una alla volta o con buffering strettamente limitato; evitare scansioni/hash che richiedano di materializzare file interi in memoria. Decodificare le immagini solo quando servono e rilasciare riferimenti non più usati. Misurare memoria, tempi di risposta, frame/UI responsiveness, temperatura/batteria ove possibile e crash/chiusure del tab.
+
+La compatibilità è progressiva: se un browser non supporta una API opzionale, il Reader deve continuare a funzionare con il percorso remoto legacy; il downloader può disattivarsi senza bloccare navigazione, immagini, font o video. Nessuna API non supportata può essere un requisito per aprire il sito. Quote, spazio e persistenza restano best-effort: non promettere la copia completa su dispositivi con spazio insufficiente. La coda deve poter essere sospesa e ripresa senza perdita delle risorse già completate. I video e il loro percorso legacy restano fuori da RD-13.
+
+Prima di estendere il download globale, definire una matrice minima di dispositivi/browser e soglie misurabili di memoria, reattività, spazio e stabilità. Se i dispositivi più datati non superano i test, documentare con precisione il limite di supporto e mantenere il Reader utilizzabile senza cache globale; non degradare o bloccare l'esperienza di lettura per tentare di completare il bulk.
 
 ### RL-29 · Hosting gratuito, verifica preventiva e pilota prestazionale
 

@@ -58,9 +58,29 @@ Una fonte tecnica indipendente che descrive gli endpoint Archive.org segnala che
 3. **Cache HTTP nativa del browser:** se CORS manca, verificare se il caricamento tramite normali elementi `img`/richieste media riscalda la cache HTTP nativa e se questa sopravvive alla chiusura. È una possibilità sperimentale, non una cache applicativa controllabile: il sito non può enumerarla, verificarne i byte, imporne la persistenza o impedire l'espulsione. Per i video non si può presumere che il browser scarichi l'intero file.
 4. **Nessun proxy esterno come scorciatoia:** GitHub Pages è statico e non può aggiungere header CORS alle risposte Archive.org. Non introdurre proxy, worker o servizi terzi con costi potenziali o fatturazione, in conformità a RL-29. Se nessuna via CORS gratuita, stabile e autorizzata esiste, il download globale controllato non è approvabile con l'architettura attuale.
 
-## 3. Spazio: stime e compatibilità browser
+## 3. Compatibilità hardware: Android e dispositivi datati
 
-### 3.1 Inventario lordo disponibile
+La fattibilità non può essere valutata soltanto su un desktop moderno. L'app è destinata anche a essere installata come PWA da Chrome su telefoni e tablet Android che possono avere circa dieci anni, RAM ridotta, CPU lente, memoria interna limitata, batterie usurate e versioni Chrome non aggiornate. Le capacità dichiarate dal browser non equivalgono alle prestazioni reali di questi dispositivi.
+
+### 3.1 Matrice di prova obbligatoria
+
+Prima di approvare un prototipo, provare almeno un telefono o tablet Android reale della fascia più datata che si intende supportare e un dispositivo recente. Per ciascuno registrare modello, versione Android, versione Chrome, RAM totale/disponibile se esposta, spazio libero, modalità installata/non installata e API supportate. Verificare installazione e avvio PWA, navigazione completa, Reader, immagini e font, Service Worker, storage, modalità offline, chiusura/riapertura e ripresa. Ripetere con memoria e spazio ridotti, rete lenta/intermittente, risparmio energetico e passaggio tra foreground/background. Emulatore e desktop non sostituiscono il test hardware.
+
+Non fissare oggi una soglia di RAM o una versione Android minima senza misurazioni sui dispositivi target. Il risultato deve distinguere: supporto completo; Reader supportato ma download globale disattivato; dispositivo/browser non supportato, con motivazione verificabile.
+
+### 3.2 Budget di memoria e reattività
+
+Il catalogo è molto più grande della RAM dei dispositivi economici. Il downloader non deve mai costruire un archivio ZIP completo o caricare il catalogo binario in memoria. Evitare `arrayBuffer()`/Blob cumulativi e bitmap decodificate mantenute in RAM per l'intero bulk. Usare trasferimenti sequenziali o con concorrenza adattiva molto bassa, scrittura progressiva quando supportata, buffering limitato, back-pressure, checkpoint e pause. Se una API non permette un flusso sicuro su un browser datato, disabilitare il downloader su quel browser senza compromettere il Reader.
+
+La UI e la lettura hanno sempre priorità: iniziare il lavoro non prima che l'interfaccia essenziale sia pronta, cedere tempo al main thread, evitare elaborazioni CPU-intensive durante lo scroll e decodificare le immagini solo quando necessarie. Rilasciare riferimenti a Blob, bitmap e oggetti non più usati. Misurare responsiveness, memoria, crash/reload, temperatura e batteria ove possibile; un download che completa ma rende il Reader inutilizzabile è un fallimento.
+
+### 3.3 Progressive enhancement e fallback
+
+Nessuna API opzionale (StorageManager, persist, Background Fetch, Web Locks, BroadcastChannel, OPFS o specifiche Cache API) può diventare requisito per aprire o usare il Reader. Ogni funzione va rilevata a runtime; dove manca, usare una strategia compatibile oppure disattivare solo il downloader. Service Worker e manifest PWA devono essere verificati sulle versioni Chrome realmente presenti nei dispositivi target. La chiusura del tab, il riavvio e l'eviction non devono corrompere le risorse completate o bloccare il fallback Archive.org.
+
+### 4. Spazio: stime e compatibilità browser
+
+### 4.1 Inventario lordo disponibile
 
 L'inventario dei 172 `data.js` ha prodotto:
 
