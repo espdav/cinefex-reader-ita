@@ -2,6 +2,12 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 16:40 CET · Esteso e distinto l'ambito delle traduzioni
+
+Aggiornate RD-05 e RD-07 su richiesta dell'utente. RD-05 ora copre i fascicoli 4–10, da tradurre usando i ReadingView HTML nativi dichiarati nei rispettivi `reading.js`, con verifica di integrità delle fonti. RD-07 ora copre 11–172 e distingue esplicitamente le fonti per intervallo: testi già ricostruiti per 11–40 secondo RL-09; ReadingView nativi ordinari per 41–126; ReadingView `interactive` per 127–172, subordinati a verifica individuale di idoneità.
+
+Non presumere che 127–172 abbiano tutti lo stesso formato: l'ispezione dei metadati dell'issue 127 mostra `interactive`, mentre l'issue 172 dichiara il formato speciale `mank`. La roadmap richiede quindi verifica per ogni fascicolo e sospensione dei casi non verificabili, senza ricorrere a OCR o fonti non autorizzate. RD-12 mantiene invariato il proprio perimetro di fonti MCP, limitato a ReadingView nativi verificati e testi 11–40. AGENTS non modificato: le regole permanenti RL-07–RL-10 già disciplinano fonti native, formati e completezza; l'estensione riguarda l'ambito e la sequenza delle attività, da registrare in ROADMAP.
+
 ## 22 dicembre 2026 alle ore 16:35 CET · Allineata la gerarchia delle sezioni della roadmap
 
 Riorganizzate anche le schede operative, non soltanto il riepilogo: RD-05, RD-07 e RD-12 sono ora raccolte in PROSSIMO nell'ordine previsto; RD-13 e RD-11 restano in PIÙ AVANTI, con RD-11 ultima per priorità minima. La scheda RD-12 conserva il gate già superato e non risulta avviata.
