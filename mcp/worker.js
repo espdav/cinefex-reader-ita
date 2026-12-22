@@ -78,7 +78,6 @@ function phraseMatches(text, phrases) {
 function makeResult(data) {
   return {
     content: [{ type: "text", text: JSON.stringify(data) }],
-    structuredContent: data,
   };
 }
 
@@ -331,8 +330,6 @@ function createServer(env) {
         article_id: z.string().min(1).max(32).optional(),
         title: z.string().min(2).max(200).optional(),
         max_pages: z.number().int().min(1).max(30).default(12),
-      }).refine((value) => Boolean(value.article_id || value.title), {
-        message: "Provide article_id or title.",
       }),
       annotations: readOnly,
     },
