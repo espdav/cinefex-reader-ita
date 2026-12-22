@@ -39,6 +39,14 @@ jobs:
         run: |
           python mcp/build_corpus.py --strict --output /tmp/cinefex-mcp-corpus
           du -sh /tmp/cinefex-mcp-corpus
+      - name: Set up Node.js for MCP Worker
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install MCP Worker dependencies
+        run: npm install --prefix mcp --no-package-lock --ignore-scripts --no-audit --no-fund
+      - name: Validate MCP Worker bundle
+        run: npm run --prefix mcp dry-run
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
