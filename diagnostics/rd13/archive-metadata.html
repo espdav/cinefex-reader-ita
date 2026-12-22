@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RD-13 · Metadati Archive.org</title><style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#252825;background:#f6f4ef}body{max-width:980px;margin:32px auto;padding:0 20px}h1{font:normal 30px Georgia,serif}p{max-width:75ch}button{font:inherit;padding:10px 16px;margin:8px 8px 8px 0;border:1px solid #777;background:#fff;cursor:pointer}button:disabled{opacity:.5;cursor:default}#status,#summary{padding:12px;background:#e9ebe3;margin:14px 0;overflow-wrap:anywhere}textarea{width:100%;height:280px;font:12px/1.4 monospace}small{color:#62665f}
+</style></head><body>
+<h1>RD-13 · Verifica metadati Internet Archive</h1>
+<p>Controllo una tantum dei metadati ufficiali dei contenitori e dei file remoti presenti nel manifest candidato. La verifica interroga 43 item Archive.org, controlla 160 archivi ZIP e 2.025 file diretti, confrontando dimensione e CRC32 per i file diretti.</p>
+<p><strong>Non scarica immagini, font, video o archivi ZIP.</strong> Legge soltanto l'API pubblica <code>https://archive.org/metadata/{identifier}</code>. Le dimensioni e i checksum degli ZIP sono registrati come metadati del contenitore e non vengono confusi con quelli dei singoli membri. Le richieste sono sequenziali per limitare il carico.</p>
+<p>Aprire questa pagina da GitHub Pages in una finestra normale di Chrome desktop. Avviare il controllo una sola volta e attendere il completamento.</p>
+<button id="start" type="button">Avvia verifica metadati</button><button id="download" type="button" disabled>Esporta report JSON</button>
+<div id="status" role="status">Pronto. Nessuna richiesta è stata ancora eseguita.</div><div id="summary"></div>
+<label for="output">Report JSON</label><textarea id="output" readonly placeholder="Il report apparirà qui al termine."></textarea>
+<p><small>La pagina è isolata e non è collegata al Reader. Se l'API non è leggibile via CORS o alcuni item non rispondono, il report registra gli errori senza tentare download alternativi.</small></p>
+<script src="archive-metadata.js?v=1"></script></body></html>
