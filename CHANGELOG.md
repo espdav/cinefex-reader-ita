@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+
+## 22 dicembre 2026 alle ore 19:00 CET · Avvio dello sviluppo MCP e verifica delle superfici mobile
+
+Su richiesta dell'utente, RD-12 è passata da DA FARE a IN CORSO ed è stata portata in ADESSO, in parallelo alla traduzione del fascicolo 3. La fase di collegamento ai client è stata aggiornata sulla base della ricerca documentale: ChatGPT mobile non supporta la connessione MCP diretta; va sperimentato separatamente il percorso ChatGPT Remote, che richiede un computer host attivo. Anthropic documenta invece i connettori MCP remoti nell'app Claude iOS/Android, con configurazione mobile ancora in beta; il piano prevede di configurare prima dal web e verificare l'uso dall'app senza computer acceso. L'avvio operativo parte dall'inventario del corpus inglese esistente e da un prototipo, senza introdurre traduzioni o indicizzazione italiana. Nessun server remoto è ancora pubblicato.
 
 ## 22 dicembre 2026 alle ore 03:33 CET · Limite ChatGPT MCP su dispositivi mobili
 
