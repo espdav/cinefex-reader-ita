@@ -12,3 +12,5 @@
 .batch-source{border:0;padding:0;margin:18px 0;display:flex;flex-wrap:wrap;gap:12px 22px}.batch-source legend{font-size:13px;margin-bottom:12px}.batch-source label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:normal;letter-spacing:normal;text-transform:none;cursor:pointer}.batch-source input{margin:0;accent-color:var(--red);width:16px;height:16px}.batch-source input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 
 #infoButton{position:relative}#infoButton::before{content:"";position:absolute;inset:-5px}#infoButton svg{pointer-events:none}
+
+#readerInfo .about-project{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
