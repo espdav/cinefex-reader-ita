@@ -509,7 +509,7 @@ function translateNode(root){
  localizeIssueDates(root);
 }
 function setButton(){let b=document.getElementById('languageSwitch');if(!b){const nav=document.querySelector('header nav');if(nav){b=document.createElement('button');b.type='button';b.id='languageSwitch';b.className='language-switch';nav.append(b)}}if(b){b.textContent=lang==='it'?'EN':'IT';b.setAttribute('aria-label',lang==='it'?'Switch to English':"Passa all'italiano");b.title=b.getAttribute('aria-label')}}
-function apply(){document.documentElement.lang=lang;setButton();if(lang==='it'){document.title=translate(document.title);translateNode(document.body)}}
+function apply(){document.documentElement.lang=lang;setButton();if(lang==='it'){document.title=translate(document.title);translateNode(document.body);translateReaderOverlays(document)}}
 function toggle(){lang=lang==='it'?'en':'it';try{localStorage.setItem(langKey,lang)}catch{}location.reload()}
 document.addEventListener('click',e=>{if(e.target.closest('#languageSwitch'))toggle()});
 function observeRoot(root){
