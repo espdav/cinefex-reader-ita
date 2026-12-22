@@ -16,7 +16,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-10 | Costruire e integrare l'indice di ricerca italiano | IN CORSO | 🔴 ALTA | In fasi isolate, senza modificare il percorso inglese | Ricerca IT | Manifest e JSON delle traduzioni |
 | RD-09 | Verificare loader e collegamenti del Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 4–172, secondo la strategia delle fonti | Fix condiviso già implementato |
 | **PROSSIMO** | | | | | | |
-| RD-03 | Tradurre il fascicolo 3 | DA FARE | 🔴 ALTA | Ora che il fascicolo 2 è completato e verificato | 3 | Fascicolo 2 completato e verificato |
+| RD-03 | Tradurre il fascicolo 3 con revisione editoriale per autore | DA FARE | 🔴 ALTA | Dopo la definizione del profilo stilistico di ciascun articolo | 3 | Fascicolo 2 completato e verificato |
 | RD-04 | Recuperare e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | In parallelo a RD-03, senza rallentarlo | 5–10 | URL e impronte nel catalogo fonti |
 | RD-06 | Verificare visivamente i badge di traduzione | DA FARE | 🟠 MEDIA | Al prossimo ciclo di verifica UI | — | Renderer badge già implementato |
 | **PIÙ AVANTI** | | | | | | |
@@ -60,17 +60,33 @@ La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclus
 
 ## PROSSIMO
 
-### RD-03 · Tradurre il fascicolo 3
+### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
 
-**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** immediatamente dopo la chiusura verificata del fascicolo 2 · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
+**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** dopo la chiusura verificata del fascicolo 2; procedere articolo per articolo · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
 
-Le fonti native del fascicolo 3 risultano già presenti e validate. Prima di tradurre, ricontrollare nel repository che i file attesi e le impronte dichiarate in reading.js siano ancora coerenti.
+Le fonti native del fascicolo 3 risultano già presenti e validate. Prima di tradurre, ricontrollare nel repository che i file attesi e le impronte dichiarate in `reading.js` siano ancora coerenti. I fascicoli 1 e 2 restano completati e verificati: non riaprire, modificare o usare come bersaglio di revisione le loro traduzioni e i relativi Reader View.
+
+La priorità di questa attività non è soltanto la copertura: ogni articolo deve diventare un testo italiano naturale e fedele alla voce del suo autore. Non applicare uno stile Cinefex uniforme. Il profilo stilistico va ricavato dalla fonte di ciascun articolo e usato come guida flessibile, senza trasformarlo in una formula o riscrivere l'autore. Nelle interviste e nelle citazioni preservare anche la voce distinta degli intervistati e delle persone citate.
+
+**Metodo editoriale, da applicare a ogni articolo**
+1. **Inventario e comprensione integrale:** identificare autore, titolo, struttura, pagine, paragrafi, citazioni, interviste, crediti e didascalie; leggere l'articolo originale nel suo insieme prima di tradurre i singoli blocchi.
+2. **Profilo stilistico specifico:** annotare in modo sintetico tono, registro, ritmo dei periodi, livello tecnico, lessico, uso di ironia o narrazione e rapporto con il lettore. Distinguere la voce del giornalista da quella di intervistati e citazioni. Non dedurre caratteristiche non supportate dal testo.
+3. **Traduzione editoriale:** tradurre il significato e l'intenzione, non la sintassi inglese; riformulare liberamente quando necessario per ottenere italiano idiomatico, mantenendo fatti, sfumature, enfasi, ambiguità intenzionali e personalità della voce originale. Non aggiungere spiegazioni, abbellimenti o interpretazioni assenti dalla fonte.
+4. **Confronto bilingue semantico:** verificare ogni blocco rispetto alla fonte per omissioni, aggiunte, errori di interpretazione, relazioni logiche, tempi, soggetti, dati, nomi, riferimenti tecnici e tono. Il confronto non si limita al numero dei paragrafi o alla corrispondenza uno-a-uno: deve accertare che il contenuto e l'intenzione siano preservati anche quando la frase italiana è stata ristrutturata.
+5. **Revisione monolingue italiana:** rileggere l'articolo senza appoggiarsi all'inglese; eliminare calchi, rigidità, ripetizioni, transizioni innaturali e uniformità artificiale. Conservare il ritmo e il registro specifici dell'autore, senza rendere tutti gli articoli ugualmente colloquiali o letterari.
+6. **Coerenza terminologica contestuale:** registrare le scelte tecniche e ricorrenti in un glossario progressivo; distinguere termini da tradurre, termini da mantenere in inglese ed equivalenti italiani consolidati. La coerenza non deve prevalere sul significato specifico del contesto.
+7. **Verifica strutturale e tecnica:** controllare copertura di tutti i testi e didascalie, associazione delle didascalie alle figure, ordine, confini dei blocchi, JSON e manifest; preservare immagini e asset originali.
+8. **Gate editoriale:** non sottoporre l'articolo alla verifica umana del Reader View finché non sono conclusi sia il confronto bilingue sia la revisione monolingue. La verifica umana/browser consolidata dell'intero fascicolo resta l'ultimo passaggio secondo RL-10.
 
 **Fatto quando**
-- [ ] Inventariati tutti gli articoli, le pagine, i blocchi editoriali e le didascalie.
-- [ ] Tradotti integralmente tutti i testi editoriali e tutte le didascalie, senza alterare immagini e ordine.
-- [ ] Creati e validati i record italiani e aggiornato il manifest.
-- [ ] Superati i controlli tecnici e la verifica browser consolidata a fine fascicolo.
+- [ ] Inventariati tutti gli articoli, le pagine, i blocchi editoriali e le didascalie; verificate le fonti native e le impronte dichiarate.
+- [ ] Definito un profilo stilistico documentato per ogni articolo, basato sulla lettura integrale della fonte e distinto per autore, intervistati e citazioni.
+- [ ] Tradotti integralmente tutti i testi editoriali e tutte le didascalie, senza alterare immagini, ordine o associazioni alle figure.
+- [ ] Completato per ogni articolo il confronto bilingue semantico e fattuale, con correzione di omissioni, aggiunte e interpretazioni errate.
+- [ ] Completata la revisione monolingue italiana: prosa idiomatica, ritmo e tono coerenti con la voce specifica, senza calchi o abbellimenti infedeli.
+- [ ] Registrate e applicate coerentemente le scelte terminologiche, rispettando le differenze contestuali.
+- [ ] Creati e validati i record italiani e aggiornato il manifest soltanto per i contenuti effettivamente tradotti.
+- [ ] Superati i controlli tecnici e il gate editoriale prima della verifica umana; completata infine la verifica browser consolidata dell'intero fascicolo secondo RL-10.
 
 ### RD-04 · Recuperare e validare le fonti native dei fascicoli 5–10
 

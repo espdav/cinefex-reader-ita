@@ -1,3 +1,9 @@
+## 22 dicembre 2026 alle ore 01:36 CET · Nuovo standard editoriale per il fascicolo 3
+
+- Estesa RD-03: la traduzione procede articolo per articolo e richiede lettura integrale della fonte, profilo stilistico specifico per autore, traduzione per significato, confronto bilingue semantico e revisione monolingue italiana.
+- Il profilo non deve uniformare gli autori: interviste e citazioni mantengono le voci degli intervistati; la riformulazione non autorizza aggiunte, abbellimenti o cambiamenti d'intenzione. Le scelte tecniche confluiscono in un glossario contestuale.
+- La verifica umana del Reader View resta successiva al superamento dei controlli editoriali. I fascicoli 1 e 2 restano completati e intatti; nessun loro contenuto o stato viene riaperto.
+
 ## 22 dicembre 2026 alle ore 01:28 CET · Inclusione di titoli e firme nell'indice italiano
 
 - La seconda generazione reale è fallita sulla pagina 34 del fascicolo 1: il record ha un titolo italiano e una firma, ma `translation` e `captions` sono vuoti. Il generatore considerava soltanto testo e didascalie, escludendo quindi contenuti editoriali effettivamente presenti.
