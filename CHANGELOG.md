@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 · 02:45 CET · Gerarchia normativa e riordino di AGENTS
+
+Riorganizzato AGENTS per priorità operativa e aggiunta RL-29: gerarchia esplicita piattaforma → richieste utente → AGENTS → tutti gli altri file del repository. AGENTS va letto nella versione corrente di main prima di ogni risposta o operazione; gli altri documenti non possono derogarne le regole. Razionalizzate le sezioni, separati i codici ritirati e chiariti i confini tra revisione documentale circoscritta e audit generale. Nessuna modifica applicativa o alla ROADMAP.
+
+
 ## 22 dicembre 2026 · 02:41 CET · Ripristinata la separazione semantica dei tre documenti
 
 Il registro permanente RD è stato spostato da AGENTS.md a ROADMAP.md, sua sede corretta: in ROADMAP conserva esclusivamente codice e stato, senza note descrittive, schede concluse o cronologia. AGENTS.md contiene esclusivamente regole e ora RL-16 indica la sede corretta; RL-28 impone una verifica congiunta della separazione semantica prima di ogni modifica ai tre documenti. CHANGELOG registra soltanto l'errore corretto e l'intervento effettivo. La precedente voce delle 02:40 descrive il passaggio intermedio e va letta come superata da questa correzione. La tabella della ROADMAP è stata ridotta ai soli campi codice/stato per rispettare il perimetro definito da RL-28.
