@@ -1,3 +1,9 @@
+## 22 dicembre 2026 alle ore 01:22 CET · Generazione dell'indice italiano nella pipeline Pages
+
+- Aggiunto alla pipeline Pages il passaggio che esegue `scripts/indexing/build-search-it.py` prima dell'upload dell'artefatto.
+- Ogni deploy rigenera l'intero indice dal manifest e dai JSON italiani, includendo tutte le traduzioni registrate e parziali; nessun file inglese viene modificato e il generatore inglese non viene eseguito né alterato.
+- Il risultato viene incluso nell'artefatto pubblicato, senza duplicare file generati nel repository. La prima esecuzione reale della pipeline serve a validare il generatore sul corpus corrente; l'integrazione nel motore di ricerca resta separata e successiva.
+
 ## 22 dicembre 2026 alle ore 01:20 CET · Correzione del generatore italiano
 
 - Corretto il parser dei file registrati del corpus inglese: il formato usa chiavi tra virgolette doppie e il generatore ora legge esattamente il payload JSON senza alterare escape o newline.

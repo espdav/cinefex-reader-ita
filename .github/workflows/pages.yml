@@ -25,6 +25,8 @@ jobs:
         run: |
           python scripts/verify-reader-view.py
           python -m unittest discover -s scripts/reader-view -p 'test_*.py'
+      - name: Build Italian search index
+        run: python scripts/indexing/build-search-it.py
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
