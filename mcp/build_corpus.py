@@ -48,7 +48,7 @@ def load_issue_text(path: Path):
     return load_assigned_json(
         path,
         r'CinefexSearchData\.register\(\s*"text/\d+"\s*,\s*(\{.*\})\s*\)\s*;\s*$',
-
+        "indexed English page text",
     )
 
 
