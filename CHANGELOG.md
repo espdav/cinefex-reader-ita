@@ -1,3 +1,9 @@
+## 22 dicembre 2026 alle ore 01:24 CET · Gestione delle pagine con sole didascalie
+
+- La prima esecuzione reale del generatore ha raggiunto il corpus ma si è fermata sulla pagina 9 del fascicolo 1: il record è intenzionalmente caption-only (`translation` vuota, didascalie tradotte presenti).
+- Corretto il generatore per accettare una pagina se contiene testo editoriale oppure almeno una didascalia; continua a rifiutare record senza contenuto ricercabile e a validare il tipo dei campi.
+- La pipeline non ha pubblicato un artefatto in questa esecuzione. Ripetere la generazione reale prima di considerare conclusa la prima fase.
+
 ## 22 dicembre 2026 alle ore 01:22 CET · Generazione dell'indice italiano nella pipeline Pages
 
 - Aggiunto alla pipeline Pages il passaggio che esegue `scripts/indexing/build-search-it.py` prima dell'upload dell'artefatto.

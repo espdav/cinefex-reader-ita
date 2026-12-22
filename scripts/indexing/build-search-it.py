@@ -111,13 +111,15 @@ def build(root: Path, selected_issue: int | None = None):
             translated = read_json(page_path)
             if str(translated.get("issue")) != str(issue) or str(translated.get("page")) != page_ref:
                 raise ValueError(f"Issue/page identity mismatch in {page_path}")
-            body = translated.get("translation")
-            if not isinstance(body, str) or not body.strip():
-                raise ValueError(f"Empty or invalid translation in {page_path}")
+            body = translated.get("translation", "")
+            if not isinstance(body, str):
+                raise ValueError(f"Invalid translation in {page_path}")
             captions = translated.get("captions", [])
             if not isinstance(captions, list) or any(not isinstance(caption, str) for caption in captions):
                 raise ValueError(f"Invalid captions in {page_path}")
             searchable = " ".join([body, *[caption for caption in captions if caption.strip()]]).strip()
+            if not searchable:
+                raise ValueError(f"Empty translation and captions in {page_path}")
             label = translated.get("heading") or source_row[1]
             rows.append([page_index, page_ref, label, searchable])
             key = issue * 1000 + page_index
