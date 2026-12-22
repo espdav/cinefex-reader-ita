@@ -49,6 +49,8 @@ jobs:
           npm install --prefix /tmp/cinefex-mcp --no-package-lock --ignore-scripts --no-audit --no-fund
       - name: Validate MCP Worker bundle
         run: npm run --prefix /tmp/cinefex-mcp dry-run
+      - name: Test MCP Worker protocol and tools
+        run: npm run --prefix /tmp/cinefex-mcp test
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
