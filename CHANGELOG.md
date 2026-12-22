@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 16:53 CET · Completata la prima stesura dell'articolo 2 del fascicolo 3
+
+Aggiunti i record italiani per le pagine 47, 48, 51, 52, 55 e 56 di *Making Beaches Out of Grains of Sand* (Jordan Fox), completando la copertura testuale delle pagine editoriali dichiarate nei riferimenti dell'articolo; la pagina 42 è solo un'apertura illustrata senza testo. Le didascalie sono state inserite nei rispettivi array `captions`, mantenendo le ripetizioni associate alle singole immagini. Il manifest è stato sincronizzato e l'issue 3 resta `in_progress`, `verified:false`. La traduzione dell'articolo 2 è pronta per la revisione editoriale, non ancora revisionata né verificata nel browser. Fonti HTML e immagini originali non sono state modificate.
+
 ## 22 dicembre 2026 alle ore 16:51 CET · Revisione editoriale del primo articolo del fascicolo 3
 
 Completata la revisione editoriale dei 22 record associati alle pagine dell'articolo *Tauntauns, Walkers & Probots*, confrontandone testi e didascalie con il ReadingView nativo locale. Corretti due refusi nei record delle pagine 13 e 21 (forma grammaticale «un’ottantina» e termine tecnico «contromaschera»). Confermati mapping delle pagine, titoli/firma, contenuti editoriali e collocazione delle didascalie; nessuna modifica alle fonti HTML o alle immagini. La revisione editoriale dell'articolo 1 non equivale alla verifica browser finale dell'intero fascicolo: issue 3 resta `in_progress` e `verified:false`.
