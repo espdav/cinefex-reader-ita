@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore ore 06:26 CET · Ripreso il caricamento ReadingView dal fascicolo 67
+
+Dopo il push rifiutato durante il lotto precedente, il Codespace è stato riallineato con `origin/main` tramite fetch e rebase senza conflitti; il push dei commit locali è riuscito. La verifica del tree GitHub mostra 34 HTML ReadingView nei fascicoli 41–66: i fascicoli 41–45 erano già presenti e i 21 fascicoli 46–66 risultano ora pubblicati. L'utente ha avviato il lotto 67–126; al momento di questa nota non è ancora disponibile il riepilogo finale e non si considera completata la copertura 5–126. La ROADMAP RD-04 è stata aggiornata per ripartire dal lotto 67–126 e mantenere il successivo lotto 127–172 separato.
+
+
 
 ## 22 dicembre 2026 alle ore 06:07 CET · Pubblicati e documentati gli script temporanei ReadingView
 
