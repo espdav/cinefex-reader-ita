@@ -337,6 +337,54 @@ Object.assign(dict,{
 "An image on page":"Impossibile leggere l’immagine a pagina",
 "could not be read. No PDF was created.":". Non è stato creato alcun PDF."
 });
+Object.assign(dict,{
+"Use the ":"Usa i ",
+"left and right arrow keys":"tasti freccia sinistra e destra",
+", or ":", oppure ",
+"scroll over the page":"scorri sulla pagina",
+" moves forward, ":" va avanti, ",
+" goes back.":" torna indietro.",
+"Swipe left":"Scorri verso sinistra",
+" for the next page, or ":" per andare alla pagina successiva o ",
+"swipe right":"scorri verso destra",
+" to go back. You can also ":" per tornare indietro. Puoi anche ",
+"tap the left or right edge":"toccare il bordo sinistro o destro",
+" of the page, or use the ":" della pagina oppure usare le ",
+"arrows at the bottom":"frecce in basso",
+"Open ":"Apri ",
+" to choose a story. The ":" per scegliere un articolo. Il ",
+"slider at the bottom":"cursore in basso",
+" lets you jump through the issue.":" permette di spostarti nel fascicolo.",
+"zoom control":"comando di ingrandimento",
+" in the toolbar has preset sizes and a slider. ":" nella barra degli strumenti offre livelli preimpostati e un cursore. ",
+"Fit":"Adatta",
+" shows the whole page.":" mostra l’intera pagina.",
+"When zoomed in, ":"Quando la pagina è ingrandita, ",
+"click and drag":"fai clic e trascina",
+" the page to move around it.":" la pagina per spostarti al suo interno.",
+"Pinch":"Allarga o stringi due dita",
+" to zoom in on the page, then ":" per ingrandire o ridurre la pagina, quindi ",
+"drag":"trascinala",
+" to move around it. Return to ":" per spostarti. Torna a ",
+" to swipe between pages.":" per scorrere tra le pagine.",
+"Tap a thumbnail":"Tocca una miniatura",
+" to change the image. ":" per cambiare immagine. ",
+" closes the thumbnails. ":" chiude le miniature. ",
+" brings them back.":" le mostra di nuovo.",
+"Your place is remembered automatically. ":"La posizione di lettura viene ricordata automaticamente. ",
+" adds a bookmark in ":" aggiunge un segnalibro nell’",
+"Choose ":"Scegli ",
+" in the top toolbar or ":" nella barra degli strumenti in alto oppure nell’",
+" to fill the window with the ":" per visualizzare a tutto schermo la ",
+"page. Use ":"pagina. Usa ",
+"Escape":"Esc",
+" or your browser’s ":" oppure il comando ",
+"Back":"Indietro",
+" button to bring the controls back. On a touch screen, you can also ":" del browser per ripristinare i comandi. Su uno schermo tattile puoi anche ",
+"tap the middle":"toccare il centro",
+"Magazine content belongs to its respective owners.":"I contenuti della rivista appartengono ai rispettivi proprietari.",
+"Source files on Archive.org":"File originali su Archive.org"
+});
 const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
 const langKey='cinefex-language';
 let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
@@ -352,29 +400,51 @@ function setButton(){let b=document.getElementById('languageSwitch');if(!b){cons
 function apply(){document.documentElement.lang=lang;setButton();if(lang==='it'){document.title=translate(document.title);translateNode(document.body)}}
 function toggle(){lang=lang==='it'?'en':'it';try{localStorage.setItem(langKey,lang)}catch{}location.reload()}
 document.addEventListener('click',e=>{if(e.target.closest('#languageSwitch'))toggle()});
+function observeRoot(root){
+  if(!root)return null;
+  translateNode(root);
+  const observer=new MutationObserver(records=>{
+    for(const record of records){
+      if(record.type==='childList'){
+        record.addedNodes.forEach(node=>{
+          if(node.nodeType===Node.TEXT_NODE){
+            if(isEditorialNode(node))return;
+            const value=node.nodeValue,translated=translate(value);
+            if(value!==translated)node.nodeValue=translated;
+          }else if(node.nodeType===Node.ELEMENT_NODE){
+            translateNode(node);
+          }
+        });
+      }else if(record.type==='characterData'){
+        if(isEditorialNode(record.target))continue;
+        const value=record.target.nodeValue,translated=translate(value);
+        if(value!==translated)record.target.nodeValue=translated;
+      }
+    }
+  });
+  observer.observe(root,{subtree:true,childList:true,characterData:true});
+  return observer;
+}
+function observeReaderFrame(){
+  const frame=document.querySelector('#reader[name="cinefex-session"]');
+  if(!frame)return;
+  let frameObserver=null;
+  const attach=()=>{
+    try{
+      const doc=frame.contentDocument;
+      if(!doc?.body)return;
+      frameObserver?.disconnect();
+      frameObserver=observeRoot(doc.body);
+    }catch{}
+  };
+  frame.addEventListener('load',attach);
+  attach();
+}
 function init(){
   apply();
   if(lang==='it'){
-    const observer=new MutationObserver(records=>{
-      for(const record of records){
-        if(record.type==='childList'){
-          record.addedNodes.forEach(node=>{
-            if(node.nodeType===Node.TEXT_NODE){
-              if(isEditorialNode(node))return;
-              const value=node.nodeValue,translated=translate(value);
-              if(value!==translated)node.nodeValue=translated;
-            }else if(node.nodeType===Node.ELEMENT_NODE){
-              translateNode(node);
-            }
-          });
-        }else if(record.type==='characterData'){
-          if(isEditorialNode(record.target))continue;
-          const value=record.target.nodeValue,translated=translate(value);
-          if(value!==translated)record.target.nodeValue=translated;
-        }
-      }
-    });
-    observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+    observeRoot(document.body);
+    observeReaderFrame();
   }
 }
 if(document.readyState==='loading'){
