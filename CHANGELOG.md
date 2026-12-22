@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 03:13 CET · Traduzione issue 3, pagine 29–33
+
+Aggiunti i record italiani per le pagine 29, 30, 32 e 33 del primo articolo, *Tauntauns Walkers & Probots* (Paul Mandell), traducendo integralmente i blocchi editoriali presenti e le didascalie. Aggiornata la copertura del manifest; il fascicolo resta in corso e non verificato. Fonti HTML e immagini originali inalterate.
+
 ## 22 dicembre 2026 alle ore 03:12 CET · Traduzione issue 3, pagine 18, 21, 22, 25 e 26
 
 Aggiunti i record italiani per cinque pagine del primo articolo, *Tauntauns Walkers & Probots* (Paul Mandell), con testo editoriale e didascalie tradotti dalla fonte ReadingView nativa. Aggiornata la copertura del manifest; il fascicolo resta in corso e non verificato. Nessuna modifica alla fonte HTML o alle immagini originali.
