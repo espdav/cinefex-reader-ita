@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 17:52 CET · Aggiunto il disclaimer breve delle traduzioni
+
+Nel testo informativo del pannello «Comandi di lettura», aggiunta in italiano una breve avvertenza sulle traduzioni assistite dall’IA, mantenendo il testo nella stessa riga/paragrafo dell’attribuzione e prima del collegamento ad Archive.org. Nessuna nuova riga o sezione. L’utente ha confermato che la verifica umana del Reader funziona.
+
 ## 22 dicembre 2026 alle ore 17:50 CET · Localizzati i mesi nel lettore
 
 Aggiunta la conversione dei mesi inglesi in italiano per la data del fascicolo nell’intestazione superiore e nella scheda della barra laterale. La localizzazione opera sui due elementi specifici del Reader, anche quando il contenuto viene aggiornato dinamicamente nell’iframe, senza intervenire sui testi editoriali o sui dati originali del catalogo. Verificata staticamente la presenza dei selettori e la sintassi JavaScript; nessuna verifica visiva browser eseguita.
