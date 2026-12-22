@@ -230,10 +230,3 @@ Per interpretare note, commit e riferimenti storici:
 - [README.md](README.md) — presentazione del progetto.
 
 
-## Script temporanei per l'importazione una tantum dei ReadingView
-
-I seguenti script sono presenti temporaneamente nella root del repository per la sola procedura straordinaria autorizzata da RL-07:
-
-- `import_readingviews_once.py` — unico importatore per i lotti autorizzati 5–10 e 41–172; include qualsiasi formato con `source`, `sourceBytes` e `sourceCrc`, scarica HTML diretti o estrae membri HTML da ZIP, verifica dimensione e CRC32, evita sovrascritture e pubblica i file verificati singolarmente.
-
-È uno strumento di esecuzione manuale una tantum in GitHub Codespaces, non un workflow o un'automazione permanente. Gli issue 11–40 e 1–4 sono sempre esclusi. Dopo il completamento dell'importazione e delle verifiche previste da RD-04, rimuovere lo script dalla root del repository.

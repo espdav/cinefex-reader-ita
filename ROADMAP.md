@@ -15,7 +15,6 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | **ADESSO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | **PROSSIMO** | | | | | | |
-| RD-04 | Completare la verifica delle fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Importazione e audit d'integrità completati; resta la verifica di apertura nell'app Reader | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Solo dopo caricamento, verifica d'integrità e apertura nell'app di tutti gli HTML ReadingView nativi previsti | ReadingView nativi; testi 11–40 | RD-04; tutte le fonti native caricate e verificate nell'app; testi 11–40 disponibili |
 | RD-13 | Migliorare i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟠 MEDIA | Dopo le priorità operative correnti | App italiana e inglese; immagini | Analisi prestazioni e verifica visiva comparativa |
 | **PIÙ AVANTI** | | | | | | |
@@ -58,36 +57,6 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 - [ ] Superati i controlli tecnici e il gate editoriale prima della verifica umana; completata infine la verifica browser consolidata dell'intero fascicolo secondo RL-12.
 - [ ] Completata la valutazione congiunta della prova editoriale con l'utente; registrato l'esito e le eventuali correzioni richieste.
 - [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md` e resa applicabile a tutti i fascicoli successivi ancora da tradurre; in caso contrario, non estesa la procedura e rivisto il metodo.
-
-### RD-04 · Importare e validare le fonti native dei fascicoli 5–10 e 41–172
-
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** importazione e audit 1–172 completati; resta la verifica manuale di apertura di tutte le fonti native nell'app Reader · **Fascicoli:** 5–10 e 41–172, con esclusione permanente 11–40 e senza interventi sui fascicoli 1–4.
-
-La procedura straordinaria una tantum prevista da RL-07 ha completato l'importazione dei file dichiarati con metadati nativi. Per il lotto 82–172 l'importatore ha registrato 339 file già presenti e conformi, 75 nuovi file verificati e pubblicati con commit individuali, 0 errori e 1 articolo senza metadati nativi. Il caso escluso è issue 113, articolo 1 (`Q&A: Greg & Colin Strause`), formato `indexed`: non dichiara `source`, `sourceBytes` o `sourceCrc` e non richiede un HTML nativo. L'audit read-only finale eseguito nel Codespace sul branch `main`, per gli issue 1–172 con esclusione 11–40, ha esaminato 142 fascicoli e 505 record/file: 505 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED` e 0 `READING_JS_ERROR`. Tutti i ReadingView nativi attesi risultano presenti e conformi a `sourceBytes` e `sourceCrc`. Report: `/tmp/readingview-integrity-1-172.json`. L'audit è read-only e non sostituisce la verifica manuale di apertura nell'app Reader.
-
-L'importatore unificato `import_readingviews_once.py` include ogni formato (`native`, `interactive`, `mank` e equivalenti) con `source`, `sourceBytes` e `sourceCrc`. Per ciascun articolo controlla prima il file su `origin/main`: se esiste ed è conforme lo salta senza modificarlo; se manca, riutilizza un eventuale HTML già scaricato localmente solo dopo averne verificato le impronte, altrimenti lo scarica da HTTPS archive.org (HTML diretto o membro ZIP). Verifica byte length e CRC32 prima della scrittura, dopo la scrittura locale, poi crea un commit e un push per il solo file. Dopo ogni push rilegge il file pubblicato su `origin/main` e ripete il controllo byte/CRC32; soltanto dopo esito positivo passa all'articolo successivo. In caso di errore o push rifiutato si arresta, conserva i file locali e remoti già verificati e non sovrascrive né elimina asset esistenti. I file locali non tracciati già scaricati durante il tentativo interrotto possono quindi essere recuperati e pubblicati, non scaricati nuovamente. Il vecchio importatore dedicato 127–172 è stato rimosso.
-
-**Esito dell'importazione e dell'audit**
-
-1. Importazione 82–172 conclusa: 339 file già validi su `origin/main`, 75 nuovi file verificati e pubblicati con commit separati, 0 errori.
-2. L'unico articolo senza metadati nativi è issue 113, articolo 1, formato `indexed`; non è un ReadingView HTML atteso e non costituisce un'anomalia.
-3. Audit read-only 1–172 completato, con esclusione automatica 11–40: 142 fascicoli, 505 record/file, 505 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED`, 0 `READING_JS_ERROR`.
-4. L'audit conferma l'integrità byte/CRC32 e la copertura dei file dichiarati; non certifica che ciascun file si apra nell'app Reader.
-
-**Passi ancora necessari**
-
-1. Verificare nell'app Reader l'apertura delle fonti HTML native locali previste, senza modificare lo switch già confermato funzionante.
-2. Se tutte le fonti si aprono correttamente, rimuovere `import_readingviews_once.py` dal repository e aggiornare la documentazione temporanea prevista da RL-07.
-3. Se una fonte non si apre, circoscrivere il problema a quel fascicolo/file prima di chiudere RD-04.
-
-**Fatto quando**
-- [x] Audit 1–81 superato: 300 record/file `OK`, nessuna anomalia.
-- [x] Importazione 82–172 conclusa: 339 file già validi e 75 nuovi file pubblicati e verificati singolarmente; 0 errori.
-- [x] L'unico articolo privo di metadati nativi è issue 113, articolo 1 (`indexed`), correttamente escluso dall'importazione HTML.
-- [x] Audit finale 1–172 superato, esclusi 11–40: 505 record/file `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED`, 0 `READING_JS_ERROR`.
-- [x] I file preesistenti conformi sono stati lasciati intatti; i nuovi file sono stati verificati prima e dopo la pubblicazione.
-- [ ] Tutte le fonti native previste si aprono correttamente nell'app Reader.
-- [ ] Rimosso `import_readingviews_once.py` e aggiornata la documentazione temporanea della procedura una tantum.
 
 ## PIÙ AVANTI
 
@@ -232,7 +201,7 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-01 | RITIRATO |
 | RD-02 | RITIRATO |
 | RD-03 | ATTIVO |
-| RD-04 | ATTIVO |
+| RD-04 | RITIRATO |
 | RD-05 | ATTIVO |
 | RD-06 | RITIRATO |
 | RD-07 | ATTIVO |

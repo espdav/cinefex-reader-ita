@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 16:30 CET · Chiusura RD-04 e rimozione dell'importatore temporaneo
+
+L'utente ha completato la verifica umana nell'app Reader: non sono stati rilevati link corrotti nei ReadingView. Insieme all'importazione 82–172 conclusa senza errori e all'audit d'integrità 1–172 (505/505 record conformi, nessun file mancante o inatteso), questo completa RD-04. Rimosso dal repository l'importatore temporaneo `import_readingviews_once.py`; eliminate da AGENTS le istruzioni ormai obsolete relative alla sua presenza. RD-04 è stata rimossa dalla ROADMAP e il codice permanente è stato marcato come ritirato nel registro. Nessun HTML ReadingView è stato modificato o rimosso.
+
 ## 22 dicembre 2026 alle ore 16:27 CET · Audit ReadingView 1–172 e recupero dei codici RD
 
 L'utente ha completato l'audit read-only 1–172, con esclusione automatica degli issue 11–40: 142 fascicoli esaminati, 505 record/file, tutti `OK`, senza `MISSING`, `MISMATCH`, `UNEXPECTED` o `READING_JS_ERROR`. L'importazione 82–172 si era conclusa con 339 file già validi, 75 nuovi file pubblicati e verificati singolarmente, 0 errori e un solo articolo senza metadati nativi: issue 113, articolo 1, formato `indexed`, correttamente escluso perché non prevede un ReadingView HTML nativo. L'integrità byte/CRC32 è quindi verificata; resta da confermare l'apertura delle fonti locali nell'app Reader.
