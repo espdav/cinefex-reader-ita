@@ -102,7 +102,7 @@ async function searchItalian(query,options){
   if(year&&yearOf(issue)!==year)continue;
   if(kind==='ads'&&!ads.includes(pageIndex))continue;
   if(kind==='articles'&&ads.includes(pageIndex))continue;
-  matches.push({n:issue,i:pageIndex,ref:row[1],label:row[2],text:row[3],date:textData.date||italianMeta[issue]?.date||'',italian:true});
+  matches.push({n:issue,i:pageIndex,ref:row[1],label:row[2],text:row[3],date:textData.date||italianMeta[issue]?.date||''});
  }
  matches.sort((a,b)=>order==='newest'?(b.n-a.n||a.i-b.i):(a.n-b.n||a.i-b.i));
  const issueCount=new Set(matches.map(hit=>hit.n)).size;
@@ -242,12 +242,11 @@ function card(hit,query,grouped=false){
  const body=document.createElement('span');
  const m=document.createElement('span');m.className='hit-meta';m.textContent=grouped?`Page ${hit.ref}`:`CINEFEX ${hit.n}, ${hit.date.toUpperCase()}, PAGE ${hit.ref}`;if(!grouped){const translationBadge=CinefexTranslationStatus.badge(hit.n);if(translationBadge)m.append(translationBadge)}
  const title=document.createElement('span');title.className='hit-title';title.textContent=hit.label;
- const snip=document.createElement('span');snip.className='hit-snippet';snip.append(...snippet(hit.text,query.mark,hit.italian?query:null));
+ const snip=document.createElement('span');snip.className='hit-snippet';snip.append(...snippet(hit.text,query.mark));
  body.append(m,title,snip);a.append(body);li.append(a);return li;
 }
-function snippet(text,rx,italianQuery=null){
+function snippet(text,rx){
  if(!text)return['(no text on this page)'];
- if(italianQuery)return snippetItalian(text,italianQuery);
  let at=0;if(rx){rx.lastIndex=0;const m=rx.exec(text);if(m)at=m.index}
  const start=Math.max(0,text.lastIndexOf(' ',Math.max(0,at-110))),end=Math.min(text.length,text.indexOf(' ',at+190)>0?text.indexOf(' ',at+190):text.length);
  const piece=(start>0?'…':'')+text.slice(start,end).trim()+(end<text.length?'…':'');
@@ -255,52 +254,6 @@ function snippet(text,rx,italianQuery=null){
  const out=[];let last=0;rx.lastIndex=0;
  for(const m of piece.matchAll(rx)){out.push(piece.slice(last,m.index));const mk=document.createElement('mark');mk.textContent=m[0];out.push(mk);last=m.index+m[0].length}
  out.push(piece.slice(last));return out;
-}
-function snippetItalian(text,query){
- const tokensInText=[];let word='',wordStart=-1,wordEnd=-1,offset=0;
- const flush=()=>{if(word){tokensInText.push({word,start:wordStart,end:wordEnd});word='';wordStart=-1;wordEnd=-1}};
- for(const char of text){
-  const start=offset;offset+=char.length;
-  const folded=fold(char);
-  if(char==="'"||char==='’')continue;
-  for(const part of folded){
-   if(/[a-z0-9]/.test(part)){
-    if(!word)wordStart=start;
-    word+=part;wordEnd=offset;
-   }else flush();
-  }
- }
- flush();
- // Evidenzia anche tutte le parole delle frasi tra virgolette,
- // comprese le stopword escluse correttamente dall'indice (es. "nelle", "di").
- const terms=[...(query.terms||[])];
- const seen=new Set(terms.map(term=>term.w+(term.prefix?'*':'')));
- for(const phrase of query.phrases||[]){
-  for(const word of tokens(phrase)){
-   if(!seen.has(word)){terms.push({w:word,prefix:false});seen.add(word)}
-  }
- }
- const ranges=[];
- for(const token of tokensInText){
-  if(terms.some(term=>term.prefix?token.word.startsWith(term.w):token.word===term.w))
-   ranges.push({start:token.start,end:token.end});
- }
- if(!ranges.length)return snippet(text,null);
- const first=ranges[0],start=Math.max(0,text.lastIndexOf(' ',Math.max(0,first.start-110)));
- const endAt=first.start+190,space=text.indexOf(' ',endAt),end=space>0?space:text.length;
- const pieceStart=start>0?start:0,pieceEnd=Math.min(text.length,end);
- const out=[];let cursor=pieceStart;
- for(const range of ranges){
-  if(range.end<=pieceStart||range.start>=pieceEnd)continue;
-  const a=Math.max(range.start,pieceStart),b=Math.min(range.end,pieceEnd);
-  if(a<cursor)continue;
-  out.push(text.slice(cursor,a));
-  const mark=document.createElement('mark');mark.textContent=text.slice(a,b);out.push(mark);cursor=b;
- }
- out.push(text.slice(cursor,pieceEnd));
- if(pieceStart>0)out.unshift('…');
- if(pieceEnd<text.length)out.push('…');
- return out;
 }
 
 for(const y of [...new Set((window.CATALOG||[]).map(x=>(x.date.match(/\d{4}/)||[''])[0]))].filter(Boolean).sort().reverse()){const o=document.createElement('option');o.value=o.textContent=y;$('year').append(o)}

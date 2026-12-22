@@ -2,6 +2,12 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 02:14 CET · Ripristino dell'evidenziazione precedente nella ricerca italiana
+
+- Annullata la personalizzazione di `snippetItalian()` introdotta da `eb6b9b1`: il ramo italiano torna a usare `snippet()` con `query.mark`, come prima del commit. Non sono state modificate le regole di ricerca, il matching delle frasi, l'indice o il percorso inglese.
+- Aggiornata la cache key dello script in `search.html`; la verifica nel sito resta da eseguire.
+
+
 ## 22 dicembre 2026 alle ore 02:00 CET · Ripristino dell'intestazione permanente del CHANGELOG
 
 - Ricollocati in apertura il titolo e il paragrafo introduttivo permanenti, che erano stati separati e dispersi nel corpo della cronologia.

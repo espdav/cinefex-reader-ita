@@ -47,7 +47,7 @@ Lo switch Page / Fit text / Reader view è stato confermato dall'utente funziona
 
 **Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** avviata; procedere per fasi isolate senza modificare il percorso inglese · **Ambito:** ricerca italiana del catalogo · **Dipendenze:** manifest e JSON delle traduzioni.
 
-La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclusivamente i record registrati nel manifest e usa i file inglesi soltanto per ricavare mapping stabile delle pagine, date, copertine e metadati degli annunci. Il testo inglese non entra nel corpus. Nell'indice entrano titolo (`heading`), firma (`byline`), testo editoriale (`translation`) e didascalie (`captions`): alcune pagine possono contenere soltanto titolo/firma o soltanto didascalie. Ogni esecuzione ricostruisce l'intero indice per includere anche le traduzioni parziali già presenti.
+La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclusivamente i record registrati nel manifest e usa i file inglesi soltanto per ricavare mapping stabile delle pagine, date, copertine e metadati degli annunci. Il testo inglese non entra nel corpus. Nell'indice entrano titolo (`heading`), firma (`byline`), testo editoriale (`translation`) e didascalie (`captions`): alcune pagine possono contenere soltanto titolo/firma o soltanto didascalie. Ogni esecuzione ricostruisce l'intero indice per includere anche le traduzioni parziali già presenti. La personalizzazione dell'evidenziazione degli snippet introdotta in `eb6b9b1` è stata annullata: il ramo italiano torna a usare la funzione comune `snippet()` e la regex `query.mark`, come prima di quel commit.
 
 **Fatto quando**
 - [x] Creato un generatore italiano autonomo, separato da `build-search.py`.
@@ -56,7 +56,6 @@ La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclus
 - [x] Integrato un loader italiano autonomo nel solo ramo italiano: legge `meta.json`, gli shard `words/*.json` e i testi `text/*.json` del nuovo indice, senza caricare manifest o JSON editoriali pagina per pagina.
 - [x] Allineati lookup per token, AND, frasi esatte, prefissi, filtri anno/tipo, ordinamento, card e paginazione al percorso inglese, mantenendo separato il ramo italiano e senza toccare il codice del percorso inglese.
 - [ ] Verificati nel sito i casi italiani: parole singole, query multiple, frasi, prefissi, accenti, apostrofi, didascalie, filtri, evidenziazione degli snippet e collegamenti ai Reader View.
-- [x] Corretta l'evidenziazione degli snippet italiani: i termini sono individuati sul testo normalizzato con le stesse regole di tokenizzazione dell'indice, mantenendo gli intervalli originali per mostrare correttamente accenti e apostrofi.
 - [ ] Valutata con test su corpus più ampio la differenza di caricamento: il percorso italiano prepara tutte le corrispondenze prima di presentare i gruppi da 25, mentre quello inglese carica progressivamente il testo delle pagine.
 - [x] Definita la rigenerazione completa dell'indice a ogni deploy Pages, senza modificare i JSON editoriali.
 
