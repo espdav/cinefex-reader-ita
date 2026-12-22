@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Importazione una tantum dei ReadingView HTML dichiarati nei reading.js.
 
-Include ogni formato (native, interactive, mank e equivalenti) purché siano
-presenti source, sourceBytes e sourceCrc. Accetta solo HTTPS archive.org,
-scarica HTML diretti o estrae il membro HTML indicato nello ZIP, verifica
-byte length e CRC32, non sovrascrive asset e pubblica ogni file verificato
-con un commit separato. Gli issue 11–40 e 1–4 sono sempre esclusi.
+Include ogni formato con source, sourceBytes e sourceCrc. Verifica prima
+origin/main e non sovrascrive mai file remoti o locali; recupera i file locali
+già scaricati se conformi, altrimenti scarica da archive.org. Ogni HTML nuovo
+viene verificato, pubblicato con commit separato e riletto da origin/main per
+una seconda verifica byte length/CRC32. Gli issue 11–40 e 1–4 sono esclusi.
 """
 from __future__ import annotations
 
@@ -117,8 +117,46 @@ def extract_member(archive_data: bytes, member: str) -> bytes:
         return archive.read(actual)
 
 
-def commit_and_push(relpath: str) -> None:
-    # Non includere mai modifiche estranee o file di altri articoli.
+def fetch_remote_asset(relpath: str, cache_key: str = "precheck") -> bytes | None:
+    url = f"{RAW}/{urllib.parse.quote(relpath, safe='/')}?verify={urllib.parse.quote(cache_key)}"
+    last = None
+    for attempt in range(RETRIES):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Cache-Control": "no-cache"})
+            with urllib.request.urlopen(req, timeout=60) as response:
+                return response.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return None
+            last = exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last = exc
+        if attempt + 1 < RETRIES:
+            time.sleep(2 ** attempt)
+    raise RuntimeError(f"verifica remota fallita dopo {RETRIES} tentativi: {url}: {last}")
+
+
+def validate_worktree(start_issue: int, end_issue: int) -> None:
+    staged = git("diff", "--cached", "--name-only").stdout.splitlines()
+    if staged:
+        raise RuntimeError(f"indice Git già staged: {staged}")
+    tracked_changes = git("status", "--porcelain", "--untracked-files=no").stdout.strip()
+    if tracked_changes:
+        raise RuntimeError("modifiche a file tracciati: riallineare il Codespace prima dell'importazione")
+    for line in git("status", "--porcelain", "--untracked-files=all").stdout.splitlines():
+        if not line.startswith("?? "):
+            raise RuntimeError(f"stato Git inatteso: {line}")
+        path = line[3:]
+        match = re.fullmatch(r"issues/(\d+)/assets/[^/]+", path)
+        if not match:
+            raise RuntimeError(f"file non tracciato fuori dalle cartelle ReadingView: {path}")
+        issue = int(match.group(1))
+        if not (5 <= issue <= 10 or 41 <= issue <= 172) or not (start_issue <= issue <= end_issue):
+            raise RuntimeError(f"file non tracciato fuori dall'intervallo autorizzato: {path}")
+
+
+def commit_and_push(relpath: str) -> str:
+    # Commit e push riguardano esclusivamente il singolo HTML verificato.
     staged_before = git("diff", "--cached", "--name-only").stdout.splitlines()
     if staged_before:
         raise RuntimeError(f"indice Git già staged: {staged_before}")
@@ -127,19 +165,31 @@ def commit_and_push(relpath: str) -> None:
     if staged != [relpath]:
         raise RuntimeError(f"indice Git inatteso: {staged}; commit annullato")
     git("commit", "-m", f"assets: add verified ReadingView {relpath}")
+    commit_sha = git("rev-parse", "HEAD").stdout.strip()
     pushed = git("push", "origin", BRANCH, check=False)
     if pushed.returncode:
         raise PushFailure(
-            "push rifiutato. Script interrotto per sicurezza; non rilanciare "
-            "prima di riallineare il Codespace con origin/main. Il file verificato "
-            f"resta nel working tree.\n{pushed.stderr.strip()}"
+            "push rifiutato. Script interrotto immediatamente; il commit locale "
+            f"{commit_sha} e il file verificato sono conservati.\n{pushed.stderr.strip()}"
+        )
+    return commit_sha
+
+
+def verify_published_asset(relpath: str, size: int, crc: int, commit_sha: str) -> None:
+    remote = fetch_remote_asset(relpath, commit_sha)
+    if remote is None:
+        raise RuntimeError(f"file non reperibile su origin/main dopo il push: {relpath}")
+    if not verified(remote, size, crc):
+        raise RuntimeError(
+            f"verifica post-commit non conforme per {relpath}: "
+            f"ottenuti {len(remote)} bytes/CRC32 {crc32(remote)}, attesi {size}/{crc}"
         )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dry-run", action="store_true",
-                        help="scarica e verifica senza scrivere o fare push")
+                        help="controlla file remoti/locali e fonti mancanti senza scrivere o fare push")
     parser.add_argument("--start-issue", type=int, default=5)
     parser.add_argument("--end-issue", type=int, default=172)
     args = parser.parse_args()
@@ -151,9 +201,9 @@ def main() -> int:
         raise RuntimeError("eseguire dalla root del clone Git")
     if git("branch", "--show-current").stdout.strip() != BRANCH:
         raise RuntimeError("il branch corrente deve essere main")
-    if git("status", "--porcelain").stdout.strip():
-        raise RuntimeError("working tree non pulito: nessun file sarà modificato")
+    validate_worktree(args.start_issue, args.end_issue)
     git("pull", "--ff-only", "origin", BRANCH)
+    validate_worktree(args.start_issue, args.end_issue)
 
     issues = [n for n in range(args.start_issue, args.end_issue + 1)
               if 5 <= n <= 10 or 41 <= n <= 172]
@@ -190,15 +240,29 @@ def main() -> int:
                 rel = f"issues/{issue}/assets/{basename}"
                 dest = root / rel
 
-                if dest.exists():
-                    if verified(dest.read_bytes(), size, crc):
-                        print(f"GIÀ PRESENTE E VERIFICATO: {rel}")
-                        totals["already_valid"] += 1
-                    else:
-                        raise ValueError(f"file preesistente non conforme; non sovrascritto: {rel}")
+                remote_payload = fetch_remote_asset(rel)
+                if remote_payload is not None:
+                    if not verified(remote_payload, size, crc):
+                        raise ValueError(
+                            f"file già presente su origin/main ma non conforme; "
+                            f"non sarà sovrascritto: {rel}"
+                        )
+                    if dest.exists() and not verified(dest.read_bytes(), size, crc):
+                        raise ValueError(
+                            f"file locale omonimo non conforme; il file remoto resta intatto: {rel}"
+                        )
+                    print(f"GIÀ PRESENTE SU origin/main E VERIFICATO: {rel}", flush=True)
+                    totals["already_valid"] += 1
                     continue
 
-                if member is None:
+                if dest.exists():
+                    payload = dest.read_bytes()
+                    if not verified(payload, size, crc):
+                        raise ValueError(
+                            f"file locale preesistente non conforme; non sovrascritto: {rel}"
+                        )
+                    print(f"RECUPERATO FILE LOCALE GIÀ VERIFICATO: {rel}", flush=True)
+                elif member is None:
                     payload = fetch(locator)
                 else:
                     if locator not in zip_cache:
@@ -212,24 +276,25 @@ def main() -> int:
                         f"ottenuti {len(payload)} bytes/CRC32 {crc32(payload)}, "
                         f"attesi {size}/{crc}"
                     )
-                print(f"VERIFICATO: {rel} ({size} bytes, CRC32 {crc})", flush=True)
+                print(f"VERIFICATO PRIMA DEL COMMIT: {rel} ({size} bytes, CRC32 {crc})", flush=True)
                 totals["new_verified"] += 1
                 if args.dry_run:
                     continue
 
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                with dest.open("xb") as output:
-                    output.write(payload)
+                if not dest.exists():
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    with dest.open("xb") as output:
+                        output.write(payload)
                 if not verified(dest.read_bytes(), size, crc):
-                    dest.unlink(missing_ok=True)
-                    raise ValueError(f"verifica post-scrittura fallita: {rel}")
-                try:
-                    commit_and_push(rel)
-                except PushFailure:
-                    # Conservare il file verificato localmente e fermare il lotto.
-                    raise
+                    raise ValueError(f"verifica locale post-scrittura fallita: {rel}")
+
+                commit_sha = commit_and_push(rel)
+                verify_published_asset(rel, size, crc, commit_sha)
                 totals["uploaded"] += 1
-                print(f"CARICATO SU origin/main E VERIFICATO: {rel}", flush=True)
+                print(
+                    f"COMMIT {commit_sha[:12]} PUBBLICATO E VERIFICATO SU origin/main: {rel}",
+                    flush=True,
+                )
             except PushFailure:
                 raise
             except Exception as exc:
