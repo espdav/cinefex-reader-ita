@@ -459,6 +459,43 @@ Object.assign(dict,{
 "Choose an output folder when you start. Each issue is saved as a separate PDF. You can pause and resume while this page stays open.":"Scegli una cartella di destinazione all’avvio. Ogni fascicolo viene salvato come PDF separato. Puoi mettere in pausa e riprendere finché questa pagina resta aperta.",
 "The PDFs are saved together in one ZIP. You can pause and resume while this page stays open.":"I PDF vengono salvati insieme in un unico file ZIP. Puoi mettere in pausa e riprendere finché questa pagina resta aperta."
 });
+Object.assign(dict,{
+"Build ":"Crea ",
+"Checking issue ":"Controllo del fascicolo ",
+" of 172…":" di 172…",
+", file ":", file ",
+" issues are ready. ":" fascicoli sono pronti. ",
+" need more local files.":" richiedono altri file locali.",
+". These issues will be skipped. Add their files and check again to include them.":". Questi fascicoli verranno esclusi. Aggiungi i relativi file e ripeti il controllo per includerli.",
+"Checking ZIP ":"Controllo dello ZIP ",
+" files found":" file trovati",
+" downloaded ":" scaricate ",
+"Downloaded ":"Scaricate ",
+"Finishing issue ":"Completamento del fascicolo ",
+", page ":", pagina ",
+"Adding issue ":"Aggiunta del fascicolo ",
+" to ZIP…":" allo ZIP…",
+" PDFs ready to save.":" PDF pronti per il salvataggio.",
+" PDFs in ":" PDF in ",
+" complete PDFs remain in ":" PDF completi restano in ",
+"Paused. ":"In pausa. ",
+"Export ended. ":"Esportazione terminata. ",
+"Checking folder, ":"Controllo della cartella: ",
+"Ready to resume.":"Pronto per riprendere.",
+"Reconnect ":"Ricollega ",
+" to use your local files.":" per usare i tuoi file locali.",
+"Saved ":"Salvati ",
+"Build all PDFs":"Crea tutti i PDF",
+"Page ":"Pagina ",
+" of ":" di ",
+"Gallery":"Galleria",
+"Image ":"Immagine ",
+"Gallery image ":"Immagine della galleria ",
+"Remove saved ":"Rimuovi dai salvati ",
+"Read ":"Leggi ",
+"Saved page removed":"Pagina rimossa dai salvati",
+"Page saved":"Pagina salvata"
+});
 const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
 const langKey='cinefex-language';
 let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
