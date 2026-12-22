@@ -86,14 +86,14 @@ L'inventario dei 172 `data.js` ha prodotto:
 
 | Categoria | Riferimenti nei mapping | URL distinti | Byte dichiarati | Dimensione indicativa |
 |---|---:|---:|---:|---:|
-| Immagini totali, inclusi poster `local-media` | 56.399 | da deduplicare | 7.602.882.516 | 7,08 GiB |
-| Immagini remote | 55.648 | da deduplicare | 7.592.962.590 | 7,07 GiB |
+| Immagini totali, inclusi poster `local-media` e 3 riferimenti ReadingView aggiuntivi | 56.402 | 56.402 | 7.603.192.483 | 7,08 GiB |
+| Immagini remote | 55.651 | **55.651** | 7.593.272.557 | 7,0718 GiB |
 | Poster `local-media` | 751 | 751 | 9.919.926 | 9,46 MiB |
 | Font OTF | 184 (4 per issue 127–172) | **4** | 146.400 unici; 6.734.400 sommati sui riferimenti ripetuti | 139,1 KiB unici |
 | Video (esclusi da RD-13) | 751 | 751 | 7.043.301.775 | 6,56 GiB |
-| **Totale lordo mapping** | **57.334** | — | **14.652.918.691** | **13,65 GiB** |
+| **Totale lordo mapping e 3 riferimenti ReadingView** | **57.337** | **57.157** | **14.653.228.658** | **13,65 GiB** |
 
-La scansione dei 172 `data.js` separa ora le 935 voci non immagine in 751 riferimenti video e 184 riferimenti font. I 184 riferimenti font ricorrono nei fascicoli 127–172 ma puntano a soli quattro URL OTF, con dimensioni dichiarate complessive di 146.400 byte: `GillSans.otf` (31.480), `GillSans-Italic.otf` (31.392), `Benguiat-Book.otf` (39.436) e `Benguiat-BookItalic.otf` (44.092). Gli stessi quattro URL sono ripetuti nei mapping di 46 fascicoli e vanno scaricati una sola volta. Nei fascicoli 1–126 non sono emersi riferimenti font nei `localAssets`. Le immagini remote restano da deduplicare per URL e contenuto; le tre eccezioni ReadingView non mappate (issue 5, 75 e 86) vanno riconciliate. `BROWSE_SOURCES` (958 riferimenti, 239.524.040 byte) è un sottoinsieme e non va sommato.
+La scansione read-only dei 172 `data.js` separa 751 riferimenti video e 184 riferimenti font. I 184 riferimenti font ricorrono negli issue 127–172 ma puntano a quattro URL OTF, per 146.400 byte unici: `GillSans.otf` (31.480), `GillSans-Italic.otf` (31.392), `Benguiat-Book.otf` (39.436) e `Benguiat-BookItalic.otf` (44.092). Le immagini remote in `localAssets` sono 55.648 URL distinti per 7.592.962.590 byte; non sono emersi duplicati esatti tra i fascicoli. La riconciliazione ReadingView aggiunge tre URL negli issue 5, 75 e 86, assenti da `localAssets` e dai file del tree Git, ma con size/CRC dichiarati nei rispettivi `reading.js`: issue 5, 31.957 byte, CRC32 2882049577; issue 75, 170.643 byte, CRC32 4119397475; issue 86, 107.367 byte, CRC32 462684294. Questi tre URL vanno inclusi nel manifest candidato. Il totale remoto immagini+font è 7.593.418.957 byte (circa 7,0719 GiB), prima di eventuale deduplicazione per contenuto. Il file immagine più grande dichiarato è 9.292.847 byte nell'issue 159; media circa 136,4 KB. La distribuzione completa delle dimensioni e i gruppi size/CRC ripetuti restano da calcolare. Non sono stati scaricati asset per confrontare contenuti. `BROWSE_SOURCES` (958 riferimenti, 239.524.040 byte) è un sottoinsieme e non va sommato.
 
 ### 3.2 Quote documentate
 
@@ -210,11 +210,14 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 
 ### Fase 1 — Inventario e manifest attendibile
 - [x] Classificare le 935 voci non immagine nei 172 `data.js`: 751 riferimenti video e 184 riferimenti font; i font sono quattro URL OTF distinti per 146.400 byte, ripetuti nei mapping degli issue 127–172.
-- [ ] Eseguire una singola scansione locale read-only dei 172 `data.js`, con script temporaneo non committato: deduplicare prima per URL esatto e calcolare riferimenti, byte dichiarati, dimensione massima e distribuzione.
-- [ ] Segnalare le collisioni di metadati e i gruppi candidati con stessa coppia size/CRC; non considerarli prova di identità byte-per-byte e non scaricare immagini per calcolare hash in questa fase.
-- [ ] Calcolare il fabbisogno netto per URL immagini e font, senza includere poster `local-media` o video; riconciliare mapping e riferimenti ReadingView.
-- [ ] Risolvere le tre eccezioni ReadingView negli issue 5, 75 e 86 tramite i mapping locali, senza modificare fonti o URL non verificati.
-- [ ] Se la scansione locale mostra risorse mancanti/non classificate, riportare i soli casi e circoscrivere eventuali verifiche successive.
+- [x] Analizzare in sola lettura i 172 `data.js` e deduplicare gli URL remoti esatti: 55.648 URL immagini in `localAssets`, senza duplicati interni o tra fascicoli rilevati.
+- [x] Calcolare il fabbisogno remoto: 55.648 immagini mappate, 7.592.962.590 byte; aggiungere 3 immagini ReadingView non presenti in `localAssets` (309.967 byte), per 55.651 URL e 7.593.272.557 byte.
+- [x] Separare 751 poster `local-media` (9.919.926 byte) e 751 video (7.043.301.775 byte), entrambi esclusi dalla coda remota RD-13; separare inoltre 184 riferimenti font in 4 URL OTF unici (146.400 byte).
+- [x] Riconciliare le 9.382 immagini ReadingView: 9.379 mappate e 3 eccezioni negli issue 5, 75 e 86. Le tre eccezioni hanno size/CRC e percorso locale atteso nei `reading.js`, ma i file non risultano presenti nel tree Git; trattarle come URL remoti aggiuntivi.
+- [ ] Calcolare la distribuzione completa delle dimensioni e i gruppi size/CRC ripetuti; non assumere identità byte-per-byte.
+- [ ] Verificare i byte di URL diversi soltanto con un pilota controllato; non scaricare il catalogo per deduplicazione contenutistica.
+- [ ] Usare i metadati ufficiali IA dove applicabili per verificare file ZIP contenitore, dimensioni e checksum; non confondere checksum dello ZIP con quelli dei singoli membri.
+- [ ] Produrre un manifest candidato e una reportistica sintetica; nessun asset viene ancora scaricato in massa.
 - [ ] Usare i metadati ufficiali IA dove applicabili per verificare file ZIP contenitore, dimensioni e checksum; non confondere checksum dello ZIP con quelli dei singoli membri.
 - [ ] Produrre un manifest candidato e una reportistica sintetica; nessun asset viene ancora scaricato in massa.
 
@@ -247,7 +250,7 @@ Il campione contiene 8 immagini dell'issue 1 (PNG/JPEG, da 15,9 KB a 833,6 KB) e
 
 La pagina rileva `navigator.storage.estimate()`, prova una scrittura/lettura IndexedDB con un solo campione integro e conserva quel campione fino alla cancellazione manuale. Prova inoltre una sola risposta opaque nella Cache API, misura indicativamente lo storage prima/dopo e cancella subito la cache temporanea. La richiesta `navigator.storage.persist()` è separata dal test ordinario: viene inviata soltanto tramite pulsante dedicato, dopo una spiegazione e una conferma esplicita. La misura del padding opaque resta indicativa: le stime del browser possono essere ritardate e includere altre attività.
 
-**La pagina è uno strumento di raccolta, non un test già eseguito.** Va aperta dopo il deploy GitHub Pages in Chrome, Firefox e Safari; i risultati devono essere salvati e confrontati. Nessun risultato CORS, di storage o di persistenza è presunto.
+**Esito:** la pagina è stata eseguita dall'utente su Chrome 159 desktop. I 12 campioni CORS hanno superato fetch leggibile, byte/CRC32 e decodifica/caricamento; `navigator.storage.persist()` è stato concesso. La quota effettiva, la prova IndexedDB/Cache e la sopravvivenza dei dati dopo chiusura/riapertura non sono ancora confermate. Le prove su browser e dispositivi ulteriori restano limitate alla matrice che si intende supportare.
 
 ### Fase 3 — Prototipo downloader isolato
 - [ ] Creare un prototipo separato, non attivo nel percorso di produzione e con feature flag disabilitato.
