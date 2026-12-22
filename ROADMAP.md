@@ -15,7 +15,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | **ADESSO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | **PROSSIMO** | | | | | | |
-| RD-04 | Caricare manualmente e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | Dopo i caricamenti manuali dell'utente; validazione in parallelo a RD-03 senza rallentarlo | 5–10 | File caricati dall'utente; URL e impronte nel catalogo fonti |
+| RD-04 | Importare e validare le fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Dry-run in Codespaces in corso; importazione effettiva solo dopo esito positivo | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Solo dopo caricamento, verifica d'integrità e apertura nell'app di tutti gli HTML ReadingView nativi previsti | ReadingView nativi; testi 11–40 | RD-04; tutte le fonti native caricate e verificate nell'app; testi 11–40 disponibili |
 | **PIÙ AVANTI** | | | | | | |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN | Corpus bilingue, hosting compatibile con Pages e API gratuita |
@@ -59,17 +59,22 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 - [ ] Completata la valutazione congiunta della prova editoriale con l'utente; registrato l'esito e le eventuali correzioni richieste.
 - [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md` e resa applicabile a tutti i fascicoli successivi ancora da tradurre; in caso contrario, non estesa la procedura e rivisto il metodo.
 
-### RD-04 · Caricare manualmente e validare le fonti native dei fascicoli 5–10
+### RD-04 · Importare e validare le fonti native dei fascicoli 5–10 e 41–172
 
-**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** dopo i caricamenti manuali dell'utente; la successiva validazione può procedere in parallelo a RD-03 senza rallentarla · **Fascicoli:** 5–10. Il fascicolo 4 è già stato caricato manualmente, validato e confermato funzionante: non rientra in questa attività.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** dry-run avviato in GitHub Codespaces; importazione effettiva soltanto dopo controllo positivo del riepilogo · **Fascicoli:** 5–10 e 41–172. Gli issue 1–4 sono esclusi perché già caricati e verificati; gli issue 11–40 sono sempre esclusi perché usano la base testuale prevista da RL-09.
 
-Il recupero degli HTML e il loro caricamento nei rispettivi percorsi `issues/<n>/assets/` sono a carico dell'utente e avvengono manualmente. L'agente non deve scaricare questi file, né predisporre o utilizzare script, pipeline o altre automazioni per il recupero o il caricamento. Usare esclusivamente gli URL esatti dichiarati nei rispettivi `issues/<n>/reading.js`. Link e metadati attesi sono catalogati in [READINGVIEW_SOURCES.md](READINGVIEW_SOURCES.md). Per gli issue 5–7 restano 8 file; per gli issue 8–10 restano 5 HTML, per un totale di 13 file. Dopo il caricamento manuale, l'agente verifica byte length e CRC32 e aggiorna lo stato effettivo del catalogo.
+È autorizzata la procedura straordinaria una tantum prevista da RL-07. Il perimetro usa esclusivamente gli URL, i file attesi e le impronte dichiarati in `READINGVIEW_SOURCES.md` e nei rispettivi `reading.js`: HTML diretti per le fonti che li dichiarano e archivi ZIP per le altre. Lo script temporaneo è mantenuto fuori dal repository. La fase corrente è esclusivamente il `--dry-run`: sta verificando disponibilità e integrità delle fonti, senza scrivere asset, commit o push.
+
+Dopo un esito positivo del dry-run, controllare configurazione Git e autorizzazione di push, quindi avviare l'importazione effettiva. Ogni HTML nuovo deve essere verificato byte/CRC32 e pubblicato singolarmente; non sovrascrivere asset preesistenti. Se la procedura fallisce, conservare tutti i ReadingView nuovi già caricati e verificati e rimuovere soltanto eventuali file nuovi non verificati, secondo RL-07. Un dry-run riuscito non equivale al caricamento né alla verifica nell'app Reader.
 
 **Fatto quando**
-- [ ] L'utente ha caricato manualmente tutti i file previsti nei percorsi `issues/<n>/assets/`.
-- [ ] Verificati byte length e CRC32 di ogni file contro i metadati del fork.
-- [ ] Aggiornato il catalogo con lo stato effettivo, distinguendo file mancanti, caricati e verificati.
-- [ ] Nessun file non verificato viene considerato fonte disponibile.
+- [ ] Il dry-run termina e il riepilogo conferma le fonti attese per tutti gli issue 5–10 e 41–172, senza includere 1–4 o 11–40.
+- [ ] Ogni HTML previsto è stato scaricato/estratto e supera byte length e CRC32 contro `sourceBytes` e `sourceCrc`.
+- [ ] L'importazione effettiva pubblica tutti i file nuovi verificati nelle rispettive cartelle `issues/<n>/assets/`, senza sovrascritture.
+- [ ] Ogni file mantenuto nel branch è verificato; in caso di errore il rollback selettivo conserva i file già caricati e verificati.
+- [ ] Il catalogo `READINGVIEW_SOURCES.md` riflette lo stato reale dei file.
+- [ ] Tutte le fonti native previste si aprono correttamente nell'app Reader; il solo dry-run o controllo CRC non basta.
+
 
 
 ## PIÙ AVANTI
