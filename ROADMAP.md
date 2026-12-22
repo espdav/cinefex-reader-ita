@@ -37,23 +37,29 @@ Obiettivo: avviare automaticamente alla prima visita il download globale di tutt
 
 **Gate di fattibilità:** le risorse attuali usano URL `archive.org/download/...zip/images%2F...`. La visualizzazione via `img` non dimostra che i byte siano leggibili con `fetch`. Le risposte opaque possono avere un costo di quota molto superiore ai byte effettivi; la stima Chrome di circa 7 MB per risposta opaque renderebbe impraticabile la cache globale. Prima dell'implementazione verificare CORS su URL reali e redirect finali. Non usare Cache API con risposte opaque per il bulk senza prova contraria.
 
-**Inventario lordo:** 56.399 riferimenti immagine (7,60 GB), 935 risorse non immagine (7,05 GB), video e font non ancora separati, video esclusi dal download RD-13; fabbisogno dei font da separare dai video; deduplicazione URL ancora da completare. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti; il fabbisogno netto immagini/font e lo spazio disponibile vanno misurati.
+**Inventario lordo:** 56.399 riferimenti immagine (7,60 GB, inclusi 751 poster `local-media`); le immagini remote sono 55.648 riferimenti per 7.592.962.590 byte (circa 7,07 GiB). Le 935 risorse non immagine/7,05 GB aggregano video e font e non quantificano i font. Il fabbisogno netto immagini+font resta da misurare dopo deduplicazione URL e contenuti. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti.
 
 **Checklist**
 - [x] Ricerca documentale su Service Worker, Cache API, storage browser, Background Fetch e Range.
 - [x] Esaminati i punti d'integrazione attuali: `CinefexSources`, iframe `remote-media.js`, `font-source.js` e player in `reader.js`.
-- [ ] Deduplicare il manifest globale e riconciliare le eccezioni ReadingView.
+- [ ] Separare in tutti i 172 fascicoli le risorse font dai video e dalle altre risorse; misurare URL unici, byte lordi e duplicati font.
+- [ ] Deduplicare il manifest immagini/font per URL esatto e riconciliare le eccezioni ReadingView.
+- [ ] Definire manifest e registro di stato condivisi per le due code: globale e priorità del fascicolo visitato.
+- [ ] Verificare che lo scheduler unico agganci i download già in corso, salti i file verificati e non interrompa la coda globale.
 - [ ] Testare CORS e redirect su almeno 12 URL reali di immagini e font in Chrome, Firefox e Safari.
 - [ ] Misurare quota, padding opaque, persistenza e riscaldamento della cache HTTP nativa.
 - [ ] **Gate:** approvare il downloader applicativo solo con risposte CORS-readable stabili e spazio sufficiente; altrimenti fermare la cache globale controllata.
-- [ ] Prototipo isolato con coda globale automatica, checkpoint, pause, ripresa e controllo quota.
-- [ ] Pilota immagini issue 1: tutte le 154 immagini scaricate all'avvio, verificate e disponibili dopo riapertura.
+- [ ] Prototipo isolato con scheduler condiviso, coda globale automatica, priorità per fascicolo visitato, deduplicazione, checkpoint, pause, ripresa e controllo quota.
+- [ ] Pilota immagini issue 1: tutte le 154 immagini scaricate dalla coda globale; aprire contemporaneamente l'issue 1 per verificare promozione, assenza di richieste duplicate e continuità del bulk.
+- [ ] Verificare che la visita di un fascicolo scarichi subito tutte le sue immagini/font mancanti, incluse quelle non ancora visualizzate.
+- [ ] Pilota font: verifica MIME, FontFace, integrità, cache e riapertura.
 - [ ] Verificare che il percorso video legacy sia rimasto invariato, senza integrazione RD-13.
 - [ ] Test browser, prestazioni, chiusura scheda, ripresa e rollback di un Service Worker già installato.
 - [ ] Estensione al catalogo solo dopo superamento di tutti i gate e verifica del margine storage.
 
 **Fatto quando**
-- [ ] Il download globale parte alla prima visita senza dipendere dalla navigazione e copre tutte le immagini e i font previsti dal manifest.
+- [ ] Il download globale parte alla prima visita senza dipendere dalla navigazione e copre tutte le immagini e i font previsti dal manifest; la visita di un fascicolo attiva il prefetch prioritario senza interrompere il bulk.
+- [ ] Le due code condividono un solo stato per URL, non duplicano trasferimenti e garantiscono avanzamento anche alla coda globale.
 - [ ] I file completati restano disponibili dopo la chiusura nei browser supportati e la coda riprende quelli mancanti.
 - [ ] Immagini e font sono verificati; il percorso video legacy non subisce modifiche.
 - [ ] Il caricamento caldo migliora senza rallentare la navigazione e Archive.org resta fallback.

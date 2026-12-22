@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 22 dicembre 2026 alle ore 21:58 CET · Coordinamento del download globale e del prefetch per fascicolo
+
+L'utente ha richiesto che il download preventivo globale di immagini e font coesista con il prefetch immediato dei fascicoli visitati. Aggiornata la progettazione RD-13: le due code sono priorità distinte di un solo scheduler, con registro URL e storage condivisi; i download già in corso vengono riutilizzati, quelli verificati saltati e la priorità del fascicolo non azzera né interrompe la coda globale. La scheda precisa il budget immagini remote + font, esclude integralmente i video e mantiene il fabbisogno font non quantificato finché non sarà separato dai video. Nessun codice applicativo modificato e nessun asset scaricato. Prossimo lavoro: inventario font sui 172 fascicoli, deduplicazione e test CORS/storage reali.
+
 ## 22 dicembre 2026 alle ore 21:50 CET · Esclusione dei video dal download globale RD-13
 
 L'utente ha deciso che il download preventivo globale al primo avvio deve includere esclusivamente immagini e font. I video sono esclusi integralmente dalla nuova coda, dal manifest, dal budget storage e dall'intercettazione del nuovo Service Worker. Il percorso video esistente, incluso download, resolver, player, seek e fallback Archive.org, deve restare totalmente invariato; nessuna modifica a `reader.js` per RD-13. Il censimento delle 935 risorse non immagine non consente ancora di isolare il fabbisogno dei font, perché il totale aggrega video e font: la fase inventario dovrà separarli prima di stimare la cache. Aggiornati il piano RD-13 e la scheda ROADMAP. Nessun codice applicativo modificato.

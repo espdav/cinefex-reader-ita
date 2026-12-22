@@ -138,6 +138,36 @@ Il Service Worker, limitato a `/cinefex-reader-ita/`, ha un compito circoscritto
 - non intercettare navigazioni, API, script arbitrari, richieste con credenziali o altri domini;
 - non riscrivere i mapping esistenti in `data.js`, `reading.js`, `BROWSE_SOURCES` o HTML.
 
+## 4.6 Due code coordinate: globale e priorità per fascicolo
+
+Il download globale e il prefetch del fascicolo visitato non sono due downloader indipendenti: devono essere due produttori di priorità collegati a un solo scheduler, un solo registro di stato e uno storage condiviso.
+
+- **Coda globale:** contiene tutte le immagini e i font del manifest, ordinati deterministicamente. Parte dopo l'avvio essenziale del sito e procede a bassa priorità mentre la scheda è attiva.
+- **Coda del fascicolo visitato:** alla navigazione di un fascicolo seleziona tutte le sue immagini e i suoi font non ancora verificati e li porta in priorità alta, senza attendere la posizione che occuperebbero nella coda globale.
+- **Scheduler unico:** mantiene un registro per URL canonico esatto e un lock per risorsa. Se una risorsa è già in download, la seconda coda si aggancia al lavoro esistente e ne aggiorna la priorità; non apre una seconda richiesta. Se è già verificata nello storage, entrambe le code la considerano completata.
+- **Nessuna interruzione della coda globale:** la promozione delle risorse del fascicolo non azzera né ricrea la coda globale. Lo scheduler riserva capacità alla coda globale e usa slot/priorità aggiuntivi per il fascicolo entro un limite complessivo; se la concorrenza è satura, completa prima le richieste in corso e assegna i successivi slot secondo priorità, senza cancellare trasferimenti.
+- **Deduplicazione:** prima per URL esatto; contenuti con URL diversi si deduplicano soltanto dopo hash crittografico dei byte leggibili. Coppie dimensione/CRC32 non costituiscono prova sufficiente.
+- **Atomicità:** una risorsa diventa «disponibile» soltanto dopo scrittura completa, verifica prevista e commit dei metadati. Un file parziale non deve mai essere servito come valido.
+- **Persistenza e ripresa:** IndexedDB conserva stato e priorità; dopo chiusura o crash i trasferimenti in corso tornano «da verificare/da scaricare». Alla riapertura le due code vengono ricostruite dal manifest e dallo storage, saltando le risorse complete.
+- **Fairness:** lo scheduler evita starvation della coda globale: la priorità del fascicolo visitato accelera il fascicolo ma non può monopolizzare indefinitamente tutti gli slot.
+- **Più schede:** Web Locks o lease IndexedDB impediscono downloader concorrenti; BroadcastChannel sincronizza stato e priorità tra schede.
+
+La coda del fascicolo comprende tutte le risorse associate al fascicolo, non soltanto quelle immediatamente visibili nella pagina aperta. Il video resta fuori da entrambe le code e da ogni nuovo resolver/intercettazione RD-13.
+
+## 4.7 Budget storage aggiornato: immagini e font soltanto
+
+Il budget RD-13 non include video, poster già presenti in `local-media` come download remoto, né altre categorie non ammesse. Il calcolo deve essere effettuato sul manifest deduplicato:
+
+`S_netto = byte delle immagini remote uniche + byte dei font unici`
+
+Aggiungere un margine operativo misurato per database, metadati, file temporanei e aggiornamenti; non applicare una percentuale fissa come garanzia universale. Prima di iniziare o riprendere il bulk confrontare il fabbisogno residuo con `navigator.storage.estimate()`, quota disponibile e spazio prudenziale. Considerare i limiti specifici del browser e il risultato di `navigator.storage.persist()`; una quota teorica non equivale a spazio garantito. Se lo spazio è insufficiente, mantenere il prefetch on-demand del fascicolo visitato quando sostenibile, sospendendo il bulk senza perdere i checkpoint.
+
+Il totale lordo noto delle immagini remote è 7.592.962.590 byte (circa 7,07 GiB). Questo non è il fabbisogno netto: URL duplicati e contenuti identici devono essere deduplicati. Il fabbisogno font resta da misurare separatamente: il precedente aggregato di 935 risorse/7.050.036.175 byte comprendeva anche video e non può essere usato come stima dei font. Non pubblicare un totale immagini+font finché l'inventario non è completato.
+
+Per Firefox best-effort il limite documentato è il minore tra il 10% del disco e 10 GiB per gruppo di siti; quindi il totale lordo delle immagini remote è già vicino al limite massimo nominale. Chrome/Edge e Safari possono consentire quote teoriche superiori, ma lo spazio effettivo è dinamico e l'espulsione resta possibile. La compatibilità va dichiarata per browser e dispositivo sulla base delle misure reali, non di un unico requisito universale.
+
+La RAM non deve contenere l'archivio: usare streaming/scrittura progressiva, concorrenza limitata e rilascio dei buffer dopo ogni risorsa. IndexedDB conserva metadati, non copie duplicate dei Blob. Cache API/OPFS saranno scelti dopo il test CORS e il pilota storage.
+
 ## 5. Integrazione con l'architettura Cinefex esistente
 
 L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un secondo sistema parallelo:
@@ -189,12 +219,11 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 - [ ] Ripetere il test dopo chiusura completa del browser e riapertura; provare cache eliminata e fallback.
 
 ### Fase 5 — Pilota font; video fuori ambito
-- [ ] Separare il censimento dei video dal totale aggregato video esclusi; font inclusi.
-- [ ] Selezionare un video piccolo e uno grande, scaricarli integralmente in OPFS con scrittura streaming.
-- [ ] Verificare riproduzione, seek all'inizio/metà/fine, pause/ripresa, ricarica e riapertura offline.
-- [ ] Verificare risposte 200, 206 e 416 e gli header Range richiesti dal player reale.
-- [ ] Verificare i font con caricamento `FontFace`, MIME type e cache locale.
-- [ ] Non includere nel download globale i video che non superano tutti i test; restano su Archive.org.
+- [ ] Separare il censimento dei font dal totale aggregato video/font, senza includere i video nel manifest RD-13.
+- [ ] Selezionare font rappresentativi per formato, dimensione e modalità di caricamento.
+- [ ] Verificare risposte CORS leggibili, MIME type, byte, integrità e caricamento tramite `FontFace`.
+- [ ] Verificare persistenza, riapertura e riutilizzo dei font senza nuove richieste.
+- [ ] Verificare soltanto per ispezione del diff che il percorso video legacy non sia stato modificato; non scaricare né testare video come parte di RD-13.
 
 ### Fase 6 — Download globale automatico
 - [ ] Solo dopo il superamento dei gate, registrare il Service Worker e attendere che controlli tutte le pagine necessarie.
