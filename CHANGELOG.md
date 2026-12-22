@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 16:49 CET · Proseguita la traduzione del fascicolo 3
+
+Aggiunta la traduzione della pagina sorgente 44 del secondo articolo (*Making Beaches Out of Grains of Sand*), con le tre didascalie associate alle immagini e copertura sincronizzata nel manifest. La revisione editoriale del primo articolo è stata avviata con un controllo a campione dei record iniziali: non sono emerse omissioni evidenti nelle pagine esaminate, ma la revisione dell'intero articolo non è ancora attestata. Il terzo articolo resta da tradurre; il fascicolo rimane `in_progress` e `verified:false`. Fonti native e immagini sono rimaste inalterate.
+
 ## 22 dicembre 2026 alle ore 16:47 CET · Avviata la traduzione del secondo articolo del fascicolo 3
 
 Creata la traduzione integrale della pagina sorgente 43 di *Making Beaches Out of Grains of Sand* (Jordan Fox), inclusi titolo, firma e testo editoriale; la pagina è registrata nel manifest. Il primo articolo del fascicolo risulta già coperto dai record italiani esistenti, mentre il secondo e il terzo richiedono ancora traduzione e confronto completo con i rispettivi ReadingView nativi. Il fascicolo resta `in_progress` e `verified:false`; non sono state modificate fonti HTML o immagini. Proseguire con le pagine del secondo articolo, mantenendo le didascalie nei rispettivi array `captions`.
