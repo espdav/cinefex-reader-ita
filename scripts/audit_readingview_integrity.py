@@ -129,7 +129,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--start-issue", type=int, default=1)
-    parser.add_argument("--end-issue", type=int, default=81)
+    parser.add_argument("--end-issue", type=int, default=172)
     parser.add_argument("--json", dest="json_path", type=Path)
     args = parser.parse_args()
     root = args.root.resolve()
