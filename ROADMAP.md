@@ -16,7 +16,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-09 | Verificare loader e collegamenti del Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 4–172, secondo la strategia delle fonti | Fix condiviso già implementato |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | DA FARE | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
-| RD-04 | Recuperare e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | In parallelo a RD-03, senza rallentarlo | 5–10 | URL e impronte nel catalogo fonti |
+| RD-04 | Caricare manualmente e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | Dopo i caricamenti manuali dell'utente; validazione in parallelo a RD-03 senza rallentarlo | 5–10 | File caricati dall'utente; URL e impronte nel catalogo fonti |
 | RD-06 | Verificare visivamente i badge di traduzione | DA FARE | 🟠 MEDIA | Al prossimo ciclo di verifica UI | — | Renderer badge già implementato |
 | **PIÙ AVANTI** | | | | | | |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN | Corpus bilingue, hosting compatibile con Pages e API gratuita |
@@ -77,16 +77,16 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 - [ ] Completata la valutazione congiunta della prova editoriale con l'utente; registrato l'esito e le eventuali correzioni richieste.
 - [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md` e resa applicabile a tutti i fascicoli successivi ancora da tradurre; in caso contrario, non estesa la procedura e rivisto il metodo.
 
-### RD-04 · Recuperare e validare le fonti native dei fascicoli 5–10
+### RD-04 · Caricare manualmente e validare le fonti native dei fascicoli 5–10
 
-**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** in parallelo alla traduzione del fascicolo 3, solo se il recupero non la rallenta; ogni fonte va validata prima della rispettiva traduzione · **Fascicoli:** 5–10. Il fascicolo 4 è già stato caricato manualmente, validato e confermato funzionante: non rientra in questa attività.
+**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** dopo i caricamenti manuali dell'utente; la successiva validazione può procedere in parallelo a RD-03 senza rallentarla · **Fascicoli:** 5–10. Il fascicolo 4 è già stato caricato manualmente, validato e confermato funzionante: non rientra in questa attività.
 
-Usare esclusivamente gli URL esatti dichiarati nei rispettivi issues/<n>/reading.js. Link e metadati attesi sono catalogati in [READINGVIEW_SOURCES.md](READINGVIEW_SOURCES.md). Per gli issue 5–7 restano 8 file; per gli issue 8–10 restano 5 HTML, per un totale di 13 file.
+Il recupero degli HTML e il loro caricamento nei rispettivi percorsi `issues/<n>/assets/` sono a carico dell'utente e avvengono manualmente. L'agente non deve scaricare questi file, né predisporre o utilizzare script, pipeline o altre automazioni per il recupero o il caricamento. Usare esclusivamente gli URL esatti dichiarati nei rispettivi `issues/<n>/reading.js`. Link e metadati attesi sono catalogati in [READINGVIEW_SOURCES.md](READINGVIEW_SOURCES.md). Per gli issue 5–7 restano 8 file; per gli issue 8–10 restano 5 HTML, per un totale di 13 file. Dopo il caricamento manuale, l'agente verifica byte length e CRC32 e aggiorna lo stato effettivo del catalogo.
 
 **Fatto quando**
-- [ ] Recuperati tutti i file previsti nei percorsi issues/<n>/assets/.
+- [ ] L'utente ha caricato manualmente tutti i file previsti nei percorsi `issues/<n>/assets/`.
 - [ ] Verificati byte length e CRC32 di ogni file contro i metadati del fork.
-- [ ] Aggiornato il catalogo con lo stato effettivo, distinguendo file mancanti, recuperati e verificati.
+- [ ] Aggiornato il catalogo con lo stato effettivo, distinguendo file mancanti, caricati e verificati.
 - [ ] Nessun file non verificato viene considerato fonte disponibile.
 
 ### RD-06 · Verificare visivamente i badge di traduzione
