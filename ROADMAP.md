@@ -17,6 +17,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | **PROSSIMO** | | | | | | |
 | RD-04 | Importare e validare le fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Dry-run in Codespaces in corso; importazione effettiva solo dopo esito positivo | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Solo dopo caricamento, verifica d'integrità e apertura nell'app di tutti gli HTML ReadingView nativi previsti | ReadingView nativi; testi 11–40 | RD-04; tutte le fonti native caricate e verificate nell'app; testi 11–40 disponibili |
+| RD-13 | Migliorare i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟠 MEDIA | Dopo le priorità operative correnti | App italiana e inglese; immagini | Analisi prestazioni e verifica visiva comparativa |
 | **PIÙ AVANTI** | | | | | | |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 | RD-05 | Tradurre il fascicolo 11 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 11 | RD-03; corpus indicizzato |
@@ -141,6 +142,21 @@ Il connettore dovrà funzionare da remoto, senza richiedere l'avvio di un server
 - [ ] Connessione ed esecuzione sono collaudate su ChatGPT web e sulle superfici Claude supportate; le limitazioni mobile sono documentate.
 - [ ] Gli otto scenari sono superati in italiano e inglese con riferimenti e link Reader verificabili.
 - [ ] Copertura, provenienza, aggiornamento, costi e manutenzione sono documentati e l'utente ha valutato positivamente il connettore.
+### RD-13 · Migliorare i tempi di caricamento delle immagini senza perdita di qualità
+
+**Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo le priorità operative correnti · **Ambito:** modalità italiana e inglese dell'app, tutte le immagini del Reader e del catalogo interessate dal caricamento.
+
+Ridurre i tempi di attesa e la quantità di dati trasferiti dove possibile, senza degradare la qualità visiva delle immagini. L'intervento dovrà partire da misurazioni e dall'analisi del caricamento effettivo: individuare immagini, pagine o percorsi più lenti e distinguere i problemi di trasferimento, dimensionamento, caching e priorità di caricamento. Valutare soluzioni compatibili con le immagini originali e con i diversi schermi, come varianti responsive adatte alla dimensione visualizzata, formati moderni con fallback, caricamento differito delle immagini fuori schermo e caching efficace. Non modificare o sostituire gli asset originali e non applicare compressioni con perdita che riducano la qualità percepibile.
+
+**Fatto quando**
+- [ ] Rilevati tempi e dimensioni di caricamento iniziali per percorsi rappresentativi dell'app italiana e inglese, su desktop e mobile.
+- [ ] Individuate le cause principali dei ritardi, distinguendo rete, peso, dimensioni, formato, caching e priorità.
+- [ ] Definiti interventi misurabili che mantengano la qualità visiva originale; ogni eventuale variante è confrontata con l'originale alla dimensione d'uso.
+- [ ] Implementate le ottimizzazioni senza alterare o eliminare gli asset immagine originali.
+- [ ] Verificati caricamento progressivo, immagini fuori schermo, fallback dei formati e comportamento con cache fredda e calda.
+- [ ] Confrontati i tempi prima/dopo nelle stesse condizioni per entrambe le lingue e per desktop/mobile, documentando i risultati.
+- [ ] Confermata con controllo visivo che non vi siano perdita di dettaglio, artefatti, ritagli o variazioni indesiderate.
+
 ## Registro permanente dei codici RD
 
 Questo registro conserva esclusivamente gli identificatori assegnati e il loro stato. Non è una cronologia né una raccolta di schede concluse: le motivazioni e gli esiti delle attività completate restano nel CHANGELOG. Le righe ritirate non si eliminano mai e non autorizzano il riutilizzo del codice.
@@ -159,3 +175,4 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-10 | RITIRATO |
 | RD-11 | ATTIVO |
 | RD-12 | ATTIVO |
+| RD-13 | ATTIVO |
