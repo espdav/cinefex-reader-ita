@@ -1,0 +1,87 @@
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).with_name("sync_translation_status.py")
+SPEC = importlib.util.spec_from_file_location("sync_translation_status", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class TranslationStatusSyncTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.content = self.root / "content" / "it"
+        self.content.mkdir(parents=True)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def add_page(self, issue, page):
+        directory = self.content / "issues" / str(issue) / "pages"
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / f"{int(page):03}.json").write_text(
+            json.dumps({"issue": issue, "page": str(page), "translation": "Testo"}),
+            encoding="utf-8",
+        )
+
+    def manifest(self):
+        return {
+            "completed_issues": 1,
+            "issues": {
+                "1": {"status": "completed", "verified": True, "translated_pages": ["1"]},
+                "2": {"status": "not_started", "verified": False, "translated_pages": []},
+                "3": {"status": "not_started", "verified": False, "translated_pages": []},
+            },
+        }
+
+    def test_derives_coverage_and_in_progress_without_auto_completion(self):
+        self.add_page(2, 9)
+        self.add_page(2, 5)
+        self.add_page(3, 17)
+        manifest = self.manifest()
+
+        changed = MODULE.synchronize(manifest, self.content)
+
+        self.assertTrue(changed)
+        self.assertEqual(manifest["issues"]["2"]["translated_pages"], ["5", "9"])
+        self.assertEqual(manifest["issues"]["2"]["status"], "in_progress")
+        self.assertEqual(manifest["issues"]["3"]["status"], "in_progress")
+        self.assertEqual(manifest["issues"]["1"]["status"], "completed")
+        self.assertTrue(manifest["issues"]["1"]["verified"])
+        self.assertEqual(manifest["completed_issues"], 1)
+
+    def test_empty_issue_is_not_started(self):
+        manifest = self.manifest()
+        MODULE.synchronize(manifest, self.content)
+        self.assertEqual(manifest["issues"]["2"]["status"], "not_started")
+        self.assertEqual(manifest["issues"]["2"]["translated_pages"], [])
+
+    def test_completed_without_verification_is_demoted(self):
+        self.add_page(2, 5)
+        manifest = self.manifest()
+        manifest["issues"]["2"]["status"] = "completed"
+        manifest["issues"]["2"]["verified"] = False
+
+        MODULE.synchronize(manifest, self.content)
+
+        self.assertEqual(manifest["issues"]["2"]["status"], "in_progress")
+        self.assertFalse(manifest["issues"]["2"]["verified"])
+        self.assertEqual(manifest["completed_issues"], 1)
+
+    def test_rejects_mismatched_page_identity(self):
+        directory = self.content / "issues" / "2" / "pages"
+        directory.mkdir(parents=True)
+        (directory / "005.json").write_text(
+            json.dumps({"issue": 2, "page": "6", "translation": "Testo"}),
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError):
+            MODULE.synchronize(self.manifest(), self.content)
+
+
+if __name__ == "__main__":
+    unittest.main()

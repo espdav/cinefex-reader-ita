@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 03:01 CET · Automazione dello stato dei badge di traduzione
+
+La verifica visiva dei badge è stata confermata dall'utente per home/Fascicoli, Esplora e Cerca; modalità inglese e assenza del badge per i fascicoli completati risultano corrette. RD-06 è stata quindi ristretta alla sincronizzazione automatica dei dati. Introdotto `scripts/sync_translation_status.py`: deriva `translated_pages`, `not_started` e `in_progress` dai record JSON reali; non assegna mai `completed` né `verified: true`, che restano subordinati alla verifica finale e alla conferma esplicita dell'utente. La pipeline Pages esegue sincronizzazione, controllo di coerenza e test dedicati prima della pubblicazione. AGENTS RL-13 definisce la procedura normativa; ROADMAP RD-06 registra il lavoro automatizzato residuo.
+
 ## 22 dicembre 2026 alle ore 02:56 CET · Traduzione pagina 17 del primo articolo del fascicolo 3
 
 Aggiunto il record italiano della pagina sorgente 17 di *Tauntauns Walkers & Probots* (Paul Mandell), traducendo integralmente il testo editoriale e la didascalia dalla fonte ReadingView nativa già presente nel fork. Aggiornato il manifest con la pagina 17; stato del fascicolo mantenuto `in_progress` e `verified: false`. Nessuna modifica alla fonte HTML, alle immagini o al renderer. La verifica umana/browser resta rinviata alla conclusione dell'intero fascicolo, secondo RL-12.
