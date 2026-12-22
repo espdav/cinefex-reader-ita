@@ -1,3 +1,12 @@
+# CHANGELOG — Registro operativo per agenti
+
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 22 dicembre 2026 alle ore 02:00 CET · Ripristino dell'intestazione permanente del CHANGELOG
+
+- Ricollocati in apertura il titolo e il paragrafo introduttivo permanenti, che erano stati separati e dispersi nel corpo della cronologia.
+- Aggiunta RL-27 ad AGENTS.md per impedire che futuri aggiornamenti spostino, riscrivano o rimuovano questi elementi.
+
 ## 22 dicembre 2026 alle ore 01:40 CET · Prima generazione reale riuscita dell'indice italiano
 
 - La pipeline Pages ha completato `build-search-it.py` sul corpus effettivo: 3 fascicoli, 92 pagine, 9.686 parole, 258 shard e indice di circa 0,66 MB. Le 92 pagine corrispondono ai record registrati per i fascicoli 1, 2 e 11, incluse le traduzioni parziali.
@@ -67,9 +76,6 @@
 - Ridefinita RL-17: ROADMAP conserva soltanto il lavoro aperto o futuro; al completamento o abbandono, l'attività viene rimossa integralmente e l'esito resta nella cronologia del CHANGELOG.
 - La sincronizzazione nella stessa operazione e nello stesso commit si applica ai cambiamenti sostanziali di stato, pianificazione, dipendenze, ambito e decisioni operative. Le correzioni puramente editoriali non richiedono modifiche artificiali all'altro documento.
 - Rimossi dalla ROADMAP l'obbligo di aggiornamento meccanico e il riferimento di allineamento formale. AGENTS.md, ROADMAP.md e CHANGELOG.md ora distinguono esplicitamente stato corrente e cronologia senza duplicazioni.
-
-# CHANGELOG — Registro operativo per agenti
-
 ## 22 dicembre 2026 alle ore 00:58 CET · Correzione dello stato di verifica del fascicolo 2
 
 - Rettificata la valutazione precedente: l'assenza di una voce riepilogativa nel CHANGELOG non significava che il confronto editoriale non fosse stato eseguito. Le sessioni di lavoro del 21 dicembre avevano già attestato il completamento editoriale degli articoli 1 e 2; i relativi commit confermano il completamento dei record e le correzioni delle pagine 34, 37 e 41 dell'articolo 2.
@@ -108,8 +114,6 @@
 - Precisato che `docs/VERIFICATION.json` è un rapporto storico ereditato dal progetto originale e non rappresenta una verifica browser corrente del fork.
 - Confermato il perimetro operativo: il workflow Pages conserva il deploy e i soli controlli statici/unit test; nessun download automatico delle fonti, Playwright o audit browser è stato aggiunto.
 - Nessun file applicativo, configurazione dei fascicoli 1–4, fonte nativa, traduzione o codice dello switch Page / Fit text / Reader view è stato modificato.
-
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 22 dicembre 2026 alle ore 00:36 CET · Ripristino della cronologia e formato temporale
 
