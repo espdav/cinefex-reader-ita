@@ -2,6 +2,16 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 19:00 CET · Primo Worker MCP e build verificato
+
+Aggiunti mcp/worker.js, mcp/package.json, mcp/wrangler.toml e mcp/README.md. Il Worker usa Cloudflare Agents SDK 0.37.1 con MCP Server/Client 2.4.0 e trasporto Streamable HTTP stateless; espone search_catalog, get_article, get_page e get_issue, tutti read-only. La ricerca usa i postings inglesi, AND, frasi, fino a tre varianti inglesi, filtri per fascicolo/anno, ranking deterministico e paginazione. Gli estratti sono limitati; i risultati dichiarano la granularità page_text, senza distinguere artificialmente prosa e didascalie. Le richieste di ricerca sono limitate a 15 shard e 24 fascicoli candidati per chiamata; eventuale copertura ridotta viene dichiarata.
+
+Il dry-run Wrangler è passato nella pipeline Pages run 361: bundle 1.247,40 KiB, 217,07 KiB gzip. Nella stessa esecuzione il build rigoroso del corpus è riuscito: 172 fascicoli, 14.864 pagine, 81.692 termini, 878 shard, 68 MB. Il workflow copia mcp/ in /tmp prima di installare le dipendenze, per non includere node_modules nell'artefatto GitHub Pages. Un run precedente che installava le dipendenze nella directory del repository è stato annullato prima della pubblicazione Pages; il run successivo è terminato con successo.
+
+Il codice non è ancora stato collegato a un bucket R2 reale: il nome in wrangler.toml è provvisorio, non esistono credenziali Cloudflare configurate e non è stato pubblicato alcun endpoint. Restano da implementare upload atomico/versionato del corpus, rate limiting e protezioni antiabuso; non sono ancora stati eseguiti MCP Inspector o test end-to-end su ChatGPT e Claude. Non distribuire il Worker in questa fase.
+
+
+
 ## 22 dicembre 2026 alle ore 19:00 CET · Inventario reale del corpus inglese per RD-12
 
 Aggiunto mcp/build_corpus.py, che riutilizza esclusivamente gli indici inglesi già presenti in assets/data/search/text/, il catalogo e i metadati issues/<n>/reading.js: nessun OCR, download o contenuto italiano. Il builder associa le pagine agli articoli tramite gli indici esistenti, produce JSON per fascicolo e shard lessicali, e genera link Reader nel formato verificato ?reading=text#page=<ref>. Aggiunti tre test unitari e i relativi controlli nella pipeline Pages. Il primo build reale ha prodotto 172 fascicoli, 14.864 pagine, 81.692 termini, 878 shard e 68 MB; non sono emerse lacune di copertura a livello di fascicolo. La pipeline è stata aggiornata per ripetere il build in modalità rigorosa, fuori dalla directory pubblicata su Pages. L'indice sorgente aggrega il testo per pagina e non consente una distinzione affidabile tra prosa e didascalie: il corpus mantiene quindi la granularità page_text, senza inventare classificazioni.
