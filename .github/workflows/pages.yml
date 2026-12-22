@@ -44,9 +44,11 @@ jobs:
         with:
           node-version: 22
       - name: Install MCP Worker dependencies
-        run: npm install --prefix mcp --no-package-lock --ignore-scripts --no-audit --no-fund
+        run: |
+          cp -a mcp /tmp/cinefex-mcp
+          npm install --prefix /tmp/cinefex-mcp --no-package-lock --ignore-scripts --no-audit --no-fund
       - name: Validate MCP Worker bundle
-        run: npm run --prefix mcp dry-run
+        run: npm run --prefix /tmp/cinefex-mcp dry-run
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
