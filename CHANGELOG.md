@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 22 dicembre 2026 alle ore 23:42 CET · Chiusura Fase 1 RD-13 e avvio Fase 2 senza dipendenza dal deploy diagnostico
+
+Rivalutato il run Pages 51188545041: build, controlli e upload dell'artefatto sono riusciti; il solo deploy ha ricevuto zero artefatti dalla lettura dei metadati (`Found 0 artifact(s)`). L'audit metadata Archive.org (43 item, 160 ZIP, 2.025 file diretti) non è stato eseguito e non attesta presenza o checksum remoti. Per evitare ulteriori tentativi Pages, è stato riclassificato come controllo supplementare non bloccante. La Fase 1 inventario/manifest è chiusa sulla base del confronto globale size/CRC e del manifest candidato generato dai mapping del repository; la Fase 2 parte con quota/storage IndexedDB, persistenza dopo riapertura, benchmark su Lenovo TB-8705F e Pixel 10a e valutazione prestazionale. Nessuna modifica applicativa, Reader, Service Worker di produzione o sistema video.
+
 ## 22 dicembre 2026 alle ore 23:37 CET · Gestita la duplicazione dell'artefatto Pages nei tentativi ripetuti
 
 Il secondo tentativo di rieseguire il solo job `deploy` ha fallito perché il medesimo workflow run conteneva due artefatti chiamati `github-pages`: il primo upload del tentativo iniziale era rimasto associato al run e il retry ne ha creato un secondo. `actions/deploy-pages@v4` rifiuta esplicitamente la selezione ambigua. Evitare ulteriori retry del job nello stesso run. Per ottenere un run pulito, incrementata la cache key della diagnostica metadati a v=3 e aggiunti messaggi distinti per script caricato o non raggiungibile; il nuovo push avvierà un nuovo workflow run con un solo artefatto. Ripristinato inoltre il paragrafo introduttivo permanente completo di CHANGELOG secondo AGENTS.md. Nessuna modifica a Reader, Service Worker di produzione o sistema video.

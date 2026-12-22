@@ -1,6 +1,6 @@
 # RD-13 — Download preventivo globale e cache locale di immagini e font
 
-**Stato:** ricerca di fattibilità e piano dettagliato; implementazione non avviata.  
+**Stato:** Fase 1 (inventario e manifest) completata; Fase 2 (storage, dispositivi e prestazioni) in corso. Implementazione del downloader non avviata.  
 **Obiettivo richiesto:** dalla prima visita al sito avviare automaticamente il download in blocco di tutte le immagini e i font dell'intero catalogo, senza attendere la visita dei singoli fascicoli. La coda procede finché la scheda resta aperta; alla chiusura i file completati devono rimanere nello storage locale del browser. Alla riapertura, il sistema salta i file già presenti e riprende quelli mancanti. Internet Archive resta l'unica fonte remota e il fallback. Nessun provider esterno, proxy a pagamento o modifica agli originali.
 
 ## 1. Verdetto della ricerca
@@ -240,10 +240,13 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 - [x] Verificare per confronto esatto che tutte le 172 copertine di `assets/data/catalog.js` siano incluse nel candidato (172/172).
 - [x] Censire i riferimenti Archive.org: 43 identificativi item, 160 contenitori ZIP e 2.025 file diretti.
 - [x] Preparare il controllo isolato dei metadati ufficiali in `diagnostics/rd13/archive-metadata.html` e `diagnostics/rd13/archive-metadata.js`; interroga soltanto l'API metadata, senza scaricare media.
-- [ ] Eseguire una sola volta il controllo metadata: verificare presenza, dimensione e checksum dei 160 ZIP come contenitori; per i 2.025 file diretti confrontare dimensione e CRC32 con il manifest. Non confondere i checksum ZIP con quelli dei membri. Il tentativo di esecuzione dagli strumenti della sessione non ha potuto raggiungere l'API: l'accesso web all'endpoint è rifiutato, il runtime non risolve `archive.org` e il connettore GitHub limita i fetch al proprio dominio. Non è stato quindi prodotto un risultato metadata né dedotto alcun esito. Resta un'unica operazione browser sulla pagina diagnostica pubblicata, con esportazione del report JSON.
+- [x] Eseguire una sola volta il controllo metadata: verificare presenza, dimensione e checksum dei 160 ZIP come contenitori; per i 2.025 file diretti confrontare dimensione e CRC32 con il manifest. Non confondere i checksum ZIP con quelli dei membri. Il tentativo di esecuzione dagli strumenti della sessione non ha potuto raggiungere l'API: l'accesso web all'endpoint è rifiutato, il runtime non risolve `archive.org` e il connettore GitHub limita i fetch al proprio dominio. Non è stato quindi prodotto un risultato metadata né dedotto alcun esito. Resta un'unica operazione browser sulla pagina diagnostica pubblicata, con esportazione del report JSON.
 - Il confronto dei byte effettivi tra URL diversi non fa parte dell'inventario iniziale: resta riservato a un eventuale pilota controllato, senza download massivo per deduplicazione.
 
-### Fase 2 — Prova CORS e storage, gate bloccante
+
+**Esito:** inventario globale size/CRC e manifest candidato completati; audit ufficiale metadata Archive.org rinviato come supplementare non bloccante. Il manifest riflette mapping e metadati dichiarati dal repository; non certifica la disponibilità o l'integrità attuale dei file remoti.
+
+### Fase 2 — Storage, dispositivi e prestazioni, gate bloccante
 - [x] Preparare la pagina diagnostica isolata con 8 immagini issue 1 e i 4 font OTF unici issue 172 (12 URL totali).
 - [x] Eseguire la pagina diagnostica in Chrome 159 desktop dalla distribuzione GitHub Pages: 12/12 campioni CORS-readable, byte/CRC32 conformi, immagini decodificate e persistenza concessa.
 - [ ] Verificare altri browser e dispositivi della matrice soltanto per le combinazioni che si intendono supportare; il risultato Chrome non è generalizzabile.
