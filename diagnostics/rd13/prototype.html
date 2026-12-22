@@ -34,10 +34,14 @@ code{overflow-wrap:anywhere}
 <button id="pause" disabled>Pausa</button>
 <button id="resume" disabled>Riprendi</button>
 <button id="stop" disabled>Arresta</button>
+<button id="enableReader">Attiva cache pilota nel Reader</button>
+<button id="disableReader">Disattiva cache Reader</button>
 </div>
 <progress id="progress" max="158" value="0"></progress>
 <p id="status" role="status">Pronto. Nessun download avviato.</p>
 <p id="storage" class="muted"></p>
+<p id="flagStatus" class="muted">Cache Reader disattivata per impostazione predefinita.</p>
+<p><a href="../../issues/1/index.html" target="_blank" rel="noopener">Apri il Reader dell’issue 1 in una nuova scheda</a></p>
 </div>
 <div class="panel">
 <strong>Errori per risorsa</strong>
@@ -146,6 +150,9 @@ function stop(){stopped=true;paused=false;if(controller)controller.abort();globa
 $('global').onclick=()=>startGlobal().catch(e=>addError('Avvio',e.message));
 $('priority').onclick=()=>prioritize().catch(e=>addError('Priorità issue 1',e.message));
 $('pause').onclick=pause;$('resume').onclick=resume;$('stop').onclick=stop;
+async function enableReaderCache(){if(!db)db=await openDB();await loadCompleted();if(completed.size!==MANIFEST.length){addError('Cache Reader','Completa prima tutte le 158 risorse del pilota.');return}try{localStorage.setItem('cinefex-rd13-enabled','1');$('flagStatus').textContent='Cache pilota attiva: al prossimo caricamento issue 1 immagini e font verificati verranno risolti da IndexedDB; risorse assenti useranno Archive.org.'}catch(error){addError('Cache Reader',error.message)}}
+function disableReaderCache(){try{localStorage.setItem('cinefex-rd13-enabled','0');$('flagStatus').textContent='Cache Reader disattivata. Ricarica il Reader per tornare al percorso Archive.org.'}catch(error){addError('Rollback',error.message)}}
+$('enableReader').onclick=()=>enableReaderCache().catch(e=>addError('Cache Reader',e.message));$('disableReader').onclick=disableReaderCache;
 openDB().then(async value=>{db=value;progress=await getProgress();await refresh()}).catch(error=>addError('IndexedDB',error.message));
 window.CinefexRD13Prototype={startGlobal,prioritizeIssue:prioritize,pause,resume,stop,stats:()=>({...progress,errors})};
 </script>
