@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 22 dicembre 2026 · Preparato audit automatico d'integrità ReadingView
+
+Aggiunto `scripts/audit_readingview_integrity.py` per controllare in un'unica esecuzione i ReadingView del checkout locale: legge i metadati da ciascun `issues/<n>/reading.js`, ricava il nome del file dal campo `source` e confronta dimensione e CRC32 effettivi con `sourceBytes` e `sourceCrc`. L'intervallo predefinito è 1–81 e gli issue 11–40 sono esclusi; il report distingue `OK`, `MISSING`, `MISMATCH`, `UNEXPECTED` e `READING_JS_ERROR`, con output testuale e JSON. È uno strumento read-only: non scarica, corregge, elimina o sovrascrive asset. Il controllo puntuale già eseguito sull'issue 81 è conforme (57.284 byte; CRC32 509215085); l'audit completo deve ancora essere eseguito nel Codespace sul checkout aggiornato di `main`. L'apertura nell'app Reader resta fuori dall'audit e sarà eseguita manualmente dall'utente.
 
 ## 22 dicembre 2026 alle ore 19:00 CET · Avvio audit d'integrità dei ReadingView fino all'issue 81
 
