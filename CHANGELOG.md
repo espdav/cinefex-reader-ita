@@ -2,6 +2,12 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 00:04 CET · Richiesta di persistenza negata sul Pixel 10a
+
+L'utente ha riferito che sul Google Pixel 10a la richiesta `navigator.storage.persist()` è stata negata. Registrato come risultato parziale della Fase 2: lo storage resta utilizzabile in modalità best-effort, ma può essere espulso dal browser; la negazione non dimostra che IndexedDB non funzioni e non blocca di per sé il Reader. Restano da acquisire quota/uso, test IndexedDB e Cache API, sopravvivenza del campione dopo riapertura e dati hardware/browser. Nessun prototipo bulk autorizzato e nessuna modifica applicativa, Reader, Service Worker di produzione o sistema video.
+
+
+
 ## 23 dicembre 2026 alle ore 00:00 CET · Diagnostica storage RD-13 superata sul Lenovo TB-8705F
 
 L'utente ha eseguito una sola volta la diagnostica isolata sul Lenovo TB-8705F (Android 10, Chrome 159, PWA già installata). Tutti i 12 campioni (8 immagini e 4 font) hanno superato Fetch CORS, HTTP 200, byte/CRC32; immagini decodificate e font caricati. `navigator.storage.estimate()` ha riportato quota 10.740.943.298 byte e disponibili stimati 10.737.418.240 byte; uso dopo i test 3.525.058 byte. IndexedDB scrittura/lettura OK e campione 19.041 byte (`c94f3693`) ritrovato dopo chiusura completa e riapertura del browser. Cache API ha accettato una risposta opaque di prova, poi eliminata. `navigator.storage.persist()` non è stato richiesto sul Lenovo: esito sconosciuto. La disponibilità stimata supera nominalmente il fabbisogno lordo catalogo immagini/font (7.593.418.957 byte) di circa 2,93 GiB, ma non basta ad autorizzare il bulk: quota variabile, overhead e spazio fisico libero non verificati. Nessuna modifica applicativa, Reader, Service Worker di produzione o sistema video.
