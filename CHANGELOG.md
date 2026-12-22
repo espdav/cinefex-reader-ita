@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 18:00 CET · Consolidato il disclaimer nel pannello Comandi di lettura
+
+Resa persistente l’avvertenza breve sulle traduzioni assistite dall’IA nel paragrafo informativo in fondo al pannello del Reader, insieme all’attribuzione e al link Archive.org, senza aggiungere righe o sezioni. Rimossa la sezione duplicata «AI-assisted translations» dal pannello Informazioni su questo lettore; resta l’informativa sulla versione indipendente. Aggiornate le cache di `i18n.js` nella sessione e di `reader-info.js` nelle pagine interessate.
+
 ## 22 dicembre 2026 alle ore 17:57 CET · Corretta la maiuscola del mese nella sidebar
 
 La data del fascicolo nella sidebar conserva ora l’iniziale maiuscola del mese in italiano (per esempio «Marzo 1980»), mentre l’intestazione superiore mantiene il mese interamente maiuscolo. La correzione è limitata alla formattazione della data localizzata.
