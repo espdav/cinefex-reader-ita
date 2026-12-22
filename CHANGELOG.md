@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 16:35 CET · Allineata la gerarchia delle sezioni della roadmap
+
+Riorganizzate anche le schede operative, non soltanto il riepilogo: RD-05, RD-07 e RD-12 sono ora raccolte in PROSSIMO nell'ordine previsto; RD-13 e RD-11 restano in PIÙ AVANTI, con RD-11 ultima per priorità minima. La scheda RD-12 conserva il gate già superato e non risulta avviata.
+
 ## 22 dicembre 2026 alle ore 16:34 CET · Superato il gate delle fonti per RD-12 e riallineata la roadmap
 
 L'utente ha confermato la verifica umana dei testi degli issue 11–40 nel Reader: sono disponibili e leggibili. Insieme all'audit ReadingView 1–172 (505/505 record conformi) e alla conferma umana dell'apertura delle fonti native senza link corrotti, questo completa il gate delle fonti previsto da RL-08 per RD-12. La roadmap non deve più presentare RD-12 come bloccata dalla disponibilità dei ReadingView o dei testi 11–40; l'attività resta DA FARE e viene collocata dopo le priorità di traduzione, senza dichiarare avviato lo sviluppo MCP.
