@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+
+## 22 dicembre 2026 alle ore 07:32 CET · Corretto l'ordinamento e la gestione dei timestamp del CHANGELOG
+
+Rilevato che alcune voci erano state etichettate con l'ora convenzionale errata `19:00` e che altre non erano state inserite nella posizione cronologica corretta. Le ore storiche ricostruibili sono state corrette usando i timestamp dei commit che hanno introdotto le rispettive modifiche; le voci datate sono state riordinate dalla più recente alla più vecchia, ed è stata corretta anche l'intestazione con il duplicato `ore ore`. Aggiornata RL-20 in `AGENTS.md`: prima di ogni nuova voce è obbligatorio acquisire l'ora dalla sorgente temporale, usare `Europe/Rome`, vietato ogni orario-segnaposto e obbligatorio inserire le voci in ordine cronologico decrescente. Se l'ora non è verificabile, non va inventata. Nessuna voce della sezione `Cronologia precedente` è stata modificata.
+
 ## 22 dicembre 2026 alle ore 07:27 CET · Audit ReadingView 1–81 superato integralmente
 
 Dopo il caricamento dei file mancanti fino all'issue 81, l'utente ha eseguito `scripts/audit_readingview_integrity.py` sul branch `main`, intervallo 1–81 con esclusione automatica 11–40. Esaminati 51 fascicoli e 300 record/file: 300 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED`, 0 `READING_JS_ERROR`. Tutti i ReadingView attesi risultano presenti e conformi a byte length e CRC32; nessun HTML inatteso. Report locale: `/tmp/readingview-integrity-1-81-final.json`. L'esito chiude la verifica d'integrità del blocco fino all'81 e conferma che non risultano file attesi saltati nell'inventario dei `reading.js`. RD-04 resta aperta: il prossimo passo è il dry-run dell'importatore unificato per gli issue 82–172; non è ancora iniziato alcun download di quel blocco.
