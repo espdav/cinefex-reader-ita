@@ -2,6 +2,13 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 02:31 CET · Chiusura RD-09 e avvio della traduzione del fascicolo 3
+
+- La revisione mirata di `reader-content.js` conferma che gli href HTTP(S), `mailto:`, `ns://Page/`, `ns://Video/` e `reader://state/` sono preservati e instradati al router condiviso; `reader.js` gestisce le destinazioni interne e apre i collegamenti HTTP(S)/mailto. Non è emerso un difetto concreto e non sono state necessarie modifiche al codice.
+- La pipeline Pages eseguita sullo stato corrente ha completato con successo `scripts/verify-reader-view.py` e `python -m unittest discover -s scripts/reader-view -p 'test_*.py'` nel passaggio «Validate repository package and Reader View». RD-09 è quindi chiusa; nessun nuovo test o automatismo è stato introdotto.
+- Avviata RD-03: il fascicolo 3 passa a IN CORSO. La traduzione procede articolo per articolo con il metodo editoriale sperimentale; la verifica browser dell'intero fascicolo resta riservata alla fine.
+
+
 ## 22 dicembre 2026 alle ore 02:29 CET · Chiarita la gestione manuale delle fonti 5–10
 
 - RD-04 assegna esplicitamente all'utente il recupero e il caricamento manuale dei 13 HTML mancanti. L'agente non deve predisporre né usare script, pipeline o automazioni per scaricarli o caricarli.

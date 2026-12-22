@@ -13,7 +13,8 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo | Dipende da |
 |---|---|---|---|---|---:|---|
 | **ADESSO** | | | | | | |
-| RD-09 | Verificare loader e collegamenti del Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 4–172, secondo la strategia delle fonti | Fix condiviso già implementato |
+| **ADESSO** | | | | | | |
+| RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | DA FARE | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | RD-04 | Caricare manualmente e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | Dopo i caricamenti manuali dell'utente; validazione in parallelo a RD-03 senza rallentarlo | 5–10 | File caricati dall'utente; URL e impronte nel catalogo fonti |
@@ -28,26 +29,11 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ## ADESSO
 
-### RD-09 · Verificare loader e collegamenti del Reader View
-
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima di ogni nuova traduzione o rilascio · **Ambito:** fascicoli 4–172, applicando la strategia della fonte prevista per ciascun gruppo.
-
-La priorità locale-prima è già implementata: per gli articoli con fonte nativa il loader prova prima `issues/<n>/assets/<basename-di-source>` e usa soltanto come fallback l'URL originale esatto in `issues/<n>/reading.js`. I file nativi sono caricati manualmente e verificati tramite byte length e CRC32. Questa procedura riguarda gli articoli che dichiarano fonti native, non tutti i fascicoli indistintamente: per gli issue 11–40 si usa il testo indicizzato già presente nel fork secondo RL-06; non si cercano né si caricano ReadingView nativi. Il fascicolo 4 è già caricato e validato; i caricamenti nativi mancanti 5–10 sono gestiti da RD-04 e quelli 41–172 da RD-08.
-
-Lo switch Page / Fit text / Reader view è stato confermato dall'utente funzionante su tutti i 172 fascicoli: non è un controllo ancora aperto e la sua logica non va modificata senza una nuova anomalia riproducibile. Restano da verificare i collegamenti editoriali interni (`ns://Page/`, `ns://Video/`, `reader://state/`) e `mailto:` nei casi pertinenti, oltre ai controlli statici e ai test Python previsti da RL-13. Nessun download automatico delle fonti, correzione automatica degli URL esterni o test browser automatizzato.
-
-**Fatto quando**
-- [x] Il loader prova prima il file HTML locale e usa l'URL originale `source` soltanto se il file locale manca o non è raggiungibile.
-- [x] Il funzionamento dello switch Page / Fit text / Reader view è stato confermato su tutti i fascicoli; non ripetere il test né modificarne la logica senza una nuova anomalia.
-- [x] Nessun download automatico o correzione degli URL esterni è presente nella pipeline.
-- [ ] I collegamenti editoriali interni e `mailto:` sono verificati nei casi pertinenti.
-- [ ] Le verifiche statiche e i test Python pertinenti passano sullo stato corrente.
-
-## PROSSIMO
+## ADESSO
 
 ### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
 
-**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** dopo la chiusura verificata del fascicolo 2; procedere articolo per articolo · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** avviata dopo la chiusura tecnica di RD-09; procedere articolo per articolo · **Fascicolo:** 3 · **Dipende da:** fascicolo 2 completato e verificato.
 
 Questa attività è una sperimentazione editoriale. Il metodo descritto sotto si applica al solo fascicolo 3 durante la prova: non è ancora una procedura generale obbligatoria. Dopo aver completato la prova e aver esaminato insieme il risultato, chiedere/attendere la valutazione dell'utente. **Soltanto se la valutazione congiunta è positiva**, formalizzare il metodo approvato in `AGENTS.md` come procedura standard e applicarlo a tutti i fascicoli successivi ancora da tradurre. Se la valutazione non è positiva, correggere il metodo sulla base delle osservazioni e non estenderlo agli altri fascicoli.
 
