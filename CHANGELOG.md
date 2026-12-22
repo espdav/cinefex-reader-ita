@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **22 dicembre 2026 alle ore 19:15 CET:** Aggiunta a RD-13 una fase conclusiva esplicita: soltanto dopo il completamento verificato di tutti i criteri dell'attività, rimuovere da AGENTS.md RL-22 e la relativa voce d'indice. Fino a quel momento la regola resta in vigore; il suo ritiro dovrà essere registrato nel CHANGELOG contestualmente alla chiusura di RD-13.
+
 - **22 dicembre 2026 alle ore 19:13 CET:** Formalizzata RL-22: durante RD-13 ogni test browser superato deve aggiornare contestualmente ROADMAP e CHANGELOG; i JSON integrali delle rilevazioni valide forniti dall'utente vanno archiviati senza alterazioni in `docs/performance-baseline/` e verificati come JSON. Registrata la prima prova Reader: fascicolo 40 desktop a cache fredda, navigazione 5.079 ms, DOMContentLoaded 341 ms, 38 risorse e due frame; immagini Archive.org tra 3.360 e 4.637 ms. Il dato è indicativo del costo delle immagini remote, non prova la causa interna dell'attesa.
 
 ## 22 dicembre 2026 alle ore 19:09 CET · Registrata la prima baseline browser della home per RD-13
