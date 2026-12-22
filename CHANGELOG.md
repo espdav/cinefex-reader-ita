@@ -4,6 +4,14 @@
 - Il deploy ha avuto esito positivo sia sul commit che ha introdotto la generazione sia sul successivo commit documentale. I controlli Reader View e i 6 test Python della pipeline sono passati.
 - RD-10 registra completate la generazione reale e la rigenerazione completa a ogni deploy. Restano da implementare il loader dell'indice italiano e l'allineamento funzionale della ricerca; il motore italiano attuale continua a leggere manifest e JSON pagina per pagina. Il percorso inglese non è stato modificato.
 
+
+### 22 dicembre 2026 alle ore 01:44 CET · Integrazione della ricerca italiana con il nuovo indice
+
+- `assets/js/search.js` ora carica nel solo ramo italiano `assets/data/search/it/`: metadati, shard dei postings e testi pagina generati dalla pipeline Pages. Rimossa la scansione del manifest e dei JSON editoriali a ogni ricerca.
+- Il ramo italiano usa lookup per token, intersezione AND, verifica delle frasi normalizzate, prefissi, filtri anno/tipo, ordinamento e paginazione; mantiene le card e i collegamenti ai Reader View esistenti.
+- Il percorso inglese e il generatore inglese non sono stati modificati. Aggiornata la cache key dello script in `search.html`.
+- La verifica nel sito dei casi di ricerca italiani resta aperta: il completamento funzionale è implementato, ma non va considerato convalidato nel browser finché non vengono provati query, filtri e link.
+
 ## 22 dicembre 2026 · Condizione per standardizzare il metodo editoriale
 
 - Precisata RD-03 come sperimentazione limitata al fascicolo 3: il metodo non diventa automaticamente una regola generale.

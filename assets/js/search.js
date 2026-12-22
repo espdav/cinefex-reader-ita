@@ -14,6 +14,17 @@ let meta=null,wordShards=null,run=0,state=null,retry=null;
 async function loadMeta(){if(!meta){const data=await CinefexSearchData.load('meta');meta=data.issues;wordShards=new Set(data.shards)}return meta}
 const shard=w=>wordShards.has(w.slice(0,2))?CinefexSearchData.load(`words/${w.slice(0,2)}`):Promise.resolve({});
 const issueText=n=>CinefexSearchData.load(`text/${n}`);
+const italianIndexBase='assets/data/search/it/';
+const italianIndexCache=new Map();
+async function loadItalianIndex(key){
+ if(!/^(meta|words\/[a-z0-9]{2}|text\/\d{1,3})$/.test(key))throw Error('Invalid Italian search file');
+ if(!italianIndexCache.has(key)){
+  const job=fetch(italianIndexBase+key+'.json').then(r=>{if(!r.ok)throw Error('Italian search index file unavailable: '+key);return r.json()});
+  italianIndexCache.set(key,job);job.catch(()=>{if(italianIndexCache.get(key)===job)italianIndexCache.delete(key)});
+ }
+ return italianIndexCache.get(key);
+}
+
 const decode=s=>{const out=[];let v=0;if(s)for(const t of s.split(',')){v+=parseInt(t,36);out.push(v)}return out};
 const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
@@ -61,77 +72,70 @@ async function search(update=true){
  state={id,query,keys,view,groups:[...groups.values()],groupNext:0,groupsShown:0,next:0,shown:0,countNext:0,countPages:0,countIssues:0,total:query.phrases.length?null:{pages:keys.length,issues:groups.size}};
  await more();
 }
-const italianPageCache=new Map();
-async function loadItalianPage(issue,page){
- const key=issue+'/'+page;
- if(italianPageCache.has(key))return italianPageCache.get(key);
- const job=fetch(new URL(`content/it/issues/${issue}/pages/${String(page).padStart(3,'0')}.json`,document.baseURI))
-  .then(r=>r.ok?r.json():null).catch(()=>null);
- italianPageCache.set(key,job);return job;
-}
-const normalizeSearchText=s=>fold(String(s||'')).replace(/[^a-z0-9]+/g,' ').trim();
 async function searchItalian(query,options){
  const {id,kind,year,order,view}=options;
  $('resultCount').textContent='Searching…';$('results').replaceChildren();$('more').hidden=true;
+ const index=await loadItalianIndex('meta');
+ const italianMeta=index.issues||{},shards=new Set(index.shards||[]);
+ const loadShard=word=>shards.has(word.slice(0,2))?loadItalianIndex('words/'+word.slice(0,2)):Promise.resolve({});
+ const posting=async term=>{
+  const table=await loadShard(term.w);
+  if(!term.prefix)return decode(table[term.w]);
+  const found=new Set();
+  for(const [word,encoded] of Object.entries(table))if(word.startsWith(term.w))for(const key of decode(encoded))found.add(key);
+  return [...found].sort((a,b)=>a-b);
+ };
+ const lists=await Promise.all(query.terms.map(posting));
+ if(id!==run)return;
+ const keys=intersect(lists);
+ const issues=[...new Set(keys.map(key=>Math.floor(key/1000)))];
+ const texts=new Map();
+ await Promise.all(issues.map(async issue=>texts.set(issue,await loadItalianIndex('text/'+issue))));
+ if(id!==run)return;
+ const matches=[];
+ for(const key of keys){
+  const issue=Math.floor(key/1000),pageIndex=key%1000,textData=texts.get(issue),row=textData?.pages?.find(item=>Number(item[0])===pageIndex);
+  if(!row)throw Error('Italian search index page is missing');
+  const searchable=normalizeSearchText(row[3]);
+  if(query.phrases.some(phrase=>!(' '+searchable+' ').includes(' '+normalizeSearchText(phrase)+' ')))continue;
+  const ads=meta?.[issue]?.[2]||[];
+  if(year&&yearOf(issue)!==year)continue;
+  if(kind==='ads'&&!ads.includes(pageIndex))continue;
+  if(kind==='articles'&&ads.includes(pageIndex))continue;
+  matches.push({n:issue,i:pageIndex,ref:row[1],label:row[2],text:row[3],date:textData.date||italianMeta[issue]?.date||''});
+ }
+ matches.sort((a,b)=>order==='newest'?(b.n-a.n||a.i-b.i):(a.n-b.n||a.i-b.i));
+ const issueCount=new Set(matches.map(hit=>hit.n)).size;
+ $('resultCount').textContent=matches.length?`${matches.length.toLocaleString()} risultati in ${issueCount} fascicoli`:'Nessuna corrispondenza';
+ if(!matches.length){note('Nessuna corrispondenza. Prova con meno parole o con una parte più breve del termine.');return}
+ if(view==='issues'){
+  const groups=new Map();
+  for(const hit of matches){
+   if(!groups.has(hit.n))groups.set(hit.n,{n:hit.n,hits:[],count:0});
+   const group=groups.get(hit.n);group.hits.push(hit);group.count++;
+  }
+  const ordered=[...groups.values()];
+  state={id,query,view,groups:ordered,total:{pages:matches.length,issues:issueCount},groupsShown:0,groupNext:0,shown:0,italian:true};
+  await moreIssues();
+ }else{
+  state={id,query,view,italian:true,italianMatches:matches,italianNext:0,total:{pages:matches.length,issues:issueCount},shown:0};
+  await moreItalian();
+ }
+}
+const normalizeSearchText=s=>fold(String(s||'')).replace(/[^a-z0-9]+/g,' ').trim();
+async function moreItalian(){
+ const s=state;if(!s||s.id!==run||s.loading)return;s.loading=true;
+ $('more').hidden=true;$('retrySearch').hidden=true;$('searchNote').hidden=true;
+ const start=s.italianNext;
  try{
-  const response=await fetch('content/it/manifest.json',{cache:'no-cache'});
-  if(!response.ok)throw Error('Italian translation manifest unavailable');
-  const manifest=await response.json(),matches=[];
-  const issueEntries=Object.entries(manifest.issues||{}).filter(([,entry])=>Array.isArray(entry.translated_pages)&&entry.translated_pages.length);
-  for(let offset=0;offset<issueEntries.length;offset+=6){
-   const batch=await Promise.all(issueEntries.slice(offset,offset+6).map(async([issue,entry])=>{
-    const source=await issueText(Number(issue));
-    sourceRowsCache.set(Number(issue),source?.pages||[]);
-    const pages=await Promise.all(entry.translated_pages.map(async page=>{
-     const translated=await loadItalianPage(issue,page);
-     if(!translated)return null;
-     const row=source?.pages?.find(item=>String(item[0])===String(page));
-     if(!row)return null;
-     const text=[translated.translation,...(translated.captions||[])].filter(Boolean).join(' ');
-     return {issue:Number(issue),page:String(page),row,text};
-    }));
-    return pages;
-   }));
-   if(id!==run)return;
-   for(const pages of batch)for(const item of pages||[]){
-    if(!item)continue;
-    const normalized=normalizeSearchText(item.text),words=query.terms.map(t=>t.w);
-    if(!words.every(w=>normalized.split(' ').includes(w)|| (query.terms.find(t=>t.w===w)?.prefix&&normalized.split(' ').some(x=>x.startsWith(w)))))continue;
-    if(query.phrases.some(p=>!normalizeSearchText(item.text).includes(normalizeSearchText(p))))continue;
-    const ads=meta?.[item.issue]?.[2]||[];
-    const index=sourcePageIndex(item.issue,item.page);
-    if(year&&yearOf(item.issue)!==year)continue;
-    if(kind==='ads'&&!ads.includes(index))continue;
-    if(kind==='articles'&&ads.includes(index))continue;
-    matches.push({n:item.issue,i:index,ref:item.row[0],label:item.row[1],text:item.text,date:meta?.[item.issue]?.[0]||''});
-   }
-  }
-  if(id!==run)return;
-  matches.sort((a,b)=>order==='newest'?(b.n-a.n||a.i-b.i):(a.n-b.n||a.i-b.i));
-  const issueCount=new Set(matches.map(x=>x.n)).size;
-  $('resultCount').textContent=matches.length?`${matches.length.toLocaleString()} risultati in ${issueCount} fascicoli`:'Nessuna corrispondenza';
-  if(!matches.length){note('Nessuna corrispondenza. Prova con meno parole o con una parte più breve del termine.');return}
-  if(view==='issues'){
-   const groups=new Map();
-   for(const hit of matches){
-    if(!groups.has(hit.n))groups.set(hit.n,{n:hit.n,hits:[],count:0});
-    const group=groups.get(hit.n);group.hits.push(hit);group.count++;
-   }
-   const ordered=[...groups.values()];
-   state={id,query,view,groups:ordered,total:{pages:matches.length,issues:issueCount},groupsShown:ordered.length,shown:0};
-   for(const group of ordered)$('results').append(issueCard(group,state));
-  }else{
-   state={id,query,view,keys:[],groups:[],total:{pages:matches.length,issues:issueCount},shown:matches.length};
-   for(const hit of matches)$('results').append(card(hit,query));
-  }
- }catch(error){if(id===run)failed(()=>search(false))}
+  const batch=s.italianMatches.slice(start,start+PAGE);
+  if(s.id!==run)return;
+  for(const hit of batch)$('results').append(card(hit,s.query));
+  s.italianNext+=batch.length;s.shown+=batch.length;
+  $('more').hidden=s.italianNext>=s.italianMatches.length;
+ }catch{if(s.id===run){s.italianNext=start;failed(()=>moreItalian())}return}
+ finally{s.loading=false}
 }
-function sourcePageIndex(issue,page){
- const key=Number(issue);
- const rows=sourceRowsCache.get(key);
- return rows?.findIndex(row=>String(row[0])===String(page))??-1;
-}
-const sourceRowsCache=new Map();
 async function finishBatch(s){
  if(s.id!==run||s.counting)return;
  if(!s.total){
@@ -156,6 +160,7 @@ async function finishBatch(s){
  $('more').hidden=s.view==='issues'?s.groupsShown>=issues:s.shown>=pages;
 }
 async function more(){
+ if(state?.italian&&state.view==='pages')return moreItalian();
  if(state?.view==='issues')return moreIssues();
  const s=state;if(!s||s.id!==run||s.loading||s.counting)return;s.loading=true;
  $('more').hidden=true;$('retrySearch').hidden=true;$('searchNote').hidden=true;

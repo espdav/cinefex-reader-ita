@@ -53,9 +53,9 @@ La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclus
 - [x] Creato un generatore italiano autonomo, separato da `build-search.py`.
 - [x] Verificata la generazione su fixture isolata: testo tradotto e didascalie indicizzati, testo inglese escluso, postings e metadati coerenti.
 - [x] Generato e verificato l'indice reale per tutte le pagine italiane registrate nel manifest, comprese le traduzioni parziali: la pipeline Pages ha completato la generazione su 92 pagine di 3 fascicoli.
-- [ ] Integrato un loader italiano autonomo nel solo ramo italiano della ricerca.
-- [ ] Allineati tokenizer, AND, frasi esatte, prefissi, filtri, ordinamento, risultati e paginazione al comportamento inglese senza modificarlo.
-- [ ] Verificati i casi italiani: parole singole, query multiple, frasi, prefissi, accenti, apostrofi, didascalie, filtri e collegamenti ai Reader View.
+- [x] Integrato un loader italiano autonomo nel solo ramo italiano: legge `meta.json`, gli shard `words/*.json` e i testi `text/*.json` del nuovo indice, senza caricare manifest o JSON editoriali pagina per pagina.
+- [x] Allineati lookup per token, AND, frasi esatte, prefissi, filtri anno/tipo, ordinamento, card e paginazione al percorso inglese, mantenendo separato il ramo italiano e senza modificarne il comportamento.
+- [ ] Verificati nel sito i casi italiani: parole singole, query multiple, frasi, prefissi, accenti, apostrofi, didascalie, filtri e collegamenti ai Reader View.
 - [x] Definita la rigenerazione completa dell'indice a ogni deploy Pages, senza modificare i JSON editoriali.
 
 ## PROSSIMO
