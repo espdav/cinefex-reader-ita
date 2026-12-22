@@ -523,6 +523,7 @@ function observeRoot(root){
             if(isEditorialNode(node))return;
             const value=node.nodeValue,translated=translate(value);
             if(value!==translated)node.nodeValue=translated;
+            localizeIssueDates(node.parentElement);
           }else if(node.nodeType===Node.ELEMENT_NODE){
             translateNode(node);
           }
