@@ -64,6 +64,8 @@ La fattibilità non può essere valutata soltanto su un desktop moderno. L'app �
 
 ### 3.1 Matrice di prova obbligatoria
 
+**Dispositivo di riferimento già disponibile:** il Lenovo TB-8705F dell'utente ha già installata la PWA Cinefex Reader. Usarlo come piattaforma Android reale primaria per i prossimi benchmark: verificare direttamente su quel tablet il caricamento della PWA e del Reader, senza richiedere una nuova installazione. Prima di misurare registrare versione Android, Chrome, RAM totale/disponibile se esposta, spazio libero, quota storage e API supportate; non dedurre queste specifiche dal solo codice modello. Il caricamento ordinario del Reader può essere verificato subito sul dispositivo; i test del downloader RD-13 si eseguiranno soltanto dopo il superamento dei gate preliminari e con un prototipo isolato. Il Lenovo TB-8705F non sostituisce il controllo su un dispositivo Android recente richiesto per la matrice minima.
+
 Prima di approvare un prototipo, provare almeno un telefono o tablet Android reale della fascia più datata che si intende supportare e un dispositivo recente. Per ciascuno registrare modello, versione Android, versione Chrome, RAM totale/disponibile se esposta, spazio libero, modalità installata/non installata e API supportate. Verificare installazione e avvio PWA, navigazione completa, Reader, immagini e font, Service Worker, storage, modalità offline, chiusura/riapertura e ripresa. Ripetere con memoria e spazio ridotti, rete lenta/intermittente, risparmio energetico e passaggio tra foreground/background. Emulatore e desktop non sostituiscono il test hardware.
 
 Non fissare oggi una soglia di RAM o una versione Android minima senza misurazioni sui dispositivi target. Il risultato deve distinguere: supporto completo; Reader supportato ma download globale disattivato; dispositivo/browser non supportato, con motivazione verificabile.
@@ -284,6 +286,8 @@ La pagina rileva `navigator.storage.estimate()`, prova una scrittura/lettura Ind
 - [ ] Non dichiarare «libreria completa» finché ogni risorsa inclusa nel manifest non è stata verificata.
 
 ### Fase 7 — Compatibilità, prestazioni e rollout
+- [ ] Eseguire sul Lenovo TB-8705F con PWA già installata il benchmark reale del caricamento Reader/PWA; annotare modello, Android/Chrome, RAM, spazio, quota e API disponibili. Non ripetere l'installazione salvo necessità tecnica documentata.
+- [ ] Affiancare al Lenovo TB-8705F almeno un dispositivo Android recente prima di definire la matrice di supporto.
 - [ ] Testare almeno Chrome/Edge desktop, Firefox desktop, Safari macOS e Safari iOS; distinguere funzioni disponibili e limitazioni.
 - [ ] Testare rete lenta, connessione mobile, modalità risparmio dati, batteria bassa, scheda in background, computer sospeso e più schede aperte.
 - [ ] Testare spazio insufficiente, quota esaurita, storage persistente negato, navigazione privata e cancellazione dati del sito.

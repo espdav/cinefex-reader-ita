@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 22:49 CET · Definito il Lenovo TB-8705F come dispositivo Android di riferimento RD-13
+
+L'utente ha indicato che il tablet Lenovo TB-8705F è già in suo possesso e ha la PWA Cinefex Reader installata. I prossimi benchmark Android devono usare questo dispositivo come piattaforma reale primaria; il caricamento del Reader/PWA può essere verificato direttamente sul tablet, senza richiedere una nuova installazione. Prima delle misure vanno rilevati Android, Chrome, RAM e spazio disponibili, quota storage e API supportate: tali valori non sono dedotti dal modello. La matrice RL-30 dovrà comunque includere anche un dispositivo Android recente. Aggiornati ROADMAP e piano RD-13; nessun test sul dispositivo è stato eseguito in questa operazione e nessun codice applicativo è stato modificato.
+
+
 ## 22 dicembre 2026 alle ore 22:44 CET · Completata la distribuzione dimensionale immagini RD-13
 
 Analizzati in sola lettura tutti i 172 `issues/<n>/data.js` in nove blocchi consecutivi. I 55.648 URL immagine remoti `localAssets` totalizzano 7.592.962.590 byte; la distribuzione completa è stata calcolata per dieci fasce dimensionali. Le tre immagini ReadingView aggiuntive degli issue 5, 75 e 86 (309.967 byte complessivi) sono state classificate separatamente, portando il totale immagini a 55.651 URL e 7.593.272.557 byte. Nei confronti size/CRC interni ai blocchi sono stati rilevati almeno 110 gruppi ripetuti, con 382 URL coinvolti e 272 occorrenze oltre la prima; il confronto tra blocchi resta da completare e nessuna coppia size/CRC è stata trattata come prova di identità. Nessun asset è stato scaricato, nessun byte è stato confrontato e nessun codice applicativo è stato modificato. ROADMAP e piano RD-13 aggiornati; restano il confronto incrociato size/CRC, il controllo dei metadati IA e la generazione del manifest candidato.
