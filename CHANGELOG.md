@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 03:29 CET · Prima versione MCP limitata al corpus inglese
+
+Riformulata RD-12 su decisione dell'utente: le fasi iniziali e il primo MCP useranno esclusivamente i contenuti editoriali inglesi e i relativi metadati. Rimossa l'integrazione italiana dal perimetro di inventario, schema, ricerca, server e collaudo iniziali. L'eventuale corpus italiano sarà valutato soltanto dopo il collaudo dell'MCP inglese e una decisione esplicita dell'utente; non verrà aggiunto automaticamente. Nessun codice applicativo o infrastruttura è stato modificato.
+
+
 ## 22 dicembre 2026 alle ore 03:26 CET · Confermata la connessione MCP personalizzata su ChatGPT
 
 L'utente ha verificato direttamente che il proprio account ChatGPT consente di collegare un server MCP personalizzato. Aggiornata RD-12: rimossa l'ipotesi che l'accesso ChatGPT personale possa essere un blocco; resta da collaudare il server Cinefex effettivo su ChatGPT e Claude, inclusi trasporto, autenticazione e chiamate agli strumenti. La conferma riguarda la possibilità di collegare MCP nell'account dell'utente, non certifica ancora la compatibilità del futuro endpoint né il funzionamento dei tool. Nessun codice server o infrastruttura è stato creato in questa modifica.
