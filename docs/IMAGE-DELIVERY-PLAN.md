@@ -18,10 +18,18 @@ Per l'issue 1:
 
 Ogni voce di localAssets contiene già path, name, size e crc. Il percorso è la destinazione prevista nel repository; name identifica il membro nell'archivio. Questi metadati sono la base del pilota e permettono di evitare una riscrittura indiscriminata degli URL. Prima di generalizzare il dato dell'issue 1, l'inventario deve essere eseguito su tutti i 172 fascicoli e distinguere immagini, video, font e altri file.
 
-**Nuovo vincolo emerso dall'inventario:** la scansione dei 172 `data.js` conferma che i mapping `ISSUE.localAssets` sono molto più ampi del browse mapping. Gli issue 1–40 contengono 6.789 immagini JPEG/PNG per 1.251.108.446 byte dichiarati (1,165 GiB), prima della deduplicazione tra fascicoli. Il subtotale grezzo supera già il massimo di 1 GB del sito pubblicato Pages. Non è ancora il totale netto: occorre deduplicare globalmente URL e contenuti e riconciliare `reading.js`/HTML per evitare doppi conteggi. Dal 127 in poi `localAssets` comprende anche video e font, che vanno esclusi dal conteggio immagini.
+**Inventario lordo completato sui 172 `data.js`:**
+- 57.334 voci `ISSUE.localAssets` complessive.
+- 56.399 immagini per 7.602.882.516 byte dichiarati (circa 7,08 GiB): 55.648 riferimenti non `local-media` per 7.592.962.590 byte e 751 poster `local-media` per 9.919.926 byte.
+- 935 risorse non immagine (video e font) per 7.050.036.175 byte, da escludere dal conteggio immagini.
+- Nessun file immagine è presente in `issues/<n>/assets/`; nell'intero albero Git risultano soltanto tre file immagine fuori da tali cartelle.
+- Nei gruppi di otto fascicoli sono state rilevate almeno 248 ripetizioni di coppie `(size, CRC32)`. Non sono ancora identità confermate: la deduplicazione globale, anche tra gruppi, deve usare SHA-256 prima di rimuovere o condividere asset.
 
-**Conclusione operativa:** non importare tutte le immagini nello stesso sito Pages né avviare il pilota hosted sulla base della stima iniziale. Prima completare deduplicazione e riconciliazione, poi confrontare una soluzione GitHub suddivisa o un hosting statico alternativo; nessun provider esterno viene scelto senza decisione dell'utente.
+`BROWSE_SOURCES` contiene 958 immagini per 239.524.040 byte, distribuite su tutti i fascicoli. Nei campioni degli issue 1, 2, 127 e 172 tutte le voci browse sono già presenti in `ISSUE.localAssets`, quindi il mapping browse non va sommato al totale. Nei `reading.js` campionati, gli issue 1 e 2 dichiarano rispettivamente 90 e 111 URL immagine, tutti già presenti in `localAssets`; gli issue 11, 40, 127, 140 e 172 non espongono mappe `articles[].images`. La riconciliazione integrale con tutti i `reading.js` e gli HTML pagina resta aperta.
 
+**Gate preliminare GitHub Pages:** i 7,60 GB lordi di immagini sono 7,6 volte il limite pubblicato di 1 GB. Per rientrare sotto 1 GB servirebbe una riduzione di almeno l'86,8%; considerando anche i 255,6 MB già tracciati e il margine teorico di circa 744 MB entro 1 GB, la riduzione richiesta sarebbe circa il 90,2%. Il totale netto dopo deduplicazione non è ancora noto, ma Pages nello stesso repository non è attualmente una destinazione plausibile.
+
+**Conclusione operativa:** non importare immagini e non avviare il pilota hosted nello stesso sito Pages. Completare riconciliazione e deduplicazione SHA-256; poi confrontare repository/hosting separati e limiti di pubblicazione, banda, CORS/cache e rollback. Nessun provider esterno viene scelto senza una decisione dell'utente.
 ## 2. Capacità GitHub Pages
 
 La documentazione GitHub indica:
