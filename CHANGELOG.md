@@ -1,6 +1,14 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 22 dicembre 2026 alle ore 21:44 CET · Ricerca di fattibilità del download globale RD-13
+
+Approfondita la richiesta di scaricare automaticamente tutti i media al primo avvio, indipendentemente dalle pagine visitate. La ricerca conferma che una coda gestita dalla pagina può procedere mentre la scheda resta aperta e riprendere da IndexedDB alle visite successive; le richieste in corso possono interrompersi alla chiusura e la persistenza browser resta best-effort salvo concessione di `persist()`. Background Fetch non è Baseline; Periodic Background Sync non è disponibile in una normale scheda Chrome.
+
+Individuato un possibile blocco determinante: gli URL media del Reader usano `archive.org/download/...zip/...`. La visualizzazione cross-origin via elemento HTML non garantisce accesso ai byte con `fetch`. Se le risposte sono opaque, Cache API può conservarle ma Chrome applica padding di quota indicato da Workbox in circa 7 MB per risposta; l'ordine di grandezza potenziale sarebbe circa 1,05 GiB per le 154 immagini issue 1 e circa 385,5 GiB per 56.399 riferimenti, prima della deduplicazione. La documentazione indipendente sugli endpoint IA segnala assenza CORS sui download binari; serve comunque un test browser live sui redirect e URL esatti. Nessun endpoint alternativo è approvato.
+
+Aggiornati `docs/IMAGE-DELIVERY-PLAN.md` e scheda RD-13 in ROADMAP con gate CORS/storage bloccante, inventario, architettura condizionata, integrazione con i resolver esistenti, piano per immagini/video, test cross-browser, rollout automatico e rollback del Service Worker già installato. Nessuna modifica applicativa, nessun download di media, nessuna registrazione Service Worker o attivazione di provider esterni.
+
 ## 22 dicembre 2026 alle ore 21:28 CET · Riprogettazione RD-13 come cache locale browser
 
 L'utente ha richiesto di verificare una cache progressiva nel browser, mantenendo Internet Archive come fonte e fallback, e di archiviare il precedente piano di hosting esterno. Conservata integralmente la precedente `docs/IMAGE-DELIVERY-PLAN.md` in `docs/archive/IMAGE-DELIVERY-PLAN-hosting-externo-2026-12-22.md`; il percorso originario contiene ora il piano RD-13 riformulato da zero. Aggiornata la scheda e il riepilogo RD-13 in ROADMAP.

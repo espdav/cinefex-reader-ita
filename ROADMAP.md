@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-13 | Cache locale progressiva di immagini e video da Internet Archive | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; pilota controllato issue 1 | Reader, ReadingView, catalogo; issue 1–172 | Verifica Service Worker, Cache API, quote browser e compatibilità Archive.org |
+| RD-13 | Download preventivo globale e cache locale dei media Archive.org | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; dopo il gate CORS/storage e il pilota | Reader, ReadingView, catalogo; issue 1–172 | Manifest deduplicato, CORS binario, quote browser e Range video |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | RIMANDATO | 🔴 ALTA | Dopo completamento e verifica di RD-13 | 3 | RD-13; fascicolo 2 completato e verificato |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
@@ -29,83 +29,35 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 
 
-### RD-13 · Cache locale progressiva di immagini e video da Internet Archive
+### RD-13 · Download preventivo globale e cache locale dei media Archive.org
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03; dopo il pilota controllato issue 1 · **Ambito:** immagini, video e font richiesti dal Reader; issue 1–172 · **Dipendenze:** fattibilità browser, compatibilità degli endpoint Archive.org e quota locale disponibile.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03, dopo gate CORS/storage e pilota · **Ambito:** media dell'intero catalogo, issue 1–172 · **Dipendenze:** inventario URL deduplicato, CORS Archive.org, quote browser, compatibilità video Range.
 
-Obiettivo: mantenere Internet Archive come unica fonte remota e fallback, ma conservare progressivamente nel browser le risorse già richieste o scaricate esplicitamente dall'utente. Il Reader deve continuare a funzionare anche con cache vuota, parziale, espulsa o disattivata. Il download dell'intero archivio non deve partire silenziosamente alla prima visita: dopo un'attivazione esplicita, il sistema potrà riprendere automaticamente nelle visite successive, entro limiti di spazio, banda e compatibilità.
+Obiettivo: avviare automaticamente alla prima visita il download globale di tutte le immagini e i video, indipendentemente dai fascicoli visitati; conservare i file completati nello storage locale dopo la chiusura e riprendere i mancanti alla riapertura. Internet Archive resta fonte e fallback. Il dettaglio tecnico e la ricerca sono in [docs/IMAGE-DELIVERY-PLAN.md](docs/IMAGE-DELIVERY-PLAN.md).
 
-**Esito della verifica di fattibilità**
-- La Cache API e i Service Worker consentono di intercettare richieste delle pagine controllate e memorizzare risposte per riutilizzarle nelle visite successive. Il sito è servito via HTTPS da GitHub Pages; occorre rispettare lo scope del progetto `/cinefex-reader-ita/`.
-- La cache browser è storage persistente gestito dal browser, non RAM e non un archivio garantito. Quote, spazio residuo, espulsione, navigazione privata e criteri di persistenza variano per browser e dispositivo. Si devono consultare `navigator.storage.estimate()`, richiedere `persist()` solo dopo consenso e tollerare sempre `QuotaExceededError` e cancellazioni.
-- Le immagini Archive.org possono essere caricate come normali immagini cross-origin senza rendere leggibili a JavaScript i relativi byte. Un Service Worker può intercettare queste richieste; se la risposta è opaque, `Cache.put()` può conservarla, ma il codice non può leggere status, header o contenuto e non può verificarne CRC32. `Cache.add()` non è adatto alle risposte opaque. La compatibilità effettiva degli URL e dei redirect Archive.org va provata prima di attivare il prefetch.
-- Il download massivo mentre la scheda resta aperta è realizzabile con una coda controllata dalla pagina e stato persistito in IndexedDB. Non è invece garantito che un normale task JavaScript o Service Worker continui dopo la chiusura della scheda o del browser. Background Fetch non è una base interoperabile: è sperimentale/di disponibilità limitata e non è implementato in modo uniforme; non farne una dipendenza.
-- I video richiedono un trattamento separato: i player possono usare richieste HTTP Range e risposte 206. Una cache che conserva soltanto una risposta completa o opaque non basta automaticamente a servire correttamente seek e streaming. Non precaricare né servire video dalla Cache API finché il comportamento Range degli endpoint Archive.org e la possibilità di ricostruire risposte 206 non sono dimostrati.
+**Gate di fattibilità:** le risorse attuali usano URL `archive.org/download/...zip/images%2F...`. La visualizzazione via `img` non dimostra che i byte siano leggibili con `fetch`. Le risposte opaque possono avere un costo di quota molto superiore ai byte effettivi; la stima Chrome di circa 7 MB per risposta opaque renderebbe impraticabile la cache globale. Prima dell'implementazione verificare CORS su URL reali e redirect finali. Non usare Cache API con risposte opaque per il bulk senza prova contraria.
 
-**Dimensioni note, da considerare lorde**
-- Inventario dei 172 `data.js`: 57.334 risorse, di cui 56.399 immagini per 7.602.882.516 byte dichiarati (circa 7,08 GiB) e 935 risorse video/font per 7.050.036.175 byte. Totale lordo: 14.652.918.691 byte. Non è ancora un totale netto deduplicato.
-- Issue 1: 154 immagini mappate, 34.471.243 byte dichiarati; campione iniziale gestibile per il pilota.
-- `BROWSE_SOURCES`: 958 riferimenti per 239.524.040 byte, sottoinsieme del mapping più ampio, non da sommare.
-- Audit dei 172 `reading.js`: 9.382 riferimenti immagine; 9.379 URL presenti in `ISSUE.localAssets`, tre eccezioni negli issue 5, 75 e 86. Queste eccezioni vanno riconciliate prima di includere le relative risorse nella coda.
+**Inventario lordo:** 56.399 riferimenti immagine (7,60 GB), 935 risorse video/font (7,05 GB), totale 14,65 GB / 13,65 GiB; deduplicazione URL e separazione video/font ancora da completare. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti; non tutti i dispositivi potranno ospitare l'intero archivio.
 
-**Piano di attuazione**
-
-1. **Verifica preliminare e specifica**
-   - [x] Verificata la disponibilità tecnica generale di Service Worker, Cache API, IndexedDB e Storage API.
-   - [x] Rilevati i limiti di persistenza e quota browser; accertato che non si può promettere un download illimitato o permanente.
-   - [x] Separato il problema delle immagini da quello dei video con richieste Range.
-   - [ ] Verificare su endpoint Archive.org rappresentativi immagini, redirect, errori, header CORS, richieste no-cors e comportamento effettivo della Cache API; non presumere che tutti gli item si comportino allo stesso modo.
-   - [ ] Verificare per i video supporto Range, risposte 206, Content-Range, Content-Length e CORS; documentare quali file sono riproducibili dalla cache e quali devono restare network-only.
-   - [ ] Definire il catalogo delle risorse scaricabili deduplicato per URL esatto, distinguendo immagini, video, font e altri file; riconciliare le tre eccezioni ReadingView.
-
-2. **Architettura di cache immagini**
-   - [ ] Introdurre un Service Worker limitato allo scope del progetto GitHub Pages, senza intercettare navigazioni o richieste estranee.
-   - [ ] Usare un nome Cache Storage dedicato e versionato; intercettare soltanto richieste GET verso host e percorsi Archive.org esplicitamente ammessi.
-   - [ ] Applicare cache-first soltanto agli URL già presenti e validati nella cache; in caso di miss, errore o risposta non utilizzabile, richiedere direttamente Archive.org.
-   - [ ] Per risposte opaque, usare un flusso di conferma dal client basato su caricamento/decodifica dell'immagine e rimuovere dalla cache gli elementi che falliscono; non dichiarare verificati CRC32 o byte che il browser non può leggere.
-   - [ ] Mantenere invariati gli URL originali in `data.js`, `reading.js`, `BROWSE_SOURCES` e HTML. La cache deve essere trasparente ai consumer esistenti, compreso `CinefexSources` e il caricamento nelle pagine iframe.
-
-3. **Download progressivo e controllo utente**
-   - [ ] Attivare il prefetch soltanto dopo una scelta esplicita dell'utente; consentire di disattivarlo, sospenderlo, riprenderlo e cancellare esclusivamente la cache Cinefex.
-   - [ ] Prevedere modalità distinte: cache automatica on-demand delle risorse visualizzate; prefetch del fascicolo corrente; prefetch dell'intero catalogo come azione separata e chiaramente quantificata.
-   - [ ] Dopo l'attivazione esplicita, riprendere nelle visite successive la coda incompleta. Non promettere attività continua a scheda/browser chiusi: la coda riparte quando il sito viene riaperto.
-   - [ ] Salvare in IndexedDB stato, URL completati, tentativi e cursore della coda; evitare di memorizzare i blob in duplicato.
-   - [ ] Limitare concorrenza e priorità (pagina corrente prima, poi successiva, poi prefetch); usare retry con backoff e pause su errori, offline o quota insufficiente.
-   - [ ] Prima e durante il download leggere `navigator.storage.estimate()`; mantenere un margine libero configurato, interrompere in modo pulito su quota insufficiente e gestire `QuotaExceededError`. Richiedere `navigator.storage.persist()` soltanto dopo consenso e trattare un rifiuto come condizione normale.
-   - [ ] Mostrare progresso reale (risorse e byte quando conoscibili), spazio stimato, stato cache, pausa/ripresa e messaggi chiari per risorse non verificabili o non disponibili.
-
-4. **Pilota immagini sull'issue 1**
-   - [ ] Implementare prima un prototipo isolato e disattivato per default; nessuna modifica al percorso attuale quando il flag è assente.
-   - [ ] Provare cache on-demand e prefetch esplicito sulle 154 immagini mappate dell'issue 1, con concorrenza bassa e senza alterare gli originali.
-   - [ ] Misurare cache fredda e calda: tempo di caricamento/decodifica, richieste Archive.org, byte trasferiti, errori, uso storage e impatto sulla navigazione mentre la coda procede.
-   - [ ] Verificare ricarica, cambio pagina, zoom, ReadingView, browse, modalità IT/EN, perdita di rete, quota esaurita, cache cancellata e riapertura del sito con coda incompleta.
-   - [ ] Effettuare una verifica browser consolidata e confrontare il comportamento con il Reader attuale. Il prefetch non deve rallentare né bloccare la pagina corrente.
-
-5. **Video e font**
-   - [ ] Trattare i font separatamente, con cache delle risposte complete solo dopo verifica degli endpoint e del fallback.
-   - [ ] Progettare un pilota video separato basato su Range: cache di risposta completa e generazione di 206 solo se i byte sono leggibili e i metadati verificabili; altrimenti mantenere il video network-only su Archive.org.
-   - [ ] Non precaricare l'intero archivio video per default. Rendere eventuale download completo esplicito e limitato alle quote reali del browser.
-
-6. **Estensione progressiva**
-   - [ ] Dopo il pilota positivo, estendere per fascicolo e categorie, con deduplicazione URL, checkpoint e limiti configurabili.
-   - [ ] Consentire il prefetch dell'intero catalogo soltanto se la stima netta, lo spazio disponibile del browser e i test su più condizioni dimostrano sostenibilità; il valore lordo noto è circa 14,65 GB e può superare la quota disponibile.
-   - [ ] Conservare sempre il percorso diretto Archive.org come fallback, anche quando il download viene interrotto o la cache viene espulsa.
-
-7. **Sicurezza e rollback**
-   - [ ] Feature flag disattivato per default; il Reader legacy resta il percorso effettivo fino all'approvazione del pilota.
-   - [ ] Service Worker con allowlist stretta, soli GET, nessun accesso a credenziali, nessuna riscrittura di URL, nessuna cache di pagine HTML o risorse non autorizzate.
-   - [ ] Cache Cinefex isolata per nome/versione; eliminazione limitata alle sole cache create dal progetto, mai alle cache di altri siti o applicazioni.
-   - [ ] Ogni fase in commit atomici su `main`, senza force push. Per rollback: disattivare il flag, ripristinare il pass-through di rete, rimuovere la registrazione Service Worker e cancellare soltanto la cache Cinefex su richiesta; verificare il ritorno al comportamento Archive.org.
-   - [ ] Il rollback del codice non deve richiedere la cancellazione dei dati locali dell'utente; la cache residua è inerte se il Worker non la usa.
+**Checklist**
+- [x] Ricerca documentale su Service Worker, Cache API, storage browser, Background Fetch e Range.
+- [x] Esaminati i punti d'integrazione attuali: `CinefexSources`, iframe `remote-media.js`, `font-source.js` e player in `reader.js`.
+- [ ] Deduplicare il manifest globale e riconciliare le eccezioni ReadingView.
+- [ ] Testare CORS e redirect su almeno 12 URL reali di immagini, font e video in Chrome, Firefox e Safari.
+- [ ] Misurare quota, padding opaque, persistenza e riscaldamento della cache HTTP nativa.
+- [ ] **Gate:** approvare il downloader applicativo solo con risposte CORS-readable stabili e spazio sufficiente; altrimenti fermare la cache globale controllata.
+- [ ] Prototipo isolato con coda globale automatica, checkpoint, pause, ripresa e controllo quota.
+- [ ] Pilota immagini issue 1: tutte le 154 immagini scaricate all'avvio, verificate e disponibili dopo riapertura.
+- [ ] Pilota video con OPFS e risposte Range 206/416 corrette.
+- [ ] Test browser, prestazioni, chiusura scheda, ripresa e rollback di un Service Worker già installato.
+- [ ] Estensione al catalogo solo dopo superamento di tutti i gate e verifica del margine storage.
 
 **Fatto quando**
-- [ ] Le immagini dell'issue 1 vengono servite dalla cache locale dopo il primo caricamento, senza cambiare URL o qualità, e Archive.org continua a funzionare come fallback.
-- [ ] Il prefetch esplicito è riprendibile, limitato, osservabile e non interferisce con la navigazione.
-- [ ] Le quote e le politiche di persistenza sono gestite senza assumere spazio illimitato o conservazione garantita.
-- [ ] Il comportamento dei video Range è verificato; i file non compatibili restano serviti direttamente da Archive.org.
-- [ ] Il pilota dimostra un miglioramento misurabile della cache calda senza regressioni sulla cache fredda o sulla pagina corrente.
-- [ ] Rollback provato e percorso legacy ripristinabile con una modifica reversibile.
-- [ ] L'estensione al catalogo avviene soltanto dopo verifica tecnica, misure e approvazione dell'utente.
+- [ ] Il download globale parte alla prima visita senza dipendere dalla navigazione e copre tutti i media previsti dal manifest.
+- [ ] I file completati restano disponibili dopo la chiusura nei browser supportati e la coda riprende quelli mancanti.
+- [ ] Immagini e video sono verificati; i video mantengono seek e Range corretti.
+- [ ] Il caricamento caldo migliora senza rallentare la navigazione e Archive.org resta fallback.
+- [ ] Il rollback ripristina il percorso legacy anche con Service Worker già installato.
 
 
 ## PROSSIMO
