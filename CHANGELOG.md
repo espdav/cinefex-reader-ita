@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 02:19 CET · Conferma del corretto funzionamento della ricerca italiana
+
+- L'utente ha confermato che tutte le modalità di ricerca funzionano correttamente sul sito. La verifica funzionale manuale della ricerca italiana è quindi considerata superata; RD-10 è conclusa e rimossa dalla ROADMAP.
+- Il ripristino di `snippet()` e `query.mark` resta intenzionale: non riaprire le modifiche annullate in `6989780`. I commit sugli snippet non modificavano il matching né l'insieme dei risultati.
+
 ## 22 dicembre 2026 alle ore 02:14 CET · Ripristino dell'evidenziazione precedente nella ricerca italiana
 
 - Ripristinato `assets/js/search.js` allo stato precedente a `eb6b9b1`, eliminando `snippetItalian()` e tornando alla funzione comune `snippet()` con `query.mark`. Il commit intermedio `9ff3b4c` aveva aggiunto l'evidenziazione delle stopword nelle frasi tra virgolette, ma interveniva soltanto sulla resa degli snippet: non cambiava parsing, matching delle frasi o insieme dei risultati. Anche tale modifica è stata rimossa dal revert `6989780`.

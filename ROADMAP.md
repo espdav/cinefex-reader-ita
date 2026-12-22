@@ -13,7 +13,6 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo | Dipende da |
 |---|---|---|---|---|---:|---|
 | **ADESSO** | | | | | | |
-| RD-10 | Costruire e integrare l'indice di ricerca italiano | IN CORSO | 🔴 ALTA | In fasi isolate, senza modificare il percorso inglese | Ricerca IT | Manifest e JSON delle traduzioni |
 | RD-09 | Verificare loader e collegamenti del Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 4–172, secondo la strategia delle fonti | Fix condiviso già implementato |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | DA FARE | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
@@ -42,22 +41,6 @@ Lo switch Page / Fit text / Reader view è stato confermato dall'utente funziona
 - [x] Nessun download automatico o correzione degli URL esterni è presente nella pipeline.
 - [ ] I collegamenti editoriali interni e `mailto:` sono verificati nei casi pertinenti.
 - [ ] Le verifiche statiche e i test Python pertinenti passano sullo stato corrente.
-
-### RD-10 · Costruire e integrare l'indice di ricerca italiano
-
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** avviata; procedere per fasi isolate senza modificare il percorso inglese · **Ambito:** ricerca italiana del catalogo · **Dipendenze:** manifest e JSON delle traduzioni.
-
-La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclusivamente i record registrati nel manifest e usa i file inglesi soltanto per ricavare mapping stabile delle pagine, date, copertine e metadati degli annunci. Il testo inglese non entra nel corpus. Nell'indice entrano titolo (`heading`), firma (`byline`), testo editoriale (`translation`) e didascalie (`captions`): alcune pagine possono contenere soltanto titolo/firma o soltanto didascalie. Ogni esecuzione ricostruisce l'intero indice per includere anche le traduzioni parziali già presenti. Gli interventi sull'evidenziazione degli snippet introdotti da `eb6b9b1` e `9ff3b4c` sono stati annullati da `6989780`: il ramo italiano torna alla funzione comune `snippet()` e alla regex `query.mark`. Il commit `9ff3b4c` aggiungeva soltanto l'evidenziazione delle stopword nelle frasi tra virgolette; non modificava il matching né l'insieme dei risultati. Il revert non cambia quindi il recupero delle pagine: eventuali differenze nell'elenco dei risultati vanno indagate separatamente. La cache key è `search.js?v=italian5`.
-
-**Fatto quando**
-- [x] Creato un generatore italiano autonomo, separato da `build-search.py`.
-- [x] Verificata la generazione su fixture isolata: testo tradotto e didascalie indicizzati, testo inglese escluso, postings e metadati coerenti.
-- [x] Generato e verificato l'indice reale per tutte le pagine italiane registrate nel manifest, comprese le traduzioni parziali: la pipeline Pages ha completato la generazione su 92 pagine di 3 fascicoli.
-- [x] Integrato un loader italiano autonomo nel solo ramo italiano: legge `meta.json`, gli shard `words/*.json` e i testi `text/*.json` del nuovo indice, senza caricare manifest o JSON editoriali pagina per pagina.
-- [x] Allineati lookup per token, AND, frasi esatte, prefissi, filtri anno/tipo, ordinamento, card e paginazione al percorso inglese, mantenendo separato il ramo italiano e senza toccare il codice del percorso inglese.
-- [ ] Verificati nel sito i casi italiani: parole singole, query multiple, frasi, prefissi, accenti, apostrofi, didascalie, filtri, evidenziazione degli snippet e collegamenti ai Reader View.
-- [ ] Valutata con test su corpus più ampio la differenza di caricamento: il percorso italiano prepara tutte le corrispondenze prima di presentare i gruppi da 25, mentre quello inglese carica progressivamente il testo delle pagine.
-- [x] Definita la rigenerazione completa dell'indice a ogni deploy Pages, senza modificare i JSON editoriali.
 
 ## PROSSIMO
 
