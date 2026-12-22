@@ -112,9 +112,11 @@ Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e ragg
 
 5. **Fase 5 — Collegamento a Claude e ChatGPT**
    - Configurare il medesimo endpoint sui due client.
-   - Verificare separatamente connessione, eventuale autenticazione, discovery ed esecuzione effettiva degli strumenti su ChatGPT e Claude.
+   - **ChatGPT:** la documentazione OpenAI consultata dichiara le connessioni MCP personalizzate disponibili sul web e risponde che non è possibile collegare server MCP personalizzati da mobile. La connessione e l'uso da browser web sono quindi il target supportato; non promettere l'uso nell'app iOS/Android, neppure accedendo allo stesso account, finché OpenAI non documenta o rende verificabile tale supporto.
+   - Verificare separatamente connessione, eventuale autenticazione, discovery ed esecuzione effettiva degli strumenti su ChatGPT web e Claude web/app. L'utente ha riferito di aver potuto collegare un MCP personalizzato al proprio account ChatGPT: questa osservazione vale per la sua esperienza web, ma non supera la limitazione mobile indicata nella documentazione.
+   - Verificare il requisito di piano e i permessi reali dell'account durante il collaudo: la pagina ufficiale attuale elenca Business ed Enterprise/Edu per le connessioni MCP personalizzate su ChatGPT web; eventuali differenze rispetto all'interfaccia effettivamente disponibile all'utente vanno registrate senza generalizzarle.
    - Documentare le differenze concrete tra client e superfici, senza assumere compatibilità sulla sola base di MCP Inspector.
-   - **Risultato verificabile:** connettori utilizzabili da entrambi i client sul corpus inglese.
+   - **Risultato verificabile:** connettore utilizzabile su ChatGPT web e sulle superfici Claude effettivamente supportate; supporto ChatGPT mobile esplicitamente escluso se resta non disponibile.
 
 6. **Fase 6 — Collaudo completo e valutazione**
    - Provare tutti gli otto scenari iniziali sul corpus inglese, formulando ogni scenario almeno in italiano e in inglese: film, tecniche VFX, persone/studi, recupero articolo e pagine, temi collegati, ricerca tematica e confronto temporale.
@@ -136,7 +138,7 @@ Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e ragg
 - [ ] Implementati i quattro strumenti MCP read-only e superati i test MCP Inspector.
 - [ ] Verificate sicurezza, limiti, gestione errori e pubblicazione versionata del corpus.
 - [ ] Pubblicato il server con endpoint HTTPS stabile e funzionante senza avvio locale.
-- [ ] Verificati collegamento ed esecuzione degli strumenti su ChatGPT e Claude.
+- [ ] Verificati collegamento ed esecuzione degli strumenti su ChatGPT web e sulle superfici Claude supportate; documentata la limitazione ufficiale ChatGPT mobile e non promessa la disponibilità nell'app iOS/Android.
 - [ ] Superati gli otto scenari di collaudo formulati sia in italiano sia in inglese, con estratti inglesi e link Reader verificabili e risposte finali nella lingua dell'utente.
 - [ ] Documentati connessione, aggiornamento del corpus, costi/quote, limiti e manutenzione.
 - [ ] Verificato che l'utente possa porre domande in italiano ottenendo risultati affidabili dal solo corpus inglese; valutata con l'utente l'utilità del recupero cross-lingua prima di decidere se analizzare anche il corpus italiano.
