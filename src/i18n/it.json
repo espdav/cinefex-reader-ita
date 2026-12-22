@@ -269,6 +269,16 @@
     "images": "immagini",
     "image": "immagine",
     "Issue": "Fascicolo",
-    "issues": "fascicoli"
+    "issues": "fascicoli",
+    "Downloaded": "Scaricate",
+    "Ready to save.": "Pronto per il salvataggio.",
+    "Local files are missing or unreadable for": "I file locali sono mancanti o illeggibili per",
+    "pages. No PDF was created.": "pagine. Non è stato creato alcun PDF.",
+    "A local file for page": "Il file locale della pagina",
+    "is no longer available": "non è più disponibile",
+    "Recheck the folder and try again.": "Controlla di nuovo la cartella e riprova.",
+    "An image on page": "Non è stato possibile leggere un’immagine a pagina",
+    "could not be read. No PDF was created.": "Non è stato possibile leggere l’immagine. Non è stato creato alcun PDF.",
+    "Saved ": "Salvati "
   }
 }
