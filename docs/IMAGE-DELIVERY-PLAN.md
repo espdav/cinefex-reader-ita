@@ -6,7 +6,7 @@
 
 ## 1. Inventario verificato e limiti dei conteggi
 
-L'albero Git corrente contiene 32.070 blob per 255.559.162 byte. I 1.837 file JavaScript totalizzano 125.727.620 byte; i 29.785 HTML 103.206.135 byte. Queste somme descrivono il repository, non il peso scaricato da una singola sessione.
+L'albero Git corrente contiene 32.071 blob per 255.559.162 byte. I 1.837 file JavaScript totalizzano 125.727.620 byte; i 29.785 HTML 103.206.135 byte. Queste somme descrivono il repository, non il peso scaricato da una singola sessione.
 
 assets/data/browse-media.js contiene 958 voci BROWSE_SOURCES, con 239.524.040 byte complessivi dichiarati. Sono le immagini mappate per il browse/catalogo, non il totale delle immagini di pagina e ReadingView. Per l'issue 1, questo mapping include tre voci.
 
@@ -16,7 +16,7 @@ Per l'issue 1:
 - il fascicolo ha 72 record pagina;
 - issues/1/assets/ contiene attualmente i due HTML ReadingView, non le 154 immagini.
 
-Ogni voce di localAssets contiene già path, name, size e crc. Il percorso è la destinazione prevista nel repository; name identifica il membro nell'archivio. Questi metadati sono la base del pilota e permettono di evitare una riscrittura indiscriminata degli URL. Prima di generalizzare il dato dell'issue 1, l'inventario deve essere eseguito su tutti i 172 fascicoli e distinguere immagini, video, font e altri file.
+Ogni voce di localAssets contiene già path, name, size e crc. Il percorso è la destinazione prevista nel repository; name identifica il membro nell'archivio. Questi metadati sono la base del pilota e permettono di evitare una riscrittura indiscriminata degli URL. L'inventario dei mapping è stato esteso a tutti i 172 fascicoli; i risultati aggregati e le verifiche ancora aperte sono riportati qui sotto.
 
 **Inventario lordo completato sui 172 `data.js`:**
 - 57.334 voci `ISSUE.localAssets` complessive.
