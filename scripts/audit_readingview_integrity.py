@@ -41,7 +41,7 @@ def parse_reading_js(path: Path) -> dict:
 
 
 def source_filename(source: str) -> str:
-    name = unquote(Path(urlsplit(source).path).name)
+    name = Path(unquote(urlsplit(source).path)).name
     if not name or Path(name).name != name or not name.lower().endswith(".html"):
         raise ValueError(f"source non identifica un file HTML: {source}")
     return name
