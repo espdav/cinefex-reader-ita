@@ -190,6 +190,8 @@ I seguenti identificatori erano già stati ritirati prima della rinumerazione e 
 
 ## Mappatura dei codici precedenti
 
+Aggiornata il 22 dicembre 2026 alle ore 02:52 CET.
+
 Per interpretare note, commit e riferimenti storici:
 - precedente RL-29 → attuale RL-03
 - precedente RL-02 → attuale RL-02

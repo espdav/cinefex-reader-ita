@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 02:52 CET · Timestamp della mappatura storica RL
+
+Aggiunta data e ora locali alla sezione «Mappatura dei codici precedenti» di AGENTS.md, senza modificare le corrispondenze o la numerazione corrente. Nessuna modifica alle regole operative o al codice.
+
 ## 22 dicembre 2026 · 02:50 CET · Correzione priorità iniziali delle regole AGENTS
 
 Corretto l'ordine iniziale su indicazione dell'utente: RL-01 è «Lingua» e RL-02 è «Precedenza e conflitti», mantenute come prime due regole. La gerarchia normativa e la lettura obbligatoria di AGENTS passano a RL-03; repository canonico e autonomia operativa diventano RL-04 e RL-05. Le regole RL-06–RL-21 conservano i rispettivi codici. Aggiornati indice, sezioni e mappatura storica; nessuna modifica a ROADMAP o codice applicativo.
