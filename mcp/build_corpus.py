@@ -262,9 +262,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-,
-        "indexed English page text",
-    )
 
 
 def load_reading(path: Path):
