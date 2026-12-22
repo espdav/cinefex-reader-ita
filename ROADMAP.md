@@ -87,7 +87,7 @@ Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e ragg
    - Misurare copertura e dimensioni effettive; individuare lacune e limiti del corpus.
    - Definire uno schema stabile che conservi issue, articolo, pagina sorgente, titolo, autore, identificatore stabile e URL Reader. La sorgente indicizzata attuale aggrega il testo a livello di pagina e non distingue in modo affidabile prosa e didascalie: registrare la granularità reale come `page_text`, senza inventare classificazioni più fini.
    - Generare un corpus strutturato esclusivamente da dati inglesi già presenti nel fork. Non usare OCR, fonti esterne o ReadingView scaricati automaticamente.
-   - **Prima misurazione completata:** 172 fascicoli, 14.864 pagine associate ad articoli, 81.692 termini e 878 shard; output generato di 68 MB. Tutti i 172 fascicoli hanno dati testuali, metadati ReadingView e almeno una pagina associata a un articolo; il controllo rigoroso della copertura è stato aggiunto alla pipeline e deve restare superato.
+   - **Fase 1 completata:** builder e test generano in CI un corpus di 172 fascicoli, 14.864 pagine associate ad articoli, 81.692 termini e 878 shard (68 MB). Tutti i fascicoli hanno dati testuali, metadati ReadingView e almeno una pagina associata a un articolo; il build rigoroso è obbligatorio nella pipeline.
    - **Risultato verificabile:** corpus inglese strutturato, versionato e accompagnato da un inventario di copertura.
 
 2. **Fase 2 — Prototipo di ricerca**
@@ -96,6 +96,7 @@ Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e ragg
    - Provare ricerche formulate in italiano e in inglese su film, persone, studi, tecniche, temi, frasi e pagine specifiche; per le query italiane verificare la traduzione/espansione in inglese eseguita dal modello client.
    - Conservare la query originale e registrare le varianti inglesi effettivamente usate, così da poter diagnosticare errori di traduzione o recupero.
    - Verificare che ogni risultato rimandi a una fonte inglese reale e a un URL Reader corretto.
+   - **Prototipo iniziale implementato in mcp/worker.js:** ricerca AND su postings, controllo di frasi, tre varianti inglesi, filtri per fascicolo/anno, ranking deterministico e cursore. Il server limita le varianti a cinque termini e la ricerca a 15 shard/24 fascicoli per richiesta; se la copertura candidata supera il limite, lo dichiara nel risultato. Restano da eseguire query reali sul corpus pubblicato e verificare qualità/completezza del ranking.
    - **Risultato verificabile:** prototipo cross-lingua che accetta domande italiane e inglesi ma interroga soltanto l'indice inglese, con risultati riproducibili e riferimenti verificabili.
 
 3. **Fase 3 — Server MCP**
@@ -103,6 +104,7 @@ Realizzare un server Model Context Protocol (MCP) remoto, ospitato online e ragg
    - Definire schemi input/output, errori, limiti, paginazione e riferimenti delle fonti. Descrizioni e schema di `search_catalog` devono dichiarare esplicitamente che `query` può essere in italiano o in inglese e che il client deve convertire/espandere semanticamente la richiesta in termini inglesi prima della chiamata, mantenendo intatti nomi propri, titoli e stringhe da cercare letteralmente. Se utile, prevedere un campo facoltativo per le varianti inglesi, senza richiedere traduzioni del corpus.
    - Esporre il protocollo MCP tramite Streamable HTTP; predisporre inizialmente l'esecuzione locale esclusivamente per sviluppo e test. Cloudflare Agents SDK v2 con `createMcpHandler` stateless è il candidato tecnico per il trasporto, da validare con i client effettivi prima di fissare la dipendenza.
    - Applicare validazione degli input, limiti degli estratti, timeout e protezioni di sicurezza.
+   - **Quattro strumenti implementati in mcp/worker.js:** search_catalog, get_article, get_page e get_issue; schemi input e annotazioni read-only presenti. Il bundle è stato validato con Wrangler dry-run (1.247 KiB, 217 KiB gzip) usando Cloudflare Agents 0.37.1 e MCP Server/Client 2.4.0. Non è ancora stato eseguito MCP Inspector né un test end-to-end con dati R2 reali.
    - **Risultato verificabile:** server MCP locale funzionante e superamento dei test con MCP Inspector.
 
 4. **Fase 4 — Pubblicazione online**
