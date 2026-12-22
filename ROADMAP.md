@@ -47,7 +47,7 @@ Lo switch Page / Fit text / Reader view è stato confermato dall'utente funziona
 
 **Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** avviata; procedere per fasi isolate senza modificare il percorso inglese · **Ambito:** ricerca italiana del catalogo · **Dipendenze:** manifest e JSON delle traduzioni.
 
-La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclusivamente i record di traduzione registrati nel manifest e usa i file inglesi soltanto per ricavare mapping stabile delle pagine, date, copertine e metadati degli annunci. Il testo inglese non entra nel corpus. Ogni esecuzione ricostruirà l'intero indice per includere anche le traduzioni parziali già presenti.
+La ricerca inglese resta invariata. Il generatore italiano autonomo legge esclusivamente i record registrati nel manifest e usa i file inglesi soltanto per ricavare mapping stabile delle pagine, date, copertine e metadati degli annunci. Il testo inglese non entra nel corpus. Nell'indice entrano titolo (`heading`), firma (`byline`), testo editoriale (`translation`) e didascalie (`captions`): alcune pagine possono contenere soltanto titolo/firma o soltanto didascalie. Ogni esecuzione ricostruisce l'intero indice per includere anche le traduzioni parziali già presenti.
 
 **Fatto quando**
 - [x] Creato un generatore italiano autonomo, separato da `build-search.py`.

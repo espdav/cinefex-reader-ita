@@ -1,3 +1,9 @@
+## 22 dicembre 2026 alle ore 01:28 CET · Inclusione di titoli e firme nell'indice italiano
+
+- La seconda generazione reale è fallita sulla pagina 34 del fascicolo 1: il record ha un titolo italiano e una firma, ma `translation` e `captions` sono vuoti. Il generatore considerava soltanto testo e didascalie, escludendo quindi contenuti editoriali effettivamente presenti.
+- Esteso il corpus ricercabile ai campi `heading` e `byline`, oltre a `translation` e `captions`; aggiunta la validazione dei tipi dei primi tre campi. Il testo inglese continua a non entrare nell'indice.
+- La generazione reale resta non verificata: il prossimo deploy deve confermare che tutte le pagine registrate, comprese quelle con solo titolo/firma o sole didascalie, siano accettate e indicizzate.
+
 ## 22 dicembre 2026 alle ore 01:24 CET · Gestione delle pagine con sole didascalie
 
 - La prima esecuzione reale del generatore ha raggiunto il corpus ma si è fermata sulla pagina 9 del fascicolo 1: il record è intenzionalmente caption-only (`translation` vuota, didascalie tradotte presenti).
