@@ -46,7 +46,8 @@ Obiettivo: avviare automaticamente alla prima visita il download globale di tutt
 - [ ] Deduplicare il manifest immagini/font per URL esatto e riconciliare le eccezioni ReadingView.
 - [ ] Definire manifest e registro di stato condivisi per le due code: globale e priorità del fascicolo visitato.
 - [ ] Verificare che lo scheduler unico agganci i download già in corso, salti i file verificati e non interrompa la coda globale.
-- [ ] Testare CORS e redirect su almeno 12 URL reali di immagini e font in Chrome, Firefox e Safari.
+- [x] Creare la pagina diagnostica isolata `diagnostics/rd13/` con 12 URL reali, test CORS/redirect/byte/CRC32, decodifica immagini, FontFace e storage.
+- [ ] Eseguire la diagnostica su Chrome, Firefox e Safari e salvare i risultati; la sola creazione della pagina non supera il gate.
 - [ ] Misurare quota, padding opaque, persistenza e riscaldamento della cache HTTP nativa.
 - [ ] **Gate:** approvare il downloader applicativo solo con risposte CORS-readable stabili e spazio sufficiente; altrimenti fermare la cache globale controllata.
 - [ ] Prototipo isolato con scheduler condiviso, coda globale automatica, priorità per fascicolo visitato, deduplicazione, checkpoint, pause, ripresa e controllo quota.

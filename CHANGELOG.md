@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 22 dicembre 2026 alle ore 22:04 CET · Creata diagnostica isolata CORS e storage RD-13
+
+Aggiunta `diagnostics/rd13/index.html` con logica in `diagnostics/rd13/diagnostic.js`, non collegata al Reader e senza avvio automatico. Il test manuale usa 8 immagini reali dell'issue 1 e i quattro font OTF unici dell'issue 172 (12 URL), in sequenza. Registra fetch CORS, redirect/URL finale, MIME, byte, CRC32, caricamento visuale indipendente, FontFace, stima quota, richiesta persist, scrittura/lettura IndexedDB e prova Cache API opaque temporanea. Il campione IndexedDB resta cancellabile dall'interfaccia; la cache opaque viene eliminata al termine. Non sono stati eseguiti test browser né download di massa; il gate CORS/storage resta aperto. Nessuna modifica al Reader, al percorso video o ai Service Worker di produzione.
+
 ## 22 dicembre 2026 alle ore 22:01 CET · Inventario font separato dai video RD-13
 
 Analizzati i 172 file `issues/<n>/data.js` e classificati i 935 riferimenti non immagine: 751 video per 7.043.301.775 byte (esclusi da RD-13) e 184 riferimenti font OTF, presenti nei mapping degli issue 127–172. I font sono quattro URL distinti, ripetuti nei 46 fascicoli: GillSans.otf (31.480 byte), GillSans-Italic.otf (31.392), Benguiat-Book.otf (39.436) e Benguiat-BookItalic.otf (44.092), per 146.400 byte unici complessivi. Nei mapping degli issue 1–126 non risultano riferimenti font. Aggiornati inventario, checklist e stima RD-13; la deduplicazione delle immagini e il test CORS/storage restano aperti. Nessun asset scaricato e nessun codice applicativo modificato.

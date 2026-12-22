@@ -197,13 +197,25 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 - [ ] Produrre un manifest candidato e una reportistica sintetica; nessun asset viene ancora scaricato in massa.
 
 ### Fase 2 — Prova CORS e storage, gate bloccante
-- [ ] Selezionare almeno 12 URL rappresentativi: JPEG e PNG piccoli/grandi, più item/anni e font.
+- [x] Preparare la pagina diagnostica isolata con 8 immagini issue 1 e i 4 font OTF unici issue 172 (12 URL totali).
+- [ ] Eseguire la pagina diagnostica in Chrome, Firefox e Safari dalla distribuzione GitHub Pages; registrare risultati e versioni browser.
+- [ ] Selezionare ulteriori URL solo se il campione iniziale rivela differenze per item, anno o nodo Archive.org.
 - [ ] In Chrome, Firefox e Safari testare `fetch(mode:"cors")`, `fetch(mode:"no-cors")`, `<img>`, redirect e URL finale; rilevare response type e tutti gli header rilevanti.
 - [ ] Verificare un eventuale endpoint pubblico CORS dell'Internet Archive con prova byte-per-byte rispetto agli originali e stabilità del percorso.
 - [ ] Misurare l'effetto quota delle risposte opaque in Cache API; non usare il solo valore dichiarato da `Content-Length`.
 - [ ] Misurare `navigator.storage.estimate()`, richiesta `persist()`, risposta del browser, quota effettiva e comportamento a quota piena.
 - [ ] Valutare il riscaldamento della cache HTTP nativa con elementi immagine e verificare, dopo chiusura/riapertura, se il browser riutilizza realmente gli asset; trattarlo come best-effort.
 - [ ] **Gate:** proseguire con la cache applicativa soltanto se esiste un percorso CORS-readable, stabile, senza proxy fatturabile e con storage sostenibile. Se non esiste, fermare l'implementazione della cache globale controllata e documentare il limite; non aggirarlo con risposte opaque.
+
+### Strumento diagnostico isolato
+
+È stata aggiunta una pagina manuale in `diagnostics/rd13/index.html`, con logica separata in `diagnostics/rd13/diagnostic.js`. Non è collegata al Reader, non viene caricata dalle pagine di produzione e non registra Service Worker.
+
+Il campione contiene 8 immagini dell'issue 1 (PNG/JPEG, da 15,9 KB a 833,6 KB) e i 4 font OTF unici dell'issue 172: 12 URL effettivi. Le prove sono sequenziali e avviate esclusivamente dal pulsante dell'utente. Per ogni URL registra esito `fetch(mode:"cors")`, status e tipo di risposta, redirect e URL finale, MIME, byte leggibili, CRC32 rispetto al mapping, tempo e prova di decodifica `img` oppure `FontFace.load()`. La prova `img`/font è indipendente dal risultato CORS, perché il caricamento visuale può riuscire anche quando i byte non sono leggibili da JavaScript.
+
+La pagina rileva `navigator.storage.estimate()`, richiede `navigator.storage.persist()`, prova una scrittura/lettura IndexedDB con un solo campione integro e conserva quel campione fino alla cancellazione manuale. Prova inoltre una sola risposta opaque nella Cache API, misura indicativamente lo storage prima/dopo e cancella subito la cache temporanea. La misura del padding opaque resta indicativa: le stime del browser possono essere ritardate e includere altre attività.
+
+**La pagina è uno strumento di raccolta, non un test già eseguito.** Va aperta dopo il deploy GitHub Pages in Chrome, Firefox e Safari; i risultati devono essere salvati e confrontati. Nessun risultato CORS, di storage o di persistenza è presunto.
 
 ### Fase 3 — Prototipo downloader isolato
 - [ ] Creare un prototipo separato, non attivo nel percorso di produzione e con feature flag disabilitato.
