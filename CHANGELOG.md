@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 18:03 CET · Confermata la visualizzazione dei disclaimer nel Reader
+
+L’utente ha confermato che ora funziona tutto: l’avvertenza breve sulle traduzioni IA è visibile in fondo al pannello «Comandi di lettura» e la sezione completa «AI-assisted translations» è presente nel pannello «Informazioni su questo lettore», insieme a «Independent version». La doppia collocazione è intenzionale. Nessun aggiornamento ROADMAP o AGENTS necessario: non cambia lo stato delle attività né le regole permanenti.
+
 ## 22 dicembre 2026 alle ore 18:01 CET · Ripristinato il disclaimer IA nel pannello Info
 
 Ripristinata la sezione «AI-assisted translations» in «Informazioni su questo lettore», come richiesto. Il disclaimer breve resta anche nel paragrafo esistente in fondo a «Comandi di lettura»; le due collocazioni sono intenzionali. Aggiornata la cache di `reader-info.js` nelle pagine principale e sessione.
