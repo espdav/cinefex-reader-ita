@@ -54,6 +54,7 @@ Il confronto editoriale dei tre articoli è già stato completato: non va ripetu
 - [x] Verificati testi editoriali, titoli, byline, crediti e didascalie.
 - [x] Verificate posizione e associazione delle didascalie alle figure originali; corretti anche i mapping delle pagine 34/37 e la didascalia della pagina 41.
 - [x] Completati i controlli editoriali e strutturali registrati durante la lavorazione.
+- [x] Confermato dall'utente che il Reader View carica e visualizza tutti e tre gli articoli.
 - [ ] Eseguita la verifica umana/browser consolidata, in italiano e in inglese, secondo RL-10.
 - [ ] Aggiornato il manifest a completed e verified: true solo dopo il superamento di tutti i controlli.
 

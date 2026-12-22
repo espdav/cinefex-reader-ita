@@ -1,3 +1,9 @@
+## 22 dicembre 2026 alle ore 01:05 CET · Conferma del caricamento Reader View del fascicolo 2
+
+- L'utente conferma che il Reader View funziona per tutti e tre gli articoli del fascicolo 2. Registrato questo esito nella checklist RD-02; non equivale ancora alla verifica consolidata completa prevista da RL-10, che include anche la modalità inglese e gli altri controlli di resa.
+- Il manifest resta `in_progress` e `verified: false`: non è stata dichiarata la chiusura del fascicolo né modificata la copertura delle traduzioni.
+- Corretta anche la formulazione residua in RL-16 che prescriveva ancora la sincronizzazione meccanica a ogni modifica, in contrasto con RL-17.
+
 ## 22 dicembre 2026 alle ore 01:01 CET · Sincronizzazione documentale basata sugli eventi
 
 - Ridefinita RL-17: ROADMAP conserva soltanto il lavoro aperto o futuro; al completamento o abbandono, l'attività viene rimossa integralmente e l'esito resta nella cronologia del CHANGELOG.
