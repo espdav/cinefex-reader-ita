@@ -2,7 +2,7 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
-## 22 dicembre 2026 alle ore 19:xx CET · Audit ReadingView 1–81 superato integralmente
+## 22 dicembre 2026 alle ore 07:27 CET · Audit ReadingView 1–81 superato integralmente
 
 Dopo il caricamento dei file mancanti fino all'issue 81, l'utente ha eseguito `scripts/audit_readingview_integrity.py` sul branch `main`, intervallo 1–81 con esclusione automatica 11–40. Esaminati 51 fascicoli e 300 record/file: 300 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED`, 0 `READING_JS_ERROR`. Tutti i ReadingView attesi risultano presenti e conformi a byte length e CRC32; nessun HTML inatteso. Report locale: `/tmp/readingview-integrity-1-81-final.json`. L'esito chiude la verifica d'integrità del blocco fino all'81 e conferma che non risultano file attesi saltati nell'inventario dei `reading.js`. RD-04 resta aperta: il prossimo passo è il dry-run dell'importatore unificato per gli issue 82–172; non è ancora iniziato alcun download di quel blocco.
 
