@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-13 | Download preventivo globale e cache locale dei media Archive.org | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; dopo il gate CORS/storage e il pilota | Reader, ReadingView, catalogo; issue 1–172 | Manifest deduplicato, CORS binario, quote browser e Range video |
+| RD-13 | Download preventivo globale e cache locale di immagini e font Archive.org | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; dopo il gate CORS/storage e il pilota | Reader, ReadingView, catalogo; issue 1–172 | Manifest deduplicato, CORS binario, quote browser e Range video |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | RIMANDATO | 🔴 ALTA | Dopo completamento e verifica di RD-13 | 3 | RD-13; fascicolo 2 completato e verificato |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
@@ -29,33 +29,33 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 
 
-### RD-13 · Download preventivo globale e cache locale dei media Archive.org
+### RD-13 · Download preventivo globale e cache locale di immagini e font Archive.org
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03, dopo gate CORS/storage e pilota · **Ambito:** media dell'intero catalogo, issue 1–172 · **Dipendenze:** inventario URL deduplicato, CORS Archive.org, quote browser, compatibilità video Range.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03, dopo gate CORS/storage e pilota · **Ambito:** immagini e font dell'intero catalogo, issue 1–172 · **Dipendenze:** inventario URL deduplicato, CORS Archive.org, quote browser, font e quote browser.
 
-Obiettivo: avviare automaticamente alla prima visita il download globale di tutte le immagini e i video, indipendentemente dai fascicoli visitati; conservare i file completati nello storage locale dopo la chiusura e riprendere i mancanti alla riapertura. Internet Archive resta fonte e fallback. Il dettaglio tecnico e la ricerca sono in [docs/IMAGE-DELIVERY-PLAN.md](docs/IMAGE-DELIVERY-PLAN.md).
+Obiettivo: avviare automaticamente alla prima visita il download globale di tutte le immagini e i font, indipendentemente dai fascicoli visitati; conservare i file completati nello storage locale dopo la chiusura e riprendere i mancanti alla riapertura. I video sono esclusi integralmente: il loro sistema di download, resolver, player, seek e fallback resta totalmente invariato. Internet Archive resta fonte e fallback per entrambi i percorsi. Il dettaglio tecnico e la ricerca sono in [docs/IMAGE-DELIVERY-PLAN.md](docs/IMAGE-DELIVERY-PLAN.md).
 
 **Gate di fattibilità:** le risorse attuali usano URL `archive.org/download/...zip/images%2F...`. La visualizzazione via `img` non dimostra che i byte siano leggibili con `fetch`. Le risposte opaque possono avere un costo di quota molto superiore ai byte effettivi; la stima Chrome di circa 7 MB per risposta opaque renderebbe impraticabile la cache globale. Prima dell'implementazione verificare CORS su URL reali e redirect finali. Non usare Cache API con risposte opaque per il bulk senza prova contraria.
 
-**Inventario lordo:** 56.399 riferimenti immagine (7,60 GB), 935 risorse video/font (7,05 GB), totale 14,65 GB / 13,65 GiB; deduplicazione URL e separazione video/font ancora da completare. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti; non tutti i dispositivi potranno ospitare l'intero archivio.
+**Inventario lordo:** 56.399 riferimenti immagine (7,60 GB), 935 risorse non immagine (7,05 GB), video e font non ancora separati, video esclusi dal download RD-13; fabbisogno immagini/font da separare; deduplicazione URL e separazione video/font ancora da completare. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti; non tutti i dispositivi potranno ospitare l'intero archivio.
 
 **Checklist**
 - [x] Ricerca documentale su Service Worker, Cache API, storage browser, Background Fetch e Range.
 - [x] Esaminati i punti d'integrazione attuali: `CinefexSources`, iframe `remote-media.js`, `font-source.js` e player in `reader.js`.
 - [ ] Deduplicare il manifest globale e riconciliare le eccezioni ReadingView.
-- [ ] Testare CORS e redirect su almeno 12 URL reali di immagini, font e video in Chrome, Firefox e Safari.
+- [ ] Testare CORS e redirect su almeno 12 URL reali di immagini e font in Chrome, Firefox e Safari.
 - [ ] Misurare quota, padding opaque, persistenza e riscaldamento della cache HTTP nativa.
 - [ ] **Gate:** approvare il downloader applicativo solo con risposte CORS-readable stabili e spazio sufficiente; altrimenti fermare la cache globale controllata.
 - [ ] Prototipo isolato con coda globale automatica, checkpoint, pause, ripresa e controllo quota.
 - [ ] Pilota immagini issue 1: tutte le 154 immagini scaricate all'avvio, verificate e disponibili dopo riapertura.
-- [ ] Pilota video con OPFS e risposte Range 206/416 corrette.
+- [ ] Pilota video legacy invariato, senza integrazione RD-13.
 - [ ] Test browser, prestazioni, chiusura scheda, ripresa e rollback di un Service Worker già installato.
 - [ ] Estensione al catalogo solo dopo superamento di tutti i gate e verifica del margine storage.
 
 **Fatto quando**
-- [ ] Il download globale parte alla prima visita senza dipendere dalla navigazione e copre tutti i media previsti dal manifest.
+- [ ] Il download globale parte alla prima visita senza dipendere dalla navigazione e copre tutte le immagini e i font previsti dal manifest.
 - [ ] I file completati restano disponibili dopo la chiusura nei browser supportati e la coda riprende quelli mancanti.
-- [ ] Immagini e video sono verificati; i video mantengono seek e Range corretti.
+- [ ] Immagini e video sono verificati; il percorso video legacy non subisce modifiche.
 - [ ] Il caricamento caldo migliora senza rallentare la navigazione e Archive.org resta fallback.
 - [ ] Il rollback ripristina il percorso legacy anche con Service Worker già installato.
 

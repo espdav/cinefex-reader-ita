@@ -1,11 +1,11 @@
-# RD-13 — Download preventivo globale e cache locale dei media
+# RD-13 — Download preventivo globale e cache locale di immagini e font
 
 **Stato:** ricerca di fattibilità e piano dettagliato; implementazione non avviata.  
-**Obiettivo richiesto:** dalla prima visita al sito avviare automaticamente il download in blocco di tutte le immagini e i video dell'intero catalogo, senza attendere la visita dei singoli fascicoli. La coda procede finché la scheda resta aperta; alla chiusura i file completati devono rimanere nello storage locale del browser. Alla riapertura, il sistema salta i file già presenti e riprende quelli mancanti. Internet Archive resta l'unica fonte remota e il fallback. Nessun provider esterno, proxy a pagamento o modifica agli originali.
+**Obiettivo richiesto:** dalla prima visita al sito avviare automaticamente il download in blocco di tutte le immagini e i font dell'intero catalogo, senza attendere la visita dei singoli fascicoli. La coda procede finché la scheda resta aperta; alla chiusura i file completati devono rimanere nello storage locale del browser. Alla riapertura, il sistema salta i file già presenti e riprende quelli mancanti. Internet Archive resta l'unica fonte remota e il fallback. Nessun provider esterno, proxy a pagamento o modifica agli originali.
 
 ## 1. Verdetto della ricerca
 
-**La coda globale mentre la scheda è aperta è realizzabile. La conservazione locale dopo la chiusura è possibile ma non garantibile su tutti i browser. Il download integrale affidabile di tutti i media, con gli URL Archive.org attualmente usati dal Reader, non è ancora dimostrato e incontra un blocco tecnico potenzialmente decisivo: CORS sulle risposte binarie.**
+**La coda globale mentre la scheda è aperta è realizzabile. La conservazione locale dopo la chiusura è possibile ma non garantibile su tutti i browser. Il download integrale affidabile di tutte le immagini e i font, con gli URL Archive.org attualmente usati dal Reader, non è ancora dimostrato e incontra un blocco tecnico potenzialmente decisivo: CORS sulle risposte binarie.**
 
 La decisione non è quindi «implementare subito il download di 14,65 GB». Prima serve superare un gate di compatibilità CORS e storage con test reali sui medesimi URL del repository.
 
@@ -153,7 +153,7 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 - `assets/js/local-source.js`: oggi espone `CinefexSources.resolve()`, gestisce cartelle/ZIP scelti dall'utente, verifica CRC32 e mantiene una piccola LRU in memoria. Il nuovo resolver deve rispettare questa precedenza e aggiungere la cache persistente soltanto come sorgente remota locale.
 - `assets/js/remote-media.js`: le pagine iframe inviano al parent gli URL delle immagini e dei font tramite `postMessage`. Il parent deve risolvere anche dalla nuova cache senza duplicare i download.
 - `assets/js/font-source.js`: i font devono entrare nel manifest e nella coda con MIME type corretto.
-- `assets/js/reader.js`: il caricamento dei video usa un percorso distinto, con risoluzione locale o fetch e Blob URL; dovrà usare il nuovo resolver e mantenere il fallback attuale.
+- `assets/js/reader.js`: il percorso video è fuori ambito e non deve essere modificato; download, resolver, player, seek e fallback restano invariati.
 - `issues/<n>/data.js`, `reading.js`, `BROWSE_SOURCES` e HTML restano invariati: il sistema si colloca sotto gli attuali resolver.
 - La home e i file statici essenziali devono poter avviarsi anche se la cache media non è pronta.
 
@@ -196,8 +196,8 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 - [ ] Misurare cache fredda/calda, tempo di apertura, richieste Archive.org residue, byte trasferiti e impatto del downloader sulla navigazione.
 - [ ] Ripetere il test dopo chiusura completa del browser e riapertura; provare cache eliminata e fallback.
 
-### Fase 5 — Pilota video e font
-- [ ] Separare il censimento dei video dal totale aggregato video/font.
+### Fase 5 — Pilota video esclusi e font
+- [ ] Separare il censimento dei video dal totale aggregato video esclusi; font inclusi.
 - [ ] Selezionare un video piccolo e uno grande, scaricarli integralmente in OPFS con scrittura streaming.
 - [ ] Verificare riproduzione, seek all'inizio/metà/fine, pause/ripresa, ricarica e riapertura offline.
 - [ ] Verificare risposte 200, 206 e 416 e gli header Range richiesti dal player reale.
@@ -277,3 +277,8 @@ Il rollback deve considerare che un Service Worker già installato può continua
 - [Analisi indipendente degli endpoint e CORS Archive.org](https://github.com/fuzheado/Internet-Archive-AI-Skills/blob/main/.claude/skills/internet-archive-api/SKILL.md)
 
 Le fonti secondarie non sostituiscono un test live sugli URL Cinefex. Nessuna chiamata ai media è stata eseguita in questa fase di ricerca.
+
+
+## Esclusione esplicita dei video
+
+Su decisione dell'utente del 22 dicembre 2026, RD-13 riguarda esclusivamente il download globale preventivo di immagini e font. I video sono esclusi dal manifest, dalla coda, dal budget di storage, dal Service Worker e dai test del nuovo downloader. Il codice e il comportamento video esistenti, compresi download, resolver, player, seek e fallback Archive.org, devono rimanere invariati. Non modificare `reader.js` o altri componenti del percorso video per integrare RD-13. Il dato aggregato precedente di 935 risorse non immagine comprende video e font e non può essere usato come stima del fabbisogno font finché le due categorie non sono separate.

@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 22 dicembre 2026 alle ore 21:50 CET · Esclusione dei video dal download globale RD-13
+
+L'utente ha deciso che il download preventivo globale al primo avvio deve includere esclusivamente immagini e font. I video sono esclusi integralmente dalla nuova coda, dal manifest, dal budget storage e dall'intercettazione del nuovo Service Worker. Il percorso video esistente, incluso download, resolver, player, seek e fallback Archive.org, deve restare totalmente invariato; nessuna modifica a `reader.js` per RD-13. Il censimento delle 935 risorse non immagine non consente ancora di isolare il fabbisogno dei font, perché il totale aggrega video e font: la fase inventario dovrà separarli prima di stimare la cache. Aggiornati il piano RD-13 e la scheda ROADMAP. Nessun codice applicativo modificato.
+
 ## 22 dicembre 2026 alle ore 21:44 CET · Ricerca di fattibilità del download globale RD-13
 
 Approfondita la richiesta di scaricare automaticamente tutti i media al primo avvio, indipendentemente dalle pagine visitate. La ricerca conferma che una coda gestita dalla pagina può procedere mentre la scheda resta aperta e riprendere da IndexedDB alle visite successive; le richieste in corso possono interrompersi alla chiusura e la persistenza browser resta best-effort salvo concessione di `persist()`. Background Fetch non è Baseline; Periodic Background Sync non è disponibile in una normale scheda Chrome.
