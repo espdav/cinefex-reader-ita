@@ -16,7 +16,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-10 | Costruire e integrare l'indice di ricerca italiano | IN CORSO | 🔴 ALTA | In fasi isolate, senza modificare il percorso inglese | Ricerca IT | Manifest e JSON delle traduzioni |
 | RD-09 | Verificare loader e collegamenti del Reader View | IN CORSO | 🟣 MASSIMA | Prima di ogni nuova traduzione o rilascio | 4–172, secondo la strategia delle fonti | Fix condiviso già implementato |
 | **PROSSIMO** | | | | | | |
-| RD-03 | Tradurre il fascicolo 3 | DA FARE | 🔴 ALTA | Ora che il fascicolo 2 è completato e verificato | 3 | RD-02 |
+| RD-03 | Tradurre il fascicolo 3 | DA FARE | 🔴 ALTA | Ora che il fascicolo 2 è completato e verificato | 3 | Fascicolo 2 completato e verificato |
 | RD-04 | Recuperare e validare le fonti native 5–10 | DA FARE | 🔴 ALTA | In parallelo a RD-03, senza rallentarlo | 5–10 | URL e impronte nel catalogo fonti |
 | RD-06 | Verificare visivamente i badge di traduzione | DA FARE | 🟠 MEDIA | Al prossimo ciclo di verifica UI | — | Renderer badge già implementato |
 | **PIÙ AVANTI** | | | | | | |

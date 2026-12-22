@@ -9,7 +9,11 @@ English files supply only page refs/labels, dates, covers and ad metadata.
 English page text is never indexed.
 """
 from __future__ import annotations
-import argparse, json, re, unicodedata
+
+import argparse
+import json
+import re
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
@@ -19,88 +23,168 @@ how all any each also into over out up down about after before more most such on
 just very had has have do did does one two il lo la i gli le un uno una di del dello della dei degli delle al allo alla ai agli alle da dal dallo dalla dai dagli dalle in nel nello nella nei negli nelle su sul sullo sulla sui sugli sulle con per tra fra che chi cui non si è e o ma come più meno anche questo questa questi queste quello quella quelli quelle sono era essere avere ha hanno ho hai io tu noi voi loro mi ti ci vi ne""".split())
 ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 
-def read_json(path):
-    with open(path, encoding="utf-8") as f: return json.load(f)
 
-def registered(path, key):
-    body = Path(path).read_text(encoding="utf-8")
-    m = re.search(r"CinefexSearchData\\.register\\(\\s*(['\\\"])"+re.escape(key)+r"\\1\\s*,\\s*(\\{.*\\})\\s*\\);?\\s*$", body, re.S)
-    if not m: raise ValueError(f"Invalid registered data: {path}")
-    return json.loads(m.group(2))
+def read_json(path: Path):
+    with path.open(encoding="utf-8") as f:
+        return json.load(f)
 
-def b36(n):
-    if n < 0: raise ValueError("negative posting delta")
-    if n == 0: return "0"
+
+def read_registered_js(path: Path, expected_key: str):
+    """Read the JSON payload of a generated CinefexSearchData.register call."""
+    body = path.read_text(encoding="utf-8")
+    match = re.search(
+        r'CinefexSearchData\.register\(\s*"' + re.escape(expected_key) +
+        r'"\s*,\s*(\{.*\})\s*\);?\s*$', body, re.S
+    )
+    if not match:
+        raise ValueError(f"Invalid registered search data: {path}")
+    return json.loads(match.group(1))
+
+
+def b36(value: int) -> str:
+    if value < 0:
+        raise ValueError("base36 accepts non-negative values")
+    if value == 0:
+        return "0"
     out = ""
-    while n:
-        n, r = divmod(n, 36); out = ALPHABET[r] + out
+    while value:
+        value, rem = divmod(value, 36)
+        out = ALPHABET[rem] + out
     return out
 
-def words(value):
-    folded = "".join(c for c in unicodedata.normalize("NFKD", value.lower()) if not unicodedata.combining(c))
+
+def search_words(value: str):
+    folded = "".join(
+        c for c in unicodedata.normalize("NFKD", value.lower())
+        if not unicodedata.combining(c)
+    )
     folded = folded.replace("'", "").replace("’", "")
-    return {w for w in re.findall(r"[a-z0-9]+", folded) if len(w)>1 and w not in STOP}
+    return {
+        word for word in re.findall(r"[a-z0-9]+", folded)
+        if len(word) > 1 and word not in STOP
+    }
 
-def write(path, value):
+
+def write_json(path: Path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+    path.write_text(
+        json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
 
-def build(root, selected_issue=None):
-    manifest=read_json(root/"content/it/manifest.json")
-    search=root/"assets/data/search"; out=search/"it"
-    meta=registered(search/"meta.js","meta")
-    postings=defaultdict(list); issue_meta={}; indexed_pages=0; selected=[]
-    for issue_text,entry in sorted(manifest.get("issues",{}).items(),key=lambda x:int(x[0])):
-        issue=int(issue_text); refs=entry.get("translated_pages",[])
-        if not refs: continue
-        if len(refs)!=len(set(map(str,refs))): raise ValueError(f"Duplicate page IDs in issue {issue}")
-        source=registered(search/f"text/{issue}.js",f"text/{issue}")
-        rows=source.get("pages",[])
-        by_ref={str(row[0]):(i,row) for i,row in enumerate(rows)}
-        if len(by_ref)!=len(rows): raise ValueError(f"Duplicate source refs in issue {issue}")
-        indexed=[]
-        for ref in sorted(map(str,refs),key=int):
-            if ref not in by_ref: raise ValueError(f"Missing source page map: {issue}/{ref}")
-            index,source_row=by_ref[ref]
-            path=root/"content/it/issues"/str(issue)/"pages"/f"{int(ref):03d}.json"
-            if not path.is_file(): raise FileNotFoundError(path)
-            rec=read_json(path)
-            if str(rec.get("issue"))!=str(issue) or str(rec.get("page"))!=ref: raise ValueError(f"Identity mismatch: {path}")
-            body=rec.get("translation")
-            if not isinstance(body,str) or not body.strip(): raise ValueError(f"Empty translation: {path}")
-            captions=rec.get("captions",[])
-            if not isinstance(captions,list) or any(not isinstance(c,str) for c in captions): raise ValueError(f"Invalid captions: {path}")
-            text=" ".join([body,*[c for c in captions if c.strip()]]).strip()
-            indexed.append([index,ref,rec.get("heading") or source_row[1],text])
-            key=issue*1000+index
-            for word in sorted(words(text)): postings[word].append(key)
-            indexed_pages+=1
-        data=meta.get("issues",{}).get(str(issue))
-        if not data: raise ValueError(f"Missing issue metadata: {issue}")
-        issue_meta[str(issue)]={"date":source.get("date") or data[0],"cover":data[1],"ads":data[2],"translated_pages":len(indexed)}
-        write(out/"text"/f"{issue}.json",{"issue":issue,"date":issue_meta[str(issue)]["date"],"pages":indexed})
+
+def build(root: Path, selected_issue: int | None = None):
+    manifest = read_json(root / "content/it/manifest.json")
+    english_root = root / "assets/data/search"
+    english_meta = read_registered_js(english_root / "meta.js", "meta")
+    out = english_root / "it"
+    (out / "words").mkdir(parents=True, exist_ok=True)
+    (out / "text").mkdir(parents=True, exist_ok=True)
+
+    postings = defaultdict(list)
+    issue_meta = {}
+    selected = []
+    indexed_pages = 0
+
+    for issue_text, entry in sorted(manifest.get("issues", {}).items(), key=lambda item: int(item[0])):
+        issue = int(issue_text)
+        refs = entry.get("translated_pages", [])
+        if not refs:
+            continue
+        if len(refs) != len(set(map(str, refs))):
+            raise ValueError(f"Duplicate translated page IDs in issue {issue}")
+
+        source = read_registered_js(english_root / f"text/{issue}.js", f"text/{issue}")
+        source_rows = source.get("pages", [])
+        source_by_ref = {str(row[0]): (index, row) for index, row in enumerate(source_rows)}
+        if len(source_by_ref) != len(source_rows):
+            raise ValueError(f"Duplicate source page refs in issue {issue}")
+
+        rows = []
+        for page_ref in sorted(map(str, refs), key=lambda value: int(value)):
+            if page_ref not in source_by_ref:
+                raise ValueError(f"Issue {issue}: page {page_ref} is absent from source page map")
+            page_index, source_row = source_by_ref[page_ref]
+            page_path = root / "content/it/issues" / str(issue) / "pages" / f"{int(page_ref):03d}.json"
+            if not page_path.is_file():
+                raise FileNotFoundError(f"Missing translated page JSON: {page_path}")
+            translated = read_json(page_path)
+            if str(translated.get("issue")) != str(issue) or str(translated.get("page")) != page_ref:
+                raise ValueError(f"Issue/page identity mismatch in {page_path}")
+            body = translated.get("translation")
+            if not isinstance(body, str) or not body.strip():
+                raise ValueError(f"Empty or invalid translation in {page_path}")
+            captions = translated.get("captions", [])
+            if not isinstance(captions, list) or any(not isinstance(caption, str) for caption in captions):
+                raise ValueError(f"Invalid captions in {page_path}")
+            searchable = " ".join([body, *[caption for caption in captions if caption.strip()]]).strip()
+            label = translated.get("heading") or source_row[1]
+            rows.append([page_index, page_ref, label, searchable])
+            key = issue * 1000 + page_index
+            for word in sorted(search_words(searchable)):
+                postings[word].append(key)
+            indexed_pages += 1
+
+        issue_data = english_meta.get("issues", {}).get(str(issue))
+        if not issue_data:
+            raise ValueError(f"Missing English issue metadata for issue {issue}")
+        issue_meta[str(issue)] = {
+            "date": source.get("date") or issue_data[0],
+            "cover": issue_data[1],
+            "ads": issue_data[2],
+            "translated_pages": len(rows),
+        }
+        write_json(out / "text" / f"{issue}.json", {
+            "issue": issue,
+            "date": issue_meta[str(issue)]["date"],
+            "pages": rows,
+        })
         selected.append(issue)
-    if selected_issue is not None and selected_issue not in selected: raise ValueError(f"Issue {selected_issue} has no translated pages")
-    for path in (out/"text").glob("*.json"):
-        if path.stem not in issue_meta: path.unlink()
-    shards=defaultdict(dict)
-    for word,keys in sorted(postings.items()):
-        prev=0; encoded=[]
-        for key in sorted(set(keys)): encoded.append(b36(key-prev)); prev=key
-        shards[word[:2]][word]=",".join(encoded)
-    for shard,table in sorted(shards.items()): write(out/"words"/f"{shard}.json",table)
-    for path in (out/"words").glob("*.json"):
-        if path.stem not in shards: path.unlink()
-    write(out/"meta.json",{"version":1,"locale":manifest.get("locale","it-IT"),"issues":issue_meta,"shards":sorted(shards),"issue_count":len(selected),"page_count":indexed_pages,"word_count":len(postings)})
-    size=sum(p.stat().st_size for p in out.rglob("*.json"))
-    print(f"Italian index: {len(selected)} issues, {indexed_pages} pages, {len(postings)} words, {len(shards)} shards, {size/1e6:.2f} MB")
+
+    if selected_issue is not None and selected_issue not in selected:
+        raise ValueError(f"Issue {selected_issue} has no translated pages in the manifest")
+
+    for path in (out / "text").glob("*.json"):
+        if path.stem not in issue_meta:
+            path.unlink()
+
+    shards = defaultdict(dict)
+    for word, keys in sorted(postings.items()):
+        previous = 0
+        encoded = []
+        for key in sorted(set(keys)):
+            encoded.append(b36(key - previous))
+            previous = key
+        shards[word[:2]][word] = ",".join(encoded)
+
+    for shard, table in sorted(shards.items()):
+        write_json(out / "words" / f"{shard}.json", table)
+    for path in (out / "words").glob("*.json"):
+        if path.stem not in shards:
+            path.unlink()
+
+    write_json(out / "meta.json", {
+        "version": 1,
+        "locale": manifest.get("locale", "it-IT"),
+        "issues": issue_meta,
+        "shards": sorted(shards),
+        "issue_count": len(selected),
+        "page_count": indexed_pages,
+        "word_count": len(postings),
+    })
+    size = sum(path.stat().st_size for path in out.rglob("*.json"))
+    print(f"Italian search index: {len(selected)} issues, {indexed_pages} pages, "
+          f"{len(postings)} words in {len(shards)} shards, {size / 1e6:.2f} MB")
+
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root",nargs="?",type=Path,default=None)
-    parser.add_argument("--issue",type=int,help="assert issue is included in complete rebuild")
-    args=parser.parse_args()
-    root=args.root.resolve() if args.root else Path(__file__).resolve().parents[2]
-    build(root,args.issue)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", type=Path, default=None)
+    parser.add_argument("--issue", type=int, help="assert that this issue is included in the complete rebuild")
+    args = parser.parse_args()
+    root = args.root.resolve() if args.root else Path(__file__).resolve().parents[2]
+    build(root, args.issue)
 
-if __name__=="__main__": main()
+
+if __name__ == "__main__":
+    main()

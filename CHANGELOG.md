@@ -1,3 +1,9 @@
+## 22 dicembre 2026 alle ore 01:20 CET · Correzione del generatore italiano
+
+- Corretto il parser dei file registrati del corpus inglese: il formato usa chiavi tra virgolette doppie e il generatore ora legge esattamente il payload JSON senza alterare escape o newline.
+- Corretta la dipendenza di RD-03: il fascicolo 2 è chiuso e verificato, quindi non deve più comparire come attività aperta né come codice di dipendenza attivo.
+- Eseguito il controllo di sintassi Python e la prova isolata del generatore su fixture: completati con esito positivo. La prova sul corpus reale resta da eseguire.
+
 ## 22 dicembre 2026 alle ore 01:17 CET · Chiusura del fascicolo 2 e avvio dell'indice italiano
 
 - L'utente ha confermato che la verifica umana/browser finale del fascicolo 2 è superata. Aggiornato subito il manifest a `status: completed` e `verified: true`; `completed_issues` passa da 1 a 2. Il fascicolo 1 era già completato e verificato.
