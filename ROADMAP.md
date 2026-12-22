@@ -54,9 +54,11 @@ L'inventario preliminare ha contato 28.895 pagine HTML statiche, 958 riferimenti
 1. **Baseline e inventario, senza modificare il comportamento**
    - Mappare tutti i punti che producono, risolvono, precaricano, decodificano e visualizzano immagini: home/catalogo, Reader a pagine, iframe, gallerie, fonti locali e ZIP, ReadingView e immagini ingrandite.
    - Contare immagini uniche e occorrenze, raggruppare per fascicolo, formato, origine e modalità d'uso; distinguere immagini editoriali, copertine, miniature e asset UI. Registrare byte dichiarati e, dove possibile senza download massivo, dimensioni effettive.
-   - Misurare cache fredda/calda e condizioni di rete controllate: apertura home/fascicolo, prima pagina integra, pagina successiva, navigazione rapida, galleria, zoom e passaggio a ReadingView. Rilevare tempo alla prima immagine essenziale, tempo alla composizione completa, tempi di navigazione, richieste, byte, errori, retry e uso memoria.
-   - Separare misure desktop/mobile e verificare che la telemetria diagnostica sia passiva, limitata e non raccolga dati personali.
-   - Conservare risultati e casi di prova come baseline confrontabile; non cambiare ancora priorità, cache o segnali di readiness.
+   - **Raccolta per sessioni integrate, non per micro-test:** non richiedere un JSON separato per ogni gesto. Preparare un solo raccoglitore passivo che registri in un'unica sessione i marcatori di apertura, pagina successiva, navigazione rapida, galleria, zoom e ReadingView; esportare un unico JSON riepilogativo con tempi, richieste, risorse, errori e stato delle immagini per ciascun passaggio. Riutilizzare il raccoglitore e le rilevazioni già archiviate; non ripetere prove che non aggiungono una dimensione nuova.
+   - **Ridurre le prove manuali al minimo probante:** completare la baseline desktop con una sessione integrata sul fascicolo 40; svolgere al massimo una sessione mobile rappresentativa e un controllo mirato delle fonti locali/ZIP se l'analisi statica non basta. Non eseguire una matrice completa di combinazioni cold/warm per ogni funzione. Le prove a cache fredda/calda si ripetono solo quando servono a isolare un effetto specifico.
+   - **Copertura del catalogo tramite analisi statica:** inventariare automaticamente, per tutti i 172 fascicoli, formati, strutture, immagini, gallerie, iframe, fonti locali e dipendenze; raggruppare i fascicoli in archetipi. Scegliere dal risultato soltanto i casi browser che coprono comportamenti realmente distinti (ordinario, composizione multilivello, ReadingView e formato speciale). Non aprire manualmente ogni fascicolo.
+   - Rilevare separatamente tempo al documento, tempo alla composizione visibile integra e completamento delle risorse secondarie; distinguere immagini essenziali, speculative e fuori schermo. La raccolta deve essere passiva, limitata e priva di dati personali.
+   - Conservare JSON integrali per sessione e una sintesi comparabile; non cambiare ancora priorità, cache o segnali di readiness. La baseline si considera sufficiente quando copre gli archetipi e le transizioni critiche, non quando è stato eseguito ogni possibile incrocio di test.
 
 **Prime misure browser — home desktop, 22 dicembre 2026**
 - Cache fredda (home-desktop-cold, rilevazione delle 18:03:32.889Z): navigazione 3.075 ms, DOMContentLoaded 584 ms, Load 3.075 ms, 62 risorse e 173 elementi immagine nel DOM; 37 immagini avevano dimensioni naturali disponibili.
@@ -107,10 +109,10 @@ L'inventario preliminare ha contato 28.895 pagine HTML statiche, 958 riferimenti
    - Verificare che hosting e browser supportino realmente la strategia scelta; non presumere capacità di trasformazione dinamica su GitHub Pages.
 
 8. **Collaudo progressivo e promozione**
-   - Selezionare dal vero inventario un campione rappresentativo: pagina semplice, pagina multi-livello, galleria, immagini pesanti, fonte locale/ZIP, ReadingView nativo e formato speciale/interattivo ove pertinente.
-   - Collaudare prima in modalità sperimentale e solo sul campione; verificare poi fascicoli aggiuntivi e infine la copertura complessiva.
-   - Per ogni fase confrontare baseline e nuova versione nelle stesse condizioni. Controllare completezza e qualità visiva, tempi, byte, richieste, errori, memoria e stabilità.
-   - Verificare manualmente il sito pubblicato dopo ogni rilascio significativo, in italiano e inglese, desktop e mobile. La verifica statica non sostituisce quella browser.
+   - Selezionare dal vero inventario un campione minimo di archetipi, evitando duplicazioni: un percorso ordinario/multilivello, un caso ReadingView e un caso speciale solo se introduce una logica di caricamento diversa. Galleria, zoom e navigazione rapida vanno inclusi in sessioni integrate, non trasformati in campagne separate.
+   - Automatizzare i controlli ripetibili con test statici/unitari e verifiche strutturali su tutto il catalogo; riservare il browser manuale ai comportamenti che non sono dimostrabili dal codice o dai test.
+   - Confrontare baseline e nuova versione nelle stesse condizioni tramite lo stesso raccoglitore e lo stesso percorso integrato. Una singola sessione deve produrre un report unico con misure segmentate per azione, senza moltiplicare gli invii dell'utente.
+   - Eseguire un controllo manuale mirato dopo ogni rilascio che cambia il comportamento, non ripetere l'intera matrice. La copertura IT/EN può essere verificata nello stesso percorso cambiando lingua; desktop e mobile richiedono al massimo un controllo rappresentativo per ciascun ambiente, salvo regressioni specifiche.
    - Promuovere il nuovo percorso come predefinito solo dopo tutti i gate e il confronto positivo; mantenere il percorso legacy disponibile per un periodo di stabilizzazione.
 
 9. **Rollback e chiusura**
@@ -127,7 +129,8 @@ L'inventario preliminare ha contato 28.895 pagine HTML statiche, 958 riferimenti
 
 
 **Fatto quando**
-- [ ] Esiste una baseline riproducibile e un inventario documentato di immagini uniche, occorrenze, origini, dimensioni e punti di caricamento, con limiti e copertura esplicitati.
+- [ ] Esiste una baseline riproducibile basata su poche sessioni integrate, con misure segmentate per transizione e archetipi; non è richiesta una rilevazione manuale separata per ogni funzione o combinazione.
+- [ ] L'inventario statico copre tutti i 172 fascicoli e documenta immagini uniche, occorrenze, origini, dimensioni, punti di caricamento e archetipi, esplicitando limiti e copertura.
 - [ ] Il flusso delle richieste e il contratto di readiness sono documentati; le immagini necessarie a una composizione sono distinte dalle risorse secondarie.
 - [ ] Il prototipo è isolato, inizialmente disattivato e non modifica il comportamento legacy predefinito.
 - [ ] Il selettore di modalità è unico e condiviso; italiano e inglese usano lo stesso codice e le stesse regole.
@@ -136,7 +139,7 @@ L'inventario preliminare ha contato 28.895 pagine HTML statiche, 958 riferimenti
 - [ ] La pagina visibile non viene mostrata con livelli o immagini essenziali mancanti; il caricamento secondario non blocca inutilmente la navigazione.
 - [ ] Fonti locali/ZIP, precedenza delle fonti, byte/CRC32, gallerie, zoom e ReadingView mantengono il comportamento corretto.
 - [ ] Nessun originale, URL sorgente, ReadingView o asset editoriale è stato alterato; eventuali varianti sono aggiuntive e lossless.
-- [ ] Test statici/unitari pertinenti e controlli manuali browser sono superati sul campione e poi sul catalogo, in IT/EN e desktop/mobile.
+- [ ] Test statici/unitari pertinenti coprono l'intero catalogo; i controlli manuali browser sono limitati alle sessioni integrate e agli archetipi distinti, con un controllo rappresentativo desktop/mobile e IT/EN, ripetuto solo in caso di regressione o cambiamento sostanziale.
 - [ ] Le misure prima/dopo dimostrano un miglioramento riproducibile senza perdita di qualità, completezza, affidabilità o compatibilità.
 - [ ] La disattivazione e il rollback Git/deploy sono stati provati e riportano il sito pubblicato al comportamento della baseline.
 - [ ] Il nuovo percorso è stato stabilizzato mantenendo disponibile il legacy; ogni eventuale rimozione del legacy è stata rinviata a un intervento separato.
