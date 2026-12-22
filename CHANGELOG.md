@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 16:47 CET · Avviata la traduzione del secondo articolo del fascicolo 3
+
+Creata la traduzione integrale della pagina sorgente 43 di *Making Beaches Out of Grains of Sand* (Jordan Fox), inclusi titolo, firma e testo editoriale; la pagina è registrata nel manifest. Il primo articolo del fascicolo risulta già coperto dai record italiani esistenti, mentre il secondo e il terzo richiedono ancora traduzione e confronto completo con i rispettivi ReadingView nativi. Il fascicolo resta `in_progress` e `verified:false`; non sono state modificate fonti HTML o immagini. Proseguire con le pagine del secondo articolo, mantenendo le didascalie nei rispettivi array `captions`.
+
 ## 22 dicembre 2026 alle ore 16:40 CET · Esteso e distinto l'ambito delle traduzioni
 
 Aggiornate RD-05 e RD-07 su richiesta dell'utente. RD-05 ora copre i fascicoli 4–10, da tradurre usando i ReadingView HTML nativi dichiarati nei rispettivi `reading.js`, con verifica di integrità delle fonti. RD-07 ora copre 11–172 e distingue esplicitamente le fonti per intervallo: testi già ricostruiti per 11–40 secondo RL-09; ReadingView nativi ordinari per 41–126; ReadingView `interactive` per 127–172, subordinati a verifica individuale di idoneità.
