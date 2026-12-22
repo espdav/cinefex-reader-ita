@@ -1,3 +1,9 @@
+## 22 dicembre 2026 alle ore 01:01 CET · Sincronizzazione documentale basata sugli eventi
+
+- Ridefinita RL-17: ROADMAP conserva soltanto il lavoro aperto o futuro; al completamento o abbandono, l'attività viene rimossa integralmente e l'esito resta nella cronologia del CHANGELOG.
+- La sincronizzazione nella stessa operazione e nello stesso commit si applica ai cambiamenti sostanziali di stato, pianificazione, dipendenze, ambito e decisioni operative. Le correzioni puramente editoriali non richiedono modifiche artificiali all'altro documento.
+- Rimossi dalla ROADMAP l'obbligo di aggiornamento meccanico e il riferimento di allineamento formale. AGENTS.md, ROADMAP.md e CHANGELOG.md ora distinguono esplicitamente stato corrente e cronologia senza duplicazioni.
+
 # CHANGELOG — Registro operativo per agenti
 
 ## 22 dicembre 2026 alle ore 00:58 CET · Correzione dello stato di verifica del fascicolo 2

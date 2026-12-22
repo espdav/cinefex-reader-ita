@@ -6,9 +6,7 @@ I codici RD-xx sono permanenti e non vengono riutilizzati.
 
 **Priorità:** 🟣 MASSIMA · 🔴 ALTA · 🟠 MEDIA · 🟡 BASSA · ⚪ MINIMA.  
 **Stati:** DA FARE · IN CORSO · IN ATTESA · RIMANDATO · ABBANDONATO.  
-Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando» esprime una condizione o sequenza, non una scadenza presunta. ROADMAP e CHANGELOG si aggiornano sempre insieme, nello stesso commit; le rispettive responsabilità restano distinte secondo RL-17.
-
-**Ultimo allineamento documentale:** 22 dicembre 2026 · chiarita la sincronizzazione bidirezionale obbligatoria con CHANGELOG.
+Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando» esprime una condizione o sequenza, non una scadenza presunta. Le modifiche sostanziali allo stato del lavoro sono sincronizzate con il CHANGELOG secondo RL-17; le attività concluse vengono rimosse da questa roadmap.
 
 ## Riepilogo
 
