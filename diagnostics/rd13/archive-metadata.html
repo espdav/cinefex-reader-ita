@@ -11,4 +11,4 @@
 <label for="output">Report JSON</label><textarea id="output" readonly placeholder="Il report apparirà qui al termine."></textarea>
 <p><small>La pagina è isolata e non è collegata al Reader. Se l'API non è leggibile via CORS o alcuni item non rispondono, il report registra gli errori senza tentare download alternativi.</small></p>
 <script>window.addEventListener("error",function(event){var node=document.getElementById("status");if(node)node.textContent="Errore JavaScript: "+(event.message||"controllare la Console del browser");});</script>
-<script src="archive-metadata.js?v=2"></script></body></html>
+<script src="archive-metadata.js?v=3" onload="document.getElementById('status').textContent='Script caricato. Pronto per la verifica.'" onerror="document.getElementById('status').textContent='Impossibile caricare archive-metadata.js: verificare pubblicazione e rete.'"></script></body></html>

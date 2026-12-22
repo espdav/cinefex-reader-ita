@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 22 dicembre 2026 alle ore 23:37 CET · Gestita la duplicazione dell'artefatto Pages nei tentativi ripetuti
+
+Il secondo tentativo di rieseguire il solo job `deploy` ha fallito perché il medesimo workflow run conteneva due artefatti chiamati `github-pages`: il primo upload del tentativo iniziale era rimasto associato al run e il retry ne ha creato un secondo. `actions/deploy-pages@v4` rifiuta esplicitamente la selezione ambigua. Evitare ulteriori retry del job nello stesso run. Per ottenere un run pulito, incrementata la cache key della diagnostica metadati a v=3 e aggiunti messaggi distinti per script caricato o non raggiungibile; il nuovo push avvierà un nuovo workflow run con un solo artefatto. Ripristinato inoltre il paragrafo introduttivo permanente completo di CHANGELOG secondo AGENTS.md. Nessuna modifica a Reader, Service Worker di produzione o sistema video.
+
+
 ## 22 dicembre 2026 alle ore 23:31 CET · Corretto errore di sintassi nella diagnostica metadati RD-13
 
 Dopo la segnalazione che il pulsante «Avvia verifica metadati» non produceva alcun effetto, è stato individuato un errore di sintassi JavaScript nella regex di normalizzazione dei percorsi (`normalize`): impediva il parsing dell'intero script, quindi il listener del pulsante non veniva mai registrato. Corretta la regex per rimuovere gli slash iniziali, invalidata la cache dello script (v=2) e aggiunto un messaggio visibile per gli errori JavaScript della pagina. Nessuna richiesta Archive.org o download media è stato eseguito da questa diagnostica durante la correzione; Reader e sistema video invariati.
