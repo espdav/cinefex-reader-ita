@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-13 | Migliorare in sicurezza i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟣 MASSIMA | Prima di riprendere la traduzione del fascicolo 3 | App italiana e inglese; immagini | Baseline e verifiche comparative |
+| RD-13 | Migliorare in sicurezza i tempi di caricamento delle immagini senza perdita di qualità | IN CORSO | 🟣 MASSIMA | Prima di riprendere la traduzione del fascicolo 3 | App italiana e inglese; immagini | Baseline e verifiche comparative |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Riprendere la revisione editoriale per autore e completare la traduzione del fascicolo 3 | RIMANDATO | 🔴 ALTA | Solo dopo completamento e verifica di RD-13 | 3 | RD-13; fascicolo 2 completato e verificato |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
@@ -28,7 +28,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ### RD-13 · Migliorare in sicurezza i tempi di caricamento delle immagini senza perdita di qualità
 
-**Stato:** DA FARE · **Priorità:** 🟣 MASSIMA · **Quando:** ADESSO; completare e verificare integralmente prima di riprendere la traduzione del fascicolo 3 (RD-03) · **Ambito:** intera applicazione, modalità italiana e inglese, home/catalogo, Reader, gallerie, immagini editoriali e ReadingView · **Dipendenze:** baseline misurabile dell'applicazione attuale; nessuna modifica alle fonti editoriali o agli asset originali.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** ADESSO; completare e verificare integralmente prima di riprendere la traduzione del fascicolo 3 (RD-03) · **Ambito:** intera applicazione, modalità italiana e inglese, home/catalogo, Reader, gallerie, immagini editoriali e ReadingView · **Dipendenze:** baseline misurabile dell'applicazione attuale; nessuna modifica alle fonti editoriali o agli asset originali.
 
 Questa attività diventa la priorità operativa assoluta e precede la ripresa della traduzione del fascicolo 3. Il sito attuale funziona e la sua stabilità è un requisito da preservare: l'obiettivo non giustifica regressioni, immagini mancanti, composizioni incomplete, perdita di qualità o differenze tra italiano e inglese. Procedere per passi piccoli, isolati, misurabili e reversibili. Non sostituire il sistema esistente finché il nuovo comportamento non abbia superato verifiche comparative; il comportamento attuale deve rimanere disponibile come percorso di riferimento per tutta la sperimentazione.
 
@@ -57,6 +57,14 @@ L'inventario preliminare ha contato 28.895 pagine HTML statiche, 958 riferimenti
    - Misurare cache fredda/calda e condizioni di rete controllate: apertura home/fascicolo, prima pagina integra, pagina successiva, navigazione rapida, galleria, zoom e passaggio a ReadingView. Rilevare tempo alla prima immagine essenziale, tempo alla composizione completa, tempi di navigazione, richieste, byte, errori, retry e uso memoria.
    - Separare misure desktop/mobile e verificare che la telemetria diagnostica sia passiva, limitata e non raccolga dati personali.
    - Conservare risultati e casi di prova come baseline confrontabile; non cambiare ancora priorità, cache o segnali di readiness.
+
+**Prime misure browser — home desktop, 22 dicembre 2026**
+- Cache fredda (home-desktop-cold, rilevazione delle 18:03:32.889Z): navigazione 3.075 ms, DOMContentLoaded 584 ms, Load 3.075 ms, 62 risorse e 173 elementi immagine nel DOM; 37 immagini avevano dimensioni naturali disponibili.
+- Cache calda (home-desktop-warm, rilevazione delle 18:07:23.408Z): navigazione 738 ms, DOMContentLoaded 536 ms, Load 738 ms, 63 risorse e 173 elementi immagine nel DOM; 37 immagini avevano dimensioni naturali disponibili.
+- La durata della navigazione risulta inferiore di circa il 76% nella seconda prova. È un confronto osservato, non ancora una dimostrazione causale dell'effetto cache: rete e server possono variare. Il campo transferSize (1.617 byte in entrambe le prove) appartiene alla sola risorsa di navigazione principale e non rappresenta il trasferimento complessivo della pagina.
+- Le 173 immagini DOM non equivalgono a 173 immagini scaricate: 136 elementi avevano src vuoto e dimensioni naturali nulle, coerentemente con elementi lazy non ancora attivati; non vanno conteggiati come errori. Per le immagini Archive.org i byte Resource Timing sono esposti come zero, quindi non sono utilizzabili per dedurre il volume trasferito.
+- I due JSON integrali sono conservati in docs/performance-baseline/2026-12-22-home-desktop-cold.json e docs/performance-baseline/2026-12-22-home-desktop-warm.json. La prova warm precedente delle 18:05:55.737Z, con metriche di navigazione identiche alla cold, è stata esclusa perché non rappresentava una nuova navigazione.
+- La baseline runtime è soltanto parziale: manca ancora la misurazione dei fascicoli campione e la copertura desktop/mobile prevista dal piano.
 
 2. **Mappa delle dipendenze e contratto di readiness**
    - Ricostruire il flusso tra `reader.js`, iframe, `remote-media.js`, `local-source.js`, `reading-view.js` e cataloghi immagini; documentare chi crea le richieste, chi le risolve e chi dichiara pronta la pagina.

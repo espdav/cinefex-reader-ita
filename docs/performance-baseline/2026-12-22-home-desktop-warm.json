@@ -1,0 +1,1958 @@
+{
+  "test": "home-desktop-warm",
+  "capturedAt": "2026-12-22T18:07:23.408Z",
+  "page": "https://espdav.github.io/cinefex-reader-ita/?utm_source=chatgpt.com",
+  "frameCount": 1,
+  "totalImages": 173,
+  "totalResources": 63,
+  "frames": [
+    {
+      "frame": "pagina",
+      "url": "https://espdav.github.io/cinefex-reader-ita/?utm_source=chatgpt.com",
+      "navigation": {
+        "duration": 738,
+        "domContentLoaded": 536,
+        "loadEvent": 738,
+        "transferSize": 1617
+      },
+      "imageCount": 173,
+      "imagesComplete": 173,
+      "imagesWithDimensions": 37,
+      "images": [
+        {
+          "src": "https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip/images%2FCinefex-2-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1731,
+          "naturalHeight": 1536,
+          "loading": "auto"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1980/CineFex%201980%20No%20001.zip/images%2Fcover.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip/images%2FCinefex-2-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1731,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/images%2FCinefex-3-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1768,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1981/CineFex%201981/4/images/Cinefex-4-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1717,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1981/CineFex%201981/5/images/Cinefex-5-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1981/CineFex%201981/6/images/Cinefex-6-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1982/CineFex%201982/7/images/Cinefex-7-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1982/CineFex%201982/8/images/Cinefex-8-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1982/CineFex%201982/9/images/Cinefex-9-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1982/CineFex%201982/10/images/Cinefex-10-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1983/CineFex%201983%20No%2011/images/Cinefex-11-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1983/CineFex%201983%20No%2012/images/Cinefex-12-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1983/CineFex%201983%20No%2013/images/Cinefex-13-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1983/CineFex%201983%20No%2014/images/Cinefex-14-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2015/images/Cinefex-15-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2016/images/Cinefex-16-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2017/images/Cinefex-17-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2018.zip/CineFex%201984%20No%2018%2Fimages%2FCinefex-18-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2019.zip/CineFex%201984%20No%2019%2Fimages%2FCinefex-19-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1762,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2020.zip/CineFex%201985%20No%2020%2Fimages%2FCinefex-20-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1722,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2021.zip/CineFex%201985%20No%2021%2Fimages%2FCinefex-21-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2022.zip/CineFex%201985%20No%2022%2Fimages%2FCinefex-22-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1720,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2023.zip/CineFex%201985%20No%2023%2Fimages%2FCinefex-23-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2024.zip/CineFex%201985%20No%2024%2Fimages%2FCinefex-24-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1705,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2025.zip/CineFex%201986%20No%2025%2Fimages%2FCinefex-25-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2026.zip/CineFex%201986%20No%2026%2Fimages%2FCinefex-26-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1715,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2027.zip/CineFex%201986%20No%2027%2Fimages%2FCinefex-27-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2028.zip/CineFex%201986%20No%2028%2Fimages%2FCinefex-28-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1724,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2029.zip/CineFex%201987%20No%2029%2Fimages%2FCinefex-29-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1701,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2030.zip/CineFex%201987%20No%2030%2Fimages%2FCinefex-30-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1697,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2031.zip/CineFex%201987%20No%2031%2Fimages%2FCinefex-31-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1680,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2032.zip/CineFex%201987%20No%2032%2Fimages%2FCinefex-32-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1695,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2033.zip/CineFex%201988%20No%2033%2Fimages%2FCinefex-33-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1703,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2034.zip/CineFex%201988%20No%2034%2Fimages%2FCinefex-34-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1690,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2035.zip/CineFex%201988%20No%2035%2Fimages%2FCinefex-35-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1707,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2036.zip/CineFex%201988%20No%2036%2Fimages%2FCinefex-36-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1705,
+          "naturalHeight": 1536,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "lazy"
+        }
+      ],
+      "resourceCount": 63,
+      "resources": [
+        {
+          "name": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2036.zip/CineFex%201988%20No%2036%2Fimages%2FCinefex-36-p1-img01.jpg",
+          "type": "img",
+          "duration": 4644,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2035.zip/CineFex%201988%20No%2035%2Fimages%2FCinefex-35-p1-img01.jpg",
+          "type": "img",
+          "duration": 4563,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2034.zip/CineFex%201988%20No%2034%2Fimages%2FCinefex-34-p1-img01.jpg",
+          "type": "img",
+          "duration": 4537,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2033.zip/CineFex%201988%20No%2033%2Fimages%2FCinefex-33-p1-img01.jpg",
+          "type": "img",
+          "duration": 4535,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2032.zip/CineFex%201987%20No%2032%2Fimages%2FCinefex-32-p1-img01.jpg",
+          "type": "img",
+          "duration": 4465,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2031.zip/CineFex%201987%20No%2031%2Fimages%2FCinefex-31-p1-img01.jpg",
+          "type": "img",
+          "duration": 4404,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2030.zip/CineFex%201987%20No%2030%2Fimages%2FCinefex-30-p1-img01.jpg",
+          "type": "img",
+          "duration": 4392,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2029.zip/CineFex%201987%20No%2029%2Fimages%2FCinefex-29-p1-img01.jpg",
+          "type": "img",
+          "duration": 4320,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2028.zip/CineFex%201986%20No%2028%2Fimages%2FCinefex-28-p1-img01.jpg",
+          "type": "img",
+          "duration": 4283,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2027.zip/CineFex%201986%20No%2027%2Fimages%2FCinefex-27-p1-img01.jpg",
+          "type": "img",
+          "duration": 4255,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2024.zip/CineFex%201985%20No%2024%2Fimages%2FCinefex-24-p1-img01.jpg",
+          "type": "img",
+          "duration": 4125,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2026.zip/CineFex%201986%20No%2026%2Fimages%2FCinefex-26-p1-img01.jpg",
+          "type": "img",
+          "duration": 4118,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2025.zip/CineFex%201986%20No%2025%2Fimages%2FCinefex-25-p1-img01.jpg",
+          "type": "img",
+          "duration": 4086,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1982/CineFex%201982/7/images/Cinefex-7-p1-img01.jpg",
+          "type": "img",
+          "duration": 3967,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2023.zip/CineFex%201985%20No%2023%2Fimages%2FCinefex-23-p1-img01.jpg",
+          "type": "img",
+          "duration": 3936,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1982/CineFex%201982/8/images/Cinefex-8-p1-img01.jpg",
+          "type": "img",
+          "duration": 3893,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1982/CineFex%201982/9/images/Cinefex-9-p1-img01.jpg",
+          "type": "img",
+          "duration": 3719,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2022.zip/CineFex%201985%20No%2022%2Fimages%2FCinefex-22-p1-img01.jpg",
+          "type": "img",
+          "duration": 3705,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2021.zip/CineFex%201985%20No%2021%2Fimages%2FCinefex-21-p1-img01.jpg",
+          "type": "img",
+          "duration": 3695,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2020.zip/CineFex%201985%20No%2020%2Fimages%2FCinefex-20-p1-img01.jpg",
+          "type": "img",
+          "duration": 3583,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1982/CineFex%201982/10/images/Cinefex-10-p1-img01.jpg",
+          "type": "img",
+          "duration": 3313,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2019.zip/CineFex%201984%20No%2019%2Fimages%2FCinefex-19-p1-img01.jpg",
+          "type": "img",
+          "duration": 3276,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2016/images/Cinefex-16-p1-img01.jpg",
+          "type": "img",
+          "duration": 3206,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1983/CineFex%201983%20No%2012/images/Cinefex-12-p1-img01.jpg",
+          "type": "img",
+          "duration": 2875,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1983/CineFex%201983%20No%2014/images/Cinefex-14-p1-img01.jpg",
+          "type": "img",
+          "duration": 2835,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2018.zip/CineFex%201984%20No%2018%2Fimages%2FCinefex-18-p1-img01.jpg",
+          "type": "img",
+          "duration": 2390,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2017/images/Cinefex-17-p1-img01.jpg",
+          "type": "img",
+          "duration": 2336,
+          "startTime": 818,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1984/CineFex%201984%20No%2015/images/Cinefex-15-p1-img01.jpg",
+          "type": "img",
+          "duration": 1810,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1983/CineFex%201983%20No%2013/images/Cinefex-13-p1-img01.jpg",
+          "type": "img",
+          "duration": 1773,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1983/CineFex%201983%20No%2011/images/Cinefex-11-p1-img01.jpg",
+          "type": "img",
+          "duration": 1766,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1980/CineFex%201980%20No%20002.zip/images%2FCinefex-2-p1-img01.jpg",
+          "type": "img",
+          "duration": 1373,
+          "startTime": 775,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1980/CineFex%201980%20No%20001.zip/images%2Fcover.jpg",
+          "type": "img",
+          "duration": 1189,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1981/CineFex%201981/5/images/Cinefex-5-p1-img01.jpg",
+          "type": "img",
+          "duration": 1188,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1980/CineFex%201980%20No%20003.zip/images%2FCinefex-3-p1-img01.jpg",
+          "type": "img",
+          "duration": 1183,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1981/CineFex%201981/6/images/Cinefex-6-p1-img01.jpg",
+          "type": "img",
+          "duration": 1175,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1981/CineFex%201981/4/images/Cinefex-4-p1-img01.jpg",
+          "type": "img",
+          "duration": 1174,
+          "startTime": 817,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/data/browse-media.js?v=repairs1",
+          "type": "script",
+          "duration": 321,
+          "startTime": 187,
+          "transferSize": 27831,
+          "encodedBodySize": 27531,
+          "decodedBodySize": 221438
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/i18n.js?v=21",
+          "type": "script",
+          "duration": 321,
+          "startTime": 188,
+          "transferSize": 15152,
+          "encodedBodySize": 14852,
+          "decodedBodySize": 55647
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/theme.css?v=code1",
+          "type": "link",
+          "duration": 278,
+          "startTime": 187,
+          "transferSize": 1088,
+          "encodedBodySize": 788,
+          "decodedBodySize": 1911
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/theme.js?v=code2",
+          "type": "script",
+          "duration": 276,
+          "startTime": 187,
+          "transferSize": 1207,
+          "encodedBodySize": 907,
+          "decodedBodySize": 1912
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/local-source.js?v=reading1",
+          "type": "script",
+          "duration": 275,
+          "startTime": 187,
+          "transferSize": 4904,
+          "encodedBodySize": 4604,
+          "decodedBodySize": 12275
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/data/catalog.js?v=code1",
+          "type": "script",
+          "duration": 275,
+          "startTime": 187,
+          "transferSize": 13140,
+          "encodedBodySize": 12840,
+          "decodedBodySize": 58156
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/library.js?v=homefix4",
+          "type": "script",
+          "duration": 275,
+          "startTime": 188,
+          "transferSize": 2406,
+          "encodedBodySize": 2106,
+          "decodedBodySize": 5660
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/pdf-batch.js?v=11",
+          "type": "script",
+          "duration": 274,
+          "startTime": 187,
+          "transferSize": 4756,
+          "encodedBodySize": 4456,
+          "decodedBodySize": 15010
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/catalogue-search.js?v=1",
+          "type": "script",
+          "duration": 273,
+          "startTime": 187,
+          "transferSize": 798,
+          "encodedBodySize": 498,
+          "decodedBodySize": 867
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/browse.css?v=search1",
+          "type": "link",
+          "duration": 246,
+          "startTime": 187,
+          "transferSize": 1677,
+          "encodedBodySize": 1377,
+          "decodedBodySize": 5457
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/session-nav.js?v=index2",
+          "type": "script",
+          "duration": 242,
+          "startTime": 187,
+          "transferSize": 1004,
+          "encodedBodySize": 704,
+          "decodedBodySize": 1452
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/i18n.css?v=5",
+          "type": "link",
+          "duration": 241,
+          "startTime": 187,
+          "transferSize": 620,
+          "encodedBodySize": 320,
+          "decodedBodySize": 566
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/catalogue-search.css?v=1",
+          "type": "link",
+          "duration": 239,
+          "startTime": 187,
+          "transferSize": 768,
+          "encodedBodySize": 468,
+          "decodedBodySize": 1296
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-preference.js?v=1",
+          "type": "script",
+          "duration": 236,
+          "startTime": 187,
+          "transferSize": 1062,
+          "encodedBodySize": 762,
+          "decodedBodySize": 2192
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-state.js?v=code1",
+          "type": "script",
+          "duration": 236,
+          "startTime": 187,
+          "transferSize": 883,
+          "encodedBodySize": 583,
+          "decodedBodySize": 1241
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/browse-view.js?v=1",
+          "type": "script",
+          "duration": 233,
+          "startTime": 187,
+          "transferSize": 1015,
+          "encodedBodySize": 715,
+          "decodedBodySize": 1662
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/pdf-core.js?v=4",
+          "type": "script",
+          "duration": 225,
+          "startTime": 187,
+          "transferSize": 3183,
+          "encodedBodySize": 2883,
+          "decodedBodySize": 8110
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/translation-status.js?v=3",
+          "type": "script",
+          "duration": 222,
+          "startTime": 188,
+          "transferSize": 978,
+          "encodedBodySize": 678,
+          "decodedBodySize": 1619
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/content/it/manifest.json",
+          "type": "fetch",
+          "duration": 215,
+          "startTime": 522,
+          "transferSize": 300,
+          "encodedBodySize": 1647,
+          "decodedBodySize": 40887
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/app.webmanifest?v=reader1",
+          "type": "link",
+          "duration": 206,
+          "startTime": 231,
+          "transferSize": 525,
+          "encodedBodySize": 225,
+          "decodedBodySize": 472
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/reader-info.css?v=view2",
+          "type": "link",
+          "duration": 201,
+          "startTime": 187,
+          "transferSize": 1526,
+          "encodedBodySize": 1226,
+          "decodedBodySize": 3856
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/pdf-zip.js?v=4",
+          "type": "script",
+          "duration": 201,
+          "startTime": 187,
+          "transferSize": 2327,
+          "encodedBodySize": 2027,
+          "decodedBodySize": 6690
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reader-info.js?v=view4",
+          "type": "script",
+          "duration": 199,
+          "startTime": 187,
+          "transferSize": 2684,
+          "encodedBodySize": 2384,
+          "decodedBodySize": 6189
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/library.css?v=index3",
+          "type": "link",
+          "duration": 192,
+          "startTime": 187,
+          "transferSize": 2475,
+          "encodedBodySize": 2175,
+          "decodedBodySize": 7090
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/data/pdf-catalog.js?v=3",
+          "type": "script",
+          "duration": 157,
+          "startTime": 530,
+          "transferSize": 2137,
+          "encodedBodySize": 1837,
+          "decodedBodySize": 12047
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/icons/reader-192.png",
+          "type": "other",
+          "duration": 152,
+          "startTime": 809,
+          "transferSize": 3670,
+          "encodedBodySize": 3370,
+          "decodedBodySize": 3370
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/icons/reader-192.png",
+          "type": "other",
+          "duration": 143,
+          "startTime": 819,
+          "transferSize": 0,
+          "encodedBodySize": 3370,
+          "decodedBodySize": 3370
+        }
+      ]
+    }
+  ],
+  "slowestResources": [
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2036.zip/CineFex%201988%20No%2036%2Fimages%2FCinefex-36-p1-img01.jpg",
+      "type": "img",
+      "duration": 4644,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2035.zip/CineFex%201988%20No%2035%2Fimages%2FCinefex-35-p1-img01.jpg",
+      "type": "img",
+      "duration": 4563,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2034.zip/CineFex%201988%20No%2034%2Fimages%2FCinefex-34-p1-img01.jpg",
+      "type": "img",
+      "duration": 4537,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/cinefex_1988/CineFex%201988%20No%2033.zip/CineFex%201988%20No%2033%2Fimages%2FCinefex-33-p1-img01.jpg",
+      "type": "img",
+      "duration": 4535,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2032.zip/CineFex%201987%20No%2032%2Fimages%2FCinefex-32-p1-img01.jpg",
+      "type": "img",
+      "duration": 4465,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2031.zip/CineFex%201987%20No%2031%2Fimages%2FCinefex-31-p1-img01.jpg",
+      "type": "img",
+      "duration": 4404,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2030.zip/CineFex%201987%20No%2030%2Fimages%2FCinefex-30-p1-img01.jpg",
+      "type": "img",
+      "duration": 4392,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1987/CineFex%201987%20No%2029.zip/CineFex%201987%20No%2029%2Fimages%2FCinefex-29-p1-img01.jpg",
+      "type": "img",
+      "duration": 4320,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2028.zip/CineFex%201986%20No%2028%2Fimages%2FCinefex-28-p1-img01.jpg",
+      "type": "img",
+      "duration": 4283,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2027.zip/CineFex%201986%20No%2027%2Fimages%2FCinefex-27-p1-img01.jpg",
+      "type": "img",
+      "duration": 4255,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2024.zip/CineFex%201985%20No%2024%2Fimages%2FCinefex-24-p1-img01.jpg",
+      "type": "img",
+      "duration": 4125,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2026.zip/CineFex%201986%20No%2026%2Fimages%2FCinefex-26-p1-img01.jpg",
+      "type": "img",
+      "duration": 4118,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1986/CineFex%201986%20No%2025.zip/CineFex%201986%20No%2025%2Fimages%2FCinefex-25-p1-img01.jpg",
+      "type": "img",
+      "duration": 4086,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1982/CineFex%201982/7/images/Cinefex-7-p1-img01.jpg",
+      "type": "img",
+      "duration": 3967,
+      "startTime": 817,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1985/CineFex%201985%20No%2023.zip/CineFex%201985%20No%2023%2Fimages%2FCinefex-23-p1-img01.jpg",
+      "type": "img",
+      "duration": 3936,
+      "startTime": 818,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    }
+  ]
+}
