@@ -2,7 +2,7 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
-## 22 dicembre 2026 alle ore 02:2X CET · Idea futura per una ricerca conversazionale con LLM
+## 22 dicembre 2026 alle ore 02:23 CET · Idea futura per una ricerca conversazionale con LLM
 
 - Aggiunta RD-11 a priorità minima per valutare una modalità di ricerca intelligente bilingue basata su un LLM gratuito, con Gemini come possibile candidato e gli esempi di interrogazioni richiesti.
 - La scheda distingue il recupero contestuale (RAG) dal fine-tuning e chiarisce il vincolo di GitHub Pages: la chiave API non può essere esposta nel client; serve un proxy/serverless con segreti protetti, quote e fallback. Nessuna tecnologia o provider è ancora stato scelto.
