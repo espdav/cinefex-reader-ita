@@ -2,6 +2,12 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 04:22 CET · Avvio del dry-run per l'importazione una tantum dei ReadingView
+
+L'utente ha avviato la procedura autorizzata da RL-07 in GitHub Codespaces. Il primo tentativo si è interrotto correttamente perché lo script temporaneo non tracciato si trovava nella root del repository e rendeva sporco il working tree. Lo script è stato quindi spostato fuori dal repository in `/tmp/import_readingviews_once.py`; il dry-run è stato rilanciato ed è attualmente in esecuzione con download delle fonti. Nessun risultato finale è ancora disponibile e non è stata autorizzata né avviata l'importazione effettiva: nessun asset nuovo, commit o push è da considerarsi eseguito in questa fase.
+
+Il perimetro documentato è issue 5–10 e 41–172; issue 1–4 esclusi perché già caricati e verificati, issue 11–40 esclusi. Il passo successivo è attendere l'output completo del dry-run, controllare fonti, byte length e CRC32, poi verificare Git e i permessi di push prima dell'importazione effettiva. I ReadingView nuovi già caricati e verificati devono essere conservati anche in caso di errore successivo; il rollback può rimuovere soltanto file nuovi non verificati. La verifica nell'app Reader resta successiva all'importazione.
+
 ## 22 dicembre 2026 alle ore 04:10 CET · Conservazione dei ReadingView verificati durante il rollback
 
 Su ulteriore decisione dell'utente, RL-07 è stata precisata: un errore nella procedura una tantum non deve rimuovere i ReadingView nuovi che siano già stati caricati e verificati byte/CRC32; il rollback può rimuovere soltanto i file nuovi non verificati, senza toccare asset preesistenti. L'ambiente di esecuzione non riesce al momento a risolvere i domini esterni (DNS), quindi non è stato possibile scaricare Archive.org e nessun ReadingView è stato estratto o caricato. È stato predisposto fuori dal repository uno script locale temporaneo che scarica le sole fonti dichiarate, verifica byte/CRC32 e pubblica ogni HTML verificato separatamente su `main`, senza sovrascritture; lo script è stato sottoposto a controllo sintattico e ai test locali dei parser URL. Non sono stati aggiunti script, workflow o automazioni permanenti al repository.
