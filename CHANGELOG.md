@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 23 dicembre 2026 alle ore 00:41 CET · Definita la cache a capacità limitata con priorità LRU per i contenuti visitati
+
+La revisione di fattibilità ha confermato che IndexedDB consente di gestire una cache applicativa a budget con espulsione selettiva; Storage API e quota browser restano controlli distinti e best-effort. La visita di un articolo o fascicolo deve prevalere sul prefetch globale: le risorse richieste vengono promosse e, quando il budget non basta, si espellono prima gli asset RD-13 meno recenti non appartenenti al contenuto attivo. Il nuovo download resta soggetto a verifica, commit atomico e quota reale; se non è possibile fare spazio, il Reader usa Archive.org senza blocchi. Formalizzati inoltre budget UI 1–8 GB (default 6 GB), autosalvataggio, contatori distinti, cancellazione limitata al database RD-13 e protezione dai commit tardivi tramite epoch. Aggiornati ROADMAP e piano tecnico; nessuna modifica applicativa o test manuale eseguiti.
+
 ## 23 dicembre 2026 alle ore 00:33 CET · Invalidata la cache del resolver per il pilota
 
 Aggiornata la query cache key di `local-source.js` a `rd13-1` nei tre punti di ingresso del pilota: `index.html`, `session.html` e `issues/1/index.html`. La sessione Reader usa il resolver aggiornato nel contenitore; il frame dell'issue continua a delegare le risoluzioni al contenitore. Gli altri 171 indici non sono stati toccati: l'invalidazione estesa andrà eseguita soltanto quando il rollout verrà esteso oltre l'issue 1 o quando sarà necessario supportare l'apertura diretta di altri fascicoli con la nuova cache.
