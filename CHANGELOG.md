@@ -2,6 +2,12 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 02:29 CET · Chiarita la gestione manuale delle fonti 5–10
+
+- RD-04 assegna esplicitamente all'utente il recupero e il caricamento manuale dei 13 HTML mancanti. L'agente non deve predisporre né usare script, pipeline o automazioni per scaricarli o caricarli.
+- Dopo il caricamento manuale, restano all'agente la validazione di byte length e CRC32 e l'aggiornamento dello stato nel catalogo fonti. La validazione può svolgersi in parallelo alla traduzione del fascicolo 3, senza introdurre attività automatiche.
+
+
 ## 22 dicembre 2026 alle ore 02:23 CET · Idea futura per una ricerca conversazionale con LLM
 
 - Aggiunta RD-11 a priorità minima per valutare una modalità di ricerca intelligente bilingue basata su un LLM gratuito, con Gemini come possibile candidato e gli esempi di interrogazioni richiesti.
