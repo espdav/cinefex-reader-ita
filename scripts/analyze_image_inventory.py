@@ -227,7 +227,7 @@ def main():
                            "gallery_groups": sum(n > 1 for n in group_counts),
                            "articles": len(articles), "formats": dict(collections.Counter(a.get("format", "unspecified") for a in articles)),
                            "local_asset_entries": len(local_assets) if isinstance(local_assets, dict) else 0,
-                           "readingview_sources": sum(bool(a.get("source") for a in articles)})
+                           "readingview_sources": sum(bool(a.get("source")) for a in articles)})
 
     html_rows = []
     for path in html_files + reading_html:
