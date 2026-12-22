@@ -487,7 +487,6 @@ Object.assign(dict,{
 "Saved ":"Salvati ",
 "Build all PDFs":"Crea tutti i PDF",
 "Page ":"Pagina ",
-" of ":" di ",
 "Gallery":"Galleria",
 "Image ":"Immagine ",
 "Gallery image ":"Immagine della galleria ",
