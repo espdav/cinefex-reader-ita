@@ -12,7 +12,7 @@ La gerarchia di autorità è obbligatoria:
 3. **Questo file, AGENTS.md:** terzo livello di autorità e unica fonte normativa del repository. Ogni sua regola applicabile deve essere rispettata.
 4. Tutti gli altri file del repository, inclusi ROADMAP, CHANGELOG, README, guide, commenti, script e documenti tecnici: sono subordinati ad AGENTS.md e non possono modificarne, attenuarne o sostituirne le regole.
 
-Prima di ogni risposta o operazione sul progetto, leggere la versione aggiornata di AGENTS.md dal branch `main). Se un altro file contiene istruzioni incompatibili, applicare AGENTS.md e correggere il documento subordinato quando pertinente. Se una richiesta esplicita dell'utente cambia una regola permanente, aggiornare prima AGENTS.md e poi applicare la nuova regola. In caso di conflitto tra istruzioni di pari livello non risolvibile, fermarsi e chiedere chiarimento.
+Prima di ogni risposta o operazione sul progetto, leggere la versione aggiornata di AGENTS.md dal branch `main`. Se un altro file contiene istruzioni incompatibili, applicare AGENTS.md e correggere il documento subordinato quando pertinente. Se una richiesta esplicita dell'utente cambia una regola permanente, aggiornare prima AGENTS.md e poi applicare la nuova regola. In caso di conflitto tra istruzioni di pari livello non risolvibile, fermarsi e chiedere chiarimento.
 
 ## Riepilogo delle regole
 
