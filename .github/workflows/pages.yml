@@ -33,24 +33,6 @@ jobs:
           python -m unittest discover -s scripts/reader-view -p 'test_*.py'
       - name: Build Italian search index
         run: python scripts/indexing/build-search-it.py
-      - name: Test MCP corpus builder
-        run: python -m unittest discover -s mcp -p 'test_*.py'
-      - name: Build English MCP corpus inventory
-        run: |
-          python mcp/build_corpus.py --strict --output /tmp/cinefex-mcp-corpus
-          du -sh /tmp/cinefex-mcp-corpus
-      - name: Set up Node.js for MCP Worker
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install MCP Worker dependencies
-        run: |
-          cp -a mcp /tmp/cinefex-mcp
-          npm install --prefix /tmp/cinefex-mcp --no-package-lock --ignore-scripts --no-audit --no-fund
-      - name: Validate MCP Worker bundle
-        run: npm run --prefix /tmp/cinefex-mcp dry-run
-      - name: Test MCP Worker protocol and tools
-        run: npm run --prefix /tmp/cinefex-mcp test
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:

@@ -84,7 +84,7 @@ Per gli articoli con ReadingView nativo, il Reader deve risolvere prima il file 
 
 ### RL-08 · Divieti sulle fonti e sull'estrazione
 
-Non eseguire nuovo OCR, non trascrivere scansioni o immagini e non usare repository o fork di terzi, Wayback o fonti non dichiarate. Non inventare contenuti mancanti: segnalare testo lacunoso o illeggibile. Per gli issue 11–40 non cercare fonti native inesistenti e non sostituire il testo già ricostruito con una nuova estrazione.
+Non eseguire nuovo OCR, non trascrivere scansioni o immagini e non usare repository o fork di terzi, Wayback o fonti non dichiarate. Non inventare contenuti mancanti: segnalare testo lacunoso o illeggibile. Per gli issue 11–40 non cercare fonti native inesistenti e non sostituire il testo già ricostruito con una nuova estrazione. Per il connettore MCP è inoltre vietato usare o generare corpus basati su OCR, scansioni, immagini, trascrizioni automatiche o indici generici che possano contenerne il risultato. Le sole fonti ammesse per MCP sono i file HTML ReadingView nativi dichiarati nei rispettivi reading.js, caricati localmente e verificati, e i testi editoriali già ricostruiti nel fork per gli issue 11–40 secondo RL-09. Non includere altre fonti o fascicoli privi di una di queste due basi autorizzate. Lo sviluppo MCP non può iniziare finché tutti i file HTML nativi previsti da READINGVIEW_SOURCES.md e dai reading.js non sono caricati, verificati byte/CRC32 e aperti correttamente nell'app Reader, e finché non è stata controllata la disponibilità dei testi 11–40.
 
 
 
