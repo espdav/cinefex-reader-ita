@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 · 02:36 CET · Traduzione issue 3, pagine 13–14
+
+Aggiunte le traduzioni editoriali e le didascalie delle pagine 13 e 14 del primo articolo, *Tauntauns Walkers & Probots*. Aggiornato il manifest; il lavoro sull'articolo resta in corso. Fonti HTML e immagini originali inalterate.
+
+
 ## 22 dicembre 2026 · 02:34 CET · Traduzione issue 3, pagine 9–10
 
 Completate le traduzioni editoriali e le didascalie delle pagine 9 e 10 del primo articolo, *Tauntauns Walkers & Probots*. Aggiunti i record JSON e aggiornato il manifest; la lavorazione dell'articolo e del fascicolo resta in corso. Nessuna fonte HTML o immagine originale è stata modificata.
