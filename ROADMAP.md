@@ -15,7 +15,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | **ADESSO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | **PROSSIMO** | | | | | | |
-| RD-04 | Importare e validare le fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Audit 1–81 superato: 300 OK, nessun file mancante o anomalo; prossimo dry-run 82–172 | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
+| RD-04 | Importare e validare le fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Importazione incrementale 82–172: commit e verifica remota di ogni HTML prima del successivo | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Solo dopo caricamento, verifica d'integrità e apertura nell'app di tutti gli HTML ReadingView nativi previsti | ReadingView nativi; testi 11–40 | RD-04; tutte le fonti native caricate e verificate nell'app; testi 11–40 disponibili |
 | RD-13 | Migliorare i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟠 MEDIA | Dopo le priorità operative correnti | App italiana e inglese; immagini | Analisi prestazioni e verifica visiva comparativa |
 | **PIÙ AVANTI** | | | | | | |
@@ -62,26 +62,27 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 
 ### RD-04 · Importare e validare le fonti native dei fascicoli 5–10 e 41–172
 
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** prima completare audit e riconciliazione degli issue 1–81; poi usare l'importatore unificato per i mancanti 82–172 · **Fascicoli:** 5–10 e 41–172, con esclusione permanente 11–40 e senza interventi sui fascicoli 1–4.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** audit 1–81 completato; ora importazione incrementale dei mancanti 82–172 · **Fascicoli:** 5–10 e 41–172, con esclusione permanente 11–40 e senza interventi sui fascicoli 1–4.
 
 La procedura straordinaria una tantum prevista da RL-07 è in corso. L'utente ha completato il caricamento dei file mancanti fino all'issue 81. L'audit read-only eseguito nel Codespace sul branch `main`, per gli issue 1–81 con esclusione 11–40, ha esaminato 51 fascicoli e 300 record/file: 300 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED` e 0 `READING_JS_ERROR`. Tutti i ReadingView attesi risultano presenti e conformi a `sourceBytes` e `sourceCrc`; non sono emersi file inattesi né articoli saltati nell'inventario dichiarato dai `reading.js`. Report: `/tmp/readingview-integrity-1-81-final.json`. L'audit è read-only e non sostituisce la verifica manuale di apertura nell'app Reader.
 
-È stato unificato l'importatore in `import_readingviews_once.py`: non filtra per `format`, quindi include `native`, `interactive`, `mank` e ogni formato equivalente purché siano presenti fonte e impronte verificabili. Gestisce URL HTML diretti e membri HTML di ZIP su HTTPS archive.org, retry dei download, cache ZIP per fascicolo, verifica byte length/CRC32 prima e dopo la scrittura, skip dei file già conformi e rifiuto di sovrascrivere file mancanti/non conformi. Ogni file nuovo viene pubblicato con commit separato. Se il push fallisce, lo script si arresta immediatamente e conserva il file verificato nel working tree per il riallineamento manuale; non prosegue con working tree sporco. Il vecchio importatore dedicato 127–172 è stato rimosso.
+L'importatore unificato `import_readingviews_once.py` include ogni formato (`native`, `interactive`, `mank` e equivalenti) con `source`, `sourceBytes` e `sourceCrc`. Per ciascun articolo controlla prima il file su `origin/main`: se esiste ed è conforme lo salta senza modificarlo; se manca, riutilizza un eventuale HTML già scaricato localmente solo dopo averne verificato le impronte, altrimenti lo scarica da HTTPS archive.org (HTML diretto o membro ZIP). Verifica byte length e CRC32 prima della scrittura, dopo la scrittura locale, poi crea un commit e un push per il solo file. Dopo ogni push rilegge il file pubblicato su `origin/main` e ripete il controllo byte/CRC32; soltanto dopo esito positivo passa all'articolo successivo. In caso di errore o push rifiutato si arresta, conserva i file locali e remoti già verificati e non sovrascrive né elimina asset esistenti. I file locali non tracciati già scaricati durante il tentativo interrotto possono quindi essere recuperati e pubblicati, non scaricati nuovamente. Il vecchio importatore dedicato 127–172 è stato rimosso.
 
 **Passi operativi**
 1. Audit read-only 1–81 completato: 300 record/file esaminati, tutti conformi e nessuna anomalia.
-2. Eseguire un dry-run dell'importatore unificato sugli issue 82–172; esaminare il riepilogo e accertare che includa tutti i formati con metadati completi prima dell'importazione reale.
-3. Eseguire l'importazione reale 82–172 con lo stesso script, risolvendo ogni errore senza sovrascrivere asset preesistenti.
-4. Ripetere l'audit d'integrità completo 1–172, sempre escludendo 11–40, e riconciliare tutti gli esiti.
-5. L'utente verifica manualmente nell'app Reader l'apertura delle fonti locali.
+2. Eseguire l'importazione 82–172 senza dry-run preliminare: per ogni fonte mancante lo script verifica, salva, committa e pubblica il singolo HTML, quindi lo rilegge da `origin/main` e ne ricontrolla byte length/CRC32 prima di procedere al successivo.
+3. Includere nel processo gli HTML già scaricati localmente ma non ancora pubblicati, riutilizzandoli soltanto se conformi alle impronte; saltare quelli già presenti e conformi su `origin/main`.
+4. In caso di errore, fermarsi sul singolo articolo, conservare tutti i file già verificati e riprendere dopo aver risolto la causa, senza sovrascrivere o cancellare asset.
+5. A importazione completata, ripetere l'audit d'integrità completo 1–172, sempre escludendo 11–40, e riconciliare tutti gli esiti.
+6. L'utente verifica manualmente nell'app Reader l'apertura delle fonti locali.
 
 **Fatto quando**
 - [x] Audit 1–81 ripetuto dopo il caricamento: 300 OK, 0 MISSING, 0 MISMATCH, 0 UNEXPECTED e 0 READING_JS_ERROR.
 - [x] Inventario dei record attesi confrontato con i file presenti: 300 record/file conformi, inclusi tutti i formati dichiarati con source e impronte; nessun articolo atteso saltato.
-- [ ] Dry-run 82–172 esaminato e senza anomalie non risolte.
-- [ ] Importazione 82–172 completata; ogni file nuovo verificato byte/CRC32 prima e dopo la scrittura e pubblicato.
+- [ ] Ogni HTML atteso per 82–172 è presente e conforme su `origin/main`; ciascun file nuovo è stato verificato byte/CRC32 dopo il proprio commit e prima di passare al successivo.
+- [ ] Gli HTML già presenti e conformi su `origin/main` sono stati lasciati intatti; gli HTML locali recuperati sono stati pubblicati senza riscaricarli se già conformi.
 - [ ] Audit finale 1–172 superato, con esclusione 11–40 e nessun file atteso omesso.
-- [ ] Nessun asset preesistente è stato sovrascritto e tutti i file nuovi verificati sono stati conservati.
+- [ ] Nessun asset preesistente è stato sovrascritto o cancellato e tutti i file nuovi verificati sono stati conservati.
 - [ ] Tutte le fonti native previste si aprono correttamente nell'app Reader.
 - [ ] Rimossi gli strumenti temporanei della procedura una tantum dal repository.
 
