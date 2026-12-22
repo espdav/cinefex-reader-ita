@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 00:22 CET · Audit statico storage e punti d'integrazione RD-13
+
+Analizzati `local-source.js`, `remote-media.js` e `font-source.js` senza modificarli. L'IndexedDB di `local-source.js` conserva l'handle della cartella locale, mentre gli asset risolti sono mantenuti in LRU RAM da 48 MiB; il resolver pagina può ricevere fino a 100 URL ed elaborarli con `Promise.all`. Questo percorso non è una cache remota persistente e non va riutilizzato per il bulk. Documentato inoltre che le API web standard forniscono stime di quota/uso, non spazio fisico libero; `deviceMemory`, ove disponibile, è una stima grossolana della RAM installata, non della RAM libera. Per il gate storage serve quindi un rilevamento una tantum dalle impostazioni Android. Nessuna modifica applicativa, nessun download o test manuale ripetuto.
+
 ## 23 dicembre 2026 alle ore 00:21 CET · Confermata persistenza IndexedDB sul Pixel 10a
 
 L'utente ha confermato che, dopo chiusura completa e riapertura della PWA/Chrome, il campione IndexedDB RD-13 da 19.041 byte (`c94f3693`) è stato ritrovato. Chiuso il controllo specifico di sopravvivenza dopo riapertura sul Pixel 10a; restano best-effort la persistenza browser (il precedente `persist()` negato), lo spazio fisico e la quota effettivamente scrivibile. Non ripetere la diagnostica CORS né i download campione; nessun bulk autorizzato.
