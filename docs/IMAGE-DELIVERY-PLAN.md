@@ -43,7 +43,7 @@ Se il server non autorizza CORS, `fetch(..., {mode:"no-cors"})` produce una risp
 
 C'è un rischio ulteriore: Chrome applica un padding di quota alle risposte opaque; la documentazione Workbox di Google indica un impatto minimo approssimativo di 7 MB per singola risposta opaque memorizzata. Se tale comportamento si applicasse agli URL Cinefex:
 - 154 immagini dell'issue 1 potrebbero contabilizzare circa 1,05 GiB di quota pur pesando circa 34,5 MB reali;
-- 56.399 riferimenti immagine potrebbero teoricamente contabilizzare circa 385,5 GiB prima della deduplicazione URL.
+- 55.648 riferimenti immagine non `local-media` potrebbero teoricamente contabilizzare circa 380,4 GiB prima della deduplicazione URL; i 751 poster `local-media` non richiedono questa richiesta remota.
 
 Sono stime di rischio, non misure effettuate sul browser del progetto. Bastano però a escludere l'uso indiscriminato di risposte opaque per la cache globale finché un test reale non dimostra diversamente.
 
