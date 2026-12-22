@@ -29,6 +29,7 @@ class TranslationStatusSyncTests(unittest.TestCase):
         )
 
     def manifest(self):
+        self.add_page(1, 1)
         return {
             "completed_issues": 1,
             "issues": {
