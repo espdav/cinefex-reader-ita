@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import gzip
 import json
 import re
 from html.parser import HTMLParser
@@ -117,7 +118,7 @@ class PageParser(HTMLParser):
             self.add(url, "background-image", tag, "style", attrs, dims)
         href = attrs.get("href", "")
         if tag == "a" and IMAGE_EXT.search(href):
-            self.add(href, "image-link", tag, "href", attrs)
+            self.add(href, "internal-image-link", tag, "href", attrs)
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -133,15 +134,15 @@ class PageParser(HTMLParser):
                 self.add(url, "background-image", "style", "css", {}, {})
 
 
-def walk_data_image_urls(value, issue, file, refs, path="$", key=""):
+def walk_data_image_urls(value, issue, file, refs, path="$", key="", kind="catalog-image-reference"):
     if isinstance(value, dict):
         for child_key, child in value.items():
-            walk_data_image_urls(child, issue, file, refs, f"{path}.{child_key}", str(child_key))
+            walk_data_image_urls(child, issue, file, refs, f"{path}.{child_key}", str(child_key), kind)
     elif isinstance(value, list):
         for i, child in enumerate(value):
-            walk_data_image_urls(child, issue, file, refs, f"{path}[{i}]", key)
+            walk_data_image_urls(child, issue, file, refs, f"{path}[{i}]", key, kind)
     elif isinstance(value, str) and IMAGE_EXT.search(value):
-        refs.append({"issue": issue, "file": file, "kind": "data-image-reference",
+        refs.append({"issue": issue, "file": file, "kind": kind,
                      "attribute": path, "url": value, "raw_url": value})
 
 
@@ -163,7 +164,7 @@ def walk_json_images(value, issue, file, refs, path="$", seen=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", type=Path, default=Path.cwd(), help="Repository root (default: current directory)")
-    ap.add_argument("--output", type=Path, default=Path("docs/performance-baseline/image-inventory.json"))
+    ap.add_argument("--output", type=Path, default=Path("docs/performance-baseline/image-inventory.json.gz"))
     args = ap.parse_args()
     root = args.root.resolve()
     issues_dir = root / "issues"
@@ -192,7 +193,6 @@ def main():
         local_asset_entries += len(local_assets) if isinstance(local_assets, dict) else 0
         page_count += len(pages)
         gallery_pages += sum(bool(p.get("gallery")) for p in pages)
-        walk_data_image_urls(data, issue, data_path.as_posix(), refs)
         for p in pages:
             if p.get("preview"):
                 refs.append({"issue": issue, "file": data_path.as_posix(), "kind": "page-preview",
@@ -250,7 +250,7 @@ def main():
         cm = re.search(r"window\.CATALOG\s*=\s*(\[.*\])\s*;?\s*$", catalog_text, re.S)
         if cm:
             catalog = json.loads(cm.group(1))
-            walk_data_image_urls(catalog, None, catalog_path.relative_to(root).as_posix(), refs)
+            walk_data_image_urls(catalog, None, catalog_path.relative_to(root).as_posix(), refs, kind="catalog-image-reference")
 
     for css_path in sorted((root / "assets/css").rglob("*.css")) if (root / "assets/css").exists() else []:
         css = css_path.read_text(encoding="utf-8", errors="replace")
@@ -299,14 +299,14 @@ def main():
                    "kinds": dict(collections.Counter(x["kind"] for x in items)),
                    "locations": [{"issue": x.get("issue"), "file": x.get("file"), "attribute": x.get("attribute")} for x in items]}
                   for url, items in by_url.items() if len(items) > 1]
-    image_refs = [ref for ref in refs if IMAGE_EXT.search(ref["url"]) or ref["url"].startswith("local-media:")]
+    image_refs = [ref for ref in refs if IMAGE_EXT.search(ref["url"])]
     image_by_url = collections.defaultdict(list)
     for ref in image_refs:
         image_by_url[ref["url"]].append(ref)
     duplicate_images = [{"url": url, "occurrences": len(items),
                          "issues": sorted({x.get("issue") for x in items if x.get("issue") is not None}),
                          "kinds": dict(collections.Counter(x["kind"] for x in items)),
-                         "locations": [{"issue": x.get("issue"), "file": x.get("file"), "attribute": x.get("attribute")} for x in items]}
+                         "kinds": dict(collections.Counter(x["kind"] for x in items))}
                         for url, items in image_by_url.items() if len(items) > 1]
 
     runtime_paths = [root / "assets/js/reader.js", root / "assets/js/remote-media.js",
@@ -360,7 +360,12 @@ def main():
     }
     out = args.output if args.output.is_absolute() else root / args.output
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    serialized = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    if out.suffix == ".gz":
+        with gzip.open(out, "wt", encoding="utf-8") as stream:
+            stream.write(serialized)
+    else:
+        out.write_text(serialized, encoding="utf-8")
     print(json.dumps(result["summary"], ensure_ascii=False, indent=2))
     print(f"Inventario completo scritto in: {out}")
 
