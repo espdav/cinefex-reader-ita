@@ -5,7 +5,7 @@
 - RD-10 registra completate la generazione reale e la rigenerazione completa a ogni deploy. Restano da implementare il loader dell'indice italiano e l'allineamento funzionale della ricerca; il motore italiano attuale continua a leggere manifest e JSON pagina per pagina. Il percorso inglese non è stato modificato.
 
 
-### 22 dicembre 2026 alle ore 01:44 CET · Integrazione della ricerca italiana con il nuovo indice
+## 22 dicembre 2026 alle ore 01:44 CET · Integrazione della ricerca italiana con il nuovo indice
 
 - `assets/js/search.js` ora carica nel solo ramo italiano `assets/data/search/it/`: metadati, shard dei postings e testi pagina generati dalla pipeline Pages. Rimossa la scansione del manifest e dei JSON editoriali a ogni ricerca.
 - Il ramo italiano usa lookup per token, intersezione AND, verifica delle frasi normalizzate, prefissi, filtri anno/tipo, ordinamento e paginazione; mantiene le card e i collegamenti ai Reader View esistenti.
