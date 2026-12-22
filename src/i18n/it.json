@@ -277,8 +277,8 @@
     "A local file for page": "Il file locale della pagina",
     "is no longer available": "non è più disponibile",
     "Recheck the folder and try again.": "Controlla di nuovo la cartella e riprova.",
-    "An image on page": "Non è stato possibile leggere un’immagine a pagina",
-    "could not be read. No PDF was created.": "Non è stato possibile leggere l’immagine. Non è stato creato alcun PDF.",
+    "An image on page": "Impossibile leggere l’immagine a pagina",
+    "could not be read. No PDF was created.": ". Non è stato creato alcun PDF.",
     "Saved ": "Salvati "
   }
 }
