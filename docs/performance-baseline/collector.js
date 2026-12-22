@@ -121,8 +121,12 @@
     if (id === 'next' || /next page/.test(label)) return 'navigation-next';
     if (id === 'previous' || /previous page/.test(label)) return 'navigation-previous';
     if (id === 'progress') return 'navigation-seek';
+    const storyAction = el.closest('.story-actions');
+    if (storyAction && el.dataset.kind === 'article') return 'reading-view';
+    if (storyAction && el.dataset.kind === 'gallery') return 'gallery-open';
     if (id === 'gallerytoggle' || /hide images|show images/.test(label)) return 'gallery-toggle';
     if (cls.includes('choices') || el.closest('#choices')) return 'gallery-select';
+    if (cls.includes('article-gallery')) return 'reading-view-gallery';
     if (id === 'zoombutton' || /zoom/.test(label)) return 'zoom';
     if (/reading.?view|article view|text view/.test(id + ' ' + label)) return 'reading-view';
     if (/fit page|fit width/.test(label)) return 'fit-view';
@@ -164,9 +168,10 @@
     });
     win.addEventListener('message', event => {
       const data = event.data || {};
-      if (data.cinefexMediaLoading) recordEvent('media-loading', {}, win);
-      else if (data.cinefexMediaReady) recordEvent('media-ready', {}, win);
-      else if (data.cinefexMediaError) recordEvent('media-error', {}, win);
+      const sourceFrame = frameKey(event.source);
+      if (data.cinefexMediaLoading) recordEvent('media-loading', { sourceFrame }, win);
+      else if (data.cinefexMediaReady) recordEvent('media-ready', { sourceFrame }, win);
+      else if (data.cinefexMediaError) recordEvent('media-error', { sourceFrame }, win);
     });
 
     for (const img of doc.images) recordImage(img, doc, 'initial');
