@@ -4,7 +4,7 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 ## 22 dicembre 2026 · 02:41 CET · Ripristinata la separazione semantica dei tre documenti
 
-Il registro permanente RD è stato spostato da AGENTS.md a ROADMAP.md, sua sede corretta: in ROADMAP conserva soltanto codici e stato, senza schede concluse o cronologia. AGENTS.md contiene esclusivamente regole e ora RL-16 indica la sede corretta; RL-28 impone una verifica congiunta della separazione semantica prima di ogni modifica ai tre documenti. CHANGELOG registra soltanto l'errore corretto e l'intervento effettivo. La precedente voce delle 02:40 descrive il passaggio intermedio e va letta come superata da questa correzione.
+Il registro permanente RD è stato spostato da AGENTS.md a ROADMAP.md, sua sede corretta: in ROADMAP conserva esclusivamente codice e stato, senza note descrittive, schede concluse o cronologia. AGENTS.md contiene esclusivamente regole e ora RL-16 indica la sede corretta; RL-28 impone una verifica congiunta della separazione semantica prima di ogni modifica ai tre documenti. CHANGELOG registra soltanto l'errore corretto e l'intervento effettivo. La precedente voce delle 02:40 descrive il passaggio intermedio e va letta come superata da questa correzione. La tabella della ROADMAP è stata ridotta ai soli campi codice/stato per rispettare il perimetro definito da RL-28.
 
 
 ## 22 dicembre 2026 · 02:40 CET · Registro permanente dei codici RD
