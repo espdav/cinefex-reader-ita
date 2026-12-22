@@ -231,6 +231,30 @@ Object.assign(dict,{
 'This clip couldn’t play. Close it and try again.':'Impossibile riprodurre questo filmato. Chiudilo e riprova.',
 'Press Play to start.':'Premi Riproduci per avviare il video.'
 });
+Object.assign(dict,{
+"Reading controls":"Comandi di lettura",
+"Page navigation":"Navigazione tra le pagine",
+"Use the left and right arrow keys, or scroll over the page. Space moves forward, Shift–Space goes back.":"Usa i tasti freccia sinistra e destra oppure scorri sulla pagina. La barra spaziatrice va avanti; Maiusc + barra spaziatrice torna indietro.",
+"Swipe left for the next page, or swipe right to go back. You can also tap the left or right edge of the page, or use the arrows at the bottom.":"Scorri verso sinistra per andare alla pagina successiva o verso destra per tornare indietro. Puoi anche toccare il bordo sinistro o destro della pagina oppure usare le frecce in basso.",
+"Open Contents to choose a story. The slider at the bottom lets you jump through the issue.":"Apri l’indice per scegliere un articolo. Il cursore in basso permette di spostarsi nel fascicolo.",
+"Zoom":"Ingrandimento",
+"The zoom control in the toolbar has preset sizes and a slider. Fit shows the whole page.":"Il comando di ingrandimento nella barra degli strumenti offre livelli preimpostati e un cursore. Adatta mostra l’intera pagina.",
+"When zoomed in, click and drag the page to move around it.":"Quando la pagina è ingrandita, fai clic e trascinala per spostarti al suo interno.",
+"Pinch to zoom in on the page, then drag to move around it. Return to Fit to swipe between pages.":"Allarga o stringi due dita per ingrandire o ridurre la pagina, quindi trascinala per spostarti. Torna ad Adatta per scorrere tra le pagine.",
+"Galleries":"Gallerie",
+"Tap a thumbnail to change the image. Hide images closes the thumbnails. Images brings them back.":"Tocca una miniatura per cambiare immagine. Nascondi immagini chiude le miniature; Immagini le mostra di nuovo.",
+"Bookmarks":"Segnalibri",
+"Your place is remembered automatically. Save page adds a bookmark in Contents.":"La posizione di lettura viene ricordata automaticamente. Salva pagina aggiunge un segnalibro all’indice.",
+"Contents page":"Pagina dell’indice",
+"Source files on Archive.org":"File originali su Archive.org",
+"Use Clips or a play button on the page.":"Usa la sezione Filmati oppure un pulsante di riproduzione nella pagina.",
+"Play":"Riproduci",
+"Press Play to start.":"Premi Riproduci per avviare il video.",
+"Open source":"Apri la fonte",
+"Remove saved":"Rimuovi dai salvati",
+"Mark as read":"Segna come letto",
+"Mark as unread":"Segna come da leggere"
+});
 const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
 const langKey='cinefex-language';
 let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
