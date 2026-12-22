@@ -271,7 +271,15 @@ function snippetItalian(text,query){
   }
  }
  flush();
- const terms=query.terms||[];
+ // Evidenzia anche tutte le parole delle frasi tra virgolette,
+ // comprese le stopword escluse correttamente dall'indice (es. "nelle", "di").
+ const terms=[...(query.terms||[])];
+ const seen=new Set(terms.map(term=>term.w+(term.prefix?'*':'')));
+ for(const phrase of query.phrases||[]){
+  for(const word of tokens(phrase)){
+   if(!seen.has(word)){terms.push({w:word,prefix:false});seen.add(word)}
+  }
+ }
  const ranges=[];
  for(const token of tokensInText){
   if(terms.some(term=>term.prefix?token.word.startsWith(term.w):token.word===term.w))
