@@ -64,15 +64,16 @@ Una fonte tecnica indipendente che descrive gli endpoint Archive.org segnala che
 
 L'inventario dei 172 `data.js` ha prodotto:
 
-| Categoria | Riferimenti | Byte dichiarati | Dimensione indicativa |
-|---|---:|---:|---:|
-| Immagini totali, inclusi poster `local-media` | 56.399 | 7.602.882.516 | 7,08 GiB |
-| Di cui riferimenti non `local-media` | 55.648 | 7.592.962.590 | 7,07 GiB |
-| Poster `local-media` | 751 | 9.919.926 | 9,46 MiB |
-| Video e font, non ancora separati completamente | 935 | 7.050.036.175 | 6,56 GiB |
-| **Totale lordo mapping** | **57.334** | **14.652.918.691** | **13,65 GiB** |
+| Categoria | Riferimenti nei mapping | URL distinti | Byte dichiarati | Dimensione indicativa |
+|---|---:|---:|---:|---:|
+| Immagini totali, inclusi poster `local-media` | 56.399 | da deduplicare | 7.602.882.516 | 7,08 GiB |
+| Immagini remote | 55.648 | da deduplicare | 7.592.962.590 | 7,07 GiB |
+| Poster `local-media` | 751 | 751 | 9.919.926 | 9,46 MiB |
+| Font OTF | 184 (4 per issue 127–172) | **4** | 146.400 unici; 6.734.400 sommati sui riferimenti ripetuti | 139,1 KiB unici |
+| Video (esclusi da RD-13) | 751 | 751 | 7.043.301.775 | 6,56 GiB |
+| **Totale lordo mapping** | **57.334** | — | **14.652.918.691** | **13,65 GiB** |
 
-I valori sono lordi, derivati dai mapping, non un totale netto deduplicato. Non è ancora noto quanti URL distinti e quanti contenuti binari distinti siano effettivamente necessari. Le tre eccezioni ReadingView non mappate (issue 5, 75 e 86) vanno riconciliate. `BROWSE_SOURCES` (958 riferimenti, 239.524.040 byte) è un sottoinsieme e non va sommato.
+La scansione dei 172 `data.js` separa ora le 935 voci non immagine in 751 riferimenti video e 184 riferimenti font. I 184 riferimenti font ricorrono nei fascicoli 127–172 ma puntano a soli quattro URL OTF, con dimensioni dichiarate complessive di 146.400 byte: `GillSans.otf` (31.480), `GillSans-Italic.otf` (31.392), `Benguiat-Book.otf` (39.436) e `Benguiat-BookItalic.otf` (44.092). Gli stessi quattro URL sono ripetuti nei mapping di 46 fascicoli e vanno scaricati una sola volta. Nei fascicoli 1–126 non sono emersi riferimenti font nei `localAssets`. Le immagini remote restano da deduplicare per URL e contenuto; le tre eccezioni ReadingView non mappate (issue 5, 75 e 86) vanno riconciliate. `BROWSE_SOURCES` (958 riferimenti, 239.524.040 byte) è un sottoinsieme e non va sommato.
 
 ### 3.2 Quote documentate
 
@@ -188,8 +189,9 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 - [ ] Definire browser target primario e secondari per il pilota; annotare versioni e sistema operativo.
 
 ### Fase 1 — Inventario e manifest attendibile
-- [ ] Deduplicare globalmente i 57.334 mapping per URL esatto e classificare ogni risorsa in immagine, video, font, poster locale e altro.
-- [ ] Calcolare numero di URL unici, dimensione lorda per categoria e massimo file singolo; riconciliare mapping e riferimenti ReadingView.
+- [x] Classificare le 935 voci non immagine nei 172 `data.js`: 751 riferimenti video e 184 riferimenti font; i font sono quattro URL OTF distinti per 146.400 byte, ripetuti nei mapping degli issue 127–172.
+- [ ] Deduplicare globalmente le immagini per URL esatto e contenuto; mantenere una sola istanza per ciascuno dei quattro URL font.
+- [ ] Calcolare il numero di URL unici delle immagini, il massimo file singolo e il fabbisogno netto immagini+font; riconciliare mapping e riferimenti ReadingView.
 - [ ] Risolvere le tre eccezioni ReadingView negli issue 5, 75 e 86 senza modificare fonti o URL non verificati.
 - [ ] Usare i metadati ufficiali IA dove applicabili per verificare file ZIP contenitore, dimensioni e checksum; non confondere checksum dello ZIP con quelli dei singoli membri.
 - [ ] Produrre un manifest candidato e una reportistica sintetica; nessun asset viene ancora scaricato in massa.

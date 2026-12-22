@@ -37,12 +37,12 @@ Obiettivo: avviare automaticamente alla prima visita il download globale di tutt
 
 **Gate di fattibilità:** le risorse attuali usano URL `archive.org/download/...zip/images%2F...`. La visualizzazione via `img` non dimostra che i byte siano leggibili con `fetch`. Le risposte opaque possono avere un costo di quota molto superiore ai byte effettivi; la stima Chrome di circa 7 MB per risposta opaque renderebbe impraticabile la cache globale. Prima dell'implementazione verificare CORS su URL reali e redirect finali. Non usare Cache API con risposte opaque per il bulk senza prova contraria.
 
-**Inventario lordo:** 56.399 riferimenti immagine (7,60 GB, inclusi 751 poster `local-media`); le immagini remote sono 55.648 riferimenti per 7.592.962.590 byte (circa 7,07 GiB). Le 935 risorse non immagine/7,05 GB aggregano video e font e non quantificano i font. Il fabbisogno netto immagini+font resta da misurare dopo deduplicazione URL e contenuti. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti.
+**Inventario lordo:** 56.399 riferimenti immagine (7,60 GB, inclusi 751 poster `local-media`); le immagini remote sono 55.648 riferimenti per 7.592.962.590 byte (circa 7,07 GiB). Le 935 voci non immagine sono state separate: 751 riferimenti video (7.043.301.775 byte, esclusi) e 184 riferimenti font nei fascicoli 127–172, corrispondenti a soli 4 URL OTF unici per 146.400 byte. I quattro font sono ripetuti in 46 fascicoli e vanno scaricati una volta sola. Il fabbisogno immagini+font resta da misurare dopo deduplicazione delle immagini. Firefox best-effort ha un limite nominale massimo di 10 GiB per gruppo di siti.
 
 **Checklist**
 - [x] Ricerca documentale su Service Worker, Cache API, storage browser, Background Fetch e Range.
 - [x] Esaminati i punti d'integrazione attuali: `CinefexSources`, iframe `remote-media.js`, `font-source.js` e player in `reader.js`.
-- [ ] Separare in tutti i 172 fascicoli le risorse font dai video e dalle altre risorse; misurare URL unici, byte lordi e duplicati font.
+- [x] Separare in tutti i 172 fascicoli le risorse font dai video: 751 riferimenti video esclusi; 184 riferimenti font, 4 URL OTF unici e 146.400 byte unici.
 - [ ] Deduplicare il manifest immagini/font per URL esatto e riconciliare le eccezioni ReadingView.
 - [ ] Definire manifest e registro di stato condivisi per le due code: globale e priorità del fascicolo visitato.
 - [ ] Verificare che lo scheduler unico agganci i download già in corso, salti i file verificati e non interrompa la coda globale.
