@@ -1,5 +1,9 @@
 (()=>{'use strict';
 const dict={
+'Independent version':'Versione indipendente',
+'This is an independent version of the Cinefex Reader. It is not the official Cinefex website and is not endorsed by Cinefex or its rights holders.':'Questa è una versione indipendente del Cinefex Reader. Non è il sito ufficiale di Cinefex e non è approvata dalla rivista né da chi ne detiene i diritti.',
+'AI-assisted translations':'Traduzioni realizzate con l’aiuto dell’intelligenza artificiale',
+'The Italian translations were made with the help of AI. They may contain mistakes, unclear wording or missing text. They are unofficial. For accuracy, check the original English text.':'Le traduzioni in italiano sono state realizzate con l’aiuto dell’intelligenza artificiale. Possono contenere errori, passaggi poco chiari o parti mancanti. Non sono ufficiali. Per verificare un’informazione, consulta il testo originale in inglese.',
 'Issues':'Fascicoli','Browse':'Esplora','Search':'Cerca','Archive':'Archivio','Continue reading':'Continua a leggere','Issue library':'Raccolta dei fascicoli',
 'Name or keyword':'Nome o parola chiave','Search catalogue':'Cerca nel catalogo','Filter issues':'Filtra i fascicoli','Issue number or title':'Numero o titolo del fascicolo',
 'YEAR':'ANNO','All years':'Tutti gli anni','EDITION':'EDIZIONE','All editions':'Tutte le edizioni','Archive (1–126)':'Archivio (1–126)','Interactive (127–172)':'Interattiva (127–172)',
