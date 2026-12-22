@@ -385,6 +385,42 @@ Object.assign(dict,{
 "Magazine content belongs to its respective owners.":"I contenuti della rivista appartengono ai rispettivi proprietari.",
 "Source files on Archive.org":"File originali su Archive.org"
 });
+Object.assign(dict,{
+"Ready to resume.":"Pronto per riprendere.",
+"Ready to download this issue.":"Pronto per scaricare questo fascicolo.",
+"Ready to check the local files for this issue.":"Pronto per controllare i file locali di questo fascicolo.",
+"Choose the folder containing your issue files.":"Scegli la cartella che contiene i file del fascicolo.",
+"Archive.org can be very slow. Keep this tab open while the images download.":"Archive.org può essere molto lento. Lascia aperta questa scheda durante il download delle immagini.",
+"A local copy of this issue is required for this option.":"Per questa opzione è necessaria una copia locale del fascicolo.",
+"Resume PDF":"Riprendi il PDF",
+"Finishing PDF…":"Completamento del PDF…",
+"The PDF could not be created. Please try again.":"Impossibile creare il PDF. Riprova.",
+"Folder connected. Ready to check this issue.":"Cartella collegata. Pronto per controllare questo fascicolo.",
+"Folder selection cancelled.":"Selezione della cartella annullata.",
+"PDF cancelled. Downloaded images are kept while you stay on this issue.":"Esportazione PDF annullata. Le immagini scaricate restano disponibili finché rimani in questo fascicolo.",
+"PDF cancelled.":"Esportazione PDF annullata.",
+"repair ZIP for issues 11–16":"file ZIP di riparazione per i fascicoli 11–16",
+"Then recheck the folder and try again.":"Controlla di nuovo la cartella e riprova.",
+"Add the original files for this issue to your selected folder.":"Aggiungi alla cartella selezionata i file originali di questo fascicolo.",
+"Download the catalogue from Archive.org, including the repairs for issues 11–16. This can take a very long time. Keep this page open while it works.":"Scarica il catalogo da Archive.org, inclusi i file di riparazione per i fascicoli 11–16. L’operazione può richiedere molto tempo. Lascia aperta questa pagina.",
+"Choose your local issue files above, then check which issues are complete. Issues 11–16 also need the repair files.":"Seleziona sopra la cartella con i file locali dei fascicoli, poi controlla quali sono completi. Per i fascicoli 11–16 servono anche i file di riparazione.",
+"Ready to download the catalogue.":"Pronto per scaricare il catalogo.",
+"Check which issues are complete in your local folder.":"Controlla quali fascicoli sono completi nella cartella locale.",
+"Choose a local folder above.":"Scegli una cartella locale qui sopra.",
+"Cancelling file check…":"Annullamento del controllo dei file…",
+"Pausing…":"Pausa…",
+"The full catalogue is ready.":"Il catalogo completo è pronto.",
+"File check cancelled.":"Controllo dei file annullato.",
+"No output folder selected.":"Nessuna cartella di destinazione selezionata.",
+"Export ended.":"Esportazione terminata.",
+"Reconnect ":"Ricollega ",
+" to use your local files.":" per usare i tuoi file locali.",
+"Incomplete clip":"Filmato incompleto",
+"Close guide":"Chiudi la guida",
+"Page navigation":"Navigazione tra le pagine",
+"Bookmarks":"Segnalibri",
+"Magazine content belongs to its respective owners.":"I contenuti della rivista appartengono ai rispettivi proprietari."
+});
 const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
 const langKey='cinefex-language';
 let lang='en';try{lang=localStorage.getItem(langKey)||'en'}catch{}
@@ -425,6 +461,34 @@ function observeRoot(root){
   observer.observe(root,{subtree:true,childList:true,characterData:true});
   return observer;
 }
+function translateReaderOverlays(doc){
+  const help=doc.querySelector('#help');
+  if(help){
+    const dl=help.querySelector('dl');
+    if(dl){
+      const hasGallery=!!doc.defaultView.ISSUE?.pages?.some(page=>page.gallery);
+      const hasHideControls=!!doc.getElementById('hideControlsButton')||!!doc.getElementById('hideControlsToolbar');
+      dl.innerHTML=`<dt>Navigazione tra le pagine</dt>
+<dd class="desktop-controls">Usa i <strong>tasti freccia sinistra e destra</strong>, oppure <strong>scorri sulla pagina</strong>. La <strong>barra spaziatrice</strong> va avanti; <strong>Maiusc + barra spaziatrice</strong> torna indietro.</dd>
+<dd class="mobile-controls"><strong>Scorri verso sinistra</strong> per andare alla pagina successiva o <strong>verso destra</strong> per tornare indietro. Puoi anche toccare il bordo sinistro o destro della pagina oppure usare le frecce in basso.</dd>
+<dt>Indice</dt><dd>Apri <strong>Indice</strong> per scegliere un articolo. Il cursore in basso permette di spostarti nel fascicolo.</dd>
+<dt>Ingrandimento</dt><dd>Il comando di ingrandimento nella barra degli strumenti offre livelli preimpostati e un cursore. <strong>Adatta</strong> mostra l’intera pagina.</dd>
+<dd class="desktop-controls">Quando la pagina è ingrandita, fai clic e trascina la pagina per spostarti al suo interno.</dd>
+<dd class="mobile-controls">Allarga o stringi due dita per ingrandire o ridurre la pagina, quindi trascinala per spostarti. Torna a <strong>Adatta</strong> per scorrere tra le pagine.</dd>
+${hasGallery?'<dt>Gallerie</dt><dd>Tocca una miniatura per cambiare immagine. <strong>Nascondi immagini</strong> chiude le miniature; <strong>Immagini</strong> le mostra di nuovo.</dd>':''}
+<dt>Segnalibri</dt><dd>La posizione di lettura viene ricordata automaticamente. <strong>Salva pagina</strong> aggiunge un segnalibro nell’<strong>Indice</strong>.</dd>
+${hasHideControls?'<dt>Nascondi i comandi</dt><dd>Scegli <strong>Nascondi i comandi</strong> nella barra degli strumenti in alto oppure nell’<strong>Indice</strong> per visualizzare a tutto schermo la pagina. Usa <strong>Esc</strong> o il comando <strong>Indietro</strong> del browser per ripristinare i comandi. Su uno schermo tattile puoi anche <strong>toccare il centro</strong>.</dd>':''}`;
+    }
+    const heading=help.querySelector('h2');if(heading)heading.textContent='Comandi di lettura';
+    const about=help.querySelector('.about');
+    if(about){
+      const textNode=[...about.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.nodeValue.trim());
+      if(textNode)textNode.nodeValue='I contenuti della rivista appartengono ai rispettivi proprietari.';
+      const link=about.querySelector('a');if(link)link.textContent='File originali su Archive.org';
+    }
+    const close=help.querySelector('[data-close="help"]');if(close)close.setAttribute('aria-label','Chiudi la guida');
+  }
+}
 function observeReaderFrame(){
   const frame=document.querySelector('#reader[name="cinefex-session"]');
   if(!frame)return;
@@ -434,7 +498,7 @@ function observeReaderFrame(){
       const doc=frame.contentDocument;
       if(!doc?.body)return;
       frameObserver?.disconnect();
-      frameObserver=observeRoot(doc.body);
+      translateReaderOverlays(doc);\n      frameObserver=observeRoot(doc.body);
     }catch{}
   };
   frame.addEventListener('load',attach);
