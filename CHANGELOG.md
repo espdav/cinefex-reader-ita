@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 16:51 CET · Revisione editoriale del primo articolo del fascicolo 3
+
+Completata la revisione editoriale dei 22 record associati alle pagine dell'articolo *Tauntauns, Walkers & Probots*, confrontandone testi e didascalie con il ReadingView nativo locale. Corretti due refusi nei record delle pagine 13 e 21 (forma grammaticale «un’ottantina» e termine tecnico «contromaschera»). Confermati mapping delle pagine, titoli/firma, contenuti editoriali e collocazione delle didascalie; nessuna modifica alle fonti HTML o alle immagini. La revisione editoriale dell'articolo 1 non equivale alla verifica browser finale dell'intero fascicolo: issue 3 resta `in_progress` e `verified:false`.
+
 ## 22 dicembre 2026 alle ore 16:49 CET · Proseguita la traduzione del fascicolo 3
 
 Aggiunta la traduzione della pagina sorgente 44 del secondo articolo (*Making Beaches Out of Grains of Sand*), con le tre didascalie associate alle immagini e copertura sincronizzata nel manifest. La revisione editoriale del primo articolo è stata avviata con un controllo a campione dei record iniziali: non sono emerse omissioni evidenti nelle pagine esaminate, ma la revisione dell'intero articolo non è ancora attestata. Il terzo articolo resta da tradurre; il fascicolo rimane `in_progress` e `verified:false`. Fonti native e immagini sono rimaste inalterate.
