@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 17:50 CET · Localizzati i mesi nel lettore
+
+Aggiunta la conversione dei mesi inglesi in italiano per la data del fascicolo nell’intestazione superiore e nella scheda della barra laterale. La localizzazione opera sui due elementi specifici del Reader, anche quando il contenuto viene aggiornato dinamicamente nell’iframe, senza intervenire sui testi editoriali o sui dati originali del catalogo. Verificata staticamente la presenza dei selettori e la sintassi JavaScript; nessuna verifica visiva browser eseguita.
+
 ## 22 dicembre 2026 alle ore 17:20 CET · Completata la revisione delle finestre e delle sezioni nascoste
 
 Estesa la localizzazione delle stringhe dinamiche nei pannelli di esportazione PDF singola e cumulativa, nei controlli delle cartelle locali e negli stati di avanzamento. Resi espliciti i testi italiani di tutte le sezioni della guida del lettore, comprese le istruzioni desktop e touch, il pannello per nascondere i comandi e i riferimenti ad Archive.org. Il traduttore della pagina contenitore osserva ora anche il documento dell’iframe del lettore, che ospita i dialoghi e i controlli attivi. Le esclusioni editoriali comprendono anche anteprime degli articoli e schede dei filmati, per non alterarne titoli o descrizioni. Rimosso un frammento di sostituzione troppo generico che avrebbe potuto intervenire sulla parola inglese “of” in testi non d’interfaccia. Aggiornata la cache del dizionario. Controllati staticamente sintassi JavaScript, struttura JSON, presenza delle sezioni tradotte, collegamento iframe e selettori di esclusione; nessuna verifica visiva browser eseguita.
