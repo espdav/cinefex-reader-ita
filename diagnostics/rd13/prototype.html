@@ -56,7 +56,7 @@ async function crc32(blob){
  return(crc^0xffffffff)>>>0;
 }
 function openDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,DB_VERSION);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('assets'))db.createObjectStore('assets',{keyPath:'url'});if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'key'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
-let db=null,globalQueue=[],priorityQueue=[],queued=new Set(),active=new Set(),completed=new Set(),running=false,paused=false,stopped=false,controller=null,errors=0,progress={completed:0,bytes:0};
+let db=null,globalQueue=[],priorityQueue=[],queued=new Set(),active=new Set(),completed=new Set(),running=false,paused=false,stopped=false,controller=null,errors=0,priorityBurst=0,progress={completed:0,bytes:0};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('IndexedDB transaction aborted'));tx.onerror=()=>reject(tx.error||Error('IndexedDB transaction failed'))})}
 async function getAsset(url){return new Promise((resolve,reject)=>{const tx=db.transaction('assets','readonly'),r=tx.objectStore('assets').get(url);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
@@ -68,7 +68,7 @@ async function saveAsset(item,blob){
 }
 async function getProgress(){return new Promise((resolve,reject)=>{const tx=db.transaction('meta','readonly'),r=tx.objectStore('meta').get('progress');r.onsuccess=()=>resolve(r.result||{completed:0,bytes:0});r.onerror=()=>reject(r.error)})}
 async function refresh(){
- progress=await getProgress();$('progress').value=progress.completed;
+ progress={completed:completed.size,bytes:MANIFEST.reduce((n,item)=>n+(completed.has(item.url)?item.size:0),0)};$('progress').value=progress.completed;
  $('status').textContent='Completate '+progress.completed+'/158 · '+progress.bytes.toLocaleString('it-IT')+' byte verificati'+(running?' · coda attiva':paused?' · in pausa':'');
  if(navigator.storage?.estimate){try{const e=await navigator.storage.estimate();$('storage').textContent='Storage API: '+Math.round((e.usage||0)/1048576)+' MiB usati · '+Math.round((e.quota||0)/1048576)+' MiB di quota stimata · persist best-effort (nessuna richiesta effettuata).'}catch{$('storage').textContent='Stima Storage API non disponibile.'}}
  else $('storage').textContent='Storage API non disponibile: il Reader non dipende da questa API.';
@@ -83,7 +83,7 @@ function promoteIssue(issue){
   if(!priorityQueue.some(x=>x.url===item.url))priorityQueue.push(item);
  }
 }
-function nextItem(){const item=priorityQueue.shift()||globalQueue.shift();if(item)queued.delete(item.url);return item||null}
+function nextItem(){let item=null;if(priorityQueue.length&&(priorityBurst<5||!globalQueue.length)){item=priorityQueue.shift();priorityBurst++}else if(globalQueue.length){item=globalQueue.shift();priorityBurst=0}else item=priorityQueue.shift()||null;if(item)queued.delete(item.url);return item}
 function validMime(item,mime){
  mime=(mime||'').split(';')[0].trim().toLowerCase();
  if(item.type==='image')return item.name.toLowerCase().endsWith('.png')?mime==='image/png':mime==='image/jpeg';
@@ -110,7 +110,7 @@ async function transfer(item){
  await saveAsset(item,blob);
 }
 async function process(item){
- if(await getAsset(item.url)){completed.add(item.url);return}
+ const existing=await getAsset(item.url);if(existing?.complete&&existing.type===item.type&&existing.size===item.size&&existing.crc32===(item.crc32>>>0)&&existing.blob?.size===item.size){completed.add(item.url);return}
  let last;
  for(let attempt=0;attempt<3;attempt++){
   try{await transfer(item);completed.add(item.url);return}
@@ -137,8 +137,9 @@ async function run(){
  }finally{running=false;await refresh();if(stopped)$('status').textContent+=' · arresto sicuro';else if(paused)$('status').textContent+=' · in pausa';else if(!globalQueue.length&&!priorityQueue.length)$('status').textContent+=' · coda pilota terminata'}
 }
 function addError(name,message){const li=document.createElement('li');li.textContent=name+': '+message;$('errors').append(li)}
-async function startGlobal(){if(!db)db=await openDB();const keys=await new Promise((resolve,reject)=>{const tx=db.transaction('assets','readonly'),r=tx.objectStore('assets').getAllKeys();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});completed=new Set(keys);enqueueGlobal();paused=false;stopped=false;run()}
-async function prioritize(){if(!db)db=await openDB();const keys=await new Promise((resolve,reject)=>{const tx=db.transaction('assets','readonly'),r=tx.objectStore('assets').getAllKeys();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});completed=new Set(keys);promoteIssue(1);paused=false;stopped=false;run()}
+async function loadCompleted(){completed.clear();for(const item of MANIFEST){const record=await getAsset(item.url);if(record?.complete&&record.type===item.type&&record.size===item.size&&record.crc32===(item.crc32>>>0)&&record.blob?.size===item.size)completed.add(item.url)}}
+async function startGlobal(){if(!db)db=await openDB();await loadCompleted();enqueueGlobal();paused=false;stopped=false;run()}
+async function prioritize(){if(!db)db=await openDB();await loadCompleted();promoteIssue(1);paused=false;stopped=false;run()}
 function pause(){paused=true;refresh()}
 function resume(){if(!paused)return;paused=false;run()}
 function stop(){stopped=true;paused=false;if(controller)controller.abort();globalQueue=[];priorityQueue=[];queued.clear();refresh()}
