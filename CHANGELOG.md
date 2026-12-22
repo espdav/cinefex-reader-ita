@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 00:17 CET · Nuova diagnostica Pixel 10a: 12/12 campioni CORS riusciti
+
+La seconda esecuzione, effettuata senza cancellare i dati di prova, ha restituito 12/12 Fetch CORS riusciti: 8 immagini e 4 font, byte e CRC32 conformi, immagini decodificate e font caricati. Anche `Cinefex-1-p56-img01.png`, fallita nella prima esecuzione, ha restituito 230.548 byte e CRC32 `85566253` conformi. Il fallimento non si è riprodotto, ma la causa resta indeterminata e il campione non dimostra stabilità sull'intero catalogo. IndexedDB scrittura/lettura OK; non è stata verificata la sopravvivenza dopo riapertura. Quota e uso restano stime; la precedente negazione di `navigator.storage.persist()` non è stata modificata perché la richiesta non è stata ripetuta. Aggiornati ROADMAP e piano RD-13: il campione CORS Pixel è positivo, mentre gate storage, stabilità e compatibilità restano aperti. Nessuna modifica al Reader o al sistema video e nessun download massivo.
+
+
 ## 23 dicembre 2026 alle ore 00:13 CET · Chiarito il campo CRC32 del campione Pixel 10a
 
 Il confronto statico del manifest candidato e di `diagnostics/rd13/diagnostic.js` ha chiarito che `85566253` nel report è il CRC32 atteso stampato in esadecimale, non un valore di byte: corrisponde a `2237030995` decimale nel manifest. La risorsa `Cinefex-1-p56-img01.png` ha dimensione attesa 230.548 byte e CRC32 atteso `85566253`; il fetch fallito non ha restituito byte leggibili né un CRC effettivo. Corrette le descrizioni in ROADMAP e nel piano tecnico, evitando di classificare il CRC come anomalia. Resta aperto soltanto il fallimento CORS del campione, non attribuibile con i dati disponibili. Nessun test ripetuto e nessuna modifica applicativa.
