@@ -489,6 +489,7 @@
       "decodedBodySize": 2192
     },
     {
+      "frame": "pagina",
       "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/local-source.js?v=reading1",
       "type": "script",
       "duration": 220,
@@ -498,6 +499,7 @@
       "decodedBodySize": 12275
     },
     {
+      "frame": "pagina",
       "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/session-nav.js?v=index2",
       "type": "script",
       "duration": 215,
@@ -507,6 +509,7 @@
       "decodedBodySize": 1452
     },
     {
+      "frame": "pagina",
       "name": "https://espdav.github.io/cinefex-reader-ita/assets/app.webmanifest?v=reader1",
       "type": "link",
       "duration": 198,
@@ -516,6 +519,7 @@
       "decodedBodySize": 472
     },
     {
+      "frame": "pagina",
       "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-state.js?v=code1",
       "type": "script",
       "duration": 170,
@@ -525,6 +529,7 @@
       "decodedBodySize": 1241
     },
     {
+      "frame": "pagina",
       "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/theme.css?v=code1",
       "type": "link",
       "duration": 169,
@@ -534,6 +539,7 @@
       "decodedBodySize": 1911
     },
     {
+      "frame": "pagina",
       "name": "https://espdav.github.io/cinefex-reader-ita/assets/icons/reader-192.png",
       "type": "other",
       "duration": 155,
@@ -543,6 +549,7 @@
       "decodedBodySize": 3370
     },
     {
+      "frame": "pagina",
       "name": "https://espdav.github.io/cinefex-reader-ita/assets/data/pdf-catalog.js?v=3",
       "type": "script",
       "duration": 148,
@@ -552,6 +559,7 @@
       "decodedBodySize": 12047
     },
     {
+      "frame": "pagina",
       "name": "https://espdav.github.io/cinefex-reader-ita/assets/icons/reader-192.png",
       "type": "other",
       "duration": 148,
@@ -561,6 +569,7 @@
       "decodedBodySize": 3370
     },
     {
+      "frame": "pagina",
       "name": "https://espdav.github.io/cinefex-reader-ita/issues/40/reading.js?v=complete1",
       "type": "script",
       "duration": 129,
