@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 19:23 CET · Unificato l'importatore ReadingView e rimosso lo script dedicato
+
+L'importatore `import_readingviews_once.py` è stato corretto per includere tutti gli articoli che dichiarano `source`, `sourceBytes` e `sourceCrc`, senza filtro sul campo `format`: sono quindi coperti anche ReadingView `interactive`, `mank` e formati equivalenti. Lo script gestisce HTML diretti e membri HTML di ZIP su archive.org, retry, cache degli archivi, verifica byte length/CRC32 prima e dopo la scrittura, skip dei file già conformi e protezione degli asset preesistenti. In caso di push rifiutato interrompe il lotto senza proseguire con working tree sporco e conserva il file verificato per il riallineamento. Rimosso `import_readingviews_127_172_once.py`; aggiornati RL-07, la documentazione degli strumenti e RD-04 per imporre prima l'audit 1–81, poi dry-run/import 82–172 e audit finale.
+
+
 ## 22 dicembre 2026 alle ore 19:00 CET · Primo audit ReadingView e correzione del parser URL
 
 Eseguito in Codespaces l'audit read-only degli issue 1–81, con esclusione automatica degli issue 11–40: 51 fascicoli esaminati, 310 record/file, con 96 `OK`, 194 `MISSING`, 0 `MISMATCH`, 10 `UNEXPECTED` e 10 `READING_JS_ERROR`. I dieci errori riguardano le fonti degli issue 41–44, i cui URL contengono uno slash codificato (`%2F`) nel nome del membro ZIP. Il parser estraeva il basename prima di decodificare l'URL, facendo fallire il riconoscimento e classificando erroneamente come inattesi i dieci HTML locali corrispondenti. Corretto `source_filename()` per decodificare prima il percorso completo e ricavare successivamente il basename. Nessun file HTML è stato modificato; non è stato rilevato alcun mismatch tra i file riconosciuti. Il conteggio dei mancanti resta provvisorio finché l'audit non sarà ripetuto con la versione corretta dello script. La ROADMAP RD-04 è stata aggiornata: prima di riprendere l'importazione 82–126 occorre aggiornare il Codespace, ripetere l'audit e analizzare gli esiti definitivi.

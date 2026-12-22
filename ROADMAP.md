@@ -62,28 +62,30 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 
 ### RD-04 · Importare e validare le fonti native dei fascicoli 5–10 e 41–172
 
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** audit d'integrità dei file già presenti su `main` fino all'issue 81; l'apertura nell'app Reader sarà eseguita manualmente dall'utente in seguito. Gli issue 11–40 sono esclusi perché usano la base testuale prevista da RL-09 · **Fascicoli:** 5–10 e 41–172.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** prima completare audit e riconciliazione degli issue 1–81; poi usare l'importatore unificato per i mancanti 82–172 · **Fascicoli:** 5–10 e 41–172, con esclusione permanente 11–40 e senza interventi sui fascicoli 1–4.
 
-È autorizzata la procedura straordinaria una tantum prevista da RL-07. Il perimetro usa esclusivamente gli URL, i file attesi e le impronte dichiarati in `READINGVIEW_SOURCES.md` e nei rispettivi `reading.js`; gli issue 11–40 restano esclusi. Il push relativo all'issue 81 è riuscito dopo `fetch`, `rebase origin/main` senza conflitti e `push origin main`. Il primo audit read-only nel Codespace, eseguito sugli issue 1–81 escludendo 11–40, ha prodotto 96 `OK`, 194 `MISSING`, 0 `MISMATCH`, 10 `UNEXPECTED` e 10 `READING_JS_ERROR` (310 record/file su 51 fascicoli). I dieci errori `READING_JS_ERROR` riguardano gli URL degli HTML degli issue 41–44: il nome del membro HTML contiene uno slash codificato (`%2F`), che il parser dello script decodificava dopo aver già estratto il basename. Per questo gli HTML locali dei medesimi articoli sono stati classificati erroneamente come `UNEXPECTED`. Non è stato rilevato alcun `MISMATCH` tra i file riconosciuti, ma l'esito complessivo non è ancora definitivo. È stato corretto `source_filename()` per decodificare prima l'intero percorso URL e ricavare poi il basename; occorre aggiornare il Codespace e ripetere l'audit prima di interpretare i 194 `MISSING` come inventario definitivo. Lo script resta read-only: non scarica fonti esterne e non modifica asset. Gli issue 11–40 sono esclusi automaticamente. L'apertura nell'app Reader resta una verifica separata, che sarà effettuata manualmente dall'utente.
+La procedura straordinaria una tantum prevista da RL-07 è in corso. L'utente ha completato il caricamento manuale/importazione dei file mancanti fino all'issue 81. Prima di procedere oltre occorre verificare il contenuto effettivo di `main` confrontando ogni `source`, `sourceBytes` e `sourceCrc` dei rispettivi `reading.js` con i file locali, e controllare che non siano stati omessi articoli o formati. L'audit è read-only e non sostituisce la verifica manuale di apertura nell'app Reader.
 
-Per completare il blocco 127–172 è stato preparato uno script autonomo e monouso, separato da `import_readingviews_once.py`: `import_readingviews_127_172_once.py`. Il nuovo script non filtra per `format`: considera soltanto articoli con `source`, `sourceBytes` e `sourceCrc`, e accetta esclusivamente URL HTTPS di archive.org che puntano a HTML diretto o a un membro HTML di ZIP. Gestisce gli errori per singolo articolo, ritenta i download temporaneamente falliti, non sovrascrive file esistenti, verifica dimensione/CRC32 prima e dopo la scrittura e pubblica ogni file con commit/push separato. Gli issue 11–40 non rientrano nell'intervallo. Lo script va scaricato ed eseguito da `/tmp` in Codespaces, dalla root del repository; non va aggiunto al repository né trasformato in pipeline. I file già pubblicati e verificati restano nel branch se un elemento successivo fallisce.
+È stato unificato l'importatore in `import_readingviews_once.py`: non filtra per `format`, quindi include `native`, `interactive`, `mank` e ogni formato equivalente purché siano presenti fonte e impronte verificabili. Gestisce URL HTML diretti e membri HTML di ZIP su HTTPS archive.org, retry dei download, cache ZIP per fascicolo, verifica byte length/CRC32 prima e dopo la scrittura, skip dei file già conformi e rifiuto di sovrascrivere file mancanti/non conformi. Ogni file nuovo viene pubblicato con commit separato. Se il push fallisce, lo script si arresta immediatamente e conserva il file verificato nel working tree per il riallineamento manuale; non prosegue con working tree sporco. Il vecchio importatore dedicato 127–172 è stato rimosso.
 
 **Passi operativi**
-1. Correggere il parser dell’audit per gli URL con slash codificati, aggiornare il Codespace e ripetere l’audit 1–81; analizzare poi gli esiti definitivi prima di riprendere l’importazione 82–126.
-2. Scaricare `import_readingviews_127_172_once.py` nella root del Codespace, quindi spostarlo in `/tmp` (istruzioni di esecuzione fornite all'utente).
-3. Eseguire lo script dalla root del repository. Prima di scrivere controlla branch `main` e working tree pulito; poi importa esclusivamente 127–172.
-4. Esaminare il riepilogo: ogni file deve risultare già presente e verificato oppure caricato e verificato; gli eventuali errori vanno risolti puntualmente senza rimuovere file validati.
-5. Aggiornare `READINGVIEW_SOURCES.md` in base ai file effettivamente presenti e verificati.
-6. Aprire nell'app Reader tutte le fonti importate e verificare che ciascun ReadingView si carichi correttamente.
+1. Aggiornare il Codespace da `main` e ripetere l'audit read-only degli issue 1–81, escludendo 11–40.
+2. Esaminare tutti gli esiti e riconciliare gli eventuali `MISSING`, `MISMATCH`, `UNEXPECTED` e `READING_JS_ERROR`; non proseguire finché l'audit 1–81 non è pulito.
+3. Controllare che il numero di record/file attesi derivi dai `reading.js` e che ogni formato con metadati completi sia incluso, senza omissioni.
+4. Solo dopo l'audit pulito, eseguire un dry-run dell'importatore unificato sugli issue 82–172; esaminare il riepilogo prima dell'importazione reale.
+5. Eseguire l'importazione reale 82–172 con lo stesso script, risolvendo ogni errore senza sovrascrivere asset preesistenti.
+6. Ripetere l'audit d'integrità completo 1–172, sempre escludendo 11–40, e riconciliare tutti gli esiti.
+7. L'utente verifica manualmente nell'app Reader l'apertura delle fonti locali.
 
 **Fatto quando**
-- [ ] Ripetuto con il parser corretto l’audit `scripts/audit_readingview_integrity.py` sugli issue 1–81 (esclusi 11–40); esaminati tutti gli esiti OK, MISSING, MISMATCH, UNEXPECTED e READING_JS_ERROR senza modificare gli asset.
-- [ ] Importazione 127–172 completata con il nuovo script; ogni file previsto verificato byte/CRC32.
-- [ ] Nessun asset preesistente è stato sovrascritto e i file già pubblicati e verificati sono stati conservati.
-- [ ] Il catalogo `READINGVIEW_SOURCES.md` riflette lo stato reale dei file.
+- [ ] Audit 1–81 ripetuto dopo il caricamento dichiarato dall'utente, senza MISSING, MISMATCH, UNEXPECTED o READING_JS_ERROR.
+- [ ] Inventario dei record attesi confrontato con i file presenti, includendo tutti i formati con source e impronte, senza articoli saltati.
+- [ ] Dry-run 82–172 esaminato e senza anomalie non risolte.
+- [ ] Importazione 82–172 completata; ogni file nuovo verificato byte/CRC32 prima e dopo la scrittura e pubblicato.
+- [ ] Audit finale 1–172 superato, con esclusione 11–40 e nessun file atteso omesso.
+- [ ] Nessun asset preesistente è stato sovrascritto e tutti i file nuovi verificati sono stati conservati.
 - [ ] Tutte le fonti native previste si aprono correttamente nell'app Reader.
-
-
+- [ ] Rimossi gli strumenti temporanei della procedura una tantum dal repository.
 
 ## PIÙ AVANTI
 
