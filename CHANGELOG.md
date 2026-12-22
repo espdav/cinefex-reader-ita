@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 15:14 CET · Rilascio della cache ZIP tra fascicoli
+
+Durante l'importazione 82–172 il Codespace è stato terminato durante il download dell'archivio dell'issue 158, dopo la pubblicazione verificata dei file degli issue 156 e 157. L'ispezione dell'importatore ha rilevato che `zip_cache` era dichiarata fuori dal ciclo degli issue e tratteneva in memoria gli archivi ZIP di tutti i fascicoli già elaborati. Spostato il rilascio della cache all'inizio di ogni fascicolo: gli archivi restano riutilizzabili tra gli articoli dello stesso fascicolo, ma non si accumulano tra fascicoli. La procedura di verifica e pubblicazione individuale non cambia.
+
+
 ## 22 dicembre 2026 alle ore 08:49 CET · Verifica remota ReadingView basata sul branch Git
 
 Durante l'importazione 82–172, la verifica post-push HTTP ha segnalato come assente `issues/82/assets/3.ReadingView.html`, benché il file fosse già presente su `main`. La lettura indipendente del file dal repository ha confermato 44.567 byte e CRC32 796483558, conformi ai metadati del `reading.js`. Corretto `import_readingviews_once.py`: la verifica remota ora aggiorna il riferimento `origin/main` con `git fetch` e legge il blob con `git show` in modalità binaria, evitando falsi 404 e conversioni di newline dei servizi HTTP. La verifica resta obbligatoria prima di passare al file successivo.
