@@ -2,6 +2,14 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 19:00 CET · Inventario reale del corpus inglese per RD-12
+
+Aggiunto mcp/build_corpus.py, che riutilizza esclusivamente gli indici inglesi già presenti in assets/data/search/text/, il catalogo e i metadati issues/<n>/reading.js: nessun OCR, download o contenuto italiano. Il builder associa le pagine agli articoli tramite gli indici esistenti, produce JSON per fascicolo e shard lessicali, e genera link Reader nel formato verificato ?reading=text#page=<ref>. Aggiunti tre test unitari e i relativi controlli nella pipeline Pages. Il primo build reale ha prodotto 172 fascicoli, 14.864 pagine, 81.692 termini, 878 shard e 68 MB; non sono emerse lacune di copertura a livello di fascicolo. La pipeline è stata aggiornata per ripetere il build in modalità rigorosa, fuori dalla directory pubblicata su Pages. L'indice sorgente aggrega il testo per pagina e non consente una distinzione affidabile tra prosa e didascalie: il corpus mantiene quindi la granularità page_text, senza inventare classificazioni.
+
+Valutato Cloudflare Workers + R2 come candidato, non ancora approvato: la quota R2 Free documentata è ampiamente sufficiente per 68 MB, mentre il limite di 10 ms CPU per richiesta del piano Workers Free richiede benchmark. Cloudflare Agents SDK v2 createMcpHandler stateless è il candidato per Streamable HTTP; server, bucket e distribuzione remota non sono ancora implementati o pubblicati.
+
+
+
 
 ## 22 dicembre 2026 alle ore 19:00 CET · Avvio dello sviluppo MCP e verifica delle superfici mobile
 
