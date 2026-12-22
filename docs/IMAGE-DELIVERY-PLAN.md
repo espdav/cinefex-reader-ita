@@ -49,7 +49,7 @@ Sono stime di rischio, non misure effettuate sul browser del progetto. Bastano p
 
 Una fonte tecnica indipendente che descrive gli endpoint Archive.org segnala che `/metadata/{id}` è CORS-enabled, mentre `/download/{id}/{file}` e i data node binari non lo sono. Non è documentazione normativa ufficiale dell'Internet Archive e non sostituisce la verifica live dei nostri URL. Il repository dweb-mirror documenta inoltre una route interna `/cors/{identifier}/...`, ma non dimostra che esista un endpoint pubblico stabile utilizzabile da Cinefex.
 
-**Gate obbligatorio:** provare in browser gli URL esatti di immagini e video, registrando redirect finale, `response.type`, status, `Access-Control-Allow-Origin`, `Content-Type`, `Content-Length`, `Cache-Control`, `ETag`, `Accept-Ranges` e `Content-Range`. Non implementare il download globale con Cache API se le risposte sono opaque.
+**Gate obbligatorio:** provare in browser gli URL esatti di immagini e font, registrando redirect finale, `response.type`, status, `Access-Control-Allow-Origin`, `Content-Type`, `Content-Length`, `Cache-Control`, `ETag`, `Accept-Ranges` e `Content-Range`. Non implementare il download globale con Cache API se le risposte sono opaque.
 
 ### 2.3 Possibili percorsi da verificare
 
@@ -90,7 +90,7 @@ Di conseguenza, l'archivio completo non sarà disponibile su tutti i dispositivi
 
 Generare un manifest statico versionato a partire dai dati già presenti nel repository, non dalla navigazione dell'utente. Per ogni risorsa registrare:
 - URL originale esatto, senza riscrittura;
-- categoria (immagine, video, font, poster locale, altra risorsa);
+- categoria (immagine, font, poster locale); escludere video e ogni altra risorsa non prevista;
 - issue e riferimenti d'uso;
 - byte attesi, CRC32 e, se disponibile da fonte autorizzata, SHA-256;
 - priorità e tipo di caricamento;
@@ -111,7 +111,7 @@ Il download manager deve essere orchestrato da un processo della pagina o da un 
 - notificare il progresso alle altre schede via BroadcastChannel;
 - riprendere automaticamente alla visita successiva, senza riscaricare file già verificati.
 
-Il download deve dare priorità al caricamento della pagina corrente, poi ai media essenziali del Reader, poi a tutto il resto. Il processo di bulk non deve occupare la banda in modo da rendere inutilizzabile il sito.
+Il download deve dare priorità al caricamento della pagina corrente, poi alle immagini e ai font essenziali del Reader, poi a tutto il resto. Il processo di bulk non deve occupare la banda in modo da rendere inutilizzabile il sito.
 
 ### 4.3 Storage immagini
 
@@ -124,25 +124,17 @@ Se le risposte sono CORS-readable:
 
 Se l'endpoint è CORS-readable ma la risposta è troppo grande per la gestione in memoria, valutare OPFS per scrittura a stream e lettura progressiva. La scelta Cache API/OPFS sarà fatta con un test rappresentativo, non in astratto.
 
-### 4.4 Video e Range
+### 4.4 Esclusione dei video
 
-I video non possono essere trattati come immagini:
-- verificare CORS, `Content-Length`, `Accept-Ranges`, risposte 200/206, `Content-Range`, seek e richieste multiple;
-- per un video completo, preferire una scrittura streaming su OPFS, senza accumulare l'intero file in RAM;
-- il Service Worker deve rispondere alle richieste Range con 206, `Content-Range`, `Content-Length`, `Accept-Ranges: bytes` e MIME type corretti, leggendo solo l'intervallo richiesto dal file locale;
-- gestire HEAD, richieste senza Range, Range non valido (416) e richieste multiple secondo il comportamento realmente usato dal player;
-- non servire mai una risposta completa 200 come se fosse una 206;
-- se CORS, Range o storage non sono compatibili, il video resta network-only su Archive.org e non viene contato come scaricato offline.
-
-La Cache API da sola non risolve il problema Range: una risposta 206 è una rappresentazione parziale e il player può richiedere intervalli differenti. Il modello di file completo in OPFS è una proposta da validare sui browser target.
+I video non fanno parte di RD-13. Il nuovo manifest e il download manager devono includere soltanto immagini e font. Il nuovo Service Worker non deve intercettare richieste video né leggere/scrivere risorse video nella cache RD-13. Il codice attuale del player e del percorso video, incluso `reader.js`, download, resolver, seek, richieste Range e fallback Archive.org, deve restare invariato. Non eseguire test di download o riproduzione video come parte del pilota RD-13: è sufficiente una verifica di non regressione che confermi che il percorso legacy non è stato toccato.
 
 ### 4.5 Service Worker
 
 Il Service Worker, limitato a `/cinefex-reader-ita/`, ha un compito circoscritto:
-- intercettare solo GET di media presenti nel manifest e appartenenti agli host autorizzati;
+- intercettare solo GET di immagini e font presenti nel manifest e appartenenti agli host autorizzati;
 - servire la copia locale quando esiste ed è verificata;
 - in caso di cache miss, errore, file incompleto o versione incompatibile, passare alla URL originale Archive.org;
-- per i video, applicare la gestione Range soltanto ai file completi e validati;
+- non intercettare in alcun caso le richieste video;
 - non intercettare navigazioni, API, script arbitrari, richieste con credenziali o altri domini;
 - non riscrivere i mapping esistenti in `data.js`, `reading.js`, `BROWSE_SOURCES` o HTML.
 
@@ -173,7 +165,7 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 - [ ] Produrre un manifest candidato e una reportistica sintetica; nessun asset viene ancora scaricato in massa.
 
 ### Fase 2 — Prova CORS e storage, gate bloccante
-- [ ] Selezionare almeno 12 URL rappresentativi: JPEG e PNG piccoli/grandi, più item/anni, font, un video piccolo e il video più grande.
+- [ ] Selezionare almeno 12 URL rappresentativi: JPEG e PNG piccoli/grandi, più item/anni e font.
 - [ ] In Chrome, Firefox e Safari testare `fetch(mode:"cors")`, `fetch(mode:"no-cors")`, `<img>`, redirect e URL finale; rilevare response type e tutti gli header rilevanti.
 - [ ] Verificare un eventuale endpoint pubblico CORS dell'Internet Archive con prova byte-per-byte rispetto agli originali e stabilità del percorso.
 - [ ] Misurare l'effetto quota delle risposte opaque in Cache API; non usare il solo valore dichiarato da `Content-Length`.
@@ -196,7 +188,7 @@ L'integrazione deve riutilizzare i punti di accesso attuali, senza creare un sec
 - [ ] Misurare cache fredda/calda, tempo di apertura, richieste Archive.org residue, byte trasferiti e impatto del downloader sulla navigazione.
 - [ ] Ripetere il test dopo chiusura completa del browser e riapertura; provare cache eliminata e fallback.
 
-### Fase 5 — Pilota video esclusi e font
+### Fase 5 — Pilota font; video fuori ambito
 - [ ] Separare il censimento dei video dal totale aggregato video esclusi; font inclusi.
 - [ ] Selezionare un video piccolo e uno grande, scaricarli integralmente in OPFS con scrittura streaming.
 - [ ] Verificare riproduzione, seek all'inizio/metà/fine, pause/ripresa, ricarica e riapertura offline.
