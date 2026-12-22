@@ -15,14 +15,13 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | **ADESSO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | **PROSSIMO** | | | | | | |
-| RD-04 | Importare e validare le fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Importazione incrementale 82–172: commit e verifica remota di ogni HTML prima del successivo | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
+| RD-04 | Completare la verifica delle fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Importazione e audit d'integrità completati; resta la verifica di apertura nell'app Reader | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Solo dopo caricamento, verifica d'integrità e apertura nell'app di tutti gli HTML ReadingView nativi previsti | ReadingView nativi; testi 11–40 | RD-04; tutte le fonti native caricate e verificate nell'app; testi 11–40 disponibili |
 | RD-13 | Migliorare i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟠 MEDIA | Dopo le priorità operative correnti | App italiana e inglese; immagini | Analisi prestazioni e verifica visiva comparativa |
 | **PIÙ AVANTI** | | | | | | |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 | RD-05 | Tradurre il fascicolo 11 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 11 | RD-03; corpus indicizzato |
 | RD-07 | Tradurre i fascicoli 12–40 | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza | 12–40 | RD-05; flusso indicizzato RL-09 |
-| RD-08 | Preparare le fonti native dei fascicoli 41–172 | DA FARE | 🟠 MEDIA | Progressivamente, prima della traduzione di ciascun fascicolo | 41–172 | Catalogo ZIP in READINGVIEW_SOURCES.md |
 
 ---
 
@@ -62,31 +61,90 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 
 ### RD-04 · Importare e validare le fonti native dei fascicoli 5–10 e 41–172
 
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** audit 1–81 completato; ora importazione incrementale dei mancanti 82–172 · **Fascicoli:** 5–10 e 41–172, con esclusione permanente 11–40 e senza interventi sui fascicoli 1–4.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** importazione e audit 1–172 completati; resta la verifica manuale di apertura di tutte le fonti native nell'app Reader · **Fascicoli:** 5–10 e 41–172, con esclusione permanente 11–40 e senza interventi sui fascicoli 1–4.
 
-La procedura straordinaria una tantum prevista da RL-07 è in corso. L'utente ha completato il caricamento dei file mancanti fino all'issue 81. L'audit read-only eseguito nel Codespace sul branch `main`, per gli issue 1–81 con esclusione 11–40, ha esaminato 51 fascicoli e 300 record/file: 300 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED` e 0 `READING_JS_ERROR`. Tutti i ReadingView attesi risultano presenti e conformi a `sourceBytes` e `sourceCrc`; non sono emersi file inattesi né articoli saltati nell'inventario dichiarato dai `reading.js`. Report: `/tmp/readingview-integrity-1-81-final.json`. L'audit è read-only e non sostituisce la verifica manuale di apertura nell'app Reader.
+La procedura straordinaria una tantum prevista da RL-07 ha completato l'importazione dei file dichiarati con metadati nativi. Per il lotto 82–172 l'importatore ha registrato 339 file già presenti e conformi, 75 nuovi file verificati e pubblicati con commit individuali, 0 errori e 1 articolo senza metadati nativi. Il caso escluso è issue 113, articolo 1 (`Q&A: Greg & Colin Strause`), formato `indexed`: non dichiara `source`, `sourceBytes` o `sourceCrc` e non richiede un HTML nativo. L'audit read-only finale eseguito nel Codespace sul branch `main`, per gli issue 1–172 con esclusione 11–40, ha esaminato 142 fascicoli e 505 record/file: 505 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED` e 0 `READING_JS_ERROR`. Tutti i ReadingView nativi attesi risultano presenti e conformi a `sourceBytes` e `sourceCrc`. Report: `/tmp/readingview-integrity-1-172.json`. L'audit è read-only e non sostituisce la verifica manuale di apertura nell'app Reader.
 
 L'importatore unificato `import_readingviews_once.py` include ogni formato (`native`, `interactive`, `mank` e equivalenti) con `source`, `sourceBytes` e `sourceCrc`. Per ciascun articolo controlla prima il file su `origin/main`: se esiste ed è conforme lo salta senza modificarlo; se manca, riutilizza un eventuale HTML già scaricato localmente solo dopo averne verificato le impronte, altrimenti lo scarica da HTTPS archive.org (HTML diretto o membro ZIP). Verifica byte length e CRC32 prima della scrittura, dopo la scrittura locale, poi crea un commit e un push per il solo file. Dopo ogni push rilegge il file pubblicato su `origin/main` e ripete il controllo byte/CRC32; soltanto dopo esito positivo passa all'articolo successivo. In caso di errore o push rifiutato si arresta, conserva i file locali e remoti già verificati e non sovrascrive né elimina asset esistenti. I file locali non tracciati già scaricati durante il tentativo interrotto possono quindi essere recuperati e pubblicati, non scaricati nuovamente. Il vecchio importatore dedicato 127–172 è stato rimosso.
 
-**Passi operativi**
-1. Audit read-only 1–81 completato: 300 record/file esaminati, tutti conformi e nessuna anomalia.
-2. Eseguire l'importazione 82–172 senza dry-run preliminare: per ogni fonte mancante lo script verifica, salva, committa e pubblica il singolo HTML, quindi lo rilegge da `origin/main` e ne ricontrolla byte length/CRC32 prima di procedere al successivo.
-3. Includere nel processo gli HTML già scaricati localmente ma non ancora pubblicati, riutilizzandoli soltanto se conformi alle impronte; saltare quelli già presenti e conformi su `origin/main`.
-4. In caso di errore, fermarsi sul singolo articolo, conservare tutti i file già verificati e riprendere dopo aver risolto la causa, senza sovrascrivere o cancellare asset.
-5. A importazione completata, ripetere l'audit d'integrità completo 1–172, sempre escludendo 11–40, e riconciliare tutti gli esiti.
-6. L'utente verifica manualmente nell'app Reader l'apertura delle fonti locali.
+**Esito dell'importazione e dell'audit**
+
+1. Importazione 82–172 conclusa: 339 file già validi su `origin/main`, 75 nuovi file verificati e pubblicati con commit separati, 0 errori.
+2. L'unico articolo senza metadati nativi è issue 113, articolo 1, formato `indexed`; non è un ReadingView HTML atteso e non costituisce un'anomalia.
+3. Audit read-only 1–172 completato, con esclusione automatica 11–40: 142 fascicoli, 505 record/file, 505 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED`, 0 `READING_JS_ERROR`.
+4. L'audit conferma l'integrità byte/CRC32 e la copertura dei file dichiarati; non certifica che ciascun file si apra nell'app Reader.
+
+**Passi ancora necessari**
+
+1. Verificare nell'app Reader l'apertura delle fonti HTML native locali previste, senza modificare lo switch già confermato funzionante.
+2. Se tutte le fonti si aprono correttamente, rimuovere `import_readingviews_once.py` dal repository e aggiornare la documentazione temporanea prevista da RL-07.
+3. Se una fonte non si apre, circoscrivere il problema a quel fascicolo/file prima di chiudere RD-04.
 
 **Fatto quando**
-- [x] Audit 1–81 ripetuto dopo il caricamento: 300 OK, 0 MISSING, 0 MISMATCH, 0 UNEXPECTED e 0 READING_JS_ERROR.
-- [x] Inventario dei record attesi confrontato con i file presenti: 300 record/file conformi, inclusi tutti i formati dichiarati con source e impronte; nessun articolo atteso saltato.
-- [ ] Ogni HTML atteso per 82–172 è presente e conforme su `origin/main`; ciascun file nuovo è stato verificato byte/CRC32 dopo il proprio commit e prima di passare al successivo.
-- [ ] Gli HTML già presenti e conformi su `origin/main` sono stati lasciati intatti; gli HTML locali recuperati sono stati pubblicati senza riscaricarli se già conformi.
-- [ ] Audit finale 1–172 superato, con esclusione 11–40 e nessun file atteso omesso.
-- [ ] Nessun asset preesistente è stato sovrascritto o cancellato e tutti i file nuovi verificati sono stati conservati.
+- [x] Audit 1–81 superato: 300 record/file `OK`, nessuna anomalia.
+- [x] Importazione 82–172 conclusa: 339 file già validi e 75 nuovi file pubblicati e verificati singolarmente; 0 errori.
+- [x] L'unico articolo privo di metadati nativi è issue 113, articolo 1 (`indexed`), correttamente escluso dall'importazione HTML.
+- [x] Audit finale 1–172 superato, esclusi 11–40: 505 record/file `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED`, 0 `READING_JS_ERROR`.
+- [x] I file preesistenti conformi sono stati lasciati intatti; i nuovi file sono stati verificati prima e dopo la pubblicazione.
 - [ ] Tutte le fonti native previste si aprono correttamente nell'app Reader.
-- [ ] Rimossi gli strumenti temporanei della procedura una tantum dal repository.
+- [ ] Rimosso `import_readingviews_once.py` e aggiornata la documentazione temporanea della procedura una tantum.
 
 ## PIÙ AVANTI
+
+### RD-05 · Tradurre il fascicolo 11
+
+**Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo il fascicolo 3, rispettando la lavorazione di un fascicolo alla volta · **Fascicolo:** 11.
+
+È presente un test isolato di traduzione per la pagina sorgente 5 dell'articolo 1 (*Turn on Your Heartlight: Inside E.T.*). Il test non rappresenta una traduzione completa né una verifica del fascicolo. Se la sperimentazione RD-03 viene approvata, applicare anche a questo e agli altri fascicoli successivi la procedura standard formalizzata in `AGENTS.md`.
+
+**Fatto quando**
+- [ ] Inventariati tutti i contenuti editoriali e le didascalie disponibili nel corpus indicizzato.
+- [ ] Tradotti tutti i contenuti disponibili, senza ricorrere a nuovo OCR o trascrizioni da immagini.
+- [ ] Verificati mapping, confini dei paragrafi e associazioni figure/didascalie.
+- [ ] Eseguiti i controlli tecnici e la verifica browser consolidata.
+- [ ] Aggiornato il manifest esclusivamente per i record effettivamente presenti.
+
+### RD-07 · Tradurre i fascicoli 12–40
+
+**Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo il fascicolo 11, in sequenza e un fascicolo alla volta · **Fascicoli:** 12–40.
+
+Usare il testo già ricostruito nel fork secondo RL-06. Non cercare fonti native ReadingView per questi fascicoli e non eseguire nuovo OCR. Se la sperimentazione RD-03 viene approvata, applicare la procedura editoriale standard formalizzata in `AGENTS.md` a ciascun fascicolo.
+
+**Fatto quando**
+- [ ] Tradotti integralmente i contenuti editoriali e tutte le didascalie disponibili.
+- [ ] Applicati mapping e patch esistenti, mantenendo ordine, paragrafi e associazioni alle figure.
+- [ ] Superati i controlli statici e programmatici.
+- [ ] Eseguita la verifica browser finale per ogni fascicolo prima di dichiararlo completato.
+
+### RD-11 · Valutare una ricerca conversazionale assistita da LLM
+
+**Stato:** DA FARE · **Priorità:** ⚪ MINIMA · **Quando:** idea futura, senza bloccare traduzioni, Reader View o ricerca attuale · **Ambito:** ricerca intelligente bilingue del catalogo, compatibile con GitHub Pages.
+
+Valutare il collegamento dell'intero corpus Cinefex disponibile nel repository a un modello linguistico gratuito (ad esempio Gemini tramite API e relativo piano gratuito, nei limiti effettivi del servizio). L'obiettivo è trasformare la barra di ricerca in un'interfaccia conversazionale capace di interpretare domande in linguaggio naturale e restituire risultati verificabili, non sostituire l'indice testuale né alterare la ricerca tradizionale.
+
+Per «addestrare» il modello si intende inizialmente rendergli consultabili i contenuti inglesi e italiani tramite indicizzazione/recupero contestuale (RAG), non presumere un fine-tuning gratuito. Il modello deve rispondere usando il corpus disponibile e citare sempre le fonti interne: fascicolo, articolo, pagina, riferimento e link al Reader View, con estratti fedeli al testo indicizzato. Deve dichiarare quando il corpus non contiene elementi sufficienti e non inventare collegamenti o riferimenti.
+
+**Vincolo architetturale fondamentale:** GitHub Pages ospita soltanto file statici. Una chiave API non deve mai essere inserita nel JavaScript o nei file pubblici del repository. Per chiamare il modello occorre valutare un proxy/backend esterno o una funzione serverless con segreti protetti e piano gratuito compatibile; verificare limiti, quote, condizioni d'uso, disponibilità geografica, CORS, protezione da abuso e sostenibilità nel tempo. Se non esiste una soluzione gratuita e sicura compatibile con il sito statico, mantenere la ricerca attuale e rinviare la funzione AI. Il progetto deve continuare a funzionare anche quando il provider è indisponibile o la quota è esaurita.
+
+**Esempi di richieste da supportare**
+- **Cercare un film:** «Trova gli articoli di Cinefex su *Jurassic Park*.»
+- **Approfondire una tecnica VFX:** «Cerca i passaggi che parlano di miniature, animatronica o matte painting.»
+- **Cercare persone o studi:** «In quali numeri si parla di Dennis Muren?» oppure «Trova i riferimenti a Industrial Light & Magic.»
+- **Recuperare un articolo:** «Trova l'articolo su *Blade Runner* e indicami numero, pagine e link.»
+- **Esplorare temi collegati:** «Quali altri articoli sono associati a questo titolo nel catalogo?»
+- **Trovare una pagina specifica:** «Apri il numero 100 a pagina 12 e mostrami il riferimento e l'estratto indicizzato.»
+- **Preparare una ricerca tematica:** «Raccogli i risultati Cinefex su effetti pratici e CGI nei film degli anni '90, con le fonti.»
+- **Confrontare nel tempo:** «Come cambiano i riferimenti alla motion capture nei diversi numeri?»
+
+**Fatto quando**
+- [ ] Verificata la fattibilità di un provider LLM con API gratuita, quote e condizioni compatibili con l'uso previsto; Gemini è un candidato da valutare, non una scelta già approvata.
+- [ ] Individuata un'architettura sicura per GitHub Pages, con proxy/serverless e chiavi API non esposte al client; documentati costi, limiti e fallback.
+- [ ] Definito un corpus bilingue EN/IT consultabile, con metadati e riferimenti stabili a fascicolo, articolo, pagina, estratto e Reader View.
+- [ ] Progettato il recupero contestuale (RAG) e la generazione di risposte vincolate alle fonti, senza fine-tuning presunto o uso di contenuti non presenti nel repository.
+- [ ] Definiti limiti di richiesta, gestione quote, privacy, errori, indisponibilità del provider e protezione da abuso.
+- [ ] Prototipate e verificate le otto tipologie di domande riportate sopra, controllando accuratezza, citazioni e link.
+- [ ] Integrata la funzione come modalità aggiuntiva della barra di ricerca, mantenendo disponibile e indipendente la ricerca tradizionale italiana e inglese.
+- [ ] Verificato il funzionamento del sito statico su GitHub Pages e il fallback quando l'API non è disponibile.
 
 ### RD-12 · Progettare e realizzare un MCP remoto multipiattaforma su fonti editoriali ufficiali
 
@@ -178,7 +236,7 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-05 | ATTIVO |
 | RD-06 | RITIRATO |
 | RD-07 | ATTIVO |
-| RD-08 | ATTIVO |
+| RD-08 | RITIRATO |
 | RD-09 | RITIRATO |
 | RD-10 | RITIRATO |
 | RD-11 | ATTIVO |
