@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 22 dicembre 2026 alle ore 18:23 CET · Precisata la localizzazione dei titoli delle opere
+
+Aggiornata RL-10: per titoli di film, serie, libri e altre opere si usa la versione italiana ufficiale quando esiste; ogni applicazione va segnalata all'utente indicando titolo originale e resa italiana, senza richiedere conferma preventiva. Restano invariati i nomi di persone, aziende, studi e marchi. I nomi dei franchise si valutano caso per caso; `Star Wars` resta un'eccezione esplicita e non va tradotto. La regola evita sia la conservazione automatica dei titoli inglesi sia la traduzione indiscriminata dei nomi di franchise.
+
 ## 22 dicembre 2026 alle ore 18:18 CET · Uniformati nomi archive.org, date e tooltip del tema
 
 Uniformato il nome visualizzato del servizio a `Archive.org` (A maiuscola), mantenendo invariati gli URL canonici minuscoli. Corretto il titolo hover del selettore tema: in italiano mostra «Modalità chiara»/«Modalità scura» e aggiorna anche l'etichetta accessibile nella lingua corrente, senza tornare all'inglese dopo un cambio tema. Deep audit delle date visibili: rilevato che il renderer home restituiva mesi italiani minuscoli e che le date generate dinamicamente in altre sezioni non passavano tutte dai selettori specifici del Reader. Aggiunta normalizzazione dei mesi nei testi UI italiani (incluse stringhe composte come «Cinefex 4, aprile 1981»), preservando il maiuscolo integrale quando già usato; corretto anche `displayDate` della home per produrre direttamente «Aprile 1981». Cache busting: `i18n.js?v=21` nelle pagine index/session/search/titles, `theme.js?v=code2` nelle pagine che lo caricano e `library.js?v=homefix4` in home. Verificati parsing JavaScript e casi rappresentativi di date e nome del servizio; nessuna verifica visiva browser eseguita.
