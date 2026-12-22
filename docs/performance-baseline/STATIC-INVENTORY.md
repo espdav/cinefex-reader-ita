@@ -142,12 +142,13 @@ La scansione statica riconosce pattern nel codice; non dimostra l'ordine effetti
 
 ## Casi browser minimi da derivare dall'inventario
 
+Le verifiche del codice confermano che `reading-view.js` usa il medesimo caricamento della fonte locale/remota e la stessa validazione byte/CRC32 per gli articoli; `reader-content.js` instrada però `mank` in un ramo di rendering dedicato, con ricostruzione dei 27 blocchi pagina e inserimento delle gallerie. Perciò l'issue 172 è un caso combinato più efficiente dell'issue 127 separato: copre articoli `interactive`, gallerie e il rendering `mank`.
+
 Per evitare una matrice completa di 172 fascicoli, i casi distinti da coprire sono:
 1. Issue 40 (`indexed`): baseline cold/warm già raccolte; usare il collector per una sessione integrata con navigazione rapida, galleria/zoom e ReadingView dove disponibili.
 2. Un caso `native` ordinario/multilivello, preferibilmente issue 126.
-3. Un caso `interactive` con gallerie, preferibilmente issue 127.
-4. Issue 172 (`mank`) soltanto se l'ispezione del codice conferma una logica di caricamento distinta da `interactive`.
-5. Un solo controllo mobile rappresentativo, scelto su uno dei casi precedenti.
+3. Issue 172 come caso combinato `interactive` + `mank`: `reading-view.js` condivide caricamento fonte e verifica CRC, mentre `reader-content.js` ha un ramo di rendering dedicato per `mank`; lo stesso fascicolo include articoli interactive e gallerie. Questo copre entrambe le strutture senza un test separato sull'issue 127.
+4. Un solo controllo mobile rappresentativo, scelto su uno dei casi precedenti.
 
 La selezione è una proposta minima basata sulle differenze strutturali/formato. I test browser non sono stati eseguiti durante questa scansione. Non ripetere le quattro baseline già raccolte; usare il collector in sessioni integrate e ripetere misure cold/warm soltanto se serve a isolare un effetto.
 
