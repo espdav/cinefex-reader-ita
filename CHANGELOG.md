@@ -1,3 +1,9 @@
+## 22 dicembre 2026 · Condizione per standardizzare il metodo editoriale
+
+- Precisata RD-03 come sperimentazione limitata al fascicolo 3: il metodo non diventa automaticamente una regola generale.
+- Dopo la prova, l'adozione richiede una valutazione congiunta positiva dell'utente. Solo allora la procedura approvata sarà formalizzata in AGENTS.md e applicata a tutti i fascicoli successivi ancora da tradurre; se l'esito è negativo, il metodo sarà rivisto e non esteso.
+- Aggiunti rimandi condizionali alle attività future RD-05, RD-07 e RD-08. Nessuna regola permanente è stata introdotta prima dell'approvazione.
+
 ## 22 dicembre 2026 alle ore 01:36 CET · Nuovo standard editoriale per il fascicolo 3
 
 - Estesa RD-03: la traduzione procede articolo per articolo e richiede lettura integrale della fonte, profilo stilistico specifico per autore, traduzione per significato, confronto bilingue semantico e revisione monolingue italiana.
