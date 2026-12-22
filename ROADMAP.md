@@ -4,25 +4,6 @@ Contiene le attività aperte e future e il registro permanente dei codici RD. Re
 
 I codici RD-xx sono permanenti e non vengono riutilizzati.
 
-## Registro permanente dei codici RD
-
-Questo registro conserva esclusivamente gli identificatori assegnati e il loro stato. Non è una cronologia né una raccolta di schede concluse: le motivazioni e gli esiti delle attività completate restano nel CHANGELOG. Le righe ritirate non si eliminano mai e non autorizzano il riutilizzo del codice.
-
-| Codice | Stato |
-|---|---|
-| RD-01 | RITIRATO |
-| RD-02 | RITIRATO |
-| RD-03 | ATTIVO |
-| RD-04 | ATTIVO |
-| RD-05 | ATTIVO |
-| RD-06 | ATTIVO |
-| RD-07 | ATTIVO |
-| RD-08 | ATTIVO |
-| RD-09 | RITIRATO |
-| RD-10 | RITIRATO |
-| RD-11 | ATTIVO |
-
-
 **Priorità:** 🟣 MASSIMA · 🔴 ALTA · 🟠 MEDIA · 🟡 BASSA · ⚪ MINIMA.  
 **Stati:** DA FARE · IN CORSO · IN ATTESA · RIMANDATO · ABBANDONATO.  
 Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando» esprime una condizione o sequenza, non una scadenza presunta. Le modifiche sostanziali allo stato del lavoro sono sincronizzate con il CHANGELOG secondo RL-17; le attività concluse vengono rimosse da questa roadmap.
@@ -180,3 +161,23 @@ _Nessuna attività formalmente rimandata._
 ## ABBANDONATO
 
 _Nessuna attività formalmente abbandonata._
+
+---
+
+## Registro permanente dei codici RD
+
+Questo registro conserva esclusivamente gli identificatori assegnati e il loro stato. Non è una cronologia né una raccolta di schede concluse: le motivazioni e gli esiti delle attività completate restano nel CHANGELOG. Le righe ritirate non si eliminano mai e non autorizzano il riutilizzo del codice.
+
+| Codice | Stato |
+|---|---|
+| RD-01 | RITIRATO |
+| RD-02 | RITIRATO |
+| RD-03 | ATTIVO |
+| RD-04 | ATTIVO |
+| RD-05 | ATTIVO |
+| RD-06 | ATTIVO |
+| RD-07 | ATTIVO |
+| RD-08 | ATTIVO |
+| RD-09 | RITIRATO |
+| RD-10 | RITIRATO |
+| RD-11 | ATTIVO |
