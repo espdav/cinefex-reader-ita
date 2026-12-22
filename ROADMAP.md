@@ -1,6 +1,6 @@
 # Cinefex Reader italiano — ROADMAP
 
-Solo lavoro aperto e futuro. Regole di scrittura: [AGENTS.md](AGENTS.md), RL-14–RL-18 e RL-21. Le modifiche concluse sono nel [CHANGELOG.md](CHANGELOG.md); la copertura tecnica è nel [manifest](content/it/manifest.json); fonti e impronte sono in [READINGVIEW_SOURCES.md](READINGVIEW_SOURCES.md).
+Contiene le attività aperte e future e il registro permanente dei codici RD. Regole di scrittura: [AGENTS.md](AGENTS.md), RL-14–RL-18 e RL-21. Le modifiche concluse sono nel [CHANGELOG.md](CHANGELOG.md); la copertura tecnica è nel [manifest](content/it/manifest.json); fonti e impronte sono in [READINGVIEW_SOURCES.md](READINGVIEW_SOURCES.md).
 
 I codici RD-xx sono permanenti e non vengono riutilizzati.
 
@@ -8,19 +8,19 @@ I codici RD-xx sono permanenti e non vengono riutilizzati.
 
 Questo registro conserva esclusivamente gli identificatori assegnati e il loro stato. Non è una cronologia né una raccolta di schede concluse: le motivazioni e gli esiti delle attività completate restano nel CHANGELOG. Le righe ritirate non si eliminano mai e non autorizzano il riutilizzo del codice.
 
-| Codice | Stato | Nota essenziale |
-|---|---|---|
-| RD-01 | RITIRATO | Scheda storica non presente nei documenti correnti; codice conservato per prudenza. |
-| RD-02 | RITIRATO | Completato. |
-| RD-03 | ATTIVO | Fascicolo 3: sperimentazione editoriale. |
-| RD-04 | ATTIVO | Fonti native fascicoli 5–10. |
-| RD-05 | ATTIVO | Traduzione fascicolo 11. |
-| RD-06 | ATTIVO | Verifica visiva badge. |
-| RD-07 | ATTIVO | Traduzione fascicoli 12–40. |
-| RD-08 | ATTIVO | Fonti native fascicoli 41–172. |
-| RD-09 | RITIRATO | Completato. |
-| RD-10 | RITIRATO | Completato. |
-| RD-11 | ATTIVO | Ricerca conversazionale assistita da LLM. |
+| Codice | Stato |
+|---|---|
+| RD-01 | RITIRATO |
+| RD-02 | RITIRATO |
+| RD-03 | ATTIVO |
+| RD-04 | ATTIVO |
+| RD-05 | ATTIVO |
+| RD-06 | ATTIVO |
+| RD-07 | ATTIVO |
+| RD-08 | ATTIVO |
+| RD-09 | RITIRATO |
+| RD-10 | RITIRATO |
+| RD-11 | ATTIVO |
 
 
 **Priorità:** 🟣 MASSIMA · 🔴 ALTA · 🟠 MEDIA · 🟡 BASSA · ⚪ MINIMA.  
