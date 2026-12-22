@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+
+## 22 dicembre 2026 alle ore 06:07 CET · Pubblicati e documentati gli script temporanei ReadingView
+
+Aggiunto in root `import_readingviews_127_172_once.py`, limitato agli issue 127–172: include le fonti HTML dichiarate anche come `interactive` o formati equivalenti, valida dimensione e CRC32, isola gli errori per articolo e pubblica ogni file verificato con commit separato. Aggiornato `AGENTS.md`: RL-07 ammette temporaneamente i due script di importazione nella root e la nuova sezione finale ne documenta nome, scopo e rimozione richiesta al termine della procedura. Nessuna importazione è stata eseguita da questa modifica; l'esecuzione resta da effettuare in Codespaces.
 ## 22 dicembre 2026 alle ore 06:03 CET · Preparato importatore monouso per i ReadingView 127–172
 
 Preparato uno script autonomo da eseguire una sola volta in Codespaces, fuori dal repository (`/tmp/import_readingviews_127_172_once.py`). A differenza dello script generico già presente in root, include le voci con fonte e impronte anche quando `format` è `interactive` o altro formato, limita le risorse a HTML diretti o membri HTML di ZIP su archive.org, isola gli errori per articolo, applica retry ai download, verifica byte length/CRC32 e pubblica un file per commit. Non modifica pipeline né fonti; esclude 11–40 e non sovrascrive asset esistenti. La ROADMAP RD-04 ora specifica i passaggi in Codespaces e i gate residui. Lo script è stato generato e controllato sintatticamente nel processo di preparazione, ma non è stato eseguito né sono stati caricati file 127–172.
