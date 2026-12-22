@@ -226,6 +226,9 @@ def main() -> int:
     zip_cache: dict[str, bytes] = {}
 
     for issue in issues:
+        # Gli ZIP possono essere molto grandi: rilasciare la cache del fascicolo
+        # precedente prima di iniziare il successivo, evitando accumulo di RAM.
+        zip_cache.clear()
         print(f"\n=== Fascicolo {issue} ===", flush=True)
         try:
             reading = parse_reading(fetch(f"{RAW}/issues/{issue}/reading.js"), issue)
