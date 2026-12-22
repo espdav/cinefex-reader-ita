@@ -1,0 +1,12 @@
+name = "cinefex-reader-mcp"
+main = "worker.js"
+compatibility_date = "2026-12-22"
+workers_dev = true
+
+[vars]
+CORPUS_PREFIX = "dev"
+
+[[r2_buckets]]
+binding = "CORPUS"
+bucket_name = "cinefex-reader-mcp-corpus"
+preview_bucket_name = "cinefex-reader-mcp-corpus-preview"
