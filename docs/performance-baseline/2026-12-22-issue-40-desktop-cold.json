@@ -1,0 +1,572 @@
+{
+  "test": "issue-40-desktop-cold",
+  "capturedAt": "2026-12-22T18:11:41.892Z",
+  "page": "https://espdav.github.io/cinefex-reader-ita/issues/40/index.html",
+  "frameCount": 2,
+  "totalImages": 6,
+  "totalResources": 38,
+  "frames": [
+    {
+      "frame": "pagina",
+      "url": "https://espdav.github.io/cinefex-reader-ita/issues/40/index.html",
+      "navigation": {
+        "duration": 5079,
+        "domContentLoaded": 341,
+        "loadEvent": 5079,
+        "transferSize": 2462
+      },
+      "imageCount": 5,
+      "imagesComplete": 5,
+      "imagesWithDimensions": 3,
+      "images": [
+        {
+          "src": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "auto"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p7-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1262,
+          "naturalHeight": 832,
+          "loading": "lazy"
+        },
+        {
+          "src": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p49-img01.jpg",
+          "complete": true,
+          "naturalWidth": 2044,
+          "naturalHeight": 831,
+          "loading": "lazy"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "auto"
+        },
+        {
+          "src": "",
+          "complete": true,
+          "naturalWidth": 0,
+          "naturalHeight": 0,
+          "loading": "auto"
+        }
+      ],
+      "resourceCount": 36,
+      "resources": [
+        {
+          "name": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p49-img01.jpg",
+          "type": "img",
+          "duration": 4471,
+          "startTime": 327,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p1-img01.jpg",
+          "type": "img",
+          "duration": 4091,
+          "startTime": 323,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p7-img01.jpg",
+          "type": "img",
+          "duration": 3360,
+          "startTime": 327,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/pdf-zip.js?v=4",
+          "type": "script",
+          "duration": 236,
+          "startTime": 45,
+          "transferSize": 2327,
+          "encodedBodySize": 2027,
+          "decodedBodySize": 6690
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-preference.js?v=1",
+          "type": "script",
+          "duration": 226,
+          "startTime": 45,
+          "transferSize": 1062,
+          "encodedBodySize": 762,
+          "decodedBodySize": 2192
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/local-source.js?v=reading1",
+          "type": "script",
+          "duration": 220,
+          "startTime": 45,
+          "transferSize": 4904,
+          "encodedBodySize": 4604,
+          "decodedBodySize": 12275
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/session-nav.js?v=index2",
+          "type": "script",
+          "duration": 215,
+          "startTime": 44,
+          "transferSize": 1004,
+          "encodedBodySize": 704,
+          "decodedBodySize": 1452
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/app.webmanifest?v=reader1",
+          "type": "link",
+          "duration": 198,
+          "startTime": 83,
+          "transferSize": 525,
+          "encodedBodySize": 225,
+          "decodedBodySize": 472
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-state.js?v=code1",
+          "type": "script",
+          "duration": 170,
+          "startTime": 45,
+          "transferSize": 883,
+          "encodedBodySize": 583,
+          "decodedBodySize": 1241
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/theme.css?v=code1",
+          "type": "link",
+          "duration": 169,
+          "startTime": 44,
+          "transferSize": 1088,
+          "encodedBodySize": 788,
+          "decodedBodySize": 1911
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/icons/reader-192.png",
+          "type": "other",
+          "duration": 155,
+          "startTime": 5090,
+          "transferSize": 3670,
+          "encodedBodySize": 3370,
+          "decodedBodySize": 3370
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/data/pdf-catalog.js?v=3",
+          "type": "script",
+          "duration": 148,
+          "startTime": 341,
+          "transferSize": 2137,
+          "encodedBodySize": 1837,
+          "decodedBodySize": 12047
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/icons/reader-192.png",
+          "type": "other",
+          "duration": 148,
+          "startTime": 5097,
+          "transferSize": 0,
+          "encodedBodySize": 3370,
+          "decodedBodySize": 3370
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/issues/40/reading.js?v=complete1",
+          "type": "script",
+          "duration": 129,
+          "startTime": 45,
+          "transferSize": 8585,
+          "encodedBodySize": 8285,
+          "decodedBodySize": 44834
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reader-content.js?v=readerfix4",
+          "type": "script",
+          "duration": 129,
+          "startTime": 45,
+          "transferSize": 3480,
+          "encodedBodySize": 3180,
+          "decodedBodySize": 10549
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/pdf-archive.js?v=1",
+          "type": "script",
+          "duration": 112,
+          "startTime": 45,
+          "transferSize": 1949,
+          "encodedBodySize": 1649,
+          "decodedBodySize": 4654
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-view.js?v=complete4",
+          "type": "script",
+          "duration": 111,
+          "startTime": 45,
+          "transferSize": 6557,
+          "encodedBodySize": 6257,
+          "decodedBodySize": 21254
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/pdf-export.js?v=9",
+          "type": "script",
+          "duration": 101,
+          "startTime": 45,
+          "transferSize": 3502,
+          "encodedBodySize": 3202,
+          "decodedBodySize": 9884
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reader-display.js?v=2",
+          "type": "script",
+          "duration": 93,
+          "startTime": 45,
+          "transferSize": 2555,
+          "encodedBodySize": 2255,
+          "decodedBodySize": 6900
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reader-zoom.js?v=3",
+          "type": "script",
+          "duration": 90,
+          "startTime": 45,
+          "transferSize": 3727,
+          "encodedBodySize": 3427,
+          "decodedBodySize": 11654
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reader.js?v=inline2",
+          "type": "script",
+          "duration": 90,
+          "startTime": 45,
+          "transferSize": 9965,
+          "encodedBodySize": 9665,
+          "decodedBodySize": 30230
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/pdf-core.js?v=4",
+          "type": "script",
+          "duration": 88,
+          "startTime": 45,
+          "transferSize": 3183,
+          "encodedBodySize": 2883,
+          "decodedBodySize": 8110
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/issues/40/data.js?v=repairs1",
+          "type": "script",
+          "duration": 88,
+          "startTime": 45,
+          "transferSize": 6539,
+          "encodedBodySize": 6239,
+          "decodedBodySize": 66719
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/pdf-batch.js?v=11",
+          "type": "script",
+          "duration": 87,
+          "startTime": 45,
+          "transferSize": 4756,
+          "encodedBodySize": 4456,
+          "decodedBodySize": 15010
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/search-data.js?v=complete1",
+          "type": "script",
+          "duration": 87,
+          "startTime": 45,
+          "transferSize": 957,
+          "encodedBodySize": 657,
+          "decodedBodySize": 1411
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/indexed-content.js?v=complete1",
+          "type": "script",
+          "duration": 86,
+          "startTime": 45,
+          "transferSize": 1540,
+          "encodedBodySize": 1240,
+          "decodedBodySize": 3598
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reader-info.js?v=view1",
+          "type": "script",
+          "duration": 55,
+          "startTime": 45,
+          "transferSize": 2684,
+          "encodedBodySize": 2384,
+          "decodedBodySize": 6189
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/data/index-related.js?v=index2",
+          "type": "script",
+          "duration": 55,
+          "startTime": 318,
+          "transferSize": 13067,
+          "encodedBodySize": 12767,
+          "decodedBodySize": 77916
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/reading-view.css?v=complete1",
+          "type": "link",
+          "duration": 53,
+          "startTime": 45,
+          "transferSize": 2072,
+          "encodedBodySize": 1772,
+          "decodedBodySize": 5762
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/reader-info.css?v=view1",
+          "type": "link",
+          "duration": 52,
+          "startTime": 44,
+          "transferSize": 1526,
+          "encodedBodySize": 1226,
+          "decodedBodySize": 3856
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/theme.js?v=code1",
+          "type": "script",
+          "duration": 52,
+          "startTime": 44,
+          "transferSize": 1207,
+          "encodedBodySize": 907,
+          "decodedBodySize": 1912
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/reader.css?v=display2",
+          "type": "link",
+          "duration": 50,
+          "startTime": 44,
+          "transferSize": 5306,
+          "encodedBodySize": 5006,
+          "decodedBodySize": 18462
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/i18n.css?v=5",
+          "type": "link",
+          "duration": 39,
+          "startTime": 317,
+          "transferSize": 620,
+          "encodedBodySize": 320,
+          "decodedBodySize": 566
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/i18n.js?v=10",
+          "type": "script",
+          "duration": 38,
+          "startTime": 317,
+          "transferSize": 15152,
+          "encodedBodySize": 14852,
+          "decodedBodySize": 55647
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/issues/40/pages/001.html?v=touch1",
+          "type": "iframe",
+          "duration": 6,
+          "startTime": 16282,
+          "transferSize": 0,
+          "encodedBodySize": 557,
+          "decodedBodySize": 871
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/issues/40/pages/000.html?v=touch1",
+          "type": "iframe",
+          "duration": 4,
+          "startTime": 321,
+          "transferSize": 0,
+          "encodedBodySize": 557,
+          "decodedBodySize": 871
+        }
+      ]
+    },
+    {
+      "frame": "pagina/iframe-0",
+      "url": "https://espdav.github.io/cinefex-reader-ita/issues/40/pages/000.html?v=touch1",
+      "navigation": {
+        "duration": 4757,
+        "domContentLoaded": 117,
+        "loadEvent": 4757,
+        "transferSize": 0
+      },
+      "imageCount": 1,
+      "imagesComplete": 1,
+      "imagesWithDimensions": 1,
+      "images": [
+        {
+          "src": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p1-img01.jpg",
+          "complete": true,
+          "naturalWidth": 1728,
+          "naturalHeight": 1536,
+          "loading": "auto"
+        }
+      ],
+      "resourceCount": 2,
+      "resources": [
+        {
+          "name": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p1-img01.jpg",
+          "type": "img",
+          "duration": 4637,
+          "startTime": 116,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/remote-media.js?v=pan2",
+          "type": "script",
+          "duration": 36,
+          "startTime": 18,
+          "transferSize": 2930,
+          "encodedBodySize": 2630,
+          "decodedBodySize": 7422
+        }
+      ]
+    }
+  ],
+  "slowestResources": [
+    {
+      "frame": "pagina/iframe-0",
+      "name": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p1-img01.jpg",
+      "type": "img",
+      "duration": 4637,
+      "startTime": 116,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p49-img01.jpg",
+      "type": "img",
+      "duration": 4471,
+      "startTime": 327,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p1-img01.jpg",
+      "type": "img",
+      "duration": 4091,
+      "startTime": 323,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://archive.org/download/CineFex_1989/CineFex%201989%20No%2040.zip/CineFex%201989%20No%2040%2Fimages%2FCinefex-40-p7-img01.jpg",
+      "type": "img",
+      "duration": 3360,
+      "startTime": 327,
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0
+    },
+    {
+      "frame": "pagina",
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/pdf-zip.js?v=4",
+      "type": "script",
+      "duration": 236,
+      "startTime": 45,
+      "transferSize": 2327,
+      "encodedBodySize": 2027,
+      "decodedBodySize": 6690
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-preference.js?v=1",
+      "type": "script",
+      "duration": 226,
+      "startTime": 45,
+      "transferSize": 1062,
+      "encodedBodySize": 762,
+      "decodedBodySize": 2192
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/local-source.js?v=reading1",
+      "type": "script",
+      "duration": 220,
+      "startTime": 45,
+      "transferSize": 4904,
+      "encodedBodySize": 4604,
+      "decodedBodySize": 12275
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/session-nav.js?v=index2",
+      "type": "script",
+      "duration": 215,
+      "startTime": 44,
+      "transferSize": 1004,
+      "encodedBodySize": 704,
+      "decodedBodySize": 1452
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/app.webmanifest?v=reader1",
+      "type": "link",
+      "duration": 198,
+      "startTime": 83,
+      "transferSize": 525,
+      "encodedBodySize": 225,
+      "decodedBodySize": 472
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/js/reading-state.js?v=code1",
+      "type": "script",
+      "duration": 170,
+      "startTime": 45,
+      "transferSize": 883,
+      "encodedBodySize": 583,
+      "decodedBodySize": 1241
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/css/theme.css?v=code1",
+      "type": "link",
+      "duration": 169,
+      "startTime": 44,
+      "transferSize": 1088,
+      "encodedBodySize": 788,
+      "decodedBodySize": 1911
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/icons/reader-192.png",
+      "type": "other",
+      "duration": 155,
+      "startTime": 5090,
+      "transferSize": 3670,
+      "encodedBodySize": 3370,
+      "decodedBodySize": 3370
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/data/pdf-catalog.js?v=3",
+      "type": "script",
+      "duration": 148,
+      "startTime": 341,
+      "transferSize": 2137,
+      "encodedBodySize": 1837,
+      "decodedBodySize": 12047
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/assets/icons/reader-192.png",
+      "type": "other",
+      "duration": 148,
+      "startTime": 5097,
+      "transferSize": 0,
+      "encodedBodySize": 3370,
+      "decodedBodySize": 3370
+    },
+    {
+      "name": "https://espdav.github.io/cinefex-reader-ita/issues/40/reading.js?v=complete1",
+      "type": "script",
+      "duration": 129,
+      "startTime": 45,
+      "transferSize": 8585,
+      "encodedBodySize": 8285,
+      "decodedBodySize": 44834
+    }
+  ]
+}
