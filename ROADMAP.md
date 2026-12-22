@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-13 | Ospitare le immagini originali su GitHub e velocizzare il Reader | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; pilota issue 1 e poi estensione condizionata | Reader, ReadingView, catalogo; issue 1–172 | Inventario immagini, deduplicazione globale e scelta di hosting compatibile |
+| RD-13 | Cache locale progressiva di immagini e video da Internet Archive | IN CORSO | 🟣 MASSIMA | Prima della ripresa di RD-03; pilota controllato issue 1 | Reader, ReadingView, catalogo; issue 1–172 | Verifica Service Worker, Cache API, quote browser e compatibilità Archive.org |
 | **PROSSIMO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | RIMANDATO | 🔴 ALTA | Dopo completamento e verifica di RD-13 | 3 | RD-13; fascicolo 2 completato e verificato |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |

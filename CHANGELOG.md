@@ -1,6 +1,14 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 22 dicembre 2026 alle ore 21:28 CET · Riprogettazione RD-13 come cache locale browser
+
+L'utente ha richiesto di verificare una cache progressiva nel browser, mantenendo Internet Archive come fonte e fallback, e di archiviare il precedente piano di hosting esterno. Conservata integralmente la precedente `docs/IMAGE-DELIVERY-PLAN.md` in `docs/archive/IMAGE-DELIVERY-PLAN-hosting-externo-2026-12-22.md`; il percorso originario contiene ora il piano RD-13 riformulato da zero. Aggiornata la scheda e il riepilogo RD-13 in ROADMAP.
+
+La verifica tecnica indica che Service Worker + Cache API possono memorizzare immagini cross-origin; per risposte opaque `Cache.put()` è ammesso, ma status/header/byte non sono leggibili e la validazione deve basarsi sul caricamento/decodifica lato client. Cache API e IndexedDB usano quote browser variabili, soggette a espulsione; la persistenza può essere negata. Una coda controllata dalla pagina può scaricare a bassa priorità mentre il sito resta aperto e riprendere alle visite successive, ma non garantisce lavoro dopo la chiusura. Background Fetch non è una base interoperabile. I video restano esclusi finché Range/206 non sono verificati.
+
+Il volume lordo noto è circa 14,65 GB (immagini, video e font), quindi il download integrale non parte automaticamente alla prima visita: richiede opt-in, verifica quota, limiti e possibilità di pausa. Nessun codice applicativo modificato, nessun Service Worker registrato, nessun asset scaricato o cache attivata.
+
 ## 22 dicembre 2026 alle ore 21:22 CET · Riconciliazione integrale dei ReadingView RD-13
 
 Recuperati e parsati tutti i 172 `reading.js`: 9.382 riferimenti immagine, di cui 9.379 URL presenti come chiavi esatte in `ISSUE.localAssets`; tre eccezioni non mappate negli issue 5, 75 e 86, non corrispondenti neppure per percorso locale, dimensione e CRC32. Tutti i 714 record `source` dichiarano `sourceBytes` e `sourceCrc` (presenza dei metadati, non verifica dei byte HTML). La scansione dei 28.895 HTML pagina resta aperta: il connettore non espone un recupero bulk e il code search non restituisce risultati indicizzati. Nessuna modifica applicativa, download di immagini o trasferimento eseguiti.
