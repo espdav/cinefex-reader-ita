@@ -498,7 +498,8 @@ function observeReaderFrame(){
       const doc=frame.contentDocument;
       if(!doc?.body)return;
       frameObserver?.disconnect();
-      translateReaderOverlays(doc);\n      frameObserver=observeRoot(doc.body);
+      translateReaderOverlays(doc);
+      frameObserver=observeRoot(doc.body);
     }catch{}
   };
   frame.addEventListener('load',attach);
