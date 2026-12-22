@@ -15,7 +15,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | **ADESSO** | | | | | | |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | IN CORSO | 🔴 ALTA | Traduzione articolo per articolo; standardizzazione solo dopo valutazione positiva congiunta | 3 | Fascicolo 2 completato e verificato |
 | **PROSSIMO** | | | | | | |
-| RD-04 | Importare e validare le fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Dry-run in Codespaces in corso; importazione effettiva solo dopo esito positivo | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
+| RD-04 | Importare e validare le fonti native 5–10 e 41–172 | IN CORSO | 🔴 ALTA | Caricamento effettivo in corso per 5–10 e 41–126; fix ancora necessario per gli HTML `interactive` di 127–172 | 5–10, 41–172 | Procedura una tantum autorizzata da RL-07; URL e impronte nel catalogo fonti |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Solo dopo caricamento, verifica d'integrità e apertura nell'app di tutti gli HTML ReadingView nativi previsti | ReadingView nativi; testi 11–40 | RD-04; tutte le fonti native caricate e verificate nell'app; testi 11–40 disponibili |
 | RD-13 | Migliorare i tempi di caricamento delle immagini senza perdita di qualità | DA FARE | 🟠 MEDIA | Dopo le priorità operative correnti | App italiana e inglese; immagini | Analisi prestazioni e verifica visiva comparativa |
 | **PIÙ AVANTI** | | | | | | |
@@ -62,19 +62,19 @@ La priorità di questa attività non è soltanto la copertura: ogni articolo dev
 
 ### RD-04 · Importare e validare le fonti native dei fascicoli 5–10 e 41–172
 
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** download del dry-run completato in GitHub Codespaces; riepilogo ancora da controllare prima dell'importazione effettiva · **Fascicoli:** 5–10 e 41–172. Gli issue 1–4 sono esclusi perché già caricati e verificati; gli issue 11–40 sono sempre esclusi perché usano la base testuale prevista da RL-09.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** caricamento effettivo avviato in GitHub Codespaces per gli issue 5–10 e 41–126; resta da correggere lo script per includere e caricare i ReadingView `interactive` degli issue 127–172 · **Fascicoli:** 5–10 e 41–172. Gli issue 1–4 sono esclusi perché già caricati e verificati; gli issue 11–40 sono sempre esclusi perché usano la base testuale prevista da RL-09.
 
-È autorizzata la procedura straordinaria una tantum prevista da RL-07. Il perimetro usa esclusivamente gli URL, i file attesi e le impronte dichiarati in `READINGVIEW_SOURCES.md` e nei rispettivi `reading.js`: HTML diretti per le fonti che li dichiarano e archivi ZIP per le altre. Lo script temporaneo è mantenuto fuori dal repository. La fase corrente è il `--dry-run`: l'utente ha comunicato che il download è terminato. Il riepilogo completo deve ancora essere esaminato per confermare quali fonti siano state scaricate/estratte e quali verifiche byte/CRC32 siano passate. Il dry-run non scrive asset, commit o push.
+È autorizzata la procedura straordinaria una tantum prevista da RL-07. Il perimetro usa esclusivamente gli URL, i file attesi e le impronte dichiarati in `READINGVIEW_SOURCES.md` e nei rispettivi `reading.js`; issue 1–4 sono già caricati e verificati, mentre 11–40 restano esclusi. L'utente ha avviato il caricamento effettivo in Codespaces per gli issue 5–10 e 41–126; il processo pubblica gli HTML verificati singolarmente e conserva quelli già caricati in caso di errori successivi. L'avanzamento effettivo e il numero di file pubblicati non sono ancora stati verificati indipendentemente su GitHub.
 
-Dopo un esito positivo del dry-run, controllare configurazione Git e autorizzazione di push, quindi avviare l'importazione effettiva. Ogni HTML nuovo deve essere verificato byte/CRC32 e pubblicato singolarmente; non sovrascrivere asset preesistenti. Se la procedura fallisce, conservare tutti i ReadingView nuovi già caricati e verificati e rimuovere soltanto eventuali file nuovi non verificati, secondo RL-07. Un dry-run riuscito non equivale al caricamento né alla verifica nell'app Reader.
+Resta da correggere lo script temporaneo, prima di estendere l'importazione agli issue 127–172: alcune fonti native sono dichiarate con `format: "interactive"` (e altri formati non `native`) ma contengono comunque `source`, `sourceBytes` e `sourceCrc` per un ReadingView HTML. Il filtro non deve limitarsi a `format == "native"`: deve includere le voci con fonte e impronte attese, verificando che la risorsa sia effettivamente l'HTML ReadingView. La correzione deve mantenere esclusi 11–40, evitare sovrascritture, gestire gli errori per singolo articolo e conservare tutti i file nuovi già caricati e verificati. Dopo il fix, eseguire il caricamento per 127–172 e verificare byte length/CRC32 per ogni file. La verifica di apertura nell'app Reader resta successiva per tutte le fonti importate.
 
 **Fatto quando**
-- [ ] Esaminato l'output completo del dry-run: riepilogo delle fonti attese per tutti gli issue 5–10 e 41–172, esclusione di 1–4 e 11–40 ed esito delle verifiche.
-- [ ] Ogni HTML previsto è stato scaricato/estratto e supera byte length e CRC32 contro `sourceBytes` e `sourceCrc`.
-- [ ] L'importazione effettiva pubblica tutti i file nuovi verificati nelle rispettive cartelle `issues/<n>/assets/`, senza sovrascritture.
+- [ ] Completato il caricamento effettivo degli HTML previsti per gli issue 5–10 e 41–126, verificando byte length e CRC32 e senza sovrascrivere asset esistenti.
+- [ ] Corretto e controllato lo script affinché includa i ReadingView HTML dichiarati come `interactive` (e gli altri formati equivalenti con fonte e impronte) per gli issue 127–172.
+- [ ] Completato il caricamento effettivo degli HTML previsti per gli issue 127–172, verificando byte length e CRC32.
 - [ ] Ogni file mantenuto nel branch è verificato; in caso di errore il rollback selettivo conserva i file già caricati e verificati.
 - [ ] Il catalogo `READINGVIEW_SOURCES.md` riflette lo stato reale dei file.
-- [ ] Tutte le fonti native previste si aprono correttamente nell'app Reader; il solo dry-run o controllo CRC non basta.
+- [ ] Tutte le fonti native previste si aprono correttamente nell'app Reader; il solo download o controllo CRC non basta.
 
 
 
