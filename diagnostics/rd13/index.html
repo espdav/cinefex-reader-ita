@@ -6,15 +6,15 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Diagnostica RD-13 · Cinefex Reader</title>
 <style>
-:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+:root{font:16px/1.5 system-ui,sans-serif}
 body{max-width:1080px;margin:0 auto;padding:24px}
 h1{font-size:1.8rem;margin:.2rem 0}.muted{opacity:.72}
-.panel{border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:12px;padding:16px;margin:16px 0}
+.panel{border:1px solid rgba(127,127,127,.45);border-radius:12px;padding:16px;margin:16px 0}
 button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid currentColor;cursor:pointer;margin:4px 8px 4px 0}
 button:disabled{opacity:.5;cursor:wait}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
 th,td{text-align:left;padding:8px;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);vertical-align:top;overflow-wrap:anywhere}
-th{position:sticky;top:0;background:Canvas}
+th{background:#777;color:#fff}
 .good{color:#16803c}.bad{color:#c33}.warn{color:#a66b00}
 code{overflow-wrap:anywhere}.status{font-weight:650}
 progress{width:100%;height:14px}
@@ -31,7 +31,7 @@ progress{width:100%;height:14px}
 <li>Il test scarica soltanto 12 campioni (circa 1,7 MB dichiarati), in sequenza, senza concorrenza.</li>
 <li>Non registra Service Worker, non modifica il Reader, non tocca video e non avvia il download globale.</li>
 <li>Il test IndexedDB conserva un solo campione binario (se CORS lo consente) fino a quando si preme «Cancella dati di prova».</li>
-<li>Il test Cache API opaque usa un solo campione e cancella subito la cache temporanea al termine.</li>
+<li>Il test Cache API opaque usa un solo campione e cancella subito la cache temporanea al termine.</li>\n<li>La richiesta di persistenza dello storage è separata: viene inviata soltanto premendo il pulsante dedicato, dopo una spiegazione e una conferma.</li>\n<li>La diagnostica usa sintassi JavaScript ES5 e rileva le API Fetch/Promise; browser troppo vecchi ricevono un messaggio esplicito senza compromettere il Reader.</li>
 </ul>
 <button id="run">Esegui diagnostica</button>
 <button id="clear" type="button">Cancella dati di prova</button>
@@ -45,14 +45,14 @@ progress{width:100%;height:14px}
 <div class="panel">
 <h2>Risultati URL</h2>
 <div style="overflow:auto">
-<table><thead><tr><th>Tipo / file</th><th>Fetch CORS</th><th>Redirect / URL finale</th><th>MIME / byte</th><th>CRC32 / decodifica</th><th>Tempo</th></tr></thead><tbody id="results"><tr><td colspan="6">Nessun test eseguito.</td></tr></tbody></table>
+<table><thead><tr><th>Tipo / file</th><th>Fetch CORS</th><th>Redirect / URL finale</th><th>MIME / byte</th><th>CRC32 / decodifica</th><th>Header HTTP</th><th>Tempo</th></tr></thead><tbody id="results"><tr><td colspan="7">Nessun test eseguito.</td></tr></tbody></table>
 </div>
 </div>
 <div class="panel">
 <h2>Persistenza</h2>
 <div id="storage" class="small">Non ancora testata.</div>
 </div>
-<p class="muted small">I risultati dipendono da browser, rete, redirect e nodo Archive.org assegnato. «Fetch CORS riuscito» è il requisito per leggere e verificare i byte; il semplice caricamento di un'immagine in un elemento <code>img</code> non lo dimostra. Questa pagina non costituisce un'autorizzazione al download massivo.</p>
+<p class="muted small">I risultati dipendono da browser, rete, redirect e nodo Archive.org assegnato. «Fetch CORS riuscito» è il requisito per leggere e verificare i byte; il semplice caricamento di un'immagine in un elemento <code>img</code> non lo dimostra. Alcuni header, in particolare <code>Access-Control-Allow-Origin</code>, potrebbero non essere esposti a JavaScript: in quel caso vanno controllati nella scheda Network degli strumenti sviluppatore. Questa pagina non costituisce un'autorizzazione al download massivo.</p>
 <script src="./diagnostic.js"></script>
 </body>
 </html>
