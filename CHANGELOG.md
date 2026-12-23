@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:27 CET · Ripresa automatica del globale nella navigazione RD-13
+
+La sessione globale conserva lo stato `running` durante la navigazione same-tab fra home e issue pilota: il loader marca soltanto i normali clic same-tab verso queste pagine e il runtime consuma il marcatore al ripristino. La coda globale viene ricostruita e il download riparte automaticamente nella nuova pagina; il singolo trasferimento attivo al cambio documento viene abortito e rischedulato se incompleto. Una riapertura della scheda senza marcatore mantiene invece la regola di ripristino in pausa. Lasciando un fascicolo, il trasferimento attivo Prefetch/Reader viene interrotto; al ritorno Prefetch ricostruisce la coda del solo fascicolo corrente, saltando le risorse già verificate in IndexedDB. Le preferenze dei due toggle restano persistenti e indipendenti dalla lingua. Gli errori RD-13 vengono conservati in `sessionStorage`, riformulati nella lingua corrente e continuano a comparire nel box rosso anche dopo la navigazione; gli errori IndexedDB nel conteggio cache non vengono più ignorati. Aggiornati test d'integrazione, cache key del loader, ROADMAP e CHANGELOG. Nessuna modifica a File locali, resolver video o contenuti editoriali.
+
+
 ## 23 dicembre 2026 alle ore 07:11 CET · Persistenza dell'apertura della diagnostica RD-13
 
 Lo stato espanso di «Diagnostica download» era conservato soltanto in una variabile runtime, quindi tornava chiuso a ogni navigazione completa fra home e fascicoli, anche quando il flag del prototipo e la sessione cache restavano attivi. L'apertura viene ora salvata in `sessionStorage` per la scheda corrente e ripristinata all'inizializzazione della pagina successiva; la scelta non viene condivisa fra schede né resa permanente fra sessioni browser. Aggiunta regressione statica e aggiornate le cache key del loader.
