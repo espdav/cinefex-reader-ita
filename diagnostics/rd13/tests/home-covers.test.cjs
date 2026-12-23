@@ -32,7 +32,7 @@ test('all application covers have valid image integrity metadata and fit the tra
 test('cover option label and integer toggle anchors stay fixed when the adjacent divider changes',()=>{
  assert.match(runtime,/home-covers-manifest\.json/);assert.match(runtime,/homeCoversOn=pref\('homeCovers','0'\)/);
  assert.match(runtime,/Precaricamento copertine<\/label><input id="rd13HomeCovers"/);
- assert.match(runtime,/<\\/div><p id="rd13HomeCoverCount" class="rd13-muted rd13-cover-count"/);
+ assert.ok(runtime.includes('</div><p id="rd13HomeCoverCount" class="rd13-muted rd13-cover-count"'));
  assert.match(runtime,/rd13-cover-count\{font-size:12px;margin:8px 0 14px;text-align:left\}/);
  assert.ok(runtime.includes("#readerInfo .rd13-toggle{display:grid;grid-template-columns:minmax(0,1fr) 18px;column-gap:12px;align-items:center;box-sizing:border-box;width:100%;height:42px;min-height:42px;max-height:42px;overflow:hidden;border-bottom:1px solid"));
  assert.ok(runtime.includes("#readerInfo .rd13-toggle>label{display:block;min-width:0;margin:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;line-height:20px"));
