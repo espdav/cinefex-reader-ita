@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 09:58 CET · Ancoraggio assoluto delle etichette RD-13
+
+La precedente riga flex ad altezza fissa non impediva lo spostamento ottico del testo quando i contenuti adiacenti si espandevano. Ora ogni riga-toggle è un riferimento geometrico fisso e label e checkbox sono ancorate separatamente al suo centro con posizionamento assoluto; testo a 20 px di line-height e centratura `translateY(-50%)`, senza correzioni frazionarie. Aggiornata cache key a `rd13-pilot-36` e test statico per entrambi gli ancoraggi. Nessuna modifica alla logica downloader, File locali o video.
+
 ## 23 dicembre 2026 alle ore 09:54 CET · Avvio automatico e comando unico Pausa/Riprendi per RD-13
 
 Il download globale parte immediatamente quando il toggle passa a ON; OFF interrompe la sessione come prima. Rimossi i pulsanti «Avvia» e «Riprendi» separati: resta un unico pulsante che alterna «Pausa» e «Riprendi» in base allo stato. Il ripristino dopo chiusura/riapertura resta in pausa; la ripresa avviene dal pulsante unificato. Aggiornata la cache key a `rd13-pilot-35` e le regressioni statiche/integrative. Nessuna modifica al gate File locali o al percorso video.
