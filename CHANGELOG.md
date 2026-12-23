@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:33 CET · Rifinito il conteggio localizzato RD-13
+
+Il conteggio delle risorse già scaricate ora usa anche il sostantivo corretto in inglese («resources») invece di lasciare «risorse» nella modalità EN. Aggiornata la cache key a `rd13-pilot-9` e aggiunta l'asserzione di regressione corrispondente. Nessuna modifica al resolver, allo scheduler o alla sezione File locali.
+
 ## 23 dicembre 2026 alle ore 04:32 CET · Localizzata la UI RD-13 e ampliata la verifica multilingue
 
 La UI cache del prototipo issue 1 ora seleziona l'inglese o l'italiano usando la preferenza condivisa `cinefex-language`. Sono localizzati controlli, diagnostica, stati, messaggi di errore e conferma «Cancella cache»; il comportamento e la sezione File locali restano invariati. Aggiunti test statici per entrambe le serie di stringhe e aggiornata la cache key a `rd13-pilot-8`. La ROADMAP richiede ora di eseguire le prove end-to-end sia in EN sia in IT. Il deploy Pages del run 1420 è riuscito in tutti gli step, incluso Deploy; non è stata però eseguita una sessione browser interattiva, quindi le prove funzionali restano aperte.
