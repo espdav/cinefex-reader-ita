@@ -170,6 +170,8 @@ Integrare la sezione Cache effettiva nel dialogo assets/js/reader-info.js, subit
 
 La cartella locale resta la fonte primaria indipendente. Se connected o needsPermission, nessun lookup RD-13, enqueue, download on-demand/globale, scrittura o eviction; un miss locale passa direttamente ad Archive.org. Il gate va applicato soltanto al ramo RD-13. Non modificare scelta, scansione, indice, handle, permessi, riconnessione, lettura, cambio o rimozione della cartella. Se viene selezionata durante un trasferimento, abortire prima del commit, conservare asset completi/checkpoint e lasciare il globale in pausa.
 
+**Vincolo UI File locali / box RD-13:** la sezione «File locali» e i suoi tre pulsanti «Cambia cartella», «Controlla di nuovo la cartella» e «Usa Archive.org» sono fuori ambito e intoccabili. Non modificare descrizione dinamica, stato, progress bar, markup, handler, ordine o comportamento e non integrare quei pulsanti nel prototipo. Aggiungere dopo la sezione esistente un box di stato RD-13 indipendente: verde quando il sistema è regolare, rosso in caso di errore. Il box comunica soltanto lo stato RD-13; non sostituisce i messaggi dinamici di File locali e non ne eredita i controlli. La presenza/riconnessione della cartella influenza esclusivamente il gate interno RD-13.
+
 ### Fase 4 — Rollback verificabile
 
 Usare un flag centrale distinto per prototipo e produzione. Con flag prototipo spento, il Reader torna al percorso Archive.org legacy. Il rollback non deve cancellare automaticamente database, asset, preferenze o checkpoint; deve disattivare immediatamente lookup e scheduler RD-13 e non richiedere modifiche ai fascicoli. Verificare anche la riattivazione esplicita e l'assenza di avvii automatici. Nessun Service Worker nel primo rilascio.
