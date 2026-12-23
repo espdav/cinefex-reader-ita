@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:08 CET · Rifinita la gestione della priorità Reader nelle transizioni di coda
+
+Corrette le transizioni della coda Reader quando il Globale viene messo in pausa/ripreso o disattivato, e quando si cancella la cache: le richieste della pagina corrente non aggirano la pausa, vengono ripristinate al livello Globale e ripromosse alla ripresa; la cancellazione svuota anche la coda Reader. Allineati i contatori delle risorse già presenti e rimossa l'osservazione DOM globale non necessaria dal bridge. Aggiunto un test scheduler e una regressione d'integrazione. Nessuna modifica al sistema File locali o al percorso video.
+
 ## 23 dicembre 2026 alle ore 06:05 CET · Definita e avviata la priorità dinamica della pagina letta in RD-13
 
 Aggiunta a RD-13 la priorità dinamica Reader > Prefetch > Globale, applicabile sia alla Modalità Pagina sia a Reading Mode (pagina individuata dalla posizione di scorrimento, con Fit incluso). La ROADMAP specifica il bridge isolato del prototipo, la promozione/demozione delle risorse al cambio pagina, la deduplicazione, il limite di un trasferimento, il comportamento con entrambe le funzioni OFF e il fatto che il Reader non attende la cache. La cartella locale resta intoccata: nessuna modifica a assets/js/local-source.js, reader-info.js, remote-media.js, ai controlli/handler File locali o al percorso video; ogni accodamento RD-13 è subordinato al gate esistente. Implementazione e test deterministici avviati nello stesso commit; le verifiche browser EN/IT restano da eseguire dopo il deploy.
