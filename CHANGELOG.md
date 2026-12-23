@@ -2,7 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
-## 23 dicembre 2026 alle ore 05:35 CET · Semplificati i comandi del download globale RD-13
+## 23 dicembre 2026 alle ore 05:38 CET · Precisati i test manuali RD-13 ancora aperti
+
+Aggiornata la checklist RD-13 per non ripetere le verifiche già riferite dall'utente come OK: Prefetch isolato, download globale isolato e riapertura ordinaria restano registrati come eseguiti. La prossima verifica manuale richiesta è il funzionamento combinato Prefetch + globale, inclusi deduplicazione e contatori; restano inoltre da provare nel browser pausa/ripresa, terminazione tramite disattivazione del toggle globale con successivo nuovo avvio e chiusura/riapertura durante un trasferimento attivo. Non sono stati attribuiti esiti manuali a questi casi sulla base dei soli test statici d'integrazione. Corretto a 05:36 CET il timestamp della voce precedente usando l'ora committer del commit che ha introdotto la modifica runtime (04:36:46 UTC). Nessuna modifica al codice o ai risultati dei test.
+
+## 23 dicembre 2026 alle ore 05:36 CET · Semplificati i comandi del download globale RD-13
 
 Rimosso il pulsante «Interrompi» dalla UI del prototipo. La terminazione della sessione è già disponibile disattivando il toggle «Download globale»: il runtime abortisce il trasferimento globale attivo, ferma lo scheduler e persiste lo stato `stopped`; la coda viene ricostruita al successivo «Avvia» in base alle risorse non ancora completate. «Pausa» resta distinto: conserva la coda pendente e lascia terminare il trasferimento attivo; «Riprendi» continua la stessa sessione. Rimossi handler, riferimenti DOM e traduzione del pulsante; aggiornate le istruzioni UX in ROADMAP e la cache key a `rd13-pilot-15`. Aggiunto test d'integrazione che verifica assenza del comando ridondante e terminazione tramite toggle. La decisione non cambia il comportamento dello scheduler né la semantica del toggle globale. Le altre occorrenze descrittive della terminazione volontaria nella ROADMAP sono state allineate alla disattivazione del toggle.
 
