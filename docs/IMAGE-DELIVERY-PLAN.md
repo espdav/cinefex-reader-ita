@@ -115,6 +115,33 @@ Quando la cartella locale è configurata o attende la riconnessione dei permessi
 
 
 
+### 2.6 Errori RD-13 e casi d'uso del box di stato
+
+**Errori RD-13 e casi d'uso del box di stato**
+
+Il prototipo tecnico registra gli errori in un elenco diagnostico con nome della risorsa e messaggio; non esiste ancora un catalogo centralizzato di codici o una classificazione UI definitiva. Le condizioni già esplicitamente gestite nelle primitive e nel prototipo sono:
+- **Rete e risposta remota:** errore Fetch/CORS o rete; risposta HTTP non riuscita (429 e 5xx ritentabili); risposta opaca/non leggibile; tipo MIME assente o non ammesso.
+- **Trasferimento e integrità:** streaming non disponibile; limite massimo per risorsa superato; numero di byte ricevuti diverso da quello dichiarato; CRC32 non conforme; risorsa di dimensione non valida; risorsa oltre il limite di memoria per singolo asset.
+- **Spazio e persistenza:** quota stimata insufficiente (QuotaExceededError); apertura/lettura IndexedDB fallita; transazione IndexedDB fallita o interrotta; scrittura atomica non completata; pulizia cache interrotta.
+- **Concorrenza e annullamento:** sessione globale interrotta; trasferimento abortito; generazione della cache cambiata durante un trasferimento, quindi commit obsoleto rifiutato. L'annullamento intenzionale non va presentato come errore.
+- **Controlli e record:** dimensione o parametri non validi; record assente, incompleto o non conforme. Un record non valido viene ignorato e la risorsa viene richiesta alla fonte remota.
+- **Operazioni del prototipo:** apertura del database, avvio, priorità issue, pausa/ripresa/interruzione, attivazione/disattivazione della cache Reader e cancellazione possono fallire e sono già instradate alla lista diagnostica con il nome dell'operazione.
+
+La sezione File locali possiede già le proprie condizioni: permesso negato o da riconnettere; cartella non trovata/non accessibile; nessun file immagine o clip riconosciuto; ZIP non valido, non supportato o da estrarre; dimensione/estrazione non valida; CRC o contenuto del file non conforme; file mancante o illeggibile. Questi eventi restano gestiti esclusivamente dalla sezione File locali e dai suoi messaggi esistenti: non devono essere copiati nel box RD-13 né modificare i suoi controlli. Con cartella configurata o permessi pendenti, RD-13 non esegue lookup, enqueue, trasferimenti o scritture.
+
+**Casi d'uso visivi del box**
+1. **Cartella scollegata, nessun errore:** nessun box. Le impostazioni RD-13 seguono le preferenze e il percorso Archive.org/cache previsto.
+2. **Cartella collegata e accessibile, nessun errore RD-13 pendente:** box verde sotto la barra «Archiviazione utilizzata dal sito», con testo semplice «Cartella collegata» e «I file della cartella sono pronti. I download della cache sono disattivati.»
+3. **Cartella in attesa di riconnessione:** non mostrare il box verde. La sezione File locali comunica la riconnessione; RD-13 resta inattivo.
+4. **Cartella scollegata e errore RD-13:** mostrare il box rosso, anche senza cartella locale. È il caso previsto per errori di cache, rete, quota, integrità o database.
+5. **Cartella collegata e errore RD-13 già rilevato/non risolto:** il box rosso può restare visibile perché segnala un errore RD-13, non un errore della cartella. Non avviare operazioni RD-13 finché la modalità locale è attiva.
+6. **Errore transitorio su una risorsa, fallback Archive.org riuscito:** segnalare l'errore nel box rosso in forma sintetica, senza bloccare la lettura; indicare che la risorsa è stata caricata dalla fonte originale quando ciò è effettivamente confermato.
+7. **Errore bloccante di quota, database o integrità:** box rosso; sospendere il trasferimento interessato, non rendere disponibile l'asset incompleto e lasciare il Reader sul percorso remoto.
+8. **Pausa, interruzione volontaria, globale non avviato, budget raggiunto o cartella locale che disattiva RD-13:** sono stati normali, non errori; non mostrare il rosso per questi soli motivi.
+9. **Errore risolto:** rimuovere il rosso soltanto dopo una nuova verifica riuscita o un'azione esplicita di ripristino; non trasformarlo automaticamente in verde se la cartella è scollegata. Se la cartella è collegata e il sistema è regolare, mostrare il verde.
+
+**Regola di visibilità definitiva:** il box verde è ammesso soltanto quando la cartella locale risulta collegata e accessibile. Se è scollegata o attende permessi, il verde non compare. Il box rosso è indipendente dallo stato della cartella e può comparire sia con cartella scollegata sia collegata, ma soltanto per errori attribuibili a RD-13. Gli errori propri di File locali restano nella sezione esistente. Nessun box quando non c'è cartella collegata e non c'è un errore RD-13 da segnalare.
+
 ### 2.6 Risorse conservate e conferma di cancellazione
 
 La modalità cartella locale non cancella la cache RD-13. Tutte le risorse immagini/font già scaricate, complete e verificate restano in IndexedDB insieme ai metadati e ai progressi; i trasferimenti in corso vengono abortiti prima del commit e non diventano risorse disponibili. RD-13 non può consultare o usare queste risorse finché la cartella locale è configurata o in attesa di riconnessione. Se la cartella viene rimossa, le risorse conservate possono tornare utilizzabili secondo gli interruttori e lo stato globale (che richiede sempre ripresa/avvio esplicito).
@@ -170,7 +197,7 @@ Integrare la sezione Cache effettiva nel dialogo assets/js/reader-info.js, subit
 
 La cartella locale resta la fonte primaria indipendente. Se connected o needsPermission, nessun lookup RD-13, enqueue, download on-demand/globale, scrittura o eviction; un miss locale passa direttamente ad Archive.org. Il gate va applicato soltanto al ramo RD-13. Non modificare scelta, scansione, indice, handle, permessi, riconnessione, lettura, cambio o rimozione della cartella. Se viene selezionata durante un trasferimento, abortire prima del commit, conservare asset completi/checkpoint e lasciare il globale in pausa.
 
-**Vincolo UI File locali / box RD-13:** la sezione «File locali» e i suoi tre pulsanti «Cambia cartella», «Controlla di nuovo la cartella» e «Usa Archive.org» sono fuori ambito e intoccabili. Non modificare descrizione dinamica, stato, progress bar, markup, handler, ordine o comportamento e non integrare quei pulsanti nel prototipo. Aggiungere dopo la sezione esistente un box di stato RD-13 indipendente: verde quando il sistema è regolare, rosso in caso di errore. Il box comunica soltanto lo stato RD-13; non sostituisce i messaggi dinamici di File locali e non ne eredita i controlli. La presenza/riconnessione della cartella influenza esclusivamente il gate interno RD-13.
+**Vincolo UI File locali / box RD-13:** la sezione «File locali» e i suoi tre pulsanti «Cambia cartella», «Controlla di nuovo la cartella» e «Usa Archive.org» sono fuori ambito e intoccabili. Non modificare descrizione dinamica, stato, progress bar, markup, handler, ordine o comportamento e non integrare quei pulsanti nel prototipo. Aggiungere dopo la sezione esistente un box di stato RD-13 indipendente: il verde compare soltanto quando la cartella locale è collegata e accessibile; il rosso può comparire con o senza cartella se esiste un errore RD-13. Senza cartella e senza errori non mostrare alcun box. Il box comunica soltanto lo stato RD-13; non sostituisce i messaggi dinamici di File locali e non ne eredita i controlli. La presenza/riconnessione della cartella influenza esclusivamente il gate interno RD-13.
 
 ### Fase 4 — Rollback verificabile
 
