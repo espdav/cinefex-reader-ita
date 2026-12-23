@@ -27,7 +27,7 @@ test('budget is enforced before atomic commit and usage estimate refreshes after
 
 test('production issue 1 loads only a dormant prototype loader, not cache runtime modules',()=>{assert.ok(issueHtml.includes('reader-cache-loader.js'));assert.ok(!issueHtml.includes('diagnostics/rd13/core.js'))});
 
-test('global stop and global toggle never abort an active on-demand transfer',()=>{assert.ok(cacheRuntime.includes("if(active?.source==='global')controller?.abort()"));assert.ok(cacheRuntime.includes("next.source==='priority'&&!prefetchOn"))});
+test('global stop and global toggle never abort an active on-demand transfer',()=>{assert.ok(cacheRuntime.includes("if(active?.source==='global')controller?.abort()"));assert.ok(cacheRuntime.includes("(next.source==='priority'||next.source==='reader')&&!prefetchOn"))});
 test('removing the local folder re-enables only the saved prefetch preference, not global resume',()=>{assert.ok(cacheRuntime.includes('if(!localMode&&prefetchOn)priority()'));assert.ok(!cacheRuntime.includes('scheduler.resumeGlobal();priority()'))});
 
 test('RD-13 rechecks the local-folder gate inside the atomic IndexedDB commit transaction',()=>{assert.ok(cacheRuntime.includes('gen,undefined,()=>!localMode&&!local()'));assert.ok(cacheRuntime.includes("localMode=true;controller?.abort()"))});
@@ -44,3 +44,5 @@ test('Reader priority remains conditional on explicit Prefetch or a running glob
 test('Reader priority follows pause, resume, stop and cache clear without bypassing the local-folder gate',()=>{assert.match(cacheRuntime,/rd13Pause'\)\.onclick=async\(\)=>\{scheduler\.pauseGlobal\(\);applyReaderPriority\(\)/);assert.match(cacheRuntime,/rd13Resume'\)\.onclick=async\(\)=>\{if\(localMode\)return;scheduler\.resumeGlobal\(\);applyReaderPriority\(\)/);assert.match(cacheRuntime,/rd13GlobalToggle'\)\.onchange=[\s\S]*?applyReaderPriority\(\)/);assert.match(cacheRuntime,/scheduler\.setReaderPriority\(\[\],'none'\)/);assert.match(cacheRuntime,/if\(!scheduler\|\|local\(\)\)return/);});
 
 test('global toggle clears pending Reader requests but lets the active Reader transfer finish',()=>{const toggle=cacheRuntime.match(/rd13GlobalToggle'\)\.onchange=[\s\S]*?flag\(\);render\(\)\};/)?.[0]||'';assert.ok(toggle.includes('scheduler.stopGlobal()'));assert.ok(toggle.includes('applyReaderPriority()'));assert.ok(!toggle.includes("active?.source==='reader'"));});
+
+test('prefetch toggle also lets the active Reader transfer finish',()=>{const toggle=cacheRuntime.match(/rd13Prefetch'\)\.onchange=[\s\S]*?render\(\)\};/)?.[0]||'';assert.ok(toggle.includes('applyReaderPriority()'));assert.ok(!toggle.includes("active?.source==='reader'"));});

@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:10 CET · Allineati tutti i toggle al completamento del trasferimento Reader attivo
+
+La verifica d'integrazione ha rilevato che il toggle Globale e quello Prefetch conservavano ancora un abort del trasferimento Reader in corso in alcuni handler. Rimossi tutti gli abort introdotti per tali toggle: le richieste Reader pendenti vengono ritirate quando entrambe le code sono inattive, ma l'asset già in trasferimento termina; la selezione della cartella locale continua invece ad abortirlo prima del commit. Aggiornate le regressioni per entrambi i toggle.
+
 ## 23 dicembre 2026 alle ore 06:09 CET · Preservato il trasferimento Reader attivo quando si disattiva il Globale
 
 La priorità della pagina corrente resta un trasferimento on-demand condiviso con il Reader: disattivare Prefetch o Download globale rimuove le richieste Reader ancora pendenti quando non esiste più una coda attiva, ma non abortisce l'immagine della pagina già in trasferimento. Questo conserva il comportamento di sicurezza esistente per i trasferimenti on-demand; la cartella locale continua invece ad abortire ogni trasferimento RD-13 prima del commit. Aggiunta regressione d'integrazione.
