@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 01:39 CET · Individuato un ulteriore gate RAM nel resolver media
+
+L'ispezione del percorso `local-source.js`/`remote-media.js` ha rilevato che il resolver attuale può ricevere fino a 100 URL e aggregare i Blob con `Promise.all` prima di inviarli al frame. Il flag RD-13 resta spento per default: prima di abilitarlo nel Reader occorre rendere progressiva o strettamente limitata questa consegna, senza accumulare Blob. Registrato il gate in ROADMAP e nel piano tecnico; nessuna modifica al Reader è stata effettuata in questa fase.
+
 ## 23 dicembre 2026 alle ore 01:38 CET · Allineati i test dello scheduler alla concorrenza singola
 
 Adeguati i casi di pausa e interruzione per completare ogni trasferimento simulato prima di richiederne un altro: il core ora rifiuta esplicitamente una seconda risorsa mentre la prima è attiva. Nessuna modifica al comportamento Reader/video.
