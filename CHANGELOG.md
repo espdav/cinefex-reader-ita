@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:25 CET · Invalidata la cache del loader RD-13
+
+Aggiornata anche la query del `reader-cache-loader.js` nell'indice dell'issue 1, così il browser carica la versione che include il nuovo modulo di gate. Aggiunta un'asserzione di regressione sull'allineamento della cache key tra indice e loader.
+
 ## 23 dicembre 2026 alle ore 04:24 CET · Resa interrompibile anche l'eviction durante il collegamento della cartella
 
 La verifica della transizione ha evidenziato che un'eviction IndexedDB già avviata poteva completarsi dopo la selezione della cartella locale. Il runtime ora conserva il riferimento alla transazione LRU attiva e la abortisce insieme al trasferimento quando la cartella diventa attiva; il percorso di trasferimento ricontrolla il gate anche dopo la conclusione dell'eviction, mentre il trim autonomo non aggiorna lo stato dopo il cambio di modalità. Estesi i test deterministici per coprire l'annullamento dell'eviction in corso. Nessuna modifica al sistema File locali.
