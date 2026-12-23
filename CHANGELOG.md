@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:44 CET · Ridotto lo spazio prima della diagnostica RD-13
+
+Azzerato il margine inferiore dei comandi del download globale, che aggiungeva spazio non presente tra le altre righe di controllo e la voce «Diagnostica download». Il margine resta invariato sopra i comandi; aggiunta una regressione CSS e aggiornata la cache key a `rd13-pilot-12`.
+
 ## 23 dicembre 2026 alle ore 04:41 CET · Eliminata la doppia linea a diagnostica chiusa
 
 La linea inferiore del controllo «Download diagnostics»/«Diagnostica download» viene rimossa in modo permanente quando è seguito dal pannello diagnostico, non soltanto mentre il pannello è aperto. La riga «Risorse già scaricate» mantiene la propria linea superiore, quindi resta un unico separatore sia a pannello aperto sia chiuso. Aggiornati test di regressione e cache key a `rd13-pilot-11`; nessuna modifica al downloader, alla sezione File locali o al percorso video.
