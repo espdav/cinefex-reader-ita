@@ -31,6 +31,8 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ### RD-13 · Download globale manuale e cache locale di immagini e font Archive.org
 
+**Vincolo di integrazione:** non modificare `assets/js/local-source.js`, il database/indice locale o le API di scelta, scansione, riconnessione, lettura e rimozione; collegare RD-13 con moduli separati che osservano soltanto lo stato esposto dal sistema esistente.
+
 **Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03; test automatici, anteprima UI nel prototipo, pilota e poi integrazione della UI definitiva · **Ambito:** immagini e font remoti degli issue 1–172 · **Dipendenze:** inventario e manifest candidato completati; campione CORS e persistenza IndexedDB già verificati su desktop e due dispositivi Android.
 
 **Obiettivo:** offrire all'utente il controllo esplicito del download globale di immagini e font, senza interferire con la cartella locale. Se una cartella locale è stata scelta/configurata, anche quando richiede riconnessione dei permessi, il resolver locale ha precedenza assoluta: RD-13 non legge la propria cache, non avvia download globali né on-demand e non esegue eviction. Le risorse mancanti nella cartella locale seguono direttamente il fallback remoto Archive.org. Solo quando non è configurata una cartella locale, le risorse visitate possono essere acquisite automaticamente on-demand e il download globale resta manuale: non parte alla prima visita, all'apertura del Reader, al ritorno online o dopo l'aumento del budget. Un solo scheduler, registro URL e storage coordinano le priorità RD-13 quando il sistema è attivo. Video, poster `local-media` e percorso video legacy sono esclusi.

@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:27 CET · Collegato il primo runtime cache al Reader reale issue 1
+
+Aggiunto `diagnostics/rd13/reader-cache.js`, caricato nell'HTML dell'issue 1 ma attivo soltanto con `rd13-prototype=1` e namespace prototipo. Il modulo inserisce la sezione Cache dopo il nodo File locali senza riscriverlo; usa il manifest dedicato, scheduler, IndexedDB RD-13, trasferimento singolo con limite, controllo MIME/byte/CRC32 e commit atomico. Sono collegati i toggle indipendenti, i comandi globali manuali, il budget, la barra storage, il conteggio e la cancellazione con conferma. La cartella locale resta prioritaria: lo stato collegato o in attesa permessi blocca i download RD-13, abortisce il trasferimento attivo e mantiene i dati cache. `assets/js/local-source.js`, `remote-media.js`, `reader-info.js`, il markup/handler File locali e il percorso video non sono stati modificati. Aggiunti test statici d'integrazione; non è stata eseguita una prova browser o un download reale.
+
+
 ## 23 dicembre 2026 alle ore 03:25 CET · Isolato il manifest immagini dell'issue 1
 
 Creato `diagnostics/rd13/issue-1-manifest.json` derivando gli asset dalle righe del manifest candidato che includono l'issue 1. L'inventario contiene 154 URL immagine unici, 34.471.243 byte complessivi, massimo asset 2.048.773 byte; tutti i 90 URL immagine citati dai due ReadingView nativi sono inclusi. I quattro font OTF del manifest sono attribuiti agli issue 127–172, non all'issue 1: non vanno conteggiati nel pilota del primo fascicolo. Aggiornato il test manifest per leggere il file dedicato invece di cercare un array inline nella pagina d'ingresso, che ora è un redirect. Nessun download reale, runtime cache o modifica Reader è stato introdotto in questo passaggio.
