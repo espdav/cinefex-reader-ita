@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:45 CET · Riallineati gate RD-13, test e roadmap
+
+La verifica di routine ha rilevato che il runtime applicava correttamente il gate OR deciso dall'utente, ma una regressione automatica e due passaggi della ROADMAP descrivevano ancora il vecchio gate AND. Aggiornati il test deterministico e la specifica RD-13: Prefetch ON da solo abilita la cache Reader; in alternativa basta Globale ON con sessione `running`; quando entrambi sono inattivi, o File locali è collegato/in attesa permessi, il Reader usa Archive.org senza lookup RD-13. Nessuna modifica al runtime, ai dati cache, a File locali o al percorso video.
+
 ## 23 dicembre 2026 alle ore 07:40 CET · Gate Reader consentito da uno solo dei due percorsi
 
 Corretto il gate RD-13 su indicazione dell'utente: la cache della pagina corrente è consentita se Prefetch è attivo **oppure** se Download globale è attivo e la sessione globale è `running`. Non è necessario attivare contemporaneamente Prefetch e globale. Il globale, da solo, non abilita la cache se il toggle è disattivato, la sessione non è stata avviata, è in pausa o è interrotta. La cartella locale collegata/in attesa di permessi continua a disabilitare completamente RD-13. Aggiornati test, specifica operativa e cache key `rd13-pilot-26`.
