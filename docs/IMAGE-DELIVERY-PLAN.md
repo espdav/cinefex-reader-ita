@@ -41,8 +41,8 @@ Prima dell'avvio e durante il lavoro consultare `navigator.storage.estimate()`; 
 
 - Integrare il lookup persistente nei resolver esistenti di immagini e font, senza introdurre un secondo percorso di visualizzazione.
 - Mantenere inalterati URL originali, `data.js`, `reading.js`, `BROWSE_SOURCES`, HTML e codice video.
-- **La cartella locale configurata prevale sempre su RD-13.** Se la cartella è collegata oppure è stata scelta ma richiede la riconnessione dei permessi, il Reader deve cercare prima lì. In questo stato RD-13 non legge la propria cache, non scrive, non scarica on-demand, non avvia il globale e non esegue eviction.
-- Se una risorsa non esiste nella cartella locale, usare direttamente l'URL Archive.org originale; non tentare prima la cache RD-13 e non creare una richiesta di download RD-13.
+- **Requisito di sicurezza non ancora soddisfatto dal resolver attuale:** `assets/js/local-source.js` cerca nella cartella quando `root` è disponibile, ma se il file non viene trovato prosegue verso `rd13Blob()`; se `needsPermission` è true e `root` è assente, può consultare RD-13 direttamente. La cache potrebbe quindi essere usata al posto del fallback Archive.org, pur senza modificare i file locali. Non considerare sicura l'integrazione/attivazione RD-13 finché il gate non è implementato e testato.
+- **Comportamento richiesto:** se `connected` oppure `needsPermission`, il ramo RD-13 deve terminare senza lookup e lasciare che il chiamante usi direttamente l'URL Archive.org originale. Questo gate va isolato al ramo RD-13; non modificare la scelta, scansione, indice, handle, permessi, lettura o fallback propri del sistema File locali.
 - Quando viene scelta/riconnessa una cartella locale, sospendere il globale e abortire ogni trasferimento RD-13 attivo prima del commit. Conservare checkpoint e asset RD-13 già completi senza modificarli. Dopo la rimozione della cartella, le richieste on-demand possono tornare disponibili; il globale resta in pausa e richiede «Riprendi» esplicito.
 - La cancellazione RD-13 opera esclusivamente sul database/namespace RD-13. Non tocca handle, indice, permessi, contenuti, cache o file della cartella locale.
 - Feature flag centrale, disattivato per default durante prototipo e pilota. Con flag spento il Reader deve comportarsi esattamente come oggi.
@@ -140,18 +140,19 @@ Test deterministici già aggiunti (Node built-in, senza dipendenze esterne):
 - scheduler: avvio esplicito, priorità on-demand indipendente, pausa, interruzione limitata al globale, ricostruzione dopo stop, ripristino in pausa, deduplicazione e fairness.
 
 Completare la suite Node nel checkout e aggiungere test deterministici per il gate della cartella locale:
-- cartella configurata/collegata: resolver locale prima di RD-13;
-- cartella configurata ma permessi da riconnettere: RD-13 resta disattivato;
-- risorsa assente nella cartella: fallback diretto Archive.org, senza lookup cache RD-13 né enqueue;
-- globale e on-demand RD-13 disattivati; nessuna scrittura o eviction;
+- cartella collegata e file presente: il resolver locale continua a funzionare esattamente come prima;
+- cartella collegata e file assente/corrotto: nessun lookup RD-13; fallback diretto Archive.org;
+- cartella scelta ma permessi da riconnettere (`needsPermission`): nessun lookup RD-13 anche con `root` assente; fallback diretto Archive.org;
+- in entrambi gli stati locali: nessun enqueue on-demand/globale, scrittura o eviction;
 - selezione della cartella durante un trasferimento: abort senza commit, checkpoint conservato e globale in pausa;
-- clear cache elimina soltanto il database RD-13 e preserva handle/indice/cartella.
+- clear cache elimina soltanto il database RD-13 e preserva database, handle, indice, permessi e file locali;
+- test di non regressione sulle funzioni locali esistenti: scelta, scansione, indicizzazione, riconnessione, lettura diretta e rimozione.
 
 Eseguire con `node --test diagnostics/rd13/tests/*.test.cjs`, senza framework browser aggiuntivi e senza ripetere diagnostiche manuali già eseguite. La suite completa nel checkout non è ancora dichiarata eseguita.
 
 ### Fase 2 — Prototipo UX interattivo
 
-**Completata:** `diagnostics/rd13/ux-preview.html` è il prototipo interattivo della sezione Cache, collegato dalla pagina tecnica `diagnostics/rd13/prototype.html`. Riproduce il dialogo «Informazioni su questo lettore» e colloca Cache dopo i disclaimer e prima di «Visualizzazione predefinita», come nel Reader reale.
+**Completata, da riallineare alla nuova decisione di layout:** `diagnostics/rd13/ux-preview.html` è il prototipo interattivo della sezione Cache, collegato dalla pagina tecnica `diagnostics/rd13/prototype.html`. La nuova disposizione richiesta è: «Visualizzazione predefinita», «File locali», «Cache». La sezione Cache deve essere immediatamente sotto File locali; il prototipo simula la sezione locale senza accedere alla directory reale.
 
 L'anteprima mostra:
 - barra unica «Archiviazione utilizzata dal sito» con `usage/quota` reale quando disponibile e fallback «Non disponibile»;
@@ -177,7 +178,7 @@ Non ripetere CORS, test IndexedDB isolati o controlli di persistenza già supera
 
 ### Fase 4 — Implementazione della UX e del sistema definitivo
 
-Trasferire nel Reader la sezione cache approvata in fase 2, nel dialogo `assets/js/reader-info.js`, subito dopo i disclaimer e prima di «Visualizzazione predefinita». La sezione «File locali» resta separata.
+Trasferire nel Reader la sezione Cache approvata in fase 2, nel dialogo `assets/js/reader-info.js`, immediatamente sotto la sezione «File locali». Mantenere invariati markup, controlli, handler e funzionamento di File locali; aggiungere la Cache dopo di essa.
 
 Integrare:
 - barra unica `usage/quota`, scala dinamica e fallback «Non disponibile»;
@@ -186,7 +187,7 @@ Integrare:
 - cancellazione cache RD-13 con conferma e generation/epoch;
 - persistenza dei checkpoint e ripristino in pausa dopo riapertura.
 
-Integrare il gate della cartella locale prima di qualsiasi lookup RD-13: se la cartella è configurata, il Reader usa prima quella e, per i file mancanti, passa direttamente ad Archive.org. RD-13 resta completamente inattivo: nessun lookup cache, download on-demand/globale, scrittura o eviction. Se la cartella viene scelta durante un trasferimento, abortire senza commit e conservare i dati completi/checkpoint. Quando la cartella viene rimossa, l'on-demand può tornare operativo; il globale non riparte e richiede comando esplicito. «Cancella cache» elimina soltanto il database RD-13 e non modifica la cartella locale.
+Integrare il gate esclusivamente nel ramo RD-13 prima di qualsiasi lookup cache: se `connected` o `needsPermission`, RD-13 deve restituire immediatamente senza consultare IndexedDB, senza enqueue, download globale/on-demand, scrittura o eviction; il chiamante prosegue direttamente con Archive.org. Non modificare le funzioni del sistema File locali (scelta, scansione, indice, handle, permessi, lettura e rimozione). Se la cartella viene scelta durante un trasferimento, abortire senza commit e conservare i dati completi/checkpoint. Quando la cartella viene rimossa, l'on-demand può tornare operativo; il globale non riparte e richiede comando esplicito. «Cancella cache» elimina soltanto il database RD-13 e non modifica la cartella locale.
 
 Il globale resta non avviato per default. Implementare LRU soltanto per richieste on-demand quando non è configurata una cartella locale e per riduzioni del budget; il globale si ferma al tetto senza eviction ciclica.
 
