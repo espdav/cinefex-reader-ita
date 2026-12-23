@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:25 CET · Isolato il manifest immagini dell'issue 1
+
+Creato `diagnostics/rd13/issue-1-manifest.json` derivando gli asset dalle righe del manifest candidato che includono l'issue 1. L'inventario contiene 154 URL immagine unici, 34.471.243 byte complessivi, massimo asset 2.048.773 byte; tutti i 90 URL immagine citati dai due ReadingView nativi sono inclusi. I quattro font OTF del manifest sono attribuiti agli issue 127–172, non all'issue 1: non vanno conteggiati nel pilota del primo fascicolo. Aggiornato il test manifest per leggere il file dedicato invece di cercare un array inline nella pagina d'ingresso, che ora è un redirect. Nessun download reale, runtime cache o modifica Reader è stato introdotto in questo passaggio.
+
+
 ## 23 dicembre 2026 alle ore 03:22 CET · Reso prototype.html l'ingresso del Reader reale issue 1
 
 La pagina `diagnostics/rd13/prototype.html` apre ora direttamente il Reader originale dell'issue 1 con il flag isolato `rd13-prototype=1`. La precedente pagina di diagnostica trasferimenti è stata conservata come `diagnostics/rd13/transfer-test.html` per non perdere il test tecnico esistente. Nessun runtime cache è stato ancora attivato: il Reader continua a usare il percorso normale e il prossimo passaggio è collegare impostazioni, scheduler, IndexedDB e resolver nel solo contesto prototipo. Nessuna modifica a File locali, contenuti, immagini o video.
