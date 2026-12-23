@@ -34,10 +34,10 @@ test('cover option label and integer toggle anchors stay fixed when the adjacent
  assert.match(runtime,/Precaricamento copertine<\/label><input id="rd13HomeCovers"/);
  assert.match(runtime,/<\/label><p id="rd13HomeCoverCount" class="rd13-muted rd13-cover-count"/);
  assert.match(runtime,/rd13-cover-count\{font-size:12px;margin:8px 0 14px;text-align:left\}/);
- assert.match(runtime,/\\.rd13-toggle\\{display:grid;grid-template-columns:minmax\\(0,1fr\\) 18px;column-gap:12px;align-items:center;box-sizing:border-box;width:100%;height:42px;min-height:42px;max-height:42px;overflow:hidden;border-bottom:1px solid/);
- assert.match(runtime,/\\.rd13-toggle>label\\{display:block;min-width:0;margin:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;line-height:20px/);
- assert.match(runtime,/\\.rd13-toggle>input\\{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:block;position:static;width:18px;height:18px;margin:0;padding:0/);
- assert.match(runtime,/\\.rd13-toggle:has\\(\\+ \\.rd13-cover-count:not\\(\\[hidden\\]\\)\\),#readerInfo \\.rd13-toggle:has\\(\\+ #rd13Budget:not\\(\\[hidden\\]\\)\\),#readerInfo \\.rd13-toggle:has\\(\\+ \\.rd13-diagnostics:not\\(\\[hidden\\]\\)\\)\\{border-bottom-color:transparent\\}/);
+ assert.ok(runtime.includes("#readerInfo .rd13-toggle{display:grid;grid-template-columns:minmax(0,1fr) 18px;column-gap:12px;align-items:center;box-sizing:border-box;width:100%;height:42px;min-height:42px;max-height:42px;overflow:hidden;border-bottom:1px solid"));
+ assert.ok(runtime.includes("#readerInfo .rd13-toggle>label{display:block;min-width:0;margin:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;line-height:20px"));
+ assert.ok(runtime.includes("#readerInfo .rd13-toggle>input{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:block;position:static;width:18px;height:18px;margin:0;padding:0"));
+ assert.ok(runtime.includes("#readerInfo .rd13-toggle:has(+ .rd13-cover-count:not([hidden])),#readerInfo .rd13-toggle:has(+ #rd13Budget:not([hidden])),#readerInfo .rd13-toggle:has(+ .rd13-diagnostics:not([hidden])){border-bottom-color:transparent}"));
  assert.match(runtime,/if\(localMode\|\|local\(\)\)return original\(url,expected\)/);
  assert.match(runtime,/async function count\(\)\{const a=await rows\(\),byUrl=new Map\(manifest\.map\(item=>\[item\.url,item\]\)\),verified=a\.filter/);
  assert.match(runtime,/row\.blobSize===item\.size/);
