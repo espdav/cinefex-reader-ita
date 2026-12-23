@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 02:52 CET · Bloccato il lookup RD-13 con cartella locale configurata
+
+Aggiunto nel resolver un gate immediatamente prima dell'unico accesso a rd13Blob(): se la cartella è collegata oppure i permessi attendono riconnessione, un miss locale restituisce null e il chiamante prosegue sul percorso Archive.org. Il controllo è limitato al ramo RD-13 e non modifica scelta, scansione, indice, handle, permessi o lettura dei file locali. Aggiunto un test statico d'integrazione che verifica che il gate preceda e renda irraggiungibile l'unico lookup RD-13 in entrambi gli stati. La suite non è stata ancora eseguita nel checkout.
+
 ## 23 dicembre 2026 alle ore 02:50 CET · Ridefinito il prototipo RD-13 come Reader end-to-end reale
 
 La richiesta operativa chiarisce che il prototipo da validare prima del rollout non è la sola anteprima UX né la pagina tecnica del downloader: deve essere il Reader completo dell'issue 1, nascosto e circoscritto, con cache, cartella locale e impostazioni realmente funzionanti. Aggiornati ROADMAP e piano RD-13 per separare i test automatici, l'integrazione end-to-end senza duplicare fascicolo o moduli, l'isolamento di flag/preferenze/database, il rollback verificabile, il test completo issue 1 e la promozione della stessa implementazione sul sito principale. La cartella locale resta intatta e prioritaria; nessun cambiamento video. Nessuna integrazione applicativa o attivazione sul sito principale è ancora stata eseguita.
