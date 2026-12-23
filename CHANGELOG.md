@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 23 dicembre 2026 alle ore 09:54 CET · Avvio automatico e comando unico Pausa/Riprendi per RD-13
+
+Il download globale parte immediatamente quando il toggle passa a ON; OFF interrompe la sessione come prima. Rimossi i pulsanti «Avvia» e «Riprendi» separati: resta un unico pulsante che alterna «Pausa» e «Riprendi» in base allo stato. Il ripristino dopo chiusura/riapertura resta in pausa; la ripresa avviene dal pulsante unificato. Aggiornata la cache key a `rd13-pilot-35` e le regressioni statiche/integrative. Nessuna modifica al gate File locali o al percorso video.
 
 ## 23 dicembre 2026 alle ore 09:52 CET · Corretta la posizione ottica del testo nelle righe RD-13
 
@@ -9,7 +13,6 @@ Il testo delle etichette RD-13 riceve una correzione verticale di -0,5 px indipe
 ## 23 dicembre 2026 alle ore 09:48 CET · Stabilizzata la riga dell'opzione RD-13 durante l'espansione
 
 Le quattro righe-toggle RD-13 hanno ora altezza fissa di 42 px, larghezza e allineamento stabili; il testo è contenuto in uno span a riga singola con ellissi e la checkbox mantiene una colonna fissa. L'apertura dei contenuti associati non modifica quindi posizione, altezza o allineamento della riga dell'opzione attiva. Aggiornata la cache key a `rd13-pilot-33` e aggiunte asserzioni statiche per il layout. Nessuna modifica alla logica di trasferimento o alla sezione File locali.
- Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 23 dicembre 2026 alle ore 09:43 CET · Allineate le asserzioni RD-13 alla UX corrente
 
