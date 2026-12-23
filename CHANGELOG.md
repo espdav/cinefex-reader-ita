@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+
+## 23 dicembre 2026 alle ore 09:41 CET · Rifinita la UX dei controlli RD-13
+
+Rimossa la parentesi esplicativa dall'etichetta «Risorse già scaricate» (anche nella localizzazione inglese). I separatori delle opzioni con contenuto espandibile ora seguono il contenuto visibile: conteggio copertine, gruppo budget/comandi globali e diagnostica; quando il contenuto è chiuso, il separatore resta sotto il toggle. Ridisegnato il limite download con campo numerico compatto, slider a larghezza piena, traccia/cursore più leggibili e valori 1–8 GB allineati ai suoi estremi. Aggiornata la cache key RD-13 a `rd13-pilot-32` e aggiunte asserzioni di regressione. Nessuna modifica alla logica di trasferimento o alla sezione File locali.
+ Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 23 dicembre 2026 alle ore 09:35 CET · Procedura PC RD-13 resa esplicita
 
