@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:52 CET · Corretto il test della spaziatura RD-13
+
+La prima sostituzione aveva lasciato nel test di integrazione il valore precedente di 14 px. Corretta l'asserzione a 4 px e ricontrollata la coerenza con il CSS runtime; nessuna modifica al comportamento oltre alla spaziatura già registrata.
+
 ## 23 dicembre 2026 alle ore 04:52 CET · Avvicinato il separatore alla riga Diagnostica download
 
 Ridotto da 14 a 4 px il margine superiore della riga «Risorse già scaricate», mantenendo invariati il bordo superiore e gli 8 px interni sotto il separatore: la distanza tra «Diagnostica download» e la linea ora è allineata alla spaziatura compatta del separatore precedente. Aggiornata l'asserzione CSS e la cache key a `rd13-pilot-14`.
