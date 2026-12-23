@@ -34,8 +34,9 @@ test('cover option label, adjacent 12px progress counter, manifest loading and l
  assert.match(runtime,/Precaricamento copertine</span> <input id="rd13HomeCovers"/);
  assert.match(runtime,/<\/label><p id="rd13HomeCoverCount" class="rd13-muted rd13-cover-count"/);
  assert.match(runtime,/rd13-cover-count\{font-size:12px;margin:8px 0 14px;text-align:left\}/);
- assert.match(runtime,/\.rd13-toggle\{display:flex;box-sizing:border-box;align-items:center;justify-content:space-between;width:100%;height:42px;min-height:42px;max-height:42px;overflow:hidden/);
- assert.match(runtime,/\.rd13-toggle>span\{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:translateY\(-0\.5px\)\}/);
+ assert.match(runtime,/\.rd13-toggle\{position:relative;display:block;box-sizing:border-box;width:100%;height:42px;min-height:42px;max-height:42px;overflow:hidden/);
+ assert.match(runtime,/\.rd13-toggle>span\{position:absolute;left:0;right:29px;top:50%;display:block;height:20px;line-height:20px;.*transform:translateY\(-50%\)\}/);
+ assert.match(runtime,/\.rd13-toggle input\{position:absolute;top:50%;right:0;transform:translateY\(-50%\);width:17px;height:17px;margin:0/);
  assert.match(runtime,/homeCoverUrls\.has\(url\)/);
  assert.match(runtime,/if\(localMode\|\|local\(\)\)return original\(url,expected\)/);
  assert.match(runtime,/async function count\(\)\{const a=await rows\(\),byUrl=new Map\(manifest\.map\(item=>\[item\.url,item\]\)\),verified=a\.filter/);
@@ -57,8 +58,8 @@ test('disabling covers retains verified cache entries and reactivation refreshes
  assert.match(runtime,/else if\(!homeCoversOn&&wasHome\)\{homeQueueRefresh\+\+;scheduler\.clearHomeCoverQueue\(\);if\(active\?\.source==='home-cover'\)controller\?\.abort\(\)\}/);
 });
 test('prototype loader and entry pages invalidate the shared runtime cache',()=>{
- assert.match(loader,/rd13-pilot-35/);
- for(const file of ['index.html','issues/1/index.html','issues/12/index.html','issues/132/index.html'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/reader-cache-loader\.js\?v=rd13-pilot-35/);
+ assert.match(loader,/rd13-pilot-36/);
+ for(const file of ['index.html','issues/1/index.html','issues/12/index.html','issues/132/index.html'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/reader-cache-loader\.js\?v=rd13-pilot-36/);
 });
 test('all cover, Reader, Prefetch and global transfers use the shared single-slot scheduler',()=>{
  assert.match(runtime,/if\(pumping\|\|localMode\|\|local\(\)\)return;pumping=true/);
