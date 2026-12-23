@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:09 CET · Preservato il trasferimento Reader attivo quando si disattiva il Globale
+
+La priorità della pagina corrente resta un trasferimento on-demand condiviso con il Reader: disattivare Prefetch o Download globale rimuove le richieste Reader ancora pendenti quando non esiste più una coda attiva, ma non abortisce l'immagine della pagina già in trasferimento. Questo conserva il comportamento di sicurezza esistente per i trasferimenti on-demand; la cartella locale continua invece ad abortire ogni trasferimento RD-13 prima del commit. Aggiunta regressione d'integrazione.
+
 ## 23 dicembre 2026 alle ore 06:08 CET · Rifinita la gestione della priorità Reader nelle transizioni di coda
 
 Corrette le transizioni della coda Reader quando il Globale viene messo in pausa/ripreso o disattivato, e quando si cancella la cache: le richieste della pagina corrente non aggirano la pausa, vengono ripristinate al livello Globale e ripromosse alla ripresa; la cancellazione svuota anche la coda Reader. Allineati i contatori delle risorse già presenti e rimossa l'osservazione DOM globale non necessaria dal bridge. Aggiunto un test scheduler e una regressione d'integrazione. Nessuna modifica al sistema File locali o al percorso video.
