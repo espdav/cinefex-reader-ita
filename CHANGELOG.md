@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:52 CET · Avvicinato il separatore alla riga Diagnostica download
+
+Ridotto da 14 a 4 px il margine superiore della riga «Risorse già scaricate», mantenendo invariati il bordo superiore e gli 8 px interni sotto il separatore: la distanza tra «Diagnostica download» e la linea ora è allineata alla spaziatura compatta del separatore precedente. Aggiornata l'asserzione CSS e la cache key a `rd13-pilot-14`.
+
 ## 23 dicembre 2026 alle ore 04:48 CET · Rifinita la spaziatura dei controlli RD-13
 
 La precedente correzione agiva soltanto sul margine inferiore dei pulsanti e non neutralizzava i margini verticali predefiniti del testo di stato e dei comandi; per questo la distanza percepita non cambiava. Ora i margini interni del gruppo globale sono espliciti e compatti (4 px), mentre il blocco del budget riceve 8 px di spazio superiore per separare «Limite download» dal controllo precedente. Aggiornati i test CSS e la cache key a `rd13-pilot-13`.
