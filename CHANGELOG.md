@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 05:07 CET · Aggiunta la simulazione deterministica del fallback Archive.org
+
+Aggiunto in `diagnostics/rd13/tests/local-gate.test.cjs` un test che esegue il resolver effettivo della cartella locale in isolamento, simulando una risorsa assente dall'indice. Sia con cartella `connected` sia con `needsPermission`, la lettura locale viene tentata, il resolver restituisce `null` e `rd13Blob` non viene invocato; il chiamante mantiene il ramo diretto `im.src=url` verso l'URL originale Archive.org. Il test è stato eseguito in un harness V8 isolato: 2/2 casi superati; sintassi del file test verificata. `assets/js/local-source.js` è rimasto invariato (SHA invariato `0f589df1a604b2ac7f552d7b873d6cc3c3ea4e03`). Nessuna cartella reale è stata modificata e nessun test browser è stato eseguito. La verifica non attesta il rendering visivo nel Reader; restano aperte le prove end-to-end browser, multi-scheda e pagine miste.
+
 ## 23 dicembre 2026 alle ore 05:02 CET · Registrata la prima osservazione manuale con cartella locale
 
 Nel prototipo RD-13 issue 1 su PC, l'utente ha collegato una cartella locale dopo che il download era avanzato rapidamente: i contatori mostravano 10 risorse globali completate e verificate (1,77 MiB), zero errori e zero interruzioni nella colonna globale; la colonna Prefetch mostrava un trasferimento interrotto. L'utente non è riuscito a selezionare la cartella durante il trasferimento globale attivo e riferisce che il comportamento generale sembra corretto. La cartella risulta collegata e RD-13 deve restare inattivo. L'osservazione è positiva ma non prova l'abort di un trasferimento globale attivo. Restano da verificare il fallback diretto Archive.org per risorse mancanti/pagine miste e le altre prove end-to-end con cartella locale.
