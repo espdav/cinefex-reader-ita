@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:41 CET · Eliminata la doppia linea a diagnostica chiusa
+
+La linea inferiore del controllo «Download diagnostics»/«Diagnostica download» viene rimossa in modo permanente quando è seguito dal pannello diagnostico, non soltanto mentre il pannello è aperto. La riga «Risorse già scaricate» mantiene la propria linea superiore, quindi resta un unico separatore sia a pannello aperto sia chiuso. Aggiornati test di regressione e cache key a `rd13-pilot-11`; nessuna modifica al downloader, alla sezione File locali o al percorso video.
+
+
 ## 23 dicembre 2026 alle ore 04:39 CET · Aggiornato il gate di verifica RD-13 dopo il deploy 1429
 
 Il run Pages 1429 (`51239370185`) sul commit `53070aef073cff57bad9aa866a16d973b3c67dd9` è riuscito in tutti i nove step, incluso Deploy. La validazione end-to-end resta aperta in inglese e italiano. L'utente usa un account ChatGPT gratuito senza Computer Use: le prove nel Reader reale devono essere eseguite dall'utente nel proprio browser; l'assistente prepara istruzioni e analizza le evidenze, senza fingere controllo browser né introdurre Playwright. Durante la revisione è stata individuata un'asserzione obsoleta nella suite di integrazione che richiedeva `rd13-pilot-9` nell'indice issue 1; aggiornata a `rd13-pilot-10` per allinearla a loader e pagina effettivi. La suite Node completa non è stata eseguita.
