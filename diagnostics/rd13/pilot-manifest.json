@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "issues-1-12-132",
+  "scope": "issues-1-12-132-home",
   "source": "unione deduplicata dei manifest pilota issue 1, 12 e 132",
   "count": 1089,
   "totalBytes": 121432394,
@@ -507,7 +507,8 @@
       "crc32": 2394893312,
       "issues": [
         1
-      ]
+      ],
+      "home": true
     },
     {
       "url": "https://archive.org/download/CineFex_1980/CineFex%201980%20No%20001.zip/images%2FCinefex-1-p12-img01.png",
@@ -1974,7 +1975,8 @@
       "crc32": 2426532241,
       "issues": [
         12
-      ]
+      ],
+      "home": true
     },
     {
       "url": "https://archive.org/download/CineFex_1983/CineFex%201983%20No%2012/images/Cinefex-12-p14-img01.png",
@@ -6942,7 +6944,8 @@
       "crc32": 1874923223,
       "issues": [
         132
-      ]
+      ],
+      "home": true
     },
     {
       "url": "https://archive.org/download/cinefex_2013/CineFex%20Magazine%202013%2C%20No.%20132-135/CineFex%202013%20No%20132.zip/images%2FCinefex-132-p37.25-CLAT.png",

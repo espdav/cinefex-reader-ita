@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:53 CET · Esteso il gate RD-13 alla home e alle copertine pilota
+
+Aggiunto il loader RD-13 alla home, con risoluzione del percorso manifest dalla root e propagazione del parametro `rd13-prototype=1` nei collegamenti fra home e issue 1/12/132. Un bridge dedicato accoda le tre copertine pilota mostrate nel catalogo. La verifica del manifest ha confermato che tutte e tre le copertine erano già presenti fra le 1.089 immagini condivise, compresa quella issue 132 (372.116 byte, CRC32 1874923223); sono state soltanto marcate come risorse home, senza duplicare URL o aumentare il volume. Le altre 169 copertine del catalogo restano escluse, così il gate non espande il download alle risorse di fascicoli non pilota. Il box «Pagina corrente» è stato spostato all'interno del pannello espandibile «Diagnostica download». Home e fascicoli riutilizzano lo stesso namespace IndexedDB, scheduler e metadati di sessione; la ripresa dello stato dopo navigazione resta da verificare nel browser. Nessuna modifica a File locali, renderer, video o asset editoriali.
+
 ## 23 dicembre 2026 alle ore 06:49 CET · Allineate le asserzioni UI alle etichette del pilota condiviso
 
 Corrette le due aspettative di testo residue nei test d'integrazione: le etichette EN/IT verificano ora il nome effettivo «Download globale dei fascicoli pilota» invece della precedente dicitura riferita al solo issue 1. Nessuna modifica al comportamento runtime.
