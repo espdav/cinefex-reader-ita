@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 01:56 CET · Definita la precedenza assoluta della cartella locale e la posizione UX RD-13
+
+Formalizzata in AGENTS e sincronizzata in ROADMAP e nel piano RD-13 la precedenza assoluta della cartella locale. Se configurata, anche quando richiede riconnessione dei permessi, RD-13 non legge/scrive asset, non avvia download on-demand o globali e non esegue eviction; i file mancanti passano direttamente ad Archive.org. La selezione/riconnessione sospende il globale e abortisce trasferimenti in corso senza commit; la rimozione non riprende il globale automaticamente. «Cancella cache» resta limitato al database RD-13 e preserva handle, indice e contenuti locali. La UI sarà prima mostrata come anteprima nel prototipo e poi integrata nel dialogo «Informazioni su questo lettore», dopo i disclaimer e prima di «Visualizzazione predefinita». Nessuna modifica applicativa eseguita in questo passaggio.
+
 ## 23 dicembre 2026 alle ore 01:52 CET · Serializzato anche il percorso immagini locale
 
 Le immagini risolte tramite `CinefexSources.image()` ora condividono una coda singola: ogni Blob locale viene assegnato e rilasciato dopo load/error prima della successiva risoluzione. La sostituzione di un'immagine annulla l'attesa precedente, evitando che un elemento obsoleto blocchi la coda. Il test d'integrazione controlla la catena `const job=imageQueue.then(...)` e la revoca dell'URL temporaneo. La consegna `remote-media.js` resta progressiva per i Blob RD-13; i fallback Archive.org continuano a caricarsi in parallelo.

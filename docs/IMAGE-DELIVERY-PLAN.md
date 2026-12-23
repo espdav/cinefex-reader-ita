@@ -37,11 +37,14 @@ Prima dell'avvio e durante il lavoro consultare `navigator.storage.estimate()`; 
 
 **Budget differenziato per dispositivo:** il Pixel 10a dispone di 32 GB fisici liberi e può essere candidato al download globale progressivo dopo il pilota; la negazione di `persist()` impone comunque una cache best-effort, con fallback sempre disponibile. Il Lenovo TB-8705F dispone di 8,41 GB liberi: rispetto ai ~7,59 GB lordi del catalogo, resterebbero soltanto ~0,82 GB prima di overhead e variazioni. Non avviare quindi il bulk globale completo sul Lenovo. Dopo il pilota, limitarlo a risorse prioritarie/fascicoli visitati entro un budget conservativo, rispettando quota Storage API, margine configurato e arresto immediato su `QuotaExceededError`. Il Reader resta utilizzabile anche senza cache.
 
-### 2.3 Integrazione e fallback
+### 2.3 Integrazione, precedenza della cartella locale e fallback
 
 - Integrare il lookup persistente nei resolver esistenti di immagini e font, senza introdurre un secondo percorso di visualizzazione.
 - Mantenere inalterati URL originali, `data.js`, `reading.js`, `BROWSE_SOURCES`, HTML e codice video.
-- Il resolver prova la risorsa locale solo se risulta completa e verificata; altrimenti usa l'URL Archive.org originale.
+- **La cartella locale configurata prevale sempre su RD-13.** Se la cartella è collegata oppure è stata scelta ma richiede la riconnessione dei permessi, il Reader deve cercare prima lì. In questo stato RD-13 non legge la propria cache, non scrive, non scarica on-demand, non avvia il globale e non esegue eviction.
+- Se una risorsa non esiste nella cartella locale, usare direttamente l'URL Archive.org originale; non tentare prima la cache RD-13 e non creare una richiesta di download RD-13.
+- Quando viene scelta/riconnessa una cartella locale, sospendere il globale e abortire ogni trasferimento RD-13 attivo prima del commit. Conservare checkpoint e asset RD-13 già completi senza modificarli. Dopo la rimozione della cartella, le richieste on-demand possono tornare disponibili; il globale resta in pausa e richiede «Riprendi» esplicito.
+- La cancellazione RD-13 opera esclusivamente sul database/namespace RD-13. Non tocca handle, indice, permessi, contenuti, cache o file della cartella locale.
 - Feature flag centrale, disattivato per default durante prototipo e pilota. Con flag spento il Reader deve comportarsi esattamente come oggi.
 - Nel primo prototipo evitare Service Worker, OPFS, Dedicated Worker, Web Locks e BroadcastChannel: introdurli solo se un limite misurato rende insufficiente la soluzione minima. Nessun framework browser o pipeline di test nuova.
 
@@ -60,6 +63,10 @@ La coda on-demand dei contenuti visitati è indipendente dal comando globale: al
 - **Budget raggiunto/quota insufficiente:** il globale si sospende in sicurezza e mostra lo stato; non effettua eviction per continuare il catalogo.
 
 Mostrare stato e avanzamento globale (risorse complete e verificate rispetto al manifest, includendo quelle già acquisite dalla coda on-demand) come informazione operativa distinta dalla barra di archiviazione. Non usare il progresso globale come indicatore di spazio occupato e non aggiungere una seconda barra storage.
+
+La sezione «Cache» deve stare nel dialogo «Informazioni su questo lettore», subito dopo i disclaimer e prima di «Visualizzazione predefinita»; nel codice corrente la posizione è tra `.about-project` e `.view-preference` in `assets/js/reader-info.js`. La stessa gerarchia e disposizione devono essere riprodotte nell'anteprima isolata del prototipo, prima di trasferire la UI nel Reader.
+
+Quando una cartella locale è configurata o richiede riconnessione, la sezione mostra lo stato «Cartella locale attiva: RD-13 disattivato». Budget e controlli globali sono non operativi; resta possibile «Cancella cache», con conferma, limitata al database RD-13. La barra `usage/quota` continua a descrivere lo storage dell'origine e non deve essere presentata come memoria della cartella locale.
 
 Il budget applicativo è configurabile nelle preferenze: **1–8 GB, default 6 GB**, slider e input numerico sincronizzati, GB decimali (1 GB = 1.000.000.000 byte), autosalvataggio senza pulsante Salva. Il valore è applicato alla somma esatta dei `Blob.size` RD-13; conservarlo come preferenza scalare in localStorage, mai i dati binari.
 
@@ -102,49 +109,71 @@ Test deterministici già aggiunti (Node built-in, senza dipendenze esterne):
 - copertura: tutti i 90 URL immagine dei due ReadingView dell'issue 1 presenti nel manifest, 154 immagini totali, quattro font, URL unici e nessun video;
 - scheduler: avvio esplicito, priorità on-demand indipendente, pausa, interruzione limitata al globale, ricostruzione dopo stop, ripristino in pausa, deduplicazione e fairness.
 
-Restano da eseguire/verificare:
-- esecuzione della suite Node completa nel checkout e revisione dei risultati;
-- pilota manuale unico su Lenovo TB-8705F e Pixel 10a, che verifica anche il comportamento del browser e di IndexedDB reali;
-- integrazione runtime dell'eviction LRU con il budget globale, prevista nella fase di sistema definitivo.
+Completare la suite Node nel checkout e aggiungere test deterministici per il gate della cartella locale:
+- cartella configurata/collegata: resolver locale prima di RD-13;
+- cartella configurata ma permessi da riconnettere: RD-13 resta disattivato;
+- risorsa assente nella cartella: fallback diretto Archive.org, senza lookup cache RD-13 né enqueue;
+- globale e on-demand RD-13 disattivati; nessuna scrittura o eviction;
+- selezione della cartella durante un trasferimento: abort senza commit, checkpoint conservato e globale in pausa;
+- clear cache elimina soltanto il database RD-13 e preserva handle/indice/cartella.
 
-Eseguire con `node --test diagnostics/rd13/tests/*.test.cjs`, senza framework browser aggiuntivi e senza ripetere diagnostiche manuali già eseguite. I controlli statici e deterministici sul codice sorgente sono stati eseguiti in questa fase; non si dichiara ancora eseguita la suite `node --test` nel checkout.
+Eseguire con `node --test diagnostics/rd13/tests/*.test.cjs`, senza framework browser aggiuntivi e senza ripetere diagnostiche manuali già eseguite. La suite completa nel checkout non è ancora dichiarata eseguita.
 
-### Fase 2 — Pilota manuale unico e limitato
+### Fase 2 — Anteprima UX nel prototipo
+
+Aggiornare `diagnostics/rd13/prototype.html` per mostrare un'anteprima fedele del dialogo «Informazioni su questo lettore». La nuova sezione cache deve comparire immediatamente dopo i disclaimer e prima di «Visualizzazione predefinita», come nel dialogo reale individuato in `assets/js/reader-info.js`.
+
+L'anteprima mostra:
+- barra unica «Archiviazione utilizzata dal sito» con `usage/quota` reale quando disponibile e fallback «Non disponibile»;
+- budget globale 1–8 GB, default 6 GB, slider e input numerico sincronizzati e autosalvataggio;
+- stato/progresso globale e controlli contestuali Avvia/Pausa/Riprendi/Interrompi;
+- «Cancella cache» con conferma, limitata al database pilota RD-13;
+- stato alternativo di cartella locale configurata, simulato esplicitamente e senza accedere/modificare la cartella reale: RD-13 appare disattivato e i comandi globali non sono utilizzabili.
+
+Questa è un'anteprima della UX e non deve essere confusa con l'integrazione nel Reader di produzione. Il prototipo resta isolato e non modifica il percorso video o la cartella locale.
+
+### Fase 3 — Pilota manuale unico e limitato
 
 Usare le 154 immagini dell'issue 1 (incluse tutte le immagini dei due articoli nativi, 90 URL ReadingView) e i quattro font. Eseguire una sessione consolidata su Lenovo TB-8705F e una su Pixel 10a, riutilizzando le PWA installate. Verificare:
 - avvio, pausa, ripresa e interruzione globale; nessun avvio automatico dopo riapertura;
 - chiusura/riapertura, conservazione dei record completi e ripresa dal checkpoint su comando;
-- visita issue/articolo mentre globale è in pausa/interrotto: la priorità on-demand continua e condivide trasferimenti già avviati;
-- lettura offline delle risorse complete, fallback Archive.org per le mancanti e Reader reattivo;
-- comportamento di quota, budget e protezione delle risorse attive nei limiti del pilota.
+- senza cartella locale: visita issue/articolo mentre globale è in pausa/interrotto e continuità della priorità on-demand;
+- con cartella locale: risorse trovate nella cartella, fallback Archive.org per quelle mancanti e totale assenza di lookup, scritture, eviction e download RD-13;
+- scelta della cartella durante un trasferimento RD-13: arresto senza commit e globale in pausa;
+- «Cancella cache» non altera la cartella locale né i suoi permessi;
+- lettura offline delle risorse disponibili e reattività del Reader.
 
 Non ripetere CORS, test IndexedDB isolati o controlli di persistenza già superati.
 
-### Fase 3 — Implementazione della UX e del sistema definitivo
+### Fase 4 — Implementazione della UX e del sistema definitivo
 
-Integrare nel Reader la sezione «Cache» descritta in §2.4:
-- barra unica «Archiviazione utilizzata dal sito» `usage/quota`, scala dinamica e fallback «Non disponibile»;
-- slider e input sincronizzati 1–8 GB, default 6 GB, layout approvato e autosalvataggio;
+Trasferire nel Reader la sezione cache approvata in fase 2, nel dialogo `assets/js/reader-info.js`, subito dopo i disclaimer e prima di «Visualizzazione predefinita». La sezione «File locali» resta separata.
+
+Integrare:
+- barra unica `usage/quota`, scala dinamica e fallback «Non disponibile»;
+- slider e input sincronizzati 1–8 GB, default 6 GB, autosalvataggio;
 - stato/progresso globale e comandi contestuali Avvia/Pausa/Riprendi/Interrompi;
-- cancellazione cache completa Cinefex con conferma e generation/epoch;
+- cancellazione cache RD-13 con conferma e generation/epoch;
 - persistenza dei checkpoint e ripristino in pausa dopo riapertura.
 
-Integrare il controllo manuale con scheduler e resolver condivisi. Il globale resta non avviato per default e non riparte per effetto di apertura Reader, ritorno online o aumento budget. I download on-demand dei contenuti visitati restano automatici e prioritari anche quando il globale è sospeso/interrotto. Implementare LRU soltanto per richieste on-demand e riduzioni del budget; il globale si ferma al tetto senza eviction ciclica.
+Integrare il gate della cartella locale prima di qualsiasi lookup RD-13: se la cartella è configurata, il Reader usa prima quella e, per i file mancanti, passa direttamente ad Archive.org. RD-13 resta completamente inattivo: nessun lookup cache, download on-demand/globale, scrittura o eviction. Se la cartella viene scelta durante un trasferimento, abortire senza commit e conservare i dati completi/checkpoint. Quando la cartella viene rimossa, l'on-demand può tornare operativo; il globale non riparte e richiede comando esplicito. «Cancella cache» elimina soltanto il database RD-13 e non modifica la cartella locale.
 
-### Fase 4 — Rollout progressivo e differenziato
+Il globale resta non avviato per default. Implementare LRU soltanto per richieste on-demand quando non è configurata una cartella locale e per riduzioni del budget; il globale si ferma al tetto senza eviction ciclica.
 
-Solo dopo test automatici, pilota e rollback verificato:
-- abilitare il controllo globale manuale sul Pixel 10a, ampliando il manifest in modo progressivo e deterministico;
-- mantenere sul Lenovo TB-8705F il bulk globale disabilitato, ma consentire cache on-demand dei contenuti visitati entro limiti conservativi;
+### Fase 5 — Rollout progressivo e differenziato
+
+Solo dopo test automatici, anteprima UX, pilota e rollback verificato:
+- abilitare il controllo globale manuale sul Pixel 10a soltanto quando non è configurata una cartella locale;
+- mantenere sul Lenovo TB-8705F il bulk globale disabilitato;
+- se la cartella locale viene selezionata, sospendere immediatamente RD-13 e non riprenderlo automaticamente alla sua rimozione;
 - prima/durante ogni scrittura controllare budget, quota e margine; su quota insufficiente fermare il bulk e mantenere il fallback;
-- non avviare mai il globale automaticamente; mostrare stato parziale e richiedere sempre il comando dell'utente;
 - conservare completati/checkpoint e rollback immediato tramite flag centrale.
 
 Il download globale non deve essere dichiarato completo finché tutte le risorse del manifest non sono verificate.
 
-### Fase 5 — Verifica finale consolidata
+### Fase 6 — Verifica finale consolidata
 
-Nella sessione manuale prevista prima dell'abilitazione globale verificare su entrambi i dispositivi Reader, immagini/font, controlli globali ammessi, priorità on-demand, pausa/ripresa, chiusura/riapertura, offline, cancellazione e fallback. Non reinstallare la PWA. Se il Lenovo non supera il percorso downloader, disabilitare il bulk su quel dispositivo e mantenere il Reader utilizzabile.
+Nella sessione manuale prevista prima dell'abilitazione globale verificare su entrambi i dispositivi Reader, immagini/font, controlli globali ammessi, priorità on-demand soltanto senza cartella locale, precedenza e fallback della cartella locale, pausa/ripresa, chiusura/riapertura, offline, cancellazione e fallback. Non reinstallare la PWA. Se il Lenovo non supera il percorso downloader, disabilitare il bulk su quel dispositivo e mantenere il Reader utilizzabile.
 
 ## 4. Rollback obbligatorio ma semplice
 
@@ -161,8 +190,10 @@ Nella sessione manuale prevista prima dell'abilitazione globale verificare su en
 - Nessuna risorsa incompleta o non verificata viene servita dalla cache.
 - Quota insufficiente, errori CORS/rete o chiusura scheda non corrompono i dati e non bloccano il Reader.
 - Il pilota issue 1 + font supera controlli automatici e unica verifica consolidata su Lenovo e Pixel.
+- Con cartella locale configurata, il resolver locale prevale, RD-13 resta completamente inattivo e i mancanti usano direttamente Archive.org.
+- La cancellazione RD-13 non modifica handle, indice, permessi o contenuti della cartella locale.
 - Il rollback è verificato e il percorso Archive.org è ripristinato.
-- Solo allora si rende disponibile il download globale manuale progressivo: nessun avvio automatico, comandi espliciti e coda on-demand sempre indipendente.
+- Solo allora si rende disponibile il download globale manuale progressivo, esclusivamente senza cartella locale configurata: nessun avvio automatico e comandi espliciti.
 
 ## 6. Vincoli permanenti
 
@@ -172,3 +203,4 @@ Nella sessione manuale prevista prima dell'abilitazione globale verificare su en
 - Nessun provider, proxy o servizio con costi potenziali.
 - Nessun download massivo prima del pilota.
 - Reader sempre prioritario; cache e downloader sono miglioramenti opzionali, mai prerequisiti per leggere.
+- La cartella locale è una fonte indipendente e prioritaria; RD-13 non può mai modificarla, sostituirla o interferire con essa.
