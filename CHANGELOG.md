@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:40 CET · Gate Reader consentito da uno solo dei due percorsi
+
+Corretto il gate RD-13 su indicazione dell'utente: la cache della pagina corrente è consentita se Prefetch è attivo **oppure** se Download globale è attivo e la sessione globale è `running`. Non è necessario attivare contemporaneamente Prefetch e globale. Il globale, da solo, non abilita la cache se il toggle è disattivato, la sessione non è stata avviata, è in pausa o è interrotta. La cartella locale collegata/in attesa di permessi continua a disabilitare completamente RD-13. Aggiornati test, specifica operativa e cache key `rd13-pilot-26`.
+
+
 ## 23 dicembre 2026 alle ore 07:37 CET · Invalidata la cache dei moduli RD-13
 
 Aggiornate le versioni di cache del loader RD-13 nella home e nei tre fascicoli pilota e la versione dei moduli caricati dal loader, così il nuovo gate Reader/Prefetch viene effettivamente scaricato dal browser. Il bridge mantiene la propria versione perché non è stato modificato.
