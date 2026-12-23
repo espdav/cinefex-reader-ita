@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 01:51 CET · Allineata l'asserzione di rilascio URL ai nuovi flussi media
+
+Il test d'integrazione ora verifica la revoca diretta dell'URL temporaneo nel `finally`, coerente con il percorso che crea l'URL soltanto quando il Blob locale è disponibile. La modifica correggeva un'asserzione obsoleta, non il comportamento runtime.
+
 ## 23 dicembre 2026 alle ore 01:49 CET · Rifinita la consegna progressiva senza rallentare i fallback remoti
 
 I risultati locali sono risolti uno alla volta e il Blob temporaneo viene rilasciato dopo il load; quando manca una copia locale, il caricamento Archive.org parte subito e può proseguire in parallelo con gli altri fallback. Corretto il fake IndexedDB dei test storage affinché le letture restituiscano copie strutturali, come IndexedDB reale: i test di rollback non devono mutare accidentalmente gli oggetti persistiti prima del commit. Nessuna modifica al percorso video.
