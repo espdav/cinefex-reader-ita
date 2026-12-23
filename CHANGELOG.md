@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:18 CET · Semplificata l'apertura della diagnostica RD-13
+
+La diagnostica download non usa più un accordion: è una sezione `div` nascosta inizialmente e mostrata soltanto attivando il checkbox «Diagnostica download», allineato a destra come i toggle Prefetch e Download globale. Uniformati allineamento verticale e spaziatura delle righe interne. Aggiunto un controllo automatico sul markup e sul comportamento di apertura; nessuna modifica al conteggio o alla raccolta dei dati diagnostici.
+
 ## 23 dicembre 2026 alle ore 04:15 CET · Eseguita la suite automatica RD-13 aggiornata
 
 Eseguiti tutti i sette file di test RD-13 presenti su main: 62/62 casi superati in un harness V8 che fornisce polyfill minimi per le API Node mancanti. Il runner `node --test` nativo non è stato eseguito: il clone del repository nel checkout locale è fallito per errore DNS. Verificata anche la sintassi dei moduli cache, scheduler, storage, trasferimento, coordinamento, diagnostica e loader. Gli SHA dei moduli `assets/js/local-source.js`, `assets/js/remote-media.js` e `assets/js/reader-info.js` coincidono con quelli già verificati, quindi questi file restano invariati. La suite contiene controlli statici sul gate locale `connected/needsPermission`, ma non simula ancora tutti gli effetti collaterali del runtime: le prove comportamentali complete con cartella collegata e permessi pendenti restano aperte. Nessuna modifica applicativa o test browser eseguiti.
