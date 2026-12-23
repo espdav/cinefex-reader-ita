@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 02:54 CET · Separato il box RD-13 dalla sezione File locali
+
+Recepita come vincolo permanente la richiesta di non modificare né integrare la sezione «File locali»: descrizione dinamica, stato, progress bar, markup, handler e pulsanti «Cambia cartella», «Controlla di nuovo la cartella» e «Usa Archive.org» devono restare invariati. Il prototipo aggiunge subito dopo un box RD-13 autonomo, verde nello stato regolare e rosso in caso di errore. La cartella locale influenza soltanto il gate interno RD-13, non l'interfaccia locale. Aggiornati AGENTS, ROADMAP e piano RD-13; nessun codice UI è stato ancora modificato.
+
 ## 23 dicembre 2026 alle ore 02:52 CET · Bloccato il lookup RD-13 con cartella locale configurata
 
 Aggiunto nel resolver un gate immediatamente prima dell'unico accesso a rd13Blob(): se la cartella è collegata oppure i permessi attendono riconnessione, un miss locale restituisce null e il chiamante prosegue sul percorso Archive.org. Il controllo è limitato al ramo RD-13 e non modifica scelta, scansione, indice, handle, permessi o lettura dei file locali. Aggiunto un test statico d'integrazione che verifica che il gate preceda e renda irraggiungibile l'unico lookup RD-13 in entrambi gli stati. La suite non è stata ancora eseguita nel checkout.
