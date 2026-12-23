@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:34 CET · Pubblicato il prototipo RD-13 localizzato
+
+Il run Pages 1427 (`51238734498`) ha completato con successo tutti i passaggi, incluso Deploy, sul commit con cache key `rd13-pilot-9`. Eseguiti controlli V8 di sintassi su runtime, loader, gate, coordinamento, test e resolver; controlli statici confermano il gate locale, il fallback remoto diretto, il trasferimento singolo con commit atomico, la presenza delle stringhe EN/IT e l'assenza di integrazioni nel percorso video. La suite Node completa e le prove browser end-to-end non sono state eseguite: l'ambiente di lavoro non espone un browser interattivo per pilotare il Reader. Restano da svolgere in EN e IT le prove su collegamento cartella durante trasferimento, multi-scheda e pagine con risorse miste; non dichiarare RD-13 verificato finché non sono state eseguite.
+
 ## 23 dicembre 2026 alle ore 04:33 CET · Rifinito il conteggio localizzato RD-13
 
 Il conteggio delle risorse già scaricate ora usa anche il sostantivo corretto in inglese («resources») invece di lasciare «risorse» nella modalità EN. Aggiornata la cache key a `rd13-pilot-9` e aggiunta l'asserzione di regressione corrispondente. Nessuna modifica al resolver, allo scheduler o alla sezione File locali.
