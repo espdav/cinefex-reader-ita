@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 05:35 CET · Semplificati i comandi del download globale RD-13
+
+Rimosso il pulsante «Interrompi» dalla UI del prototipo. La terminazione della sessione è già disponibile disattivando il toggle «Download globale»: il runtime abortisce il trasferimento globale attivo, ferma lo scheduler e persiste lo stato `stopped`; la coda viene ricostruita al successivo «Avvia» in base alle risorse non ancora completate. «Pausa» resta distinto: conserva la coda pendente e lascia terminare il trasferimento attivo; «Riprendi» continua la stessa sessione. Rimossi handler, riferimenti DOM e traduzione del pulsante; aggiornate le istruzioni UX in ROADMAP e la cache key a `rd13-pilot-15`. Aggiunto test d'integrazione che verifica assenza del comando ridondante e terminazione tramite toggle. La decisione non cambia il comportamento dello scheduler né la semantica del toggle globale.
+
 ## 23 dicembre 2026 alle ore 05:29 CET · Registrati i test manuali RD-13 e chiarita la semantica di pausa/interruzione
 
 L'utente ha completato su PC le otto aree della sessione manuale RD-13 e ha riferito esito OK: chiusura/riapertura, inattività con cartella collegata, fallback Archive.org dopo lo scollegamento esplicito, Prefetch, download globale, persistenza, navigazione multi-scheda di base e UI inglese/italiana. La prova multi-scheda è avvenuta con Prefetch e globale disattivati, quindi non certifica lease/worker durante trasferimenti concorrenti o cancellazione coordinata. La cartella contiene tutti gli asset dell'issue 1: il caso browser di una risorsa locale mancante/pagina mista resta non verificato; il fallback diretto per asset assente resta coperto dal test deterministico. Restano inoltre aperti budget/LRU, cancellazione cache, transizione della cartella durante un trasferimento e gate Android.
