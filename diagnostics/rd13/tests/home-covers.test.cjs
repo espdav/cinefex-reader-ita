@@ -50,7 +50,7 @@ test('disabling covers retains verified cache entries and reactivation refreshes
  assert.match(runtime,/homeQueueRefresh\+\+;homeCoverSuppressed=true/);
  assert.match(runtime,/scheduler\.setCompleted\(completed\)\}if\(!homeCoversOn\|\|homeCoverSuppressed/);
  assert.match(runtime,/next\.source==='home-cover'&&homeCoversOn&&!folderBlocked&&e\.name==='AbortError'\)scheduler\.deferHomeCover\(next\.item\)/);
- assert.match(runtime,/if\(homeCoverUrls\.has\(m\.url\)\)\{completed\.add\(m\.url\);scheduler\.setCompleted\(completed\)\}/);
+ assert.match(runtime,/if\(homeCoverUrls\.has\(m\.url\)\)\{completed\.add\(m\.url\);scheduler\?\.setCompleted\(completed\)\}/);
  assert.match(runtime,/else if\(!homeCoversOn&&wasHome\)\{scheduler\.clearHomeCoverQueue\(\);if\(active\?\.source==='home-cover'\)controller\?\.abort\(\)\}/);
 });
 test('prototype loader and entry pages invalidate the shared runtime cache',()=>{
