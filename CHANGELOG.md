@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 02:46 CET · Corretta la posizione Cache in tutti i riferimenti del piano
+
+Allineati anche i riferimenti dettagliati della guida RD-13: la Cache è subito sotto «File locali», dopo «Visualizzazione predefinita». Rimossi due riferimenti residui alla posizione precedente. Nessuna modifica al codice del Reader o al sistema File locali.
+
 ## 23 dicembre 2026 alle ore 02:45 CET · Spostata la sezione Cache sotto File locali e rilevato un gate RD-13 mancante
 
 Aggiornata la decisione UX: nel dialogo «Informazioni su questo lettore» l'ordine è «Visualizzazione predefinita», «File locali», «Cache»; il prototipo interattivo simula ora una sezione File locali autonoma e colloca Cache subito sotto. Migliorati anche i controlli simulati di prefetch e normalizzazione del budget. Durante la verifica del resolver è emersa una lacuna concreta: dopo un miss locale, o mentre i permessi attendono riconnessione, local-source.js può consultare rd13Blob() invece di passare direttamente ad Archive.org. Il sistema di gestione della cartella locale non è stato modificato; il gate va aggiunto esclusivamente al ramo RD-13 e coperto da test prima dell'integrazione/attivazione. Aggiornati ROADMAP e piano RD-13. Nessun cambiamento al Reader di produzione, ai dati locali o al percorso video.

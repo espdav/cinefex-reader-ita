@@ -65,7 +65,7 @@ Quando non è configurata una cartella locale, la coda on-demand dei contenuti v
 
 Mostrare stato e avanzamento globale (risorse complete e verificate rispetto al manifest, includendo quelle già acquisite dalla coda on-demand) come informazione operativa distinta dalla barra di archiviazione, soltanto quando RD-13 è attivo e non è configurata una cartella locale. Non usare il progresso globale come indicatore di spazio occupato e non aggiungere una seconda barra storage.
 
-La sezione «Cache» deve stare nel dialogo «Informazioni su questo lettore», subito dopo i disclaimer e prima di «Visualizzazione predefinita»; nel codice corrente la posizione è tra `.about-project` e `.view-preference` in `assets/js/reader-info.js`. La stessa gerarchia e disposizione devono essere riprodotte nell'anteprima isolata del prototipo, prima di trasferire la UI nel Reader.
+La sezione «Cache» deve stare immediatamente sotto «File locali» nel dialogo «Informazioni su questo lettore». L'ordine effettivo è «Visualizzazione predefinita», «File locali», «Cache». Non spostare né modificare la sezione File locali: la Cache viene aggiunta dopo di essa. L'anteprima isolata riproduce questo ordine.
 
 Quando una cartella locale è configurata o richiede riconnessione, la sezione mostra lo stato «Cartella locale attiva: RD-13 disattivato». Budget e controlli globali sono non operativi; resta possibile «Cancella cache», con conferma, limitata al database RD-13. La barra `usage/quota` continua a descrivere lo storage dell'origine e non deve essere presentata come memoria della cartella locale. La barra separata «Risorse già scaricate» resta visibile e rappresenta soltanto il conteggio delle risorse RD-13 complete/verificate conservate; non è una barra di storage e non avanza finché RD-13 è inattivo.
 
@@ -80,7 +80,7 @@ La UI mostra una sola barra **«Archiviazione utilizzata dal sito»**, con `usag
 4. Il pulsante si chiama sempre «Avvia» ed è disabilitato dopo l'avvio. Durante l'esecuzione è disponibile «Pausa»; nello stato in pausa compare «Riprendi» al suo posto. «Pausa» e «Riprendi» sono mutuamente esclusivi. «Interrompi» resta disponibile durante esecuzione e pausa; dopo l'interruzione si può avviare una nuova sessione.
 5. Stato e progresso compatti, senza dettagli tecnici. «Cancella cache» separato, in fondo e con conferma.
 6. La cartella locale attiva mantiene RD-13 disattivato; messaggio breve, senza spiegazioni tecniche.
-7. Posizione: subito dopo i disclaimer e prima di «Visualizzazione predefinita». Prototipo interattivo in `diagnostics/rd13/ux-preview.html`, che riutilizza il CSS reale di `assets/css/reader-info.css` e i token di `assets/css/theme.css`; gli stati e i comandi sono simulati e non accedono alla cache o alla cartella locale reali.
+7. Posizione: immediatamente sotto «File locali». Prototipo interattivo in `diagnostics/rd13/ux-preview.html`, che riutilizza il CSS reale di `assets/css/reader-info.css` e i token di `assets/css/theme.css`; gli stati e i comandi sono simulati e non accedono alla cache o alla cartella locale reali.
 
 **Variazione del budget**
 - Aumento: aggiorna il tetto ma non avvia/riprende il globale; l'utente decide se premere Avvia/Riprendi.
@@ -152,7 +152,7 @@ Eseguire con `node --test diagnostics/rd13/tests/*.test.cjs`, senza framework br
 
 ### Fase 2 — Prototipo UX interattivo
 
-**Completata, da riallineare alla nuova decisione di layout:** `diagnostics/rd13/ux-preview.html` è il prototipo interattivo della sezione Cache, collegato dalla pagina tecnica `diagnostics/rd13/prototype.html`. La nuova disposizione richiesta è: «Visualizzazione predefinita», «File locali», «Cache». La sezione Cache deve essere immediatamente sotto File locali; il prototipo simula la sezione locale senza accedere alla directory reale.
+**Aggiornata secondo la nuova decisione di layout:** `diagnostics/rd13/ux-preview.html` è il prototipo interattivo della sezione Cache, collegato dalla pagina tecnica `diagnostics/rd13/prototype.html`. La nuova disposizione richiesta è: «Visualizzazione predefinita», «File locali», «Cache». La sezione Cache deve essere immediatamente sotto File locali; il prototipo simula la sezione locale senza accedere alla directory reale.
 
 L'anteprima mostra:
 - barra unica «Archiviazione utilizzata dal sito» con `usage/quota` reale quando disponibile e fallback «Non disponibile»;
