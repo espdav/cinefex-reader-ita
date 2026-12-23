@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:48 CET · Verificata la suite d'integrazione RD-13
+
+Il deploy Pages del commit precedente è riuscito. La suite `node --test diagnostics/rd13/tests/integration.test.cjs`, eseguita sul contenuto esatto dell'artefatto pubblicato, ha inizialmente evidenziato tre asserzioni obsolete: un test descriveva ancora l'attivazione Reader senza gate, uno usava il vecchio percorso relativo del loader e uno si aspettava la precedente gestione del trasferimento su `pagehide`. Riallineati i tre test al comportamento corrente senza modificare il runtime. Nuova esecuzione: 47 test superati, 0 falliti. Il controllo browser manuale e la verifica sui due dispositivi Android restano da eseguire secondo ROADMAP e RL-30.
+
 ## 23 dicembre 2026 alle ore 07:45 CET · Riallineati gate RD-13, test e roadmap
 
 La verifica di routine ha rilevato che il runtime applicava correttamente il gate OR deciso dall'utente, ma una regressione automatica e due passaggi della ROADMAP descrivevano ancora il vecchio gate AND. Aggiornati il test deterministico e la specifica RD-13: Prefetch ON da solo abilita la cache Reader; in alternativa basta Globale ON con sessione `running`; quando entrambi sono inattivi, o File locali è collegato/in attesa permessi, il Reader usa Archive.org senza lookup RD-13. Nessuna modifica al runtime, ai dati cache, a File locali o al percorso video.
