@@ -47,9 +47,11 @@ Prima dell'avvio e durante il lavoro consultare `navigator.storage.estimate()`; 
 
 ### 2.4 Budget configurabile, priorità di visita ed espulsione LRU
 
-La cache RD-13 ha un tetto applicativo configurabile nelle preferenze del Reader: **1–8 GB, default 6 GB**, con slider e input numerico sincronizzati e salvataggio automatico (debounce breve, senza pulsante Salva). Usare GB decimali (1 GB = 1.000.000.000 byte) in modo coerente. Conservare il solo valore scalare nelle preferenze localStorage; non usare localStorage per i dati binari. Il limite è riferito alla somma esatta dei Blob.size RD-13, non allo spazio fisico libero e non alla quota dell'intero origin. La UI deve distinguere:
-- cache Cinefex: byte effettivi dei Blob RD-13 rispetto al budget configurato;
-- storage browser: usage e quota restituiti da navigator.storage.estimate(), indicati come stime dell'intero origin.
+La cache RD-13 ha un tetto applicativo configurabile nelle preferenze del Reader: **1–8 GB, default 6 GB**, con slider e input numerico sincronizzati e salvataggio automatico (debounce breve, senza pulsante Salva). Usare GB decimali (1 GB = 1.000.000.000 byte) in modo coerente. Conservare il solo valore scalare nelle preferenze localStorage; non usare localStorage per i dati binari. Il limite è riferito alla somma esatta dei Blob.size RD-13, non allo spazio fisico libero e non alla quota dell'intero origin. La UI deve distinguere nettamente due indicatori:
+- **«Cache Cinefex»**: byte effettivi dei Blob RD-13, calcolati sommando `Blob.size`, rispetto al budget configurato. È la contabilità autorevole per il limite applicativo e per LRU.
+- **«Spazio utilizzato dal sito in Chrome (stima)»**: `usage` e `quota` restituiti da `navigator.storage.estimate()`, riferiti all'intera origine Cinefex e non al solo database RD-13. Possono comprendere IndexedDB, Cache Storage e altri dati dell'origine; sono stime, non misure esatte, non indicano RAM né spazio fisico totale/libero del dispositivo.
+
+Aggiornare la stima quando si aprono le impostazioni e dopo operazioni cache concluse (download, eviction o cancellazione); evitare aggiornamenti continui/polling. Se `navigator.storage.estimate()` non esiste, fallisce o non restituisce valori utilizzabili, mostrare «Non disponibile» per il secondo indicatore e continuare normalmente con contabilità Cinefex, cache e Reader. La stima dell'origine è solo informativa: non usarla come conteggio RD-13, criterio LRU o requisito per leggere. `usageDetails`, se presente, può essere ignorato: non serve per separare con precisione il database RD-13 e non deve diventare una dipendenza.
 
 Il pulsante «Cancella cache Cinefex» richiede conferma e pulisce esclusivamente gli object store RD-13 di asset e progressi/metadati. Non usare caches.delete(), navigator.storage per svuotare l'origin, localStorage.clear() o indexedDB.deleteDatabase(). La preferenza del budget e il flag RD-13 restano distinti e non vengono cancellati.
 
@@ -77,6 +79,7 @@ Controlli statici già eseguiti: sintassi JavaScript valida; 154 immagini e 4 fo
 3. Implementare trasferimento singolo, verifica, commit atomico, pausa/ripresa, backoff e controllo quota.
 4. Integrare il resolver in modalità opt-in; mantenere il fallback remoto in ogni ramo d'errore.
 5. Aggiungere stato essenziale: inattivo, in corso, in pausa, parziale, completo, errore quota/rete.
+6. Integrare nelle impostazioni i due indicatori di archiviazione descritti al § 2.4, con aggiornamento su apertura/immediatamente dopo operazioni cache e fallback «Non disponibile» per Storage API assente o fallita.
 
 ### Passo B — Verifiche automatiche
 
