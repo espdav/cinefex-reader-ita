@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:35 CET · Gate della cache Reader subordinato ai toggle RD-13
+
+La cache della pagina corrente non deve operare come percorso on-demand indipendente. Il resolver RD-13 è ora abilitato soltanto quando Prefetch è attivo, Download globale è attivo e la sessione globale è `running`; in pausa, con globale disattivato/interrotto o Prefetch disattivato, il flag del resolver viene rimosso, la coda Reader viene svuotata e un trasferimento Reader attivo viene abortito. In tali stati il Reader usa il percorso remoto Archive.org senza lookup o nuovi trasferimenti RD-13; gli asset già verificati restano conservati. Aggiornati test d'integrazione e specifica RD-13 nella ROADMAP. File locali e percorso video invariati.
+
+
 ## 23 dicembre 2026 alle ore 07:27 CET · Ripresa automatica del globale nella navigazione RD-13
 
 La sessione globale conserva lo stato `running` durante la navigazione same-tab fra home e issue pilota: il loader marca soltanto i normali clic same-tab verso queste pagine e il runtime consuma il marcatore al ripristino. La coda globale viene ricostruita e il download riparte automaticamente nella nuova pagina; il singolo trasferimento attivo al cambio documento viene abortito e rischedulato se incompleto. Una riapertura della scheda senza marcatore mantiene invece la regola di ripristino in pausa. Lasciando un fascicolo, il trasferimento attivo Prefetch/Reader viene interrotto; al ritorno Prefetch ricostruisce la coda del solo fascicolo corrente, saltando le risorse già verificate in IndexedDB. Le preferenze dei due toggle restano persistenti e indipendenti dalla lingua. Gli errori RD-13 vengono conservati in `sessionStorage`, riformulati nella lingua corrente e continuano a comparire nel box rosso anche dopo la navigazione; gli errori IndexedDB nel conteggio cache non vengono più ignorati. Aggiornati test d'integrazione, cache key del loader, ROADMAP e CHANGELOG. Nessuna modifica a File locali, resolver video o contenuti editoriali.
