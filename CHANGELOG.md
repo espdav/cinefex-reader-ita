@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:24 CET · Resa interrompibile anche l'eviction durante il collegamento della cartella
+
+La verifica della transizione ha evidenziato che un'eviction IndexedDB già avviata poteva completarsi dopo la selezione della cartella locale. Il runtime ora conserva il riferimento alla transazione LRU attiva e la abortisce insieme al trasferimento quando la cartella diventa attiva; il percorso di trasferimento ricontrolla il gate anche dopo la conclusione dell'eviction, mentre il trim autonomo non aggiorna lo stato dopo il cambio di modalità. Estesi i test deterministici per coprire l'annullamento dell'eviction in corso. Nessuna modifica al sistema File locali.
+
 ## 23 dicembre 2026 alle ore 04:22 CET · Rafforzato e testato il gate File locali di RD-13
 
 Aggiunto `diagnostics/rd13/local-gate-core.js` e collegato al loader del prototipo. Il runtime ora verifica il gate prima di lookup asset, promozione della coda, fetch, eviction e commit, ripetendolo dopo le attese che precedono operazioni distruttive. La selezione della cartella interrompe il trasferimento attivo senza scrivere metadati di sessione RD-13; anche gli aggiornamenti di sessione sono rifiutati mentre la modalità locale è attiva. Aggiunti sei casi deterministici per cartella collegata, permessi pendenti, modalità remota, effetti collaterali, fallback Archive.org e transizione prima del commit. `assets/js/local-source.js`, `reader-info.js`, i controlli File locali e il percorso video restano invariati. I test unitari del gate sono stati eseguiti nel controllo V8 disponibile; il runner Node nativo e le prove browser restano non eseguiti. La validazione end-to-end locale e multi-scheda rimane aperta.
