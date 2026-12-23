@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:37 CET · Invalidata la cache dei moduli RD-13
+
+Aggiornate le versioni di cache del loader RD-13 nella home e nei tre fascicoli pilota e la versione dei moduli caricati dal loader, così il nuovo gate Reader/Prefetch viene effettivamente scaricato dal browser. Il bridge mantiene la propria versione perché non è stato modificato.
+
+
 ## 23 dicembre 2026 alle ore 07:36 CET · Bloccate anche le promozioni Prefetch durante la pausa
 
 Il gate della cache Reader è stato esteso alla coda Prefetch: una promozione issue non può più accodare risorse quando il globale non è `running`. Quando il gate si chiude, le richieste Prefetch vengono ricondotte alla coda globale (se la sessione è ancora attiva) o rimosse e un trasferimento Prefetch attivo viene abortito; così una pagina corrente non può essere scaricata indirettamente dalla priorità Prefetch mentre il globale è in pausa o disattivato. Aggiornata la regressione automatica e precisata la specifica RD-13.
