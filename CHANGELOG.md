@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:34 CET · Corretto il passaggio dalla priorità on-demand al globale
+
+Quando Prefetch viene disattivato, gli elementi ancora nella coda prioritaria vengono rimessi nella coda globale se questa è attiva o in pausa; l'asset prioritario in corso viene annullato e, se necessario, restituito al globale. In questo modo il toggle Prefetch non perde risorse appartenenti a una sessione globale. Aggiunto un test scheduler dedicato. Il runtime disabilita i controlli finché manifest e database non sono pronti; la pulizia cache ricrea lo scheduler per eliminare anche le code in memoria.
+
+
 ## 23 dicembre 2026 alle ore 03:33 CET · Isolato il caricamento del runtime cache e completato il coordinamento delle code
 
 Il Reader issue 1 carica ora un solo loader leggero; i moduli RD-13 vengono richiesti soltanto con il parametro prototipo, evitando richieste aggiuntive nelle visite normali. Il runtime si inizializza anche se gli script terminano dopo DOMContentLoaded e mostra un errore RD-13 se manifest/database non sono disponibili. Il comando Prefetch OFF svuota soltanto la coda prioritaria, senza interferire con la coda globale; la cancellazione ricrea lo scheduler e rimuove anche le code in memoria. Nessuna modifica al resolver o agli handler File locali.

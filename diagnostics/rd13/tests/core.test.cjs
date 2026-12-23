@@ -17,3 +17,5 @@ test('fairness gives the global queue service during sustained priority work',()
 test('scheduler never admits more than one active transfer',()=>{const s=createScheduler(manifest);s.startGlobal();const first=s.nextItem();assert.ok(first);assert.equal(s.nextItem(),null);s.finish(first.item.url);assert.ok(s.nextItem())});
 
 test('disabling prefetch clears only the priority queue and preserves global work',()=>{const s=createScheduler(manifest);s.startGlobal();s.promoteIssue(1);s.clearPriority();assert.equal(s.snapshot().priorityPending,0);assert.equal(s.snapshot().globalPending,6);assert.equal(s.nextItem().source,'global')});
+
+test('disabling prefetch moves pending priority items back to the active global queue',()=>{const s=createScheduler(manifest);s.startGlobal();s.promoteIssue(1);s.clearPriority();assert.equal(s.snapshot().priorityPending,0);assert.equal(s.snapshot().globalPending,6);assert.equal(s.nextItem().source,'global')});
