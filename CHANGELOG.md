@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 10:04 CET · Righe-toggle RD-13 con griglia stabile
+
+Il posizionamento assoluto delle etichette e delle checkbox non ha eliminato lo spostamento segnalato. Sostituiti i `label` contenitori con righe `div` a griglia a due colonne, etichette associate tramite `for` e checkbox personalizzate con dimensioni fisse in flusso. Il bordo inferiore conserva sempre lo stesso spessore: all'apertura del contenuto cambia soltanto il colore in trasparente, evitando variazioni della geometria della riga. Aggiornati i test statici e la cache key a `rd13-pilot-38` su home e issue 1/12/132. Nessuna modifica alla logica downloader, File locali o video.
+
 ## 23 dicembre 2026 alle ore 10:02 CET · Posizionamento a coordinate fisse delle opzioni RD-13
 
 Il posizionamento `top:50%` con `translateY(-50%)` non era stabile: quando `:has()` rimuove il bordo inferiore della riga all'apertura del contenuto, cambia di un pixel l'altezza del padding box usato come riferimento e il centraggio percentuale può spostare il testo di mezzo pixel. Sostituito con coordinate verticali intere e fisse (`top:11px` per il testo; checkbox 18×18 a `top:12px`), senza trasformazioni. Aggiornate le asserzioni di regressione e la cache key a `rd13-pilot-37` su home e issue 1/12/132. Nessuna modifica alla logica downloader, a File locali o ai video.
