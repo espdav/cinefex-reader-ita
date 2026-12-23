@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:30 CET · Rafforzati i gate runtime e l'osservazione della cartella locale
+
+Il selettore della cartella porta RD-13 in modalità sospesa prima di eseguire gli handler locali; un MutationObserver osserva la conclusione o l'annullamento dell'azione senza sostituire API o handler esistenti. Gli abort intenzionali non vengono mostrati come errori. Il comando Interrompi non rimette in coda l'asset abortito. Il budget viene controllato prima del commit: il globale si sospende al tetto e il prefetch può liberare soltanto asset inattivi tramite LRU; lo storage viene aggiornato dopo le scritture e all'apertura del dialogo. La suite Node completa e la verifica browser restano da eseguire.
+
+
 ## 23 dicembre 2026 alle ore 03:27 CET · Collegato il primo runtime cache al Reader reale issue 1
 
 Aggiunto `diagnostics/rd13/reader-cache.js`, caricato nell'HTML dell'issue 1 ma attivo soltanto con `rd13-prototype=1` e namespace prototipo. Il modulo inserisce la sezione Cache dopo il nodo File locali senza riscriverlo; usa il manifest dedicato, scheduler, IndexedDB RD-13, trasferimento singolo con limite, controllo MIME/byte/CRC32 e commit atomico. Sono collegati i toggle indipendenti, i comandi globali manuali, il budget, la barra storage, il conteggio e la cancellazione con conferma. La cartella locale resta prioritaria: il selettore sospende RD-13 prima di eseguire gli handler locali esistenti; un osservatore rileva la fine della scansione o l'annullamento senza sostituire le API della cartella. Lo stato collegato o in attesa permessi blocca i download RD-13, abortisce il trasferimento attivo e mantiene i dati cache. Lo stop globale non reinserisce in coda l'asset abortito. `assets/js/local-source.js`, `remote-media.js`, `reader-info.js`, il markup/handler File locali e il percorso video non sono stati modificati. Aggiunti test statici d'integrazione; non è stata eseguita una prova browser o un download reale.
