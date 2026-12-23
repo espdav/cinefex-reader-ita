@@ -52,17 +52,17 @@ Prima dell'avvio e durante il lavoro consultare `navigator.storage.estimate()`; 
 
 Il download globale RD-13 è **manuale**: non parte alla prima visita né all'apertura del Reader. L'utente lo avvia dalla sezione «Cache» delle impostazioni. Sono disponibili avvio, pausa, ripresa e interruzione; il checkpoint è persistente. Dopo chiusura/crash/riapertura il globale si presenta in pausa e richiede un comando esplicito per riprendere. L'aumento del budget non avvia né riprende il download.
 
-La coda on-demand dei contenuti visitati è indipendente dal comando globale: alla visita di un articolo/fascicolo le risorse mancanti vengono promosse automaticamente, anche se il globale è in pausa o interrotto. Scheduler, registro URL e storage restano condivisi: se una risorsa è già in trasferimento la richiesta prioritaria si aggancia al trasferimento, senza duplicarlo; se è completa e verificata viene riutilizzata. La pausa/interruzione globale agisce soltanto sulla coda globale.
+Quando non è configurata una cartella locale, la coda on-demand dei contenuti visitati è indipendente dal comando globale: alla visita di un articolo/fascicolo le risorse mancanti vengono promosse automaticamente, anche se il globale è in pausa o interrotto. Scheduler, registro URL e storage restano condivisi: se una risorsa è già in trasferimento la richiesta prioritaria si aggancia al trasferimento, senza duplicarlo; se è completa e verificata viene riutilizzata. La pausa/interruzione globale agisce soltanto sulla coda globale. Con una cartella locale configurata o in attesa di riconnessione, l'intera coda RD-13 è disattivata.
 
 **Semantica dei comandi**
 - **Avvia download globale:** avvia o continua dal checkpoint il prefetch deterministico del manifest, senza riscaricare risorse complete e verificate.
-- **Pausa:** sospende la sola coda globale e salva lo stato necessario alla ripresa; non blocca le richieste on-demand.
+- **Pausa:** sospende la sola coda globale e salva lo stato necessario alla ripresa; non blocca le richieste on-demand quando non è configurata una cartella locale.
 - **Riprendi:** riprende esplicitamente il globale dal checkpoint. Non è invocato automaticamente all'apertura, al ritorno online o all'aumento del budget.
 - **Interrompi:** termina la sessione globale corrente e rimuove l'intenzione di proseguire automaticamente; conserva asset completi e checkpoint/progressi recuperabili. Un nuovo avvio resta esplicito.
 - **Chiusura/crash:** ogni trasferimento incompleto viene scartato o lasciato non servibile; i record completi restano validi. Alla riapertura lo stato globale è «In pausa».
 - **Budget raggiunto/quota insufficiente:** il globale si sospende in sicurezza e mostra lo stato; non effettua eviction per continuare il catalogo.
 
-Mostrare stato e avanzamento globale (risorse complete e verificate rispetto al manifest, includendo quelle già acquisite dalla coda on-demand) come informazione operativa distinta dalla barra di archiviazione. Non usare il progresso globale come indicatore di spazio occupato e non aggiungere una seconda barra storage.
+Mostrare stato e avanzamento globale (risorse complete e verificate rispetto al manifest, includendo quelle già acquisite dalla coda on-demand) come informazione operativa distinta dalla barra di archiviazione, soltanto quando RD-13 è attivo e non è configurata una cartella locale. Non usare il progresso globale come indicatore di spazio occupato e non aggiungere una seconda barra storage.
 
 La sezione «Cache» deve stare nel dialogo «Informazioni su questo lettore», subito dopo i disclaimer e prima di «Visualizzazione predefinita»; nel codice corrente la posizione è tra `.about-project` e `.view-preference` in `assets/js/reader-info.js`. La stessa gerarchia e disposizione devono essere riprodotte nell'anteprima isolata del prototipo, prima di trasferire la UI nel Reader.
 
@@ -84,14 +84,14 @@ La UI mostra una sola barra **«Archiviazione utilizzata dal sito»**, con `usag
 - La coda globale non espelle asset soltanto per continuare il prefetch. L'eviction è riservata alle richieste on-demand o all'adeguamento dopo riduzione del budget.
 
 **Priorità on-demand e LRU**
-- Alla visita di un articolo, promuovere le sue immagini/font soltanto se l'associazione è deterministica; altrimenti usare l'intero fascicolo. Alla visita del fascicolo fuori da un articolo, promuovere tutte le sue risorse.
+- Soltanto senza cartella locale configurata: alla visita di un articolo, promuovere le sue immagini/font se l'associazione è deterministica; altrimenti usare l'intero fascicolo. Alla visita del fascicolo fuori da un articolo, promuovere tutte le sue risorse.
 - Le risorse del contenuto attivo sono protette dall'eviction. Prima di aggiungere asset on-demand, calcolare i byte necessari e liberare budget tramite LRU di asset completi non attivi.
 - Una risorsa nuova è servibile soltanto dopo fetch CORS leggibile, verifica HTTP/MIME/byte/CRC32 e commit completo. Le risorse espulse sono recuperabili da Archive.org.
 - Quota browser e budget RD-13 sono limiti distinti. Gestire `QuotaExceededError`, fermare in sicurezza e ricadere su Archive.org se non è possibile scrivere.
 - Coordinare pulizia, eviction e download con generation/epoch nel meta store. Ogni trasferimento cattura l'epoch all'avvio e lo ricontrolla prima del commit; dopo «Cancella cache» nessun risultato tardivo può ripopolare gli store.
 - L'eviction può avvenire in transazioni brevi per gruppi limitati; mai rendere visibile un record incompleto. Un errore può lasciare cache più piccola, non dati corrotti.
 
-**Profilo dispositivi:** il Pixel 10a è il candidato al rollout globale manuale progressivo, subordinato al pilota e ai controlli runtime. Sul Lenovo TB-8705F non abilitare il bulk globale; mantenere il Reader e i download on-demand dei fascicoli visitati entro limiti conservativi. Non ripetere misure manuali di spazio/RAM né diagnostiche CORS/IndexedDB già superate.
+**Profilo dispositivi:** il Pixel 10a è il candidato al rollout globale manuale progressivo, subordinato al pilota e ai controlli runtime, soltanto in assenza di una cartella locale configurata. Sul Lenovo TB-8705F non abilitare il bulk globale; mantenere i download on-demand dei fascicoli visitati entro limiti conservativi solo quando non è configurata una cartella locale. Non ripetere misure manuali di spazio/RAM né diagnostiche CORS/IndexedDB già superate.
 
 ## 3. Piano di implementazione
 

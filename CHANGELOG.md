@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 01:57 CET · Chiarita l'inattività completa di RD-13 con cartella locale
+
+Rifinite le formulazioni operative in ROADMAP e piano: priorità on-demand, LRU e progresso RD-13 si applicano soltanto quando non esiste una cartella locale configurata. La presenza della cartella disattiva entrambe le code e ogni accesso alla cache; il fallback per risorse mancanti resta direttamente Archive.org. Nessuna modifica applicativa.
+
 ## 23 dicembre 2026 alle ore 01:56 CET · Definita la precedenza assoluta della cartella locale e la posizione UX RD-13
 
 Formalizzata in AGENTS e sincronizzata in ROADMAP e nel piano RD-13 la precedenza assoluta della cartella locale. Se configurata, anche quando richiede riconnessione dei permessi, RD-13 non legge/scrive asset, non avvia download on-demand o globali e non esegue eviction; i file mancanti passano direttamente ad Archive.org. La selezione/riconnessione sospende il globale e abortisce trasferimenti in corso senza commit; la rimozione non riprende il globale automaticamente. «Cancella cache» resta limitato al database RD-13 e preserva handle, indice e contenuti locali. La UI sarà prima mostrata come anteprima nel prototipo e poi integrata nel dialogo «Informazioni su questo lettore», dopo i disclaimer e prima di «Visualizzazione predefinita». Nessuna modifica applicativa eseguita in questo passaggio.
