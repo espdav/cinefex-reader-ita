@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 23 dicembre 2026 alle ore 09:30 CET · Suite RD-13 superata
+
+Il run Pages 1500 (`51286905841`) sul commit `8c531b08bd4b083a1282009421e064ebd3426fdc` ha superato tutti i 117 test Node (0 falliti/annullati) e l'intero workflow: sincronizzazione traduzioni, test traduzioni, validazione Reader View, build indice, upload e deploy. È stato prodotto un solo artefatto `github-pages` (54.242.261 byte). ROADMAP aggiornata con la baseline automatica positiva; restano i controlli manuali PC/Android già definiti. Nessuna modifica al runtime.
+
 ## 23 dicembre 2026 alle ore 09:28 CET · Correzione della chiusura eccedente nella suite RD-13
 
 Il run Pages 1499 (51286709834) ha fallito prima del deploy: 111 test superati e il file `home-covers.test.cjs` non caricato per `SyntaxError: Unexpected token '}'` alla riga 68. La chiusura del test padre era già presente dopo le asserzioni del contatore; la modifica precedente aveva lasciato anche una chiusura finale duplicata. Rimossa soltanto la parentesi eccedente. Nessuna modifica al runtime.
