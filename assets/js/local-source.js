@@ -38,10 +38,14 @@ async function choose(){if(persistent)return connect(await showDirectoryPicker({
 }
 async function reconnect(){await ready;if(!saved)return choose();if(await saved.handle.requestPermission({mode:'read'})!=='granted')throw Error('Folder access was not allowed.');root=saved.handle;index=saved.index;reset();state.connected=true;state.needsPermission=false;notify();dispatchEvent(new Event('cinefexsourcechange'))}
 async function forget(){await ready;if(persistent)await save(null);root=null;index=null;saved=null;reset();Object.assign(state,{connected:false,needsPermission:false,name:''});notify();dispatchEvent(new Event('cinefexsourcechange'))}
-const RD13_DB='cinefex-rd13-prototype-v1';let rd13Database=null;
+const rd13PrototypeMode=new URLSearchParams(location.search).get('rd13-prototype')==='1';
+const RD13_DB=rd13PrototypeMode?'cinefex-rd13-reader-prototype-v1':'cinefex-rd13-production-v1';
+const RD13_FLAG=rd13PrototypeMode?'cinefex-rd13-reader-prototype-enabled':'cinefex-rd13-production-enabled';
+window.CinefexRD13Context=Object.freeze({prototype:rd13PrototypeMode,database:RD13_DB,enabledKey:RD13_FLAG});
+let rd13Database=null;
 function openRD13Database(){return rd13Database||(rd13Database=new Promise((resolve,reject)=>{const request=indexedDB.open(RD13_DB,1);request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains('assets'))d.createObjectStore('assets',{keyPath:'url'});if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'key'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)}))}
 async function rd13Blob(url,expected){
- try{if(localStorage.getItem('cinefex-rd13-enabled')!=='1')return null}catch{return null}
+ try{if(localStorage.getItem(RD13_FLAG)!=='1')return null}catch{return null}
  try{
   const isFont=/\.(otf|ttf|woff2?)(?:[?#]|$)/i.test(url),isImage=/\.(png|jpe?g)(?:[?#]|$)/i.test(url);
   if(!isFont&&!isImage)return null;
