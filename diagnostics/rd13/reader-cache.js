@@ -22,7 +22,7 @@ function scheduleRetry(){if(retryTimer||localMode||local())return;retryTimer=set
 function hasPending(){const s=scheduler?.snapshot();return!!(s&&(s.readerPending||s.priorityPending||(scheduler.state==='running'&&s.globalPending)))}
 function waitPump(){return leasePending||pumping||trimRunning?new Promise(resolve=>{const timer=setInterval(()=>{if(!leasePending){clearInterval(timer);resolve()}},25)}):Promise.resolve()}
 async function acquireForClear(){const deadline=Date.now()+25000;for(;;){if(localMode||local())return null;const held=await coordinator.acquire();if(held)return true;if(Date.now()>=deadline)return false;await new Promise(resolve=>setTimeout(resolve,500))}}
-function readerCacheEnabled(){return!!(prefetchOn&&globalOn&&scheduler?.state==='running'&&!localMode&&!local())}
+function readerCacheEnabled(){return!!((prefetchOn||(globalOn&&scheduler?.state==='running'))&&!localMode&&!local())}
 function flag(){try{if(readerCacheEnabled())localStorage.setItem(ctx.enabledKey,'1');else localStorage.removeItem(ctx.enabledKey)}catch{}}
 function openDB(){if(db)return Promise.resolve(db);return new Promise((ok,no)=>{const r=indexedDB.open(ctx.database,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('assets'))d.createObjectStore('assets',{keyPath:'url'});if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'key'})};r.onsuccess=()=>{db=r.result;db.onversionchange=()=>db.close();ok(db)};r.onerror=()=>no(r.error)})}
 function readReq(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
