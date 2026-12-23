@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:11 CET · Persistenza dell'apertura della diagnostica RD-13
+
+Lo stato espanso di «Diagnostica download» era conservato soltanto in una variabile runtime, quindi tornava chiuso a ogni navigazione completa fra home e fascicoli, anche quando il flag del prototipo e la sessione cache restavano attivi. L'apertura viene ora salvata in `sessionStorage` per la scheda corrente e ripristinata all'inizializzazione della pagina successiva; la scelta non viene condivisa fra schede né resa permanente fra sessioni browser. Aggiunta regressione statica e aggiornate le cache key del loader.
+
+
 ## 23 dicembre 2026 alle ore 07:09 CET · Resi automatici i tentativi di cancellazione cache RD-13
 
 Il comando «Cancella cache» ora riprova ad acquisire il lease condiviso per un massimo di 25 secondi, con intervalli di 500 ms, invece di fallire al primo conflitto tra schede. Durante l'attesa il pulsante resta disabilitato e il messaggio spiega che il tentativo è automatico; se il lease rimane occupato oltre il timeout, il messaggio finale invita ad attendere qualche secondo e riprovare. La cancellazione procede soltanto dopo l'acquisizione esclusiva del lease e continua a interessare esclusivamente il namespace RD-13; se nel frattempo viene attivata la cartella locale, il tentativo si interrompe senza modificarla. Aggiornate le regressioni e le cache key della home e dei tre fascicoli pilota.
