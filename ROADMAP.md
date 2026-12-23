@@ -109,8 +109,8 @@ La sezione File locali possiede già le proprie condizioni: permesso negato o da
 **Fasi di validazione e rollout**
 
 1. **Completamento dei test automatici e revisione del gate locale (IN CORSO):**
-   - Eseguire la suite aggiornata dei test RD-13, includendo scheduler, storage, trasferimento, manifest, integrazione, coordinamento multi-scheda e diagnostica. Distinguere i test realmente eseguiti da quelli soltanto aggiunti; non riportare il precedente risultato 58/58 come certificazione della suite attuale.
-   - Aggiungere/rafforzare test deterministici per cartella collegata e stato `needsPermission`: nessun lookup cache, enqueue, trasferimento, scrittura, commit o eviction RD-13; nessuna modifica a handle, indice, permessi o file locali.
+   - **Eseguito il 23 dicembre 2026: 62/62 test superati** nei sette file `.test.cjs` (scheduler, storage, trasferimento, manifest, integrazione, coordinamento multi-scheda e diagnostica), tramite harness V8 con polyfill minimi per le API Node mancanti. Il runner `node --test` nativo non è stato eseguito: il checkout locale non è disponibile perché il clone GitHub fallisce per DNS. Il risultato attesta l'esecuzione dei 62 casi nel harness, non equivale a una run Node nativa. Non riportare il precedente 58/58 come certificazione della suite attuale.
+   - I test attuali verificano staticamente il gate `connected || needsPermission` nel resolver locale e i blocchi di lookup/worker nel runtime cache. Restano da aggiungere o rafforzare prove deterministiche comportamentali per tutti gli effetti collaterali elencati (lookup, enqueue, trasferimento, scrittura, commit, eviction) e per l'immutabilità di handle, indice, permessi e file locali.
    - Verificare che una risorsa locale mancante segua direttamente Archive.org senza consultare o alimentare RD-13; coprire pagine con risorse miste locali e remote.
    - Verificare abort prima del commit quando la cartella viene selezionata durante un trasferimento, conservazione degli asset completi/checkpoint e rifiuto dei commit obsoleti dopo clear/generation change.
    - Verificare separazione e persistenza dei contatori Prefetch/globale, attribuzione dei trasferimenti condivisi, byte conteggiati soltanto dopo verifica e azzeramento diagnostica con «Cancella cache».
@@ -154,7 +154,7 @@ La sezione File locali possiede già le proprie condizioni: permesso negato o da
    - Promozione sul sito principale soltanto dopo esito positivo documentato di tutti i gate e approvazione prevista; nessuna riscrittura o duplicazione del Reader e nessuna attivazione globale anticipata.
 
 **Fatto quando**
-- [ ] Suite automatica aggiornata superata; risultati, harness e limiti del runner sono riportati senza attribuire ai test una copertura non eseguita.
+- [x] Suite aggiornata eseguita: 62/62 test superati nell'harness V8 con polyfill; runner Node nativo non eseguito per indisponibilità del checkout via DNS. I test comportamentali completi del gate locale restano aperti.
 - [ ] Test separati superati: nessun download iniziale; solo Prefetch; solo globale; entrambi; pausa/ripresa/interruzione; chiusura/riapertura; deduplicazione e diagnostica.
 - [ ] Cartella locale collegata: lettura locale corretta, risorse mancanti direttamente da Archive.org e zero operazioni RD-13; File locali invariato.
 - [ ] Cartella in attesa di permessi: RD-13 completamente inattivo, fallback diretto Archive.org e nessuna interferenza con riconnessione/rimozione.
