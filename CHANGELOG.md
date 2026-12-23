@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:05 CET · Resa dinamica l'anteprima delle impostazioni RD-13
+
+Corretta l'anteprima su feedback: i tre pulsanti File locali sono ora dinamici e simulano selezione/cambio, riconnessione permessi, controllo e ritorno ad Archive.org, inclusi stato, progress e disabilitazione durante le operazioni. Cartella collegata o permessi pendenti disabilitano visibilmente i toggle RD-13 e nascondono budget/comandi globali; il conteggio risorse resta visibile. Il box RD-13 è stato spostato subito sotto la barra usage/quota. Il download simulato aggiorna progressivamente il conteggio; «Cancella cache» azzera risorse e progressi, mentre un successivo «Avvia» ricomincia il conteggio da zero. Nessuna funzione reale di File locali, IndexedDB o cache viene invocata.
+
 ## 23 dicembre 2026 alle ore 02:58 CET · Aggiornata l'anteprima delle sole impostazioni RD-13
 
 Aggiornata diagnostics/rd13/ux-preview.html su richiesta: l'anteprima è circoscritta alle impostazioni cache e non simula il collegamento della cartella. La sezione «File locali» è una rappresentazione statica separata, con descrizione e tre pulsanti esistenti non collegati a RD-13; subito dopo compare il box di stato RD-13 autonomo, verde nello stato regolare e con variante rossa attivabile per anteprima errore. Rimangono simulati toggle, budget, comandi e conteggi cache; nessun accesso a IndexedDB, filesystem o preferenze reali. Aggiornati i riferimenti in ROADMAP e piano RD-13. Nessuna integrazione nel Reader issue 1 o nella UI di produzione.
