@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:48 CET · Reso resiliente il rilascio del lease LRU
+
+Il percorso LRU ora rilascia sempre il lease anche se l'acquisizione o la transazione falliscono; il flag locale di operazione viene azzerato in ogni caso. Evita che un errore temporaneo di IndexedDB lasci la scheda bloccata e impedisca successive operazioni cache.
+
+
 ## 23 dicembre 2026 alle ore 03:47 CET · Rafforzata la sincronizzazione cartella tra schede
 
 Aggiunto il fallback tramite eventi `storage` per propagare anche lo stato collegato/scollegato della cartella quando BroadcastChannel non è disponibile. La selezione in corso ha una scadenza di sicurezza di 60 secondi se la scheda viene chiusa durante il selettore. Il coordinamento attende anche eventuali operazioni LRU della stessa scheda prima di cancellare o trasferire; aggiunti controlli statici dedicati.
