@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 05:11 CET · Verificata la visualizzazione delle immagini dalla cartella locale
+
+Nel prototipo RD-13 issue 1 su PC, con cartella locale collegata e Prefetch/Download globale disattivati, l'utente ha aperto una pagina con più immagini e ha confermato che tutte vengono visualizzate correttamente. La prova attesta la lettura degli asset presenti nella cartella nel caso osservato; non verifica pagine miste, inattività RD-13 tramite diagnostica, riapertura del Reader, transizioni durante trasferimento, multi-scheda o Android. Le 10 risorse RD-13 già scaricate restano conservate; la cache non è stata cancellata.
+
 ## 23 dicembre 2026 alle ore 05:07 CET · Aggiunta la simulazione deterministica del fallback Archive.org
 
 Aggiunto in `diagnostics/rd13/tests/local-gate.test.cjs` un test che esegue il resolver effettivo della cartella locale in isolamento, simulando una risorsa assente dall'indice. Sia con cartella `connected` sia con `needsPermission`, la lettura locale viene tentata, il resolver restituisce `null` e `rd13Blob` non viene invocato; il chiamante mantiene il ramo diretto `im.src=url` verso l'URL originale Archive.org. Il test è stato eseguito in un harness V8 isolato: 2/2 casi superati; sintassi del file test verificata. `assets/js/local-source.js` è rimasto invariato (SHA invariato `0f589df1a604b2ac7f552d7b873d6cc3c3ea4e03`). Nessuna cartella reale è stata modificata e nessun test browser è stato eseguito. La verifica non attesta il rendering visivo nel Reader; restano aperte le prove end-to-end browser, multi-scheda e pagine miste.
