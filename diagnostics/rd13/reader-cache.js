@@ -19,7 +19,7 @@ function broadcast(message){try{channel?.postMessage(message)}catch{}}
 function scheduleRetry(){if(retryTimer||localMode||local())return;retryTimer=setTimeout(()=>{retryTimer=null;if(trimPending){trimPending=false;trim().catch(e=>error('DB',e.message))}else pump()},3000)}
 function hasPending(){const s=scheduler?.snapshot();return!!(s&&(s.readerPending||s.priorityPending||(scheduler.state==='running'&&s.globalPending)))}
 function waitPump(){return leasePending||pumping||trimRunning?new Promise(resolve=>{const timer=setInterval(()=>{if(!leasePending){clearInterval(timer);resolve()}},25)}):Promise.resolve()}
-function flag(){try{if(!localMode&&(globalOn||prefetchOn))localStorage.setItem(ctx.enabledKey,'1');else localStorage.removeItem(ctx.enabledKey)}catch{}}
+function flag(){try{if(!localMode)localStorage.setItem(ctx.enabledKey,'1');else localStorage.removeItem(ctx.enabledKey)}catch{}}
 function openDB(){if(db)return Promise.resolve(db);return new Promise((ok,no)=>{const r=indexedDB.open(ctx.database,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('assets'))d.createObjectStore('assets',{keyPath:'url'});if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'key'})};r.onsuccess=()=>{db=r.result;db.onversionchange=()=>db.close();ok(db)};r.onerror=()=>no(r.error)})}
 function readReq(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function getMeta(k){return readReq((await openDB()).transaction('meta','readonly').objectStore('meta').get(k))}
