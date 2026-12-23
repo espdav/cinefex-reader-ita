@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 01:38 CET · Allineati i test dello scheduler alla concorrenza singola
+
+Adeguati i casi di pausa e interruzione per completare ogni trasferimento simulato prima di richiederne un altro: il core ora rifiuta esplicitamente una seconda risorsa mentre la prima è attiva. Nessuna modifica al comportamento Reader/video.
+
 ## 23 dicembre 2026 alle ore 01:37 CET · Resi espliciti i limiti RAM del downloader RD-13
 
 La RAM è un vincolo architetturale per entrambi i dispositivi Android: scheduler con una sola risorsa attiva, trasferimento a flusso con soglia di 10 MiB per asset, arresto del flusso oltre soglia, nessuna cache Blob/bitmap RD-13 in RAM e fallback Archive.org per risorse non ammissibili. Il Reader conserva priorità e non dipende dal downloader. Aggiornati AGENTS, prototipo, test e piano tecnico; la verifica completa di storage/atomicità, quota, eviction, epoch e fallback resta aperta.
