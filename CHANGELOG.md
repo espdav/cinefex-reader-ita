@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:47 CET · Rafforzata la sincronizzazione cartella tra schede
+
+Aggiunto il fallback tramite eventi `storage` per propagare anche lo stato collegato/scollegato della cartella quando BroadcastChannel non è disponibile. La selezione in corso ha una scadenza di sicurezza di 60 secondi se la scheda viene chiusa durante il selettore. Il coordinamento attende anche eventuali operazioni LRU della stessa scheda prima di cancellare o trasferire; aggiunti controlli statici dedicati.
+
+
 ## 23 dicembre 2026 alle ore 03:46 CET · Coordinamento multi-scheda e correzione dei testi
 
 La sezione del prototipo issue 1 usa il titolo «Spazio di archiviazione» e, con cartella locale pronta, il messaggio «I file locali sono pronti. I download automatici sono disattivati.». Aggiunto un lease IndexedDB con acquisizione, rinnovo, scadenza e rilascio per consentire un solo worker RD-13 tra schede. BroadcastChannel e storage events propagano stato della cartella, preferenze, avanzamento e cancellazione; la selezione della cartella viene segnalata prima dell'apertura del selettore. Il worker controlla il record già presente prima di trasferire una risorsa, evitando duplicati tra scheduler di schede diverse. La sezione File locali e i suoi file sorgente non sono stati modificati.
