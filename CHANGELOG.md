@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:54 CET · Reso esplicito il consenso al prefetch
+
+Il prototipo avviava la coda on-demand all'apertura perché il valore predefinito della preferenza `prefetch` era `1`. Il default è ora `0` sia all'inizializzazione sia alla sincronizzazione tra schede: nessuna risorsa parte automaticamente finché l'utente non attiva «Prefetch». Il download globale resta separato e richiede toggle e comando «Avvia». Aggiunto un test di regressione sul default opt-in.
+
 ## 23 dicembre 2026 alle ore 03:49 CET · Allineate le nuove schede e gli stati globali
 
 Le nuove schede ora rispettano anche una selezione della cartella locale già in corso; la segnalazione pendente scade dopo 15 minuti se la scheda proprietaria viene chiusa senza completare il selettore. Le notifiche globali avviano o arrestano coerentemente lo scheduler delle altre schede, interrompendo il trasferimento globale attivo in caso di stop. La sincronizzazione delle preferenze tollera eventi storage che arrivino prima dell'inizializzazione dello scheduler.
