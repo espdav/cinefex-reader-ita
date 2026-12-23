@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:05 CET · Definita e avviata la priorità dinamica della pagina letta in RD-13
+
+Aggiunta a RD-13 la priorità dinamica Reader > Prefetch > Globale, applicabile sia alla Modalità Pagina sia a Reading Mode (pagina individuata dalla posizione di scorrimento, con Fit incluso). La ROADMAP specifica il bridge isolato del prototipo, la promozione/demozione delle risorse al cambio pagina, la deduplicazione, il limite di un trasferimento, il comportamento con entrambe le funzioni OFF e il fatto che il Reader non attende la cache. La cartella locale resta intoccata: nessuna modifica a assets/js/local-source.js, reader-info.js, remote-media.js, ai controlli/handler File locali o al percorso video; ogni accodamento RD-13 è subordinato al gate esistente. Implementazione e test deterministici avviati nello stesso commit; le verifiche browser EN/IT restano da eseguire dopo il deploy.
+
 ## 23 dicembre 2026 alle ore 05:38 CET · Precisati i test manuali RD-13 ancora aperti
 
 Aggiornata la checklist RD-13 per non ripetere le verifiche già riferite dall'utente come OK: Prefetch isolato, download globale isolato e riapertura ordinaria restano registrati come eseguiti. La prossima verifica manuale richiesta è il funzionamento combinato Prefetch + globale, inclusi deduplicazione e contatori; restano inoltre da provare nel browser pausa/ripresa, terminazione tramite disattivazione del toggle globale con successivo nuovo avvio e chiusura/riapertura durante un trasferimento attivo. Non sono stati attribuiti esiti manuali a questi casi sulla base dei soli test statici d'integrazione. Corretto a 05:36 CET il timestamp della voce precedente usando l'ora committer del commit che ha introdotto la modifica runtime (04:36:46 UTC). Nessuna modifica al codice o ai risultati dei test.
