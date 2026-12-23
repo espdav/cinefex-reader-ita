@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:22 CET · Reso prototype.html l'ingresso del Reader reale issue 1
+
+La pagina `diagnostics/rd13/prototype.html` apre ora direttamente il Reader originale dell'issue 1 con il flag isolato `rd13-prototype=1`. La precedente pagina di diagnostica trasferimenti è stata conservata come `diagnostics/rd13/transfer-test.html` per non perdere il test tecnico esistente. Nessun runtime cache è stato ancora attivato: il Reader continua a usare il percorso normale e il prossimo passaggio è collegare impostazioni, scheduler, IndexedDB e resolver nel solo contesto prototipo. Nessuna modifica a File locali, contenuti, immagini o video.
+
+
 ## 23 dicembre 2026 alle ore 03:18 CET · Avviato l'ingresso del Reader reale issue 1 per RD-13
 
 Creato `diagnostics/rd13/reader-entry.html`, ingresso tecnico non linkato che apre tramite navigazione top-level il Reader reale `issues/1/index.html?rd13-prototype=1`, senza iframe né duplicazione del fascicolo. In `assets/js/local-source.js` il contesto Reader prototipo ora usa database e flag dedicati (`cinefex-rd13-reader-prototype-v1`, `cinefex-rd13-reader-prototype-enabled`); il percorso di produzione usa namespace distinti (`cinefex-rd13-production-v1`, `cinefex-rd13-production-enabled`) e la diagnostica standalone conserva il proprio. Aggiunti controlli statici per ingresso e isolamento. Il gate della cartella locale resta prima del lookup RD-13. Il runtime di download e le impostazioni reali non sono ancora collegati; suite Node completa e verifica browser non eseguite. Nessuna modifica a File locali, Reader core, video, mapping o contenuti.
