@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:54 CET · Corretto un'asserzione del test d'integrazione RD-13
+
+La suite deterministica eseguita nell'harness V8 ha individuato un'asserzione troppo rigida sul CSS del pulsante «Cancella cache»: il runtime include un punto e virgola finale valido. Il test ora accetta entrambe le forme equivalenti. Nessuna modifica al runtime.
+
 ## 23 dicembre 2026 alle ore 04:52 CET · Corretto il test della spaziatura RD-13
 
 La prima sostituzione aveva lasciato nel test di integrazione il valore precedente di 14 px. Corretta l'asserzione a 4 px e ricontrollata la coerenza con il CSS runtime; nessuna modifica al comportamento oltre alla spaziatura già registrata.
