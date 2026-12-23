@@ -20,5 +20,5 @@ test('missing local asset bypasses RD-13 and falls through to the original Archi
   assert.equal(localReads,1,'la cartella locale viene consultata per prima');
   assert.equal(rd13Calls,0,'RD-13 non viene consultato con cartella collegata o permessi pendenti');
  }
- assert.match(local,/else im\\.src=url/,'il chiamante usa direttamente l’URL originale quando il resolver restituisce null');
+ assert.match(local,/else im\.src=url/,'il chiamante usa direttamente l’URL originale quando il resolver restituisce null');
 });
