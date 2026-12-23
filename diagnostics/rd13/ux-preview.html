@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d201e">
+<title>RD-13 · Anteprima UX Cache</title>
+<link rel="stylesheet" href="../../assets/css/theme.css">
+<link rel="stylesheet" href="../../assets/css/reader-info.css">
+<style>
+:root{color-scheme:dark;--bg:#1d201e;--ink:#e9e8e1;--muted:#a8afa6;--line:#3d433e;--red:#e58e78;--stage:#121613}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#111512;color:var(--ink)}
+#readerInfo{display:block;position:relative;inset:auto;width:520px;max-width:calc(100vw - 48px);max-height:none;overflow:visible;margin:0}
+#readerInfo .cache-section{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
+#readerInfo .storage-line{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:0 0 7px}
+#readerInfo .storage-meter{height:6px;background:#454b45;border-radius:4px;overflow:hidden;margin-bottom:18px}
+#readerInfo .storage-meter span{display:block;width:14%;height:100%;background:var(--red)}
+#readerInfo .cache-toggle{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:42px;border-bottom:1px solid var(--line);font-size:15px}
+#readerInfo .cache-toggle input{width:17px;height:17px;margin:0;accent-color:var(--red)}
+#readerInfo .budget{margin:16px 0 12px}
+#readerInfo .budget-head{display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px}
+#readerInfo input[type=range]{width:100%;accent-color:var(--red);margin:0}
+#readerInfo .range-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+#readerInfo .download-status,#readerInfo .download-count{font-size:13px;color:var(--muted);margin:12px 0 8px}
+#readerInfo .download-progress{height:5px;background:#454b45;border-radius:4px;overflow:hidden}
+#readerInfo .download-progress span{display:block;width:22%;height:100%;background:var(--red)}
+#readerInfo .download-count{font-size:12px;margin:6px 0 12px}
+#readerInfo .download-actions{display:flex;gap:8px;flex-wrap:wrap}
+#readerInfo .download-actions button,#readerInfo .clear-cache{font:13px Arial,sans-serif;padding:9px 13px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:transparent;cursor:pointer}
+#readerInfo .download-actions .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#readerInfo .clear-cache{margin-top:18px;color:var(--red)}
+#readerInfo button:disabled{opacity:.42;cursor:default}
+#readerInfo .view-preference{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
+#readerInfo .view-options{display:flex;flex-wrap:wrap;gap:8px 24px}
+#readerInfo .view-options label{display:flex;align-items:center;gap:8px;min-height:38px;font:15px/1.4 Arial,sans-serif}
+#readerInfo .view-options input{width:17px;height:17px;margin:0;accent-color:var(--red)}
+</style>
+</head>
+<body>
+<dialog id="readerInfo" open aria-labelledby="readerInfoTitle">
+<div class="info-heading"><h2 id="readerInfoTitle">Informazioni su questo lettore</h2><button type="button" class="info-close" aria-label="Chiudi">×</button></div>
+<p>Realizzato da <a href="https://www.emmettredding.com">Emmett</a>.</p><p>File originali della rivista su <a href="https://archive.org/details/cinefex-index">Internet Archive</a>.</p>
+<section class="about-project"><h3>Versione indipendente</h3><p>Questa è una versione indipendente del Cinefex Reader. Non è il sito ufficiale di Cinefex e non è approvata dalla rivista né da chi ne detiene i diritti.</p><h3>Traduzioni realizzate con l’aiuto dell’intelligenza artificiale</h3><p>Le traduzioni possono contenere errori o parti mancanti. Non sono ufficiali. Per verificare un’informazione, consulta il testo originale in inglese.</p></section>
+<section class="cache-section" aria-labelledby="cacheTitle"><h3 id="cacheTitle">Cache</h3>
+<div class="storage-line"><span>Archiviazione utilizzata dal sito</span><strong>1,4 GB / 10 GB</strong></div><div class="storage-meter"><span></span></div>
+<label class="cache-toggle"><span>Prefetch dei fascicoli visitati</span><input type="checkbox" checked></label>
+<label class="cache-toggle"><span>Download globale del catalogo</span><input type="checkbox" checked></label>
+<div class="budget"><div class="budget-head"><label for="budget">Limite download</label><strong>6 GB</strong></div><input id="budget" type="range" min="1" max="8" value="6"><div class="range-ends"><span>1 GB</span><span>8 GB</span></div></div>
+<p class="download-status">Download in corso</p><div class="download-progress"><span></span></div><p class="download-count">12.480 di 55.655 risorse</p>
+<div class="download-actions"><button class="primary" disabled>Avvia</button><button>Pausa</button><button>Interrompi</button></div><button class="clear-cache">Cancella cache</button></section>
+<section class="view-preference" aria-labelledby="defaultViewTitle"><h3 id="defaultViewTitle">Visualizzazione predefinita</h3><div class="view-options" role="radiogroup"><label><input type="radio" name="view"> Visualizzazione pagina</label><label><input type="radio" name="view" checked> Modalità lettura</label></div></section>
+</dialog></body></html>

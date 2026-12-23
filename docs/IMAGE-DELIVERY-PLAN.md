@@ -55,12 +55,13 @@ Il download globale RD-13 è **manuale**: non parte alla prima visita né all'ap
 Quando non è configurata una cartella locale, la coda on-demand dei contenuti visitati è indipendente dal comando globale: alla visita di un articolo/fascicolo le risorse mancanti vengono promosse automaticamente, anche se il globale è in pausa o interrotto. Scheduler, registro URL e storage restano condivisi: se una risorsa è già in trasferimento la richiesta prioritaria si aggancia al trasferimento, senza duplicarlo; se è completa e verificata viene riutilizzata. La pausa/interruzione globale agisce soltanto sulla coda globale. Con una cartella locale configurata o in attesa di riconnessione, l'intera coda RD-13 è disattivata.
 
 **Semantica dei comandi**
-- **Avvia download globale:** avvia o continua dal checkpoint il prefetch deterministico del manifest, senza riscaricare risorse complete e verificate.
-- **Pausa:** sospende la sola coda globale e salva lo stato necessario alla ripresa; non blocca le richieste on-demand quando non è configurata una cartella locale.
-- **Riprendi:** riprende esplicitamente il globale dal checkpoint. Non è invocato automaticamente all'apertura, al ritorno online o all'aumento del budget.
+- **Avvia:** avvia una sessione globale dal punto salvato, senza riscaricare risorse complete e verificate. L'etichetta resta sempre «Avvia»; il pulsante è disabilitato dopo l'avvio della sessione.
+- **Pausa:** sospende la sola coda globale e salva lo stato necessario alla ripresa; non blocca le richieste on-demand quando il prefetch è attivo e non esiste una cartella locale.
+- **Riprendi:** compare al posto di «Pausa» soltanto nello stato in pausa e riprende esplicitamente dal checkpoint. «Pausa» e «Riprendi» non sono mai mostrati insieme.
 - **Interrompi:** termina la sessione globale corrente e rimuove l'intenzione di proseguire automaticamente; conserva asset completi e checkpoint/progressi recuperabili. Un nuovo avvio resta esplicito.
 - **Chiusura/crash:** ogni trasferimento incompleto viene scartato o lasciato non servibile; i record completi restano validi. Alla riapertura lo stato globale è «In pausa».
 - **Budget raggiunto/quota insufficiente:** il globale si sospende in sicurezza e mostra lo stato; non effettua eviction per continuare il catalogo.
+
 
 Mostrare stato e avanzamento globale (risorse complete e verificate rispetto al manifest, includendo quelle già acquisite dalla coda on-demand) come informazione operativa distinta dalla barra di archiviazione, soltanto quando RD-13 è attivo e non è configurata una cartella locale. Non usare il progresso globale come indicatore di spazio occupato e non aggiungere una seconda barra storage.
 
@@ -73,10 +74,13 @@ Il budget applicativo è configurabile nelle preferenze: **1–8 GB, default 6 G
 La UI mostra una sola barra **«Archiviazione utilizzata dal sito»**, con `usage / quota` restituiti da `navigator.storage.estimate()`. La scala massima è dinamica e corrisponde alla quota del browser: nessun limite fisso, nessun rilevamento user-agent e nessuna stima dello spazio fisico. `usage` comprende già RD-13 e gli altri dati dell'origine: non sommare nuovamente il conteggio Blob. La misura non include necessariamente la cache HTTP interna, non rappresenta RAM o spazio fisico libero e può essere condivisa secondo le regole del browser. Aggiornare all'apertura delle impostazioni e dopo operazioni cache concluse, senza polling. Se API/chiamata/valori non sono disponibili, mostrare «Non disponibile» senza compromettere Reader o downloader. La stima è informativa e ausiliaria: non sostituisce contabilità interna né gestione di `QuotaExceededError`.
 
 **Interfaccia proposta — sezione «Cache»**
-1. In alto, una sola barra «Archiviazione utilizzata dal sito», `usage/quota` dinamica da Storage API, con fallback «Non disponibile».
-2. «Limite download globale»: valore corrente sopra lo slider e allineato a destra; sotto, soltanto estremi «1 GB» a sinistra e «8 GB» a destra. Campo numerico sincronizzato, autosalvataggio, nessun pulsante Salva.
-3. Stato e avanzamento del download globale, con comandi contestuali: «Avvia download globale», «Pausa», «Riprendi», «Interrompi». Dopo riapertura mostrare «In pausa» e offrire «Riprendi». L'avanzamento riguarda le risorse del manifest, non lo spazio storage.
-4. In fondo, pulsante «Cancella cache» con conferma esplicita. Elimina tutta la cache gestita da Cinefex (asset, progressi, checkpoint, metadati e futuri namespace applicativi), non cache HTTP browser né dati di altri siti. Preserva preferenze, budget, flag, traduzioni e cartella locale. La cancellazione incrementa generation/epoch e impedisce commit tardivi; dopo la pulizia il globale resta non avviato.
+1. Barra unica «Archiviazione utilizzata dal sito» con `usage/quota` da Storage API; sempre visibile anche quando entrambe le funzioni sono disattivate.
+2. Due interruttori indipendenti: «Prefetch dei fascicoli visitati» (on-demand) e «Download globale del catalogo». Disattivare uno non cambia l'altro; disattivare il globale termina la sessione ma conserva la cache. La riattivazione non avvia il download.
+3. Con globale attivo: limite «Limite download» 1–8 GB, default 6 GB; valore sopra lo slider, estremi sotto, input sincronizzato e autosalvataggio.
+4. Il pulsante si chiama sempre «Avvia» ed è disabilitato dopo l'avvio. Durante l'esecuzione è disponibile «Pausa»; nello stato in pausa compare «Riprendi» al suo posto. «Pausa» e «Riprendi» sono mutuamente esclusivi. «Interrompi» resta disponibile durante esecuzione e pausa; dopo l'interruzione si può avviare una nuova sessione.
+5. Stato e progresso compatti, senza dettagli tecnici. «Cancella cache» separato, in fondo e con conferma.
+6. La cartella locale attiva mantiene RD-13 disattivato; messaggio breve, senza spiegazioni tecniche.
+7. Posizione: subito dopo i disclaimer e prima di «Visualizzazione predefinita». Anteprima in `diagnostics/rd13/ux-preview.html`, che riutilizza il CSS reale di `assets/css/reader-info.css` e i token di `assets/css/theme.css`.
 
 **Variazione del budget**
 - Aumento: aggiorna il tetto ma non avvia/riprende il globale; l'utente decide se premere Avvia/Riprendi.

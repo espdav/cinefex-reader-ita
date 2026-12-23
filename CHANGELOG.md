@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 02:15 CET · Semplificata la UX RD-13 e allineati i comandi globali
+
+La proposta Cache è stata ridisegnata sul dialogo reale «Informazioni su questo lettore», riutilizzando CSS e token del Reader. Definiti due interruttori indipendenti per prefetch on-demand e download globale, copy breve, barra storage sempre visibile, budget mostrato solo con globale attivo e anteprima statica dedicata. Il comando globale si chiama «Avvia» ed è disabilitato dopo l'avvio; «Pausa» e «Riprendi» si alternano in base allo stato e non sono mai presenti insieme. La UI di produzione resta subordinata ai test automatici e al pilota previsti da RD-13.
+
+
 ## 23 dicembre 2026 alle ore 01:57 CET · Chiarita l'inattività completa di RD-13 con cartella locale
 
 Rifinite le formulazioni operative in ROADMAP e piano: priorità on-demand, LRU e progresso RD-13 si applicano soltanto quando non esiste una cartella locale configurata. La presenza della cartella disattiva entrambe le code e ogni accesso alla cache; il fallback per risorse mancanti resta direttamente Archive.org. Nessuna modifica applicativa.
