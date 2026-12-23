@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:30 CET · Allineate le regressioni alla sessione condivisa
+
+Aggiornate le asserzioni d'integrazione rimaste legate alle vecchie cache key e ai manifest per singolo issue: i test ora verificano il manifest aggregato, la promozione dinamica del fascicolo e la versione corrente del loader su tutti e tre gli indici.
+
+
 ## 23 dicembre 2026 alle ore 06:29 CET · Unificata la sessione RD-13 dei tre fascicoli pilota
 
 Il prototipo usa un manifest aggregato deduplicato per issue 1, 12 e 132 (1.089 immagini) e ricostruisce lo scheduler globale sull'intero insieme a ogni navigazione: database, stato globale, coda e denominatore del contatore restano comuni; una sessione interrotta dalla navigazione si ripristina in pausa. Aggiunto il controllo di sola lettura delle immagini della pagina corrente, che verifica record completi, dimensione e CRC32 ricalcolato dal Blob; il controllo non esegue lookup quando File locali è collegato o in attesa permessi. Aggiornata la cache key del prototipo e aggiunte regressioni statiche. I test browser di navigazione e verifica cache restano da eseguire.
