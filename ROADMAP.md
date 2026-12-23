@@ -129,6 +129,7 @@ La sezione File locali possiede già le proprie condizioni: permesso negato o da
    - Verificare cancellazione cache con conferma: rimozione soltanto dei dati RD-13, preferenze preservate, nessun commit tardivo.
 
 3. **Prove funzionali con cartella locale collegata e accessibile (DA FARE):**
+   - **Prima osservazione manuale su PC (23 dicembre 2026):** l'utente ha collegato una cartella locale mentre il prototipo issue 1 mostrava 10 risorse globali completate e verificate (1,77 MiB); nella colonna Prefetch risultava un trasferimento interrotto, mentre nella colonna Globale non risultavano interruzioni o errori. L'utente riferisce che il download è stato troppo rapido per selezionare la cartella durante il trasferimento globale e che il comportamento generale sembra corretto. La cartella è ora collegata e accessibile; RD-13 deve restare inattivo. **Esito limitato:** la selezione durante un trasferimento globale attivo non è stata verificata e non va dichiarata superata. La prova del fallback diretto per risorse mancanti e pagine miste resta da eseguire.
    - Collegare una cartella di prova tramite i controlli File locali esistenti, senza modificarne UI, handler o procedura.
    - Verificare che RD-13 diventi inattivo, i toggle restino disabilitati e non avvengano lookup cache, richieste accodate, trasferimenti, scritture o eviction.
    - Aprire pagine dell'issue 1 con risorse presenti localmente e verificare la lettura diretta dalla cartella.
