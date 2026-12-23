@@ -29,3 +29,5 @@ test('global stop and global toggle never abort an active on-demand transfer',()
 test('removing the local folder re-enables only the saved prefetch preference, not global resume',()=>{assert.ok(cacheRuntime.includes('if(!localMode&&prefetchOn)priority()'));assert.ok(!cacheRuntime.includes('scheduler.resumeGlobal();priority()'))});
 
 test('RD-13 rechecks the local-folder gate inside the atomic IndexedDB commit transaction',()=>{assert.ok(cacheRuntime.includes('gen,undefined,()=>!localMode&&!local()'));assert.ok(cacheRuntime.includes("localMode=true;controller?.abort()"))});
+
+test('RD-13 runtime uses the deterministic local-folder gate module',()=>{const gate=fs.readFileSync(path.join(root,'diagnostics/rd13/local-gate-core.js'),'utf8'),loader=fs.readFileSync(path.join(root,'diagnostics/rd13/reader-cache-loader.js'),'utf8');assert.match(gate,/status\.connected\|\|status\.needsPermission/);assert.match(loader,/local-gate-core\.js/)});

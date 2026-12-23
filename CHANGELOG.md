@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:22 CET · Rafforzato e testato il gate File locali di RD-13
+
+Aggiunto `diagnostics/rd13/local-gate-core.js` e collegato al loader del prototipo. Il runtime ora verifica il gate prima di lookup asset, promozione della coda, fetch, eviction e commit, ripetendolo dopo le attese che precedono operazioni distruttive. La selezione della cartella interrompe il trasferimento attivo senza scrivere metadati di sessione RD-13; anche gli aggiornamenti di sessione sono rifiutati mentre la modalità locale è attiva. Aggiunti sei casi deterministici per cartella collegata, permessi pendenti, modalità remota, effetti collaterali, fallback Archive.org e transizione prima del commit. `assets/js/local-source.js`, `reader-info.js`, i controlli File locali e il percorso video restano invariati. I test unitari del gate sono stati eseguiti nel controllo V8 disponibile; il runner Node nativo e le prove browser restano non eseguiti. La validazione end-to-end locale e multi-scheda rimane aperta.
+
 ## 23 dicembre 2026 alle ore 04:18 CET · Semplificata l'apertura della diagnostica RD-13
 
 La diagnostica download non usa più un accordion: è una sezione `div` nascosta inizialmente e mostrata soltanto attivando il checkbox «Diagnostica download», allineato a destra come i toggle Prefetch e Download globale. Uniformati allineamento verticale e spaziatura delle righe interne. Aggiunto un controllo automatico sul markup e sul comportamento di apertura; nessuna modifica al conteggio o alla raccolta dei dati diagnostici.
