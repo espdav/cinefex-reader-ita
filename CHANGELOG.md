@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 23 dicembre 2026 alle ore 01:16 CET · Definita la sezione Cache e il perimetro di «Cancella cache»
+
+Consolidata la proposta d'interfaccia RD-13: sezione «Cache» con una sola barra `usage/quota` dell'origine, limite download globale 1–8 GB (default 6 GB) e pulsante «Cancella cache». Il comando elimina tutta la cache sotto il controllo di Cinefex (asset, progressi, checkpoint, metadati e futuri namespace applicativi), non la cache HTTP interna del browser né dati di altri siti; conferma esplicita e preservazione di preferenze, budget, flag, traduzioni e cartella locale. La pulizia deve essere mirata e coordinata tramite generation/epoch per impedire commit tardivi. Aggiornati ROADMAP e piano RD-13; nessun codice applicativo modificato o test browser eseguito.
+
 ## 23 dicembre 2026 alle ore 01:12 CET · Unificata la visualizzazione dell'archiviazione e ridefinito il budget del prefetch RD-13
 
 Accolta la nuova impostazione: una sola barra «Archiviazione utilizzata dal sito» basata su `navigator.storage.estimate()` (`usage/quota`) con scala dinamica sulla quota restituita dal browser, senza tetto fisso di 10 GB né rilevamento user-agent; un solo slider/input per il limite del download globale RD-13 da 1 a 8 GB, default 6 GB, autosalvato. `usage` include già i dati RD-13 e gli altri dati di storage dell'origine: non sommare il conteggio Blob e non mostrare una seconda barra; la cache HTTP interna del browser non è necessariamente inclusa. Il conteggio esatto dei Blob resta interno per budget/LRU. Il prefetch globale si ferma al budget senza eviction ciclica; la LRU libera spazio soltanto per contenuti richiesti dall'utente o dopo aumento del budget. Aggiornati ROADMAP e piano RD-13; nessuna modifica applicativa o test browser eseguito.
