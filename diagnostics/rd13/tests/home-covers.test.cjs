@@ -8,6 +8,7 @@ const home=JSON.parse(fs.readFileSync(path.join(root,'diagnostics/rd13/home-cove
 const parseAssigned=source=>JSON.parse(source.slice(source.indexOf('=')+1).replace(/;\s*$/,''));
 const catalog=parseAssigned(fs.readFileSync(path.join(root,'assets/data/catalog.js'),'utf8'));
 const runtime=fs.readFileSync(path.join(root,'diagnostics/rd13/reader-cache.js'),'utf8');
+const core=fs.readFileSync(path.join(root,'diagnostics/rd13/core.js'),'utf8');
 const library=fs.readFileSync(path.join(root,'assets/js/library.js'),'utf8');
 const search=fs.readFileSync(path.join(root,'assets/js/search.js'),'utf8');
 const reader=fs.readFileSync(path.join(root,'assets/js/reader.js'),'utf8');
@@ -47,6 +48,6 @@ test('all cover, Reader, Prefetch and global transfers use the shared single-slo
  assert.match(runtime,/if\(pumping\|\|leasePending\|\|localMode\|\|local\(\)\|\|!coordinator\)return/);
  assert.match(runtime,/heartbeat=setInterval\(\(\)=>\{coordinator\.renew\(\)/);
  assert.match(runtime,/const next=scheduler\.nextItem\(\)/);
- assert.match(runtime,/if\(active\.size>=1\)return null/);
+ assert.match(core,/if\(active\.size>=1\)return null/);
 });
 });
