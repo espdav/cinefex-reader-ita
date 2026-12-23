@@ -31,7 +31,7 @@ test('all application covers have valid image integrity metadata and fit the tra
 });
 test('cover option label, adjacent 12px progress counter, manifest loading and local-source gate are wired in runtime',()=>{
  assert.match(runtime,/home-covers-manifest\.json/);assert.match(runtime,/homeCoversOn=pref\('homeCovers','0'\)/);
- assert.match(runtime,/Precaricamento copertine</span> <input id="rd13HomeCovers"/);
+ assert.match(runtime,/Precaricamento copertine<\/span> <input id="rd13HomeCovers"/);
  assert.match(runtime,/<\/label><p id="rd13HomeCoverCount" class="rd13-muted rd13-cover-count"/);
  assert.match(runtime,/rd13-cover-count\{font-size:12px;margin:8px 0 14px;text-align:left\}/);
  assert.match(runtime,/\.rd13-toggle\{position:relative;display:block;box-sizing:border-box;width:100%;height:42px;min-height:42px;max-height:42px;overflow:hidden/);
