@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 09:04 CET · Priorità rigide e preemption del trasferimento RD-13
+
+Definito e implementato l'ordine stretto Reader → Prefetch del fascicolo corrente → copertine → Globale; fuori dalla lettura dei fascicoli l'ordine è copertine → Globale. Rimosso il burst di fairness che poteva far avanzare il Globale mentre Prefetch era ancora in coda. Se arriva una richiesta Reader diversa dall'URL attivo, il trasferimento inferiore viene abortito e riaccodato in testa alla propria coda, purché il processo sia ancora abilitato; se l'URL coincide, il Reader condivide il trasferimento. Aggiunto `deferPriority` al core per conservare il lavoro Prefetch interrotto. Aggiornati i test scheduler per l'ordine rigido e la serializzazione. La ROADMAP dettaglia transizioni, toggle, errori, quota, dedup, lazy images, navigazione e gate locale. Il coordinamento lease continua a garantire un solo writer, ma l'arbitraggio della priorità Reader tra schede diverse resta aperto e non viene dichiarato risolto. Cache key aggiornata a `rd13-pilot-31`.
+
+
 ## 23 dicembre 2026 alle ore 08:47 CET · Incluso il precaricamento copertine nel contatore generale delle risorse
 
 Il contatore «Risorse già scaricate» usa il manifest unificato RD-13 (1.258 URL unici), che comprende le copertine oltre alle immagini/font del pilota; le tre URL condivise vengono conteggiate una sola volta. Il conteggio ora filtra i record IndexedDB per URL presente nel manifest e corrispondenza di tipo, dimensione, CRC32 e dimensione Blob, così il numeratore rappresenta soltanto risorse complete e conformi. Il render già eseguito a ogni completamento aggiorna il contatore durante la sequenza di precaricamento. La label chiarisce «incluse copertine» in IT/EN. Aggiornati test e cache key runtime a `rd13-pilot-30`.
