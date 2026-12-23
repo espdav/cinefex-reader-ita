@@ -9,6 +9,7 @@ const parseAssigned=source=>JSON.parse(source.slice(source.indexOf('=')+1).repla
 const catalog=parseAssigned(fs.readFileSync(path.join(root,'assets/data/catalog.js'),'utf8'));
 const runtime=fs.readFileSync(path.join(root,'diagnostics/rd13/reader-cache.js'),'utf8');
 const core=fs.readFileSync(path.join(root,'diagnostics/rd13/core.js'),'utf8');
+const loader=fs.readFileSync(path.join(root,'diagnostics/rd13/reader-cache-loader.js'),'utf8');
 const library=fs.readFileSync(path.join(root,'assets/js/library.js'),'utf8');
 const search=fs.readFileSync(path.join(root,'assets/js/search.js'),'utf8');
 const reader=fs.readFileSync(path.join(root,'assets/js/reader.js'),'utf8');
@@ -46,6 +47,10 @@ test('disabling covers retains verified cache entries and reactivation refreshes
  assert.match(runtime,/next\.source==='home-cover'&&homeCoversOn&&!folderBlocked&&e\.name==='AbortError'\)scheduler\.deferHomeCover\(next\.item\)/);
  assert.match(runtime,/if\(homeCoverUrls\.has\(m\.url\)\)\{completed\.add\(m\.url\);scheduler\.setCompleted\(completed\)\}/);
  assert.match(runtime,/else if\(!homeCoversOn&&wasHome\)\{scheduler\.clearHomeCoverQueue\(\);if\(active\?\.source==='home-cover'\)controller\?\.abort\(\)\}/);
+});
+test('prototype loader and entry pages invalidate the shared runtime cache',()=>{
+ assert.match(loader,/rd13-pilot-29/);
+ for(const file of ['index.html','issues/1/index.html','issues/12/index.html','issues/132/index.html'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/reader-cache-loader\.js\?v=rd13-pilot-29/);
 });
 test('all cover, Reader, Prefetch and global transfers use the shared single-slot scheduler',()=>{
  assert.match(runtime,/if\(pumping\|\|localMode\|\|local\(\)\)return;pumping=true/);
