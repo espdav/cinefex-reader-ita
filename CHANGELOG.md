@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 10:05 CET · Allineamento dei test alla nuova UI RD-13
+
+Il run 1553 ha intercettato due difetti nei test introdotti con la griglia stabile: una regex con escape doppio per `</label>` e quattro riferimenti residui alla cache key `rd13-pilot-37`. Corretti la regex e i riferimenti a `rd13-pilot-38`; nessuna ulteriore modifica al runtime.
+
 ## 23 dicembre 2026 alle ore 10:04 CET · Righe-toggle RD-13 con griglia stabile
 
 Il posizionamento assoluto delle etichette e delle checkbox non ha eliminato lo spostamento segnalato. Sostituiti i `label` contenitori con righe `div` a griglia a due colonne, etichette associate tramite `for` e checkbox personalizzate con dimensioni fisse in flusso. Il bordo inferiore conserva sempre lo stesso spessore: all'apertura del contenuto cambia soltanto il colore in trasparente, evitando variazioni della geometria della riga. Aggiornati i test statici e la cache key a `rd13-pilot-38` su home e issue 1/12/132. Nessuna modifica alla logica downloader, File locali o video.
