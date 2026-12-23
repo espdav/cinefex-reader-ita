@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:49 CET · Allineate le asserzioni UI alle etichette del pilota condiviso
+
+Corrette le due aspettative di testo residue nei test d'integrazione: le etichette EN/IT verificano ora il nome effettivo «Download globale dei fascicoli pilota» invece della precedente dicitura riferita al solo issue 1. Nessuna modifica al comportamento runtime.
+
 ## 23 dicembre 2026 alle ore 06:48 CET · Abilitata la lettura della cache indipendentemente dai download
 
 Corretto anche il flag che abilita il resolver RD-13: prima restava attivo soltanto con Prefetch o Globale abilitati, quindi le risorse appena scaricate dalla coda Reader non sarebbero state riutilizzate dal Reader con entrambi gli interruttori spenti. Nel solo contesto prototipo il resolver può ora consultare la cache ogni volta che File locali non è collegato o in attesa permessi; questo abilita esclusivamente la lettura degli asset già verificati e non avvia download. Con File locali il flag viene rimosso e il gate continua a bloccare lookup e scritture. Aggiornate la regressione e le cache key. Il modulo `assets/js/local-source.js` resta invariato.
