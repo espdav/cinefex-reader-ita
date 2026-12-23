@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 23 dicembre 2026 alle ore 09:28 CET · Correzione della chiusura eccedente nella suite RD-13
+
+Il run Pages 1499 (51286709834) ha fallito prima del deploy: 111 test superati e il file `home-covers.test.cjs` non caricato per `SyntaxError: Unexpected token '}'` alla riga 68. La chiusura del test padre era già presente dopo le asserzioni del contatore; la modifica precedente aveva lasciato anche una chiusura finale duplicata. Rimossa soltanto la parentesi eccedente. Nessuna modifica al runtime.
+
 ## 23 dicembre 2026 alle ore 09:27 CET · Correzione della struttura della suite RD-13
 
 Il run Pages 1498 (51286201040) ha eseguito 117 casi: 114 superati, uno fallito e due annullati a cascata; il job si è fermato prima di build, upload e deploy. L'ispezione del file `home-covers.test.cjs` ha individuato una parentesi di chiusura mancante dopo le asserzioni del contatore: i test successivi erano annidati per errore nel test padre. Ripristinata la chiusura, così che i test di disattivazione copertine, invalidazione cache e scheduler siano indipendenti. Nessuna modifica al runtime o al comportamento dell'app.

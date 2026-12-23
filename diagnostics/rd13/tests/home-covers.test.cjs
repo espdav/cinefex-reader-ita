@@ -65,4 +65,3 @@ test('all cover, Reader, Prefetch and global transfers use the shared single-slo
  assert.match(runtime,/const next=scheduler\.nextItem\(\)/);
  assert.match(core,/if\(active\.size>=1\)return null/);
 });
-});
