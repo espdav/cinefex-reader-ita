@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
 
+## 23 dicembre 2026 alle ore 09:52 CET · Corretta la posizione ottica del testo nelle righe RD-13
+
+Il testo delle etichette RD-13 riceve una correzione verticale di -0,5 px indipendente dalla riga e dalla checkbox, per compensare lo spostamento ottico residuo segnalato dopo il precedente intervento. Aggiornata la cache key a `rd13-pilot-34` e aggiunto il controllo statico dedicato. Nessuna modifica alla logica di trasferimento o alla sezione File locali.
+
 ## 23 dicembre 2026 alle ore 09:48 CET · Stabilizzata la riga dell'opzione RD-13 durante l'espansione
 
 Le quattro righe-toggle RD-13 hanno ora altezza fissa di 42 px, larghezza e allineamento stabili; il testo è contenuto in uno span a riga singola con ellissi e la checkbox mantiene una colonna fissa. L'apertura dei contenuti associati non modifica quindi posizione, altezza o allineamento della riga dell'opzione attiva. Aggiornata la cache key a `rd13-pilot-33` e aggiunte asserzioni statiche per il layout. Nessuna modifica alla logica di trasferimento o alla sezione File locali.
