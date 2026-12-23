@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 23 dicembre 2026 alle ore 01:34 CET · Corretto lo scheduler del prototipo RD-13 e verificata la copertura immagini dell'issue 1
+
+Il manifest del prototipo include tutte le 154 immagini dell'issue 1 e quattro font; il confronto con `issues/1/reading.js` conferma che i 90 URL immagine dichiarati nei due ReadingView nativi (articolo 1 e articolo 2) sono tutti presenti. Estratta la logica di coda in `diagnostics/rd13/core.js`: stato globale persistente, ripristino in pausa dopo riapertura, interruzione limitata alla coda globale, priorità on-demand autonoma e ripartenza globale soltanto su comando esplicito. Aggiunti test Node built-in per manifest, stati, priorità, deduplicazione e fairness. Aggiornati prototipo e documenti RD-13. Restano da completare i test storage/atomicità, quota, epoch e fallback e il pilota manuale sui dispositivi. Nessuna modifica al Reader o al percorso video.
+
 ## 23 dicembre 2026 alle ore 01:24 CET · Ridefinito RD-13 come download globale a controllo manuale
 
 Su richiesta dell'utente, il piano RD-13 distingue ora il prefetch globale manuale dai download on-demand automatici dei contenuti visitati. Il globale non parte da solo: richiede Avvia e offre Pausa, Riprendi e Interrompi; dopo chiusura/crash torna in pausa e riparte soltanto su comando. Pausa/interruzione globale non bloccano la priorità on-demand, che condivide scheduler, deduplicazione e storage. L'aumento del budget non avvia il globale; la riduzione sospende il globale e adegua la cache via LRU senza espellere contenuti attivi. Definite anche le fasi distinte per test prototipo, pilota, implementazione della sezione Cache (barra storage unica, budget, stato/progresso, comandi e cancellazione), rollout manuale Pixel e cache on-demand sul Lenovo. Aggiornati ROADMAP e piano tecnico; nessuna modifica applicativa o test browser eseguito.

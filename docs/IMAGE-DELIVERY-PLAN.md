@@ -1,7 +1,7 @@
 # RD-13 — Download globale e cache locale di immagini e font
 
-**Stato:** inventario e manifest completati; prototipo isolato del pilota implementato e controllato staticamente; esecuzione browser del pilota ancora da fare.  
-**Obiettivo:** al primo accesso avviare un prefetch globale best-effort di immagini e font, limitato dal budget configurabile e dalla quota effettiva del browser; non è garantita la conservazione contemporanea dell'intero catalogo. La visita di un articolo/fascicolo assegna priorità immediata alle sue risorse mancanti. Le due code condividono scheduler, stato e storage; nessun URL deve essere scaricato due volte. I file completi restano disponibili dopo la chiusura e la coda riprende i mancanti al successivo accesso. Quando il budget è raggiunto il prefetch globale si sospende, senza ciclo continuo di espulsione e riscaricamento.
+**Stato:** inventario e manifest completati; prototipo isolato corretto per la macchina a stati globale e le code indipendenti; test deterministici iniziali disponibili; verifiche storage/epoch/fallback e pilota browser ancora da completare.  
+**Obiettivo:** il download globale di immagini e font parte soltanto su comando esplicito dell'utente. La visita di un articolo/fascicolo avvia invece il download on-demand delle sue risorse mancanti, indipendentemente dallo stato globale. Le due priorità condividono scheduler, registro URL e storage, senza duplicare trasferimenti. Il globale conserva uno stato persistente (non avviato, attivo, in pausa, interrotto o completato); dopo chiusura/crash un'attività precedentemente attiva viene ripristinata in pausa e richiede «Riprendi». Il budget e la quota effettiva del browser limitano i trasferimenti senza garantire la conservazione dell'intero catalogo.
 
 ## 1. Ambito e dati già verificati
 
@@ -90,27 +90,29 @@ La UI mostra una sola barra **«Archiviazione utilizzata dal sito»**, con `usag
 
 ### Stato attuale — prototipo isolato
 
-Creato `diagnostics/rd13/prototype.html`, pagina indipendente dal Reader con manifest statico di 154 immagini issue 1 e quattro font (158 URL; 34.617.643 byte dichiarati). Offre avvio manuale, priorità issue 1, pausa, ripresa e arresto. Usa IndexedDB dedicato, un solo trasferimento alla volta, verifica HTTP/MIME/byte/CRC32 e commit atomico di Blob e metadati; ricostruisce i completati da record coerenti, applica retry/backoff e si arresta su quota insufficiente. La coda issue ha priorità con fairness. Il lookup cache è integrato in `assets/js/local-source.js` dietro il flag `cinefex-rd13-enabled`, spento per default; ogni miss/errore ricade su Archive.org. Nessun download automatico e nessuna modifica al percorso video.
+Il prototipo `diagnostics/rd13/prototype.html` usa un manifest di 154 immagini dell'issue 1 e quattro font condivisi (158 URL; 34.617.643 byte dichiarati). Il test confronta il manifest con entrambi i ReadingView nativi e garantisce che ogni URL immagine dichiarato dagli articoli sia incluso. Il confronto automatico con entrambi gli articoli nativi in `issues/1/reading.js` conferma che tutti i 90 URL immagine dichiarati nei due ReadingView sono inclusi; i restanti 64 URL immagine del manifest coprono gli altri asset immagine dell'issue. Il test controlla inoltre unicità URL, integrità dichiarata e assenza di video.
 
-I controlli statici già eseguiti hanno verificato sintassi, copertura 154+4, URL unici, byte dichiarati, esclusione video, commit atomico, record e fairness. Il pilota browser non è ancora stato eseguito. La UI di produzione per il controllo manuale globale non è implementata.
+La logica dello scheduler è stata estratta in `diagnostics/rd13/core.js` e ora distingue la sessione globale dalle richieste prioritarie: pausa e interruzione bloccano soltanto la coda globale; la priorità dell'issue 1 continua anche a globale non avviato, in pausa o interrotto; l'interruzione conserva la coda on-demand e consente un nuovo avvio esplicito. Lo stato globale è salvato nello store `meta`; all'apertura un precedente stato `running` viene convertito e salvato come `paused`, senza ripresa automatica. Il checkpoint dei trasferimenti è ricostruito dai record asset completi e verificati. Il resolver `assets/js/local-source.js` resta opt-in con flag spento per default e fallback Archive.org. Nessuna modifica al percorso video.
+
+Sono stati aggiunti test Node built-in in `diagnostics/rd13/tests/`: copertura del manifest, stati, priorità indipendente, deduplicazione, ripresa dopo stop e fairness. I test su atomicità, quota, epoch e fallback e il pilota browser restano da completare; la UI di produzione non è implementata.
 
 ### Fase 1 — Test automatici deterministici del prototipo
 
-Completare una sola volta:
-- manifest: 55.655 URL attesi, categorie ammesse, byte/CRC, nessun video o poster;
-- scheduler: priorità on-demand, coalescenza, nessuna richiesta duplicata, fairness;
-- controlli globali: start, pause, resume, stop e transizioni di stato;
-- storage: commit atomico, CRC/byte errati, interruzione, ripresa, quota piena, record incompleto non servibile;
-- checkpoint: dopo chiusura/riapertura il globale risulta in pausa, non riparte da solo;
+Test deterministici già aggiunti (Node built-in, senza dipendenze esterne):
+- copertura: tutti i 90 URL immagine dei due ReadingView dell'issue 1 presenti nel manifest, 154 immagini totali, quattro font, URL unici e nessun video;
+- scheduler: avvio esplicito, priorità on-demand indipendente, pausa, interruzione limitata al globale, ricostruzione dopo stop, ripristino in pausa, deduplicazione e fairness.
+
+Restano da aggiungere/verificare:
+- storage: commit atomico, CRC/byte errati, interruzione, ripresa, quota piena e record incompleto non servibile;
 - fallback: flag spento, API assente, CORS fallito e storage indisponibile;
 - generation/epoch: un trasferimento iniziato prima della cancellazione non può effettuare commit dopo il clear;
-- sintassi dei file modificati e diff che confermi percorso video invariato.
+- sintassi di tutti i file modificati e diff che confermi il percorso video invariato.
 
-Usare test deterministici con fetch/storage simulati dove possibile, senza framework browser aggiuntivi e senza ripetere diagnostiche manuali già eseguite.
+Eseguire con `node --test diagnostics/rd13/tests/*.test.cjs`, senza framework browser aggiuntivi e senza ripetere diagnostiche manuali già eseguite. I test già presenti sono stati eseguiti anche come controlli deterministici isolati sul codice effettivo; la suite Node verrà eseguita nel checkout del repository prima del pilota.
 
 ### Fase 2 — Pilota manuale unico e limitato
 
-Usare le 154 immagini dell'issue 1 e i quattro font. Eseguire una sessione consolidata su Lenovo TB-8705F e una su Pixel 10a, riutilizzando le PWA installate. Verificare:
+Usare le 154 immagini dell'issue 1 (incluse tutte le immagini dei due articoli nativi, 90 URL ReadingView) e i quattro font. Eseguire una sessione consolidata su Lenovo TB-8705F e una su Pixel 10a, riutilizzando le PWA installate. Verificare:
 - avvio, pausa, ripresa e interruzione globale; nessun avvio automatico dopo riapertura;
 - chiusura/riapertura, conservazione dei record completi e ripresa dal checkpoint su comando;
 - visita issue/articolo mentre globale è in pausa/interrotto: la priorità on-demand continua e condivide trasferimenti già avviati;
