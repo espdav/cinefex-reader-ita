@@ -1,6 +1,6 @@
 # RD-13 — Download globale e cache locale di immagini e font
 
-**Stato:** inventario e manifest completati; prototipo isolato corretto per la macchina a stati globale e le code indipendenti; anteprima UX statica allineata al design system pronta; test deterministici iniziali disponibili; verifiche storage/epoch/fallback e pilota browser ancora da completare.  
+**Stato:** inventario e manifest completati; prototipo isolato corretto per la macchina a stati globale e le code indipendenti; prototipo UX interattivo allineato al design system pronto; test deterministici iniziali disponibili; verifiche storage/epoch/fallback e pilota browser ancora da completare.  
 **Obiettivo:** il download globale di immagini e font parte soltanto su comando esplicito dell'utente. La visita di un articolo/fascicolo avvia il download on-demand delle risorse mancanti soltanto se il relativo interruttore è attivo, indipendentemente dallo stato globale. Le due priorità condividono scheduler, registro URL e storage, senza duplicare trasferimenti. Il globale conserva uno stato persistente (non avviato, attivo, in pausa, interrotto o completato); dopo chiusura/crash un'attività precedentemente attiva viene ripristinata in pausa e richiede «Riprendi». Il budget e la quota effettiva del browser limitano i trasferimenti senza garantire la conservazione dell'intero catalogo.
 
 ## 1. Ambito e dati già verificati
@@ -80,7 +80,7 @@ La UI mostra una sola barra **«Archiviazione utilizzata dal sito»**, con `usag
 4. Il pulsante si chiama sempre «Avvia» ed è disabilitato dopo l'avvio. Durante l'esecuzione è disponibile «Pausa»; nello stato in pausa compare «Riprendi» al suo posto. «Pausa» e «Riprendi» sono mutuamente esclusivi. «Interrompi» resta disponibile durante esecuzione e pausa; dopo l'interruzione si può avviare una nuova sessione.
 5. Stato e progresso compatti, senza dettagli tecnici. «Cancella cache» separato, in fondo e con conferma.
 6. La cartella locale attiva mantiene RD-13 disattivato; messaggio breve, senza spiegazioni tecniche.
-7. Posizione: subito dopo i disclaimer e prima di «Visualizzazione predefinita». Anteprima in `diagnostics/rd13/ux-preview.html`, che riutilizza il CSS reale di `assets/css/reader-info.css` e i token di `assets/css/theme.css`.
+7. Posizione: subito dopo i disclaimer e prima di «Visualizzazione predefinita». Prototipo interattivo in `diagnostics/rd13/ux-preview.html`, che riutilizza il CSS reale di `assets/css/reader-info.css` e i token di `assets/css/theme.css`; gli stati e i comandi sono simulati e non accedono alla cache o alla cartella locale reali.
 
 **Variazione del budget**
 - Aumento: aggiorna il tetto ma non avvia/riprende il globale; l'utente decide se premere Avvia/Riprendi.
@@ -119,7 +119,7 @@ Quando la cartella locale è configurata o attende la riconnessione dei permessi
 
 La modalità cartella locale non cancella la cache RD-13. Tutte le risorse immagini/font già scaricate, complete e verificate restano in IndexedDB insieme ai metadati e ai progressi; i trasferimenti in corso vengono abortiti prima del commit e non diventano risorse disponibili. RD-13 non può consultare o usare queste risorse finché la cartella locale è configurata o in attesa di riconnessione. Se la cartella viene rimossa, le risorse conservate possono tornare utilizzabili secondo gli interruttori e lo stato globale (che richiede sempre ripresa/avvio esplicito).
 
-La UI mantiene visibile la barra «Risorse già scaricate» anche in modalità locale. Essa mostra il conteggio delle risorse RD-13 complete e verificate ancora conservate rispetto al manifest; è un riepilogo statico, non un trasferimento in corso, non avanza in modalità locale e non misura lo spazio occupato. La barra «Archiviazione utilizzata dal sito» resta separata e continua a mostrare `usage/quota` dell'origine browser.
+La UI mantiene sempre visibile la barra «Risorse già scaricate», anche in modalità locale. Mostra il conteggio delle risorse RD-13 complete e verificate rispetto al manifest; in modalità locale è un riepilogo statico e non avanza. Non aggiungere testo secondario sotto la barra. La barra «Archiviazione utilizzata dal sito» resta separata e continua a mostrare `usage/quota` dell'origine browser.
 
 Il solo comando di cancellazione è «Cancella cache», sempre visibile in ogni stato e senza descrizione o microcopy aggiuntivo. Alla pressione, una conferma esplicita comunica: «Saranno eliminate tutte le risorse già scaricate, se presenti, insieme ai dati della cache. La cartella locale e i suoi file non verranno modificati.» Confermando, si eliminano tutte le risorse RD-13 (anche quelle già complete/verificate), i metadati, code, progressi e checkpoint, con invalidazione generation/epoch per impedire commit tardivi. Preferenze, budget, flag, traduzioni, handle, indice, permessi e contenuti locali restano intatti.
 
@@ -149,9 +149,9 @@ Completare la suite Node nel checkout e aggiungere test deterministici per il ga
 
 Eseguire con `node --test diagnostics/rd13/tests/*.test.cjs`, senza framework browser aggiuntivi e senza ripetere diagnostiche manuali già eseguite. La suite completa nel checkout non è ancora dichiarata eseguita.
 
-### Fase 2 — Anteprima UX nel prototipo
+### Fase 2 — Prototipo UX interattivo
 
-Aggiornare `diagnostics/rd13/prototype.html` per mostrare un'anteprima fedele del dialogo «Informazioni su questo lettore». La nuova sezione cache deve comparire immediatamente dopo i disclaimer e prima di «Visualizzazione predefinita», come nel dialogo reale individuato in `assets/js/reader-info.js`.
+**Completata:** `diagnostics/rd13/ux-preview.html` è il prototipo interattivo della sezione Cache, collegato dalla pagina tecnica `diagnostics/rd13/prototype.html`. Riproduce il dialogo «Informazioni su questo lettore» e colloca Cache dopo i disclaimer e prima di «Visualizzazione predefinita», come nel Reader reale.
 
 L'anteprima mostra:
 - barra unica «Archiviazione utilizzata dal sito» con `usage/quota` reale quando disponibile e fallback «Non disponibile»;
@@ -160,7 +160,7 @@ L'anteprima mostra:
 - «Cancella cache» con conferma, limitata al database pilota RD-13;
 - stato alternativo di cartella locale configurata, simulato esplicitamente e senza accedere/modificare la cartella reale: RD-13 appare disattivato e i comandi globali non sono utilizzabili.
 
-Questa è un'anteprima della UX e non deve essere confusa con l'integrazione nel Reader di produzione. Il prototipo resta isolato e non modifica il percorso video o la cartella locale.
+Il prototipo simula Avvia/Pausa/Riprendi/Interrompi, i toggle indipendenti, il budget sincronizzato, la modalità cartella locale e la conferma di cancellazione. La barra storage usa `navigator.storage.estimate()` se disponibile; i conteggi sono dimostrativi. La simulazione non apre/modifica directory, IndexedDB o preferenze. Non modifica il Reader di produzione né il percorso video.
 
 ### Fase 3 — Pilota manuale unico e limitato
 

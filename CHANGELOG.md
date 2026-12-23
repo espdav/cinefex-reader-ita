@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 02:39 CET · Realizzato il prototipo interattivo della UX RD-13
+
+Trasformata `diagnostics/rd13/ux-preview.html` da mockup statico a prototipo interattivo: toggle indipendenti, budget sincronizzato, simulazione Avvia/Pausa/Riprendi/Interrompi, modalità cartella locale e conferma di cancellazione con il testo approvato. La barra «Risorse già scaricate» resta visibile in tutti gli stati e non ha testo secondario; la barra storage usa `navigator.storage.estimate()` quando disponibile. La simulazione non accede a directory, IndexedDB o preferenze reali. Aggiunto un collegamento dal prototipo tecnico; aggiornati ROADMAP e piano RD-13; corretto il mockup locale rimuovendo il microcopy non desiderato. Nessuna modifica al Reader di produzione o al percorso video.
+
+
 ## 23 dicembre 2026 alle ore 02:33 CET · Mantenuto il riepilogo delle risorse scaricate e chiarita la conferma di cancellazione
 
 Con cartella locale collegata, la barra «Risorse già scaricate» resta visibile come conteggio statico delle risorse RD-13 complete e verificate conservate; non rappresenta un trasferimento attivo e non avanza mentre RD-13 è inattivo. Il pulsante «Cancella cache» resta sempre visibile, senza descrizione in tutti gli stati. La conferma avverte che saranno eliminate tutte le risorse già scaricate, se presenti, e i relativi dati RD-13, mentre cartella locale e file non verranno modificati. La cache completa resta conservata quando si collega la cartella; i trasferimenti incompleti vengono abortiti prima del commit. Aggiornati ROADMAP e piano RD-13; aggiunto il riferimento visivo v3. Nessuna modifica applicativa.
