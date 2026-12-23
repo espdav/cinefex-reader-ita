@@ -4,7 +4,7 @@ Questo documento conserva il contesto tecnico necessario agli agenti che prosegu
 
 ## 23 dicembre 2026 alle ore 01:52 CET · Serializzato anche il percorso immagini locale
 
-Le immagini risolte tramite `CinefexSources.image()` ora condividono una coda singola: ogni Blob locale viene assegnato e rilasciato dopo load/error prima della successiva risoluzione. La sostituzione di un'immagine annulla l'attesa precedente, evitando che un elemento obsoleto blocchi la coda. La consegna `remote-media.js` resta progressiva per i Blob RD-13; i fallback Archive.org continuano a caricarsi in parallelo.
+Le immagini risolte tramite `CinefexSources.image()` ora condividono una coda singola: ogni Blob locale viene assegnato e rilasciato dopo load/error prima della successiva risoluzione. La sostituzione di un'immagine annulla l'attesa precedente, evitando che un elemento obsoleto blocchi la coda. Il test d'integrazione controlla la catena `const job=imageQueue.then(...)` e la revoca dell'URL temporaneo. La consegna `remote-media.js` resta progressiva per i Blob RD-13; i fallback Archive.org continuano a caricarsi in parallelo.
 
 ## 23 dicembre 2026 alle ore 01:51 CET · Allineata l'asserzione di rilascio URL ai nuovi flussi media
 
