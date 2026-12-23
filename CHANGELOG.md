@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:09 CET · Resi automatici i tentativi di cancellazione cache RD-13
+
+Il comando «Cancella cache» ora riprova ad acquisire il lease condiviso per un massimo di 25 secondi, con intervalli di 500 ms, invece di fallire al primo conflitto tra schede. Durante l'attesa il pulsante resta disabilitato e il messaggio spiega che il tentativo è automatico; se il lease rimane occupato oltre il timeout, il messaggio finale invita ad attendere qualche secondo e riprovare. La cancellazione procede soltanto dopo l'acquisizione esclusiva del lease e continua a interessare esclusivamente il namespace RD-13; se nel frattempo viene attivata la cartella locale, il tentativo si interrompe senza modificarla. Aggiornate le regressioni e le cache key della home e dei tre fascicoli pilota.
+
+
 ## 23 dicembre 2026 alle ore 06:53 CET · Esteso il gate RD-13 alla home e alle copertine pilota
 
 Aggiunto il loader RD-13 alla home, con risoluzione del percorso manifest dalla root e propagazione del parametro `rd13-prototype=1` nei collegamenti fra home e issue 1/12/132. Un bridge dedicato accoda le tre copertine pilota mostrate nel catalogo. La verifica del manifest ha confermato che tutte e tre le copertine erano già presenti fra le 1.089 immagini condivise, compresa quella issue 132 (372.116 byte, CRC32 1874923223); sono state soltanto marcate come risorse home, senza duplicare URL o aumentare il volume. Le altre 169 copertine del catalogo restano escluse, così il gate non espande il download alle risorse di fascicoli non pilota. Il box «Pagina corrente» è stato spostato all'interno del pannello espandibile «Diagnostica download». Home e fascicoli riutilizzano lo stesso namespace IndexedDB, scheduler e metadati di sessione; la ripresa dello stato dopo navigazione resta da verificare nel browser. Nessuna modifica a File locali, renderer, video o asset editoriali.
