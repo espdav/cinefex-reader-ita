@@ -35,7 +35,7 @@ test('cover option label, adjacent 12px progress counter, manifest loading and l
  assert.match(runtime,/<\/label><p id="rd13HomeCoverCount" class="rd13-muted rd13-cover-count"/);
  assert.match(runtime,/rd13-cover-count\{font-size:12px;margin:8px 0 14px;text-align:left\}/);
  assert.match(runtime,/\.rd13-toggle\{display:flex;box-sizing:border-box;align-items:center;justify-content:space-between;width:100%;height:42px;min-height:42px;max-height:42px;overflow:hidden/);
- assert.match(runtime,/\.rd13-toggle>span\{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\}/);
+ assert.match(runtime,/\.rd13-toggle>span\{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:translateY\(-0\.5px\)\}/);
  assert.match(runtime,/homeCoverUrls\.has\(url\)/);
  assert.match(runtime,/if\(localMode\|\|local\(\)\)return original\(url,expected\)/);
  assert.match(runtime,/async function count\(\)\{const a=await rows\(\),byUrl=new Map\(manifest\.map\(item=>\[item\.url,item\]\)\),verified=a\.filter/);
