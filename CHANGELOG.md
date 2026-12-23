@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 10:02 CET · Posizionamento a coordinate fisse delle opzioni RD-13
+
+Il posizionamento `top:50%` con `translateY(-50%)` non era stabile: quando `:has()` rimuove il bordo inferiore della riga all'apertura del contenuto, cambia di un pixel l'altezza del padding box usato come riferimento e il centraggio percentuale può spostare il testo di mezzo pixel. Sostituito con coordinate verticali intere e fisse (`top:11px` per il testo; checkbox 18×18 a `top:12px`), senza trasformazioni. Aggiornate le asserzioni di regressione e la cache key a `rd13-pilot-37` su home e issue 1/12/132. Nessuna modifica alla logica downloader, a File locali o ai video.
+
 ## 23 dicembre 2026 alle ore 09:59 CET · Correzione delle regressioni nei test RD-13
 
 Il workflow 1540 non ha raggiunto il deploy: il job Node si è fermato per una regex non valida in `home-covers.test.cjs` (slash di `</span>` non escapato) e quattro asserzioni obsolete in `integration.test.cjs` che richiedevano ancora `rd13-pilot-32` anziché la chiave corrente `rd13-pilot-36`. Corrette le sole asserzioni; nessuna modifica al runtime rispetto al commit `1b0c288`.
