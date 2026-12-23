@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:36 CET · Ripristinata la coda globale dopo la disattivazione del prefetch
+
+Corretto un doppio metodo `clearPriority` nello scheduler: ora gli elementi promossi alla priorità vengono reinseriti nella coda globale quando questa è attiva o in pausa, evitando che la disattivazione di Prefetch li perda. Verificato direttamente in V8 il caso scheduler: 4 elementi prioritari tornano alla coda globale, che conserva tutti e 6 gli elementi e riprende dal globale. La suite Node completa resta da eseguire.
+
+
 ## 23 dicembre 2026 alle ore 03:35 CET · Separati gli effetti di Interrompi globale e Prefetch
 
 Interrompi e la disattivazione del globale annullano soltanto un trasferimento appartenente alla coda globale; un trasferimento on-demand continua. Disattivando Prefetch, le priorità in attesa tornano nella coda globale quando questa è attiva/in pausa e l'asset prioritario in corso viene restituito al globale se opportuno. Dopo la rimozione della cartella locale, il prefetch riprende secondo la preferenza salvata; il globale resta in pausa e richiede Riprendi. L'etichetta del globale nel prototipo specifica ora l'ambito issue 1.
