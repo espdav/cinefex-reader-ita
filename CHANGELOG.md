@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:46 CET · Resa autonoma la coda Reader e sostituita la diagnostica manuale
+
+La verifica del runtime ha rilevato che `applyReaderPriority()` accodava le immagini della pagina soltanto se Prefetch era attivo o il Globale in esecuzione: con entrambi disattivati la pagina non veniva acquisita automaticamente, in contrasto con la priorità Reader prevista. La coda Reader ora opera sempre on-demand quando il gate File locali consente RD-13, precede Prefetch/Globale e continua anche con il Globale in pausa o disattivato; i due interruttori mantengono il controllo esclusivo sulle rispettive code. Un trasferimento Globale/Prefetch già condiviso con la pagina corrente non viene abortito disattivando la relativa coda. Rimossa la verifica manuale «Verifica immagini della pagina corrente» e il relativo codice. La diagnostica mostra lo stato della pagina corrente e contatori Reader separati, inclusi richieste, selezioni, trasferimenti, cache verificata, condivisioni, errori e byte. Aggiornate regressioni, cache key del loader e documentazione; File locali, renderer Reader, asset e percorso video non sono stati modificati. I test browser restano da eseguire dopo il deploy.
+
 ## 23 dicembre 2026 alle ore 06:31 CET · Chiarita l'estensione del comando globale pilota
 
 Rinominata l'etichetta del comando Globale per indicare esplicitamente che copre l'insieme dei tre fascicoli e aggiornato il riepilogo RD-13 in ROADMAP per riflettere il perimetro di test issue 1, 12 e 132.
