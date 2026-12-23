@@ -29,7 +29,7 @@ test('cover manifest includes every app cover used by home, Browse, Search and i
 test('all application covers have valid image integrity metadata and fit the transfer ceiling',()=>{
  for(const item of home.assets){assert.equal(item.home,true);assert.equal(item.type,'image');assert.ok(item.url.startsWith('https://archive.org/'));assert.ok(Number.isSafeInteger(item.size)&&item.size>0&&item.size<=10*1024*1024);assert.ok(Number.isSafeInteger(item.crc32));assert.equal(item.issues.length,1);assert.ok(item.issues[0]>=1&&item.issues[0]<=172)}
 });
-test('cover option label, adjacent 12px progress counter, manifest loading and local-source gate are wired in runtime',()=>{
+test('cover option label and integer toggle anchors stay fixed when the adjacent divider changes',()=>{
  assert.match(runtime,/home-covers-manifest\.json/);assert.match(runtime,/homeCoversOn=pref\('homeCovers','0'\)/);
  assert.match(runtime,/Precaricamento copertine<\/span> <input id="rd13HomeCovers"/);
  assert.match(runtime,/<\/label><p id="rd13HomeCoverCount" class="rd13-muted rd13-cover-count"/);
