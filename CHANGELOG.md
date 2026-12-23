@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 23 dicembre 2026 alle ore 01:18 CET · Chiarita la gerarchia visiva del limite download
+
+Rivista la proposta della sezione Cache dopo aver rilevato l'ambiguità del controllo: il valore selezionato (es. «6 GB») va mostrato sopra lo slider e allineato a destra; sotto compaiono soltanto gli estremi «1 GB» e «8 GB», rispettivamente a sinistra e a destra. Vietato affiancare il valore corrente allo slider o ripetere l'intervallo vicino al valore corrente. Eventuale campo numerico resta sincronizzato e chiaramente associato alla selezione. Aggiornati ROADMAP e piano RD-13; nessuna modifica applicativa o verifica browser.
+
 ## 23 dicembre 2026 alle ore 01:16 CET · Definita la sezione Cache e il perimetro di «Cancella cache»
 
 Consolidata la proposta d'interfaccia RD-13: sezione «Cache» con una sola barra `usage/quota` dell'origine, limite download globale 1–8 GB (default 6 GB) e pulsante «Cancella cache». Il comando elimina tutta la cache sotto il controllo di Cinefex (asset, progressi, checkpoint, metadati e futuri namespace applicativi), non la cache HTTP interna del browser né dati di altri siti; conferma esplicita e preservazione di preferenze, budget, flag, traduzioni e cartella locale. La pulizia deve essere mirata e coordinata tramite generation/epoch per impedire commit tardivi. Aggiornati ROADMAP e piano RD-13; nessun codice applicativo modificato o test browser eseguito.
