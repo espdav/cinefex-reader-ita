@@ -80,7 +80,7 @@ La UI mostra una sola barra **«Archiviazione utilizzata dal sito»**, con `usag
 4. Il pulsante si chiama sempre «Avvia» ed è disabilitato dopo l'avvio. Durante l'esecuzione è disponibile «Pausa»; nello stato in pausa compare «Riprendi» al suo posto. «Pausa» e «Riprendi» sono mutuamente esclusivi. «Interrompi» resta disponibile durante esecuzione e pausa; dopo l'interruzione si può avviare una nuova sessione.
 5. Stato e progresso compatti, senza dettagli tecnici. «Cancella cache» separato, in fondo e con conferma.
 6. La cartella locale attiva mantiene RD-13 disattivato; messaggio breve, senza spiegazioni tecniche.
-7. Posizione: immediatamente sotto «File locali». Prototipo interattivo in `diagnostics/rd13/ux-preview.html`, che riutilizza il CSS reale di `assets/css/reader-info.css` e i token di `assets/css/theme.css`; gli stati e i comandi sono simulati e non accedono alla cache o alla cartella locale reali.
+7. Posizione: immediatamente sotto «File locali». L'anteprima `diagnostics/rd13/ux-preview.html` riguarda soltanto le impostazioni RD-13. La sezione File locali è statica, conserva descrizione e tre pulsanti distinti senza handler o collegamenti alla cache; non simula la selezione della cartella. Dopo di essa compare il box RD-13 separato, verde in stato regolare e rosso per l'anteprima errore. I controlli cache sono simulati, riutilizzano il CSS reale di `assets/css/reader-info.css` e i token di `assets/css/theme.css`, e non accedono a IndexedDB o preferenze reali.
 
 **Variazione del budget**
 - Aumento: aggiorna il tetto ma non avvia/riprende il globale; l'utente decide se premere Avvia/Riprendi.
