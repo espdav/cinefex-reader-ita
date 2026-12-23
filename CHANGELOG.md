@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+
+## 23 dicembre 2026 alle ore 04:03 CET · Aggiunta diagnostica separata per Prefetch e download globale
+
+Il prototipo issue 1 espone ora, in un dettaglio chiuso per impostazione iniziale, contatori distinti per la coda prioritaria e quella globale: richieste accodate, selezioni, trasferimenti avviati, risorse già presenti, completamenti verificati, byte verificati, interruzioni, errori e richieste prioritarie condivise con un trasferimento globale già attivo. I contatori sono salvati nelle preferenze isolate del prototipo, sopravvivono ai ricaricamenti e vengono azzerati da «Cancella cache». Aggiunto un modulo puro con test dedicati; aggiornate le cache key del loader. Nessuna modifica a File locali, resolver media o percorso video. La verifica browser e i tre scenari end-to-end restano da eseguire. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 23 dicembre 2026 alle ore 03:54 CET · Reso esplicito il consenso al prefetch
 
