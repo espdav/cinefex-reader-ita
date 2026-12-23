@@ -2,6 +2,12 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:14 CET · Catalogati gli errori RD-13 e precisata la visibilità del box
+
+Esaminati scheduler, primitive di storage/trasferimento, resolver locale, prototipo e test esistenti. La diagnostica del prototipo raccoglie già errori operativi in un elenco, ma non dispone ancora di codici centralizzati o di una tassonomia UI definitiva. ROADMAP e piano RD-13 ora distinguono gli errori già gestiti (rete/CORS/HTTP, risposta opaca, MIME, streaming, dimensione/byte/CRC, quota, IndexedDB/transazioni, annullamento e generation obsoleta) dalle condizioni della cartella locale, che restano esclusivamente nella sezione File locali. Precisata la regola richiesta: verde soltanto con cartella locale collegata e accessibile; rosso indipendente dalla cartella per errori RD-13; nessun box se cartella scollegata e nessun errore. Pausa, stop volontario, budget raggiunto e modalità locale non sono errori. Nessuna modifica al codice applicativo o ai tre controlli File locali.
+
+
+
 ## 23 dicembre 2026 alle ore 03:05 CET · Resa dinamica l'anteprima delle impostazioni RD-13
 
 Corretta l'anteprima su feedback: i tre pulsanti File locali sono ora dinamici e simulano selezione/cambio, riconnessione permessi, controllo e ritorno ad Archive.org, inclusi stato, progress e disabilitazione durante le operazioni. Cartella collegata o permessi pendenti disabilitano visibilmente i toggle RD-13 e nascondono budget/comandi globali; il conteggio risorse resta visibile. Il box RD-13 è stato spostato subito sotto la barra usage/quota. Il download simulato aggiorna progressivamente il conteggio; «Cancella cache» azzera risorse e progressi, mentre un successivo «Avvia» ricomincia il conteggio da zero. Nessuna funzione reale di File locali, IndexedDB o cache viene invocata.
