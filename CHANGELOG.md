@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:31 CET · Chiarita l'estensione del comando globale pilota
+
+Rinominata l'etichetta del comando Globale per indicare esplicitamente che copre l'insieme dei tre fascicoli e aggiornato il riepilogo RD-13 in ROADMAP per riflettere il perimetro di test issue 1, 12 e 132.
+
+
 ## 23 dicembre 2026 alle ore 06:30 CET · Allineate le regressioni alla sessione condivisa
 
 Aggiornate le asserzioni d'integrazione rimaste legate alle vecchie cache key e ai manifest per singolo issue: i test ora verificano il manifest aggregato, la promozione dinamica del fascicolo e la versione corrente del loader su tutti e tre gli indici.
