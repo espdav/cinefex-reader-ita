@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:37 CET · Completata la mappatura degli errori del trasferimento
+
+Il runtime traduce ora quota, superamento limite/byte, streaming non disponibile, errori IndexedDB e annullamenti intenzionali nei rispettivi stati RD-13; gli abort volontari o dovuti alla selezione della cartella non generano falsi avvisi rossi. La UI disabilita i comandi finché manifest e database non sono pronti, nasconde i comandi globali a download completato e sincronizza in tempo reale il campo budget con lo slider. Il touch LRU viene saltato mentre è in corso la selezione della cartella.
+
+
 ## 23 dicembre 2026 alle ore 03:36 CET · Ripristinata la coda globale dopo la disattivazione del prefetch
 
 Corretto un doppio metodo `clearPriority` nello scheduler: ora gli elementi promossi alla priorità vengono reinseriti nella coda globale quando questa è attiva o in pausa, evitando che la disattivazione di Prefetch li perda. Verificato direttamente in V8 il caso scheduler: 4 elementi prioritari tornano alla coda globale, che conserva tutti e 6 gli elementi e riprende dal globale. La suite Node completa resta da eseguire.
