@@ -2,6 +2,12 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
 
+## 23 dicembre 2026 alle ore 09:25 CET · Terza diagnosi dei test Node RD-13
+
+Il run Pages 1497 (51285673843) non è arrivato al deploy: il job è fallito al passo `Test RD-13 scheduler, storage and integration`, e tutti i passi successivi sono stati saltati. Esito Node: 112 passati, due test effettivi falliti e due annullati a cascata. I log mostrano due aspettative statiche obsolete: la disattivazione copertine incrementa `homeQueueRefresh` prima di svuotare la coda; il bridge Home invoca solo `api.setPage([])`, senza `api.setPage(urls)`. Aggiornate esclusivamente queste asserzioni nei test; nessuna modifica al runtime, alla sezione File locali o ai contenuti.
+
+
+
 ## 23 dicembre 2026 alle ore 09:21 CET · Seconda diagnosi dei test Node RD-13
 
 Il run Pages 1496 (51285134090) ha eseguito 117 casi: 112 superati; due asserzioni effettive non aggiornate hanno fatto fallire i rispettivi test, con due casi annullati e il test padre della suite copertine segnalato come fallito. La prima asserzione non considerava l'optional chaining nel messaggio `progress` (`scheduler?.setCompleted`); la seconda si aspettava un vecchio bridge della home con l'elenco degli issue, mentre il bridge corrente invia `api.setPage([])` e lascia le copertine alla coda dedicata. Il job si è fermato prima della sincronizzazione/build/upload/deploy. Aggiornate esclusivamente queste due asserzioni nei test, senza modificare runtime o File locali; la suite completa deve essere rieseguita.
