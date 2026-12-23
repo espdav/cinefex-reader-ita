@@ -29,7 +29,7 @@ Non occorrono ulteriori inventari, confronti di CRC globali, audit metadata Arch
 
 ### 2.2 Storage e verifica
 
-Usare inizialmente **IndexedDB**, già verificato sui due dispositivi reali. Conservare nella stessa transazione il Blob completo e i metadati di stato per URL. Ogni risorsa viene trattata singolarmente: dimensione massima dichiarata nel catalogo circa 9,3 MB, evitando buffer aggregati e archivi in memoria.
+Usare inizialmente **IndexedDB**, già verificato sui due dispositivi reali. Conservare nella stessa transazione il Blob completo e i metadati di stato per URL. Ogni risorsa viene trattata singolarmente: dimensione massima dichiarata nel catalogo circa 9,3 MB: il trasferimento usa streaming con un tetto di 10 MiB per singola risorsa, una sola risorsa attiva e nessun buffer aggregato o archivio in memoria. Asset oltre soglia o streaming non disponibile restano sul fallback Archive.org. Gli asset RD-13 non entrano in una cache RAM applicativa e non vengono precaricate bitmap decodificate.
 
 Prima del commit verificare risposta HTTP, MIME atteso, byte e CRC32. Una risorsa è servibile soltanto se Blob e metadati risultano entrambi registrati; un trasferimento interrotto o un errore non lascia uno stato «completo». Non memorizzare risposte opaque. Se la risposta non è CORS-readable, mantenere l'URL Archive.org e proseguire con le altre risorse.
 
