@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:48 CET · Rifinita la spaziatura dei controlli RD-13
+
+La precedente correzione agiva soltanto sul margine inferiore dei pulsanti e non neutralizzava i margini verticali predefiniti del testo di stato e dei comandi; per questo la distanza percepita non cambiava. Ora i margini interni del gruppo globale sono espliciti e compatti (4 px), mentre il blocco del budget riceve 8 px di spazio superiore per separare «Limite download» dal controllo precedente. Aggiornati i test CSS e la cache key a `rd13-pilot-13`.
+
 ## 23 dicembre 2026 alle ore 04:44 CET · Ridotto lo spazio prima della diagnostica RD-13
 
 Azzerato il margine inferiore dei comandi del download globale, che aggiungeva spazio non presente tra le altre righe di controllo e la voce «Diagnostica download». Il margine resta invariato sopra i comandi; aggiunta una regressione CSS e aggiornata la cache key a `rd13-pilot-12`.
