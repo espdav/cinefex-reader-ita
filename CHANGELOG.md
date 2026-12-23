@@ -2,6 +2,1119 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 05:29 CET · Registrati i test manuali RD-13 e chiarita la semantica di pausa/interruzione
+
+L'utente ha completato su PC le otto aree della sessione manuale RD-13 e ha riferito esito OK: chiusura/riapertura, inattività con cartella collegata, fallback Archive.org dopo lo scollegamento esplicito, Prefetch, download globale, persistenza, navigazione multi-scheda di base e UI inglese/italiana. La prova multi-scheda è avvenuta con Prefetch e globale disattivati, quindi non certifica lease/worker durante trasferimenti concorrenti o cancellazione coordinata. La cartella contiene tutti gli asset dell'issue 1: il caso browser di una risorsa locale mancante/pagina mista resta non verificato; il fallback diretto per asset assente resta coperto dal test deterministico. Restano inoltre aperti budget/LRU, cancellazione cache, transizione della cartella durante un trasferimento e gate Android.
+
+Verificata la distinzione implementata tra i comandi: «Pausa» imposta lo scheduler in `paused`, conserva la coda globale e non abortisce la risorsa già in trasferimento, che può completarsi; «Riprendi» continua la coda residua. «Interrompi» abortisce il trasferimento globale attivo, porta lo scheduler in `stopped` e svuota la coda pendente; un successivo «Avvia» ricostruisce la coda dalle risorse del manifest non ancora completate/verificate, conservando gli asset già acquisiti. La differenza è quindi reale, ma può non essere percepibile quando il trasferimento attivo termina molto rapidamente. Aggiunti due test di regressione in `diagnostics/rd13/tests/integration.test.cjs` per stati/coda dello scheduler e comportamento dei due handler; verificati sintassi e scenari in harness V8 isolato. Nessuna modifica al runtime.
+
+
+## 23 dicembre 2026 alle ore 05:11 CET · Verificata la visualizzazione delle immagini dalla cartella locale
+
+Nel prototipo RD-13 issue 1 su PC, con cartella locale collegata e Prefetch/Download globale disattivati, l'utente ha aperto una pagina con più immagini e ha confermato che tutte vengono visualizzate correttamente. La prova attesta la lettura degli asset presenti nella cartella nel caso osservato; non verifica pagine miste, inattività RD-13 tramite diagnostica, riapertura del Reader, transizioni durante trasferimento, multi-scheda o Android. Le 10 risorse RD-13 già scaricate restano conservate; la cache non è stata cancellata.
+
+## 23 dicembre 2026 alle ore 05:07 CET · Aggiunta la simulazione deterministica del fallback Archive.org
+
+Aggiunto in `diagnostics/rd13/tests/local-gate.test.cjs` un test che esegue il resolver effettivo della cartella locale in isolamento, simulando una risorsa assente dall'indice. Sia con cartella `connected` sia con `needsPermission`, la lettura locale viene tentata, il resolver restituisce `null` e `rd13Blob` non viene invocato; il chiamante mantiene il ramo diretto `im.src=url` verso l'URL originale Archive.org. Il test è stato eseguito in un harness V8 isolato: 2/2 casi superati; sintassi del file test verificata. `assets/js/local-source.js` è rimasto invariato (SHA invariato `0f589df1a604b2ac7f552d7b873d6cc3c3ea4e03`). Nessuna cartella reale è stata modificata e nessun test browser è stato eseguito. La verifica non attesta il rendering visivo nel Reader; restano aperte le prove end-to-end browser, multi-scheda e pagine miste.
+
+## 23 dicembre 2026 alle ore 05:02 CET · Registrata la prima osservazione manuale con cartella locale
+
+Nel prototipo RD-13 issue 1 su PC, l'utente ha collegato una cartella locale dopo che il download era avanzato rapidamente: i contatori mostravano 10 risorse globali completate e verificate (1,77 MiB), zero errori e zero interruzioni nella colonna globale; la colonna Prefetch mostrava un trasferimento interrotto. L'utente non è riuscito a selezionare la cartella durante il trasferimento globale attivo e riferisce che il comportamento generale sembra corretto. La cartella risulta collegata e RD-13 deve restare inattivo. L'osservazione è positiva ma non prova l'abort di un trasferimento globale attivo. Restano da verificare il fallback diretto Archive.org per risorse mancanti/pagine miste e le altre prove end-to-end con cartella locale.
+
+## 23 dicembre 2026 alle ore 04:54 CET · Corretto un'asserzione del test d'integrazione RD-13
+
+La suite deterministica eseguita nell'harness V8 ha individuato un'asserzione troppo rigida sul CSS del pulsante «Cancella cache»: il runtime include un punto e virgola finale valido. Il test ora accetta entrambe le forme equivalenti. Nessuna modifica al runtime.
+
+## 23 dicembre 2026 alle ore 04:52 CET · Corretto il test della spaziatura RD-13
+
+La prima sostituzione aveva lasciato nel test di integrazione il valore precedente di 14 px. Corretta l'asserzione a 4 px e ricontrollata la coerenza con il CSS runtime; nessuna modifica al comportamento oltre alla spaziatura già registrata.
+
+## 23 dicembre 2026 alle ore 04:52 CET · Avvicinato il separatore alla riga Diagnostica download
+
+Ridotto da 14 a 4 px il margine superiore della riga «Risorse già scaricate», mantenendo invariati il bordo superiore e gli 8 px interni sotto il separatore: la distanza tra «Diagnostica download» e la linea ora è allineata alla spaziatura compatta del separatore precedente. Aggiornata l'asserzione CSS e la cache key a `rd13-pilot-14`.
+
+## 23 dicembre 2026 alle ore 04:48 CET · Rifinita la spaziatura dei controlli RD-13
+
+La precedente correzione agiva soltanto sul margine inferiore dei pulsanti e non neutralizzava i margini verticali predefiniti del testo di stato e dei comandi; per questo la distanza percepita non cambiava. Ora i margini interni del gruppo globale sono espliciti e compatti (4 px), mentre il blocco del budget riceve 8 px di spazio superiore per separare «Limite download» dal controllo precedente. Aggiornati i test CSS e la cache key a `rd13-pilot-13`.
+
+## 23 dicembre 2026 alle ore 04:44 CET · Ridotto lo spazio prima della diagnostica RD-13
+
+Azzerato il margine inferiore dei comandi del download globale, che aggiungeva spazio non presente tra le altre righe di controllo e la voce «Diagnostica download». Il margine resta invariato sopra i comandi; aggiunta una regressione CSS e aggiornata la cache key a `rd13-pilot-12`.
+
+## 23 dicembre 2026 alle ore 04:41 CET · Eliminata la doppia linea a diagnostica chiusa
+
+La linea inferiore del controllo «Download diagnostics»/«Diagnostica download» viene rimossa in modo permanente quando è seguito dal pannello diagnostico, non soltanto mentre il pannello è aperto. La riga «Risorse già scaricate» mantiene la propria linea superiore, quindi resta un unico separatore sia a pannello aperto sia chiuso. Aggiornati test di regressione e cache key a `rd13-pilot-11`; nessuna modifica al downloader, alla sezione File locali o al percorso video.
+
+
+## 23 dicembre 2026 alle ore 04:39 CET · Aggiornato il gate di verifica RD-13 dopo il deploy 1429
+
+Il run Pages 1429 (`51239370185`) sul commit `53070aef073cff57bad9aa866a16d973b3c67dd9` è riuscito in tutti i nove step, incluso Deploy. La validazione end-to-end resta aperta in inglese e italiano. L'utente usa un account ChatGPT gratuito senza Computer Use: le prove nel Reader reale devono essere eseguite dall'utente nel proprio browser; l'assistente prepara istruzioni e analizza le evidenze, senza fingere controllo browser né introdurre Playwright. Durante la revisione è stata individuata un'asserzione obsoleta nella suite di integrazione che richiedeva `rd13-pilot-9` nell'indice issue 1; aggiornata a `rd13-pilot-10` per allinearla a loader e pagina effettivi. La suite Node completa non è stata eseguita.
+
+## 23 dicembre 2026 alle ore 04:37 CET · Separata stabilmente la riga delle risorse scaricate
+
+La riga «Risorse già scaricate» mantiene ora il bordo superiore anche quando «Diagnostica download» è aperta. Il contenuto della riga, la barra di progresso e il comando di pulizia sono distanziati leggermente dal separatore tramite margine e padding superiori. Aggiunta un'asserzione CSS di regressione e aggiornata la cache key a rd13-pilot-10; nessuna modifica al comportamento del downloader o alla sezione File locali.
+
+## 23 dicembre 2026 alle ore 04:34 CET · Pubblicato il prototipo RD-13 localizzato
+
+Il run Pages 1427 (`51238734498`) ha completato con successo tutti i passaggi, incluso Deploy, sul commit con cache key `rd13-pilot-9`. Eseguiti controlli V8 di sintassi su runtime, loader, gate, coordinamento, test e resolver; controlli statici confermano il gate locale, il fallback remoto diretto, il trasferimento singolo con commit atomico, la presenza delle stringhe EN/IT e l'assenza di integrazioni nel percorso video. La suite Node completa e le prove browser end-to-end non sono state eseguite: l'ambiente di lavoro non espone un browser interattivo per pilotare il Reader. Restano da svolgere in EN e IT le prove su collegamento cartella durante trasferimento, multi-scheda e pagine con risorse miste; non dichiarare RD-13 verificato finché non sono state eseguite.
+
+## 23 dicembre 2026 alle ore 04:33 CET · Rifinito il conteggio localizzato RD-13
+
+Il conteggio delle risorse già scaricate ora usa anche il sostantivo corretto in inglese («resources») invece di lasciare «risorse» nella modalità EN. Aggiornata la cache key a `rd13-pilot-9` e aggiunta l'asserzione di regressione corrispondente. Nessuna modifica al resolver, allo scheduler o alla sezione File locali.
+
+## 23 dicembre 2026 alle ore 04:32 CET · Localizzata la UI RD-13 e ampliata la verifica multilingue
+
+La UI cache del prototipo issue 1 ora seleziona l'inglese o l'italiano usando la preferenza condivisa `cinefex-language`. Sono localizzati controlli, diagnostica, stati, messaggi di errore e conferma «Cancella cache»; il comportamento e la sezione File locali restano invariati. Aggiunti test statici per entrambe le serie di stringhe e aggiornata la cache key a `rd13-pilot-8`. La ROADMAP richiede ora di eseguire le prove end-to-end sia in EN sia in IT. Il deploy Pages del run 1420 è riuscito in tutti gli step, incluso Deploy; non è stata però eseguita una sessione browser interattiva, quindi le prove funzionali restano aperte.
+
+## 23 dicembre 2026 alle ore 04:28 CET · Rifinita la diagnostica e dimensionato il comando di pulizia RD-13
+
+La riga «Diagnostica download» ora perde il bordo inferiore quando il pannello è aperto; il contenuto diagnostico ha più respiro prima di «Risorse già scaricate» e il testo esplicativo è riallineato più in alto. «Cancella cache» usa font e padding dei pulsanti «Controlla di nuovo la cartella» e «Usa Archive.org». Aggiornata la cache key del runtime e aggiunto un test di regressione CSS. La diagnosi del deploy precedente ha individuato un errore temporaneo nella lettura dei metadati dell'artefatto Pages: l'upload `github-pages` risultava completato, ma `actions/deploy-pages` ha ricevuto zero artefatti. Non risultano errori nei passaggi di build o upload; il deploy va ritentato senza modificare la configurazione sulla base di questa evidenza.
+
+## 23 dicembre 2026 alle ore 04:25 CET · Invalidata la cache del loader RD-13
+
+Aggiornata anche la query del `reader-cache-loader.js` nell'indice dell'issue 1, così il browser carica la versione che include il nuovo modulo di gate. Aggiunta un'asserzione di regressione sull'allineamento della cache key tra indice e loader.
+
+## 23 dicembre 2026 alle ore 04:24 CET · Resa interrompibile anche l'eviction durante il collegamento della cartella
+
+La verifica della transizione ha evidenziato che un'eviction IndexedDB già avviata poteva completarsi dopo la selezione della cartella locale. Il runtime ora conserva il riferimento alla transazione LRU attiva e la abortisce insieme al trasferimento quando la cartella diventa attiva; il percorso di trasferimento ricontrolla il gate anche dopo la conclusione dell'eviction, mentre il trim autonomo non aggiorna lo stato dopo il cambio di modalità. Estesi i test deterministici per coprire l'annullamento dell'eviction in corso. Nessuna modifica al sistema File locali.
+
+## 23 dicembre 2026 alle ore 04:22 CET · Rafforzato e testato il gate File locali di RD-13
+
+Aggiunto `diagnostics/rd13/local-gate-core.js` e collegato al loader del prototipo. Il runtime ora verifica il gate prima di lookup asset, promozione della coda, fetch, eviction e commit, ripetendolo dopo le attese che precedono operazioni distruttive. La selezione della cartella interrompe il trasferimento attivo senza scrivere metadati di sessione RD-13; anche gli aggiornamenti di sessione sono rifiutati mentre la modalità locale è attiva. Aggiunti sette casi deterministici per cartella collegata, permessi pendenti, modalità remota, effetti collaterali, fallback Archive.org e transizione prima del commit. `assets/js/local-source.js`, `reader-info.js`, i controlli File locali e il percorso video restano invariati. I test unitari del gate sono stati eseguiti nel controllo V8 disponibile; il runner Node nativo e le prove browser restano non eseguiti. La validazione end-to-end locale e multi-scheda rimane aperta.
+
+## 23 dicembre 2026 alle ore 04:18 CET · Semplificata l'apertura della diagnostica RD-13
+
+La diagnostica download non usa più un accordion: è una sezione `div` nascosta inizialmente e mostrata soltanto attivando il checkbox «Diagnostica download», allineato a destra come i toggle Prefetch e Download globale. Uniformati allineamento verticale e spaziatura delle righe interne. Aggiunto un controllo automatico sul markup e sul comportamento di apertura; nessuna modifica al conteggio o alla raccolta dei dati diagnostici.
+
+## 23 dicembre 2026 alle ore 04:15 CET · Eseguita la suite automatica RD-13 aggiornata
+
+Eseguiti tutti i sette file di test RD-13 presenti su main: 62/62 casi superati in un harness V8 che fornisce polyfill minimi per le API Node mancanti. Il runner `node --test` nativo non è stato eseguito: il clone del repository nel checkout locale è fallito per errore DNS. Verificata anche la sintassi dei moduli cache, scheduler, storage, trasferimento, coordinamento, diagnostica e loader. Gli SHA dei moduli `assets/js/local-source.js`, `assets/js/remote-media.js` e `assets/js/reader-info.js` coincidono con quelli già verificati, quindi questi file restano invariati. La suite contiene controlli statici sul gate locale `connected/needsPermission`, ma non simula ancora tutti gli effetti collaterali del runtime: le prove comportamentali complete con cartella collegata e permessi pendenti restano aperte. Nessuna modifica applicativa o test browser eseguiti.
+
+## 23 dicembre 2026 alle ore 04:11 CET · Riallineata la roadmap RD-13 alla validazione del prototipo reale
+
+La scheda RD-13 distingueva ancora fasi di integrazione già realizzate da verifiche non eseguite e descriveva come «verificato» il gate locale sulla sola base del codice. La roadmap ora registra il prototipo Reader issue 1, le impostazioni reali, il coordinamento multi-scheda e la diagnostica come implementati, ma mantiene esplicitamente aperta la validazione end-to-end. Il precedente risultato 58/58 è qualificato come esecuzione storica: i test aggiunti successivamente non sono ancora stati inclusi in una nuova esecuzione completa. Sostituite le fasi obsolete con una matrice di prove distinte per Archive.org, cartella locale collegata, permessi pendenti, transizioni durante trasferimento, multi-scheda, cancellazione, rollback e verifica Android RL-30. Nessun codice applicativo o comportamento del Reader è stato modificato.
+
+## 23 dicembre 2026 alle ore 04:03 CET · Aggiunta diagnostica separata per Prefetch e download globale
+
+Il prototipo issue 1 espone ora, in un dettaglio chiuso per impostazione iniziale, contatori distinti per la coda prioritaria e quella globale: richieste accodate, selezioni, trasferimenti avviati, risorse già presenti, completamenti verificati, byte verificati, interruzioni, errori e richieste prioritarie condivise con un trasferimento globale già attivo. I contatori sono salvati nelle preferenze isolate del prototipo, sopravvivono ai ricaricamenti e vengono azzerati da «Cancella cache». Aggiunto un modulo puro con test dedicati; aggiornate le cache key del loader. Nessuna modifica a File locali, resolver media o percorso video. La verifica browser e i tre scenari end-to-end restano da eseguire.
+
+## 23 dicembre 2026 alle ore 03:54 CET · Reso esplicito il consenso al prefetch
+
+Il prototipo avviava la coda on-demand all'apertura perché il valore predefinito della preferenza `prefetch` era `1`. Il default è ora `0` sia all'inizializzazione sia alla sincronizzazione tra schede: nessuna risorsa parte automaticamente finché l'utente non attiva «Prefetch». Il download globale resta separato e richiede toggle e comando «Avvia». Aggiunto un test di regressione sul default opt-in.
+
+## 23 dicembre 2026 alle ore 03:49 CET · Allineate le nuove schede e gli stati globali
+
+Le nuove schede ora rispettano anche una selezione della cartella locale già in corso; la segnalazione pendente scade dopo 15 minuti se la scheda proprietaria viene chiusa senza completare il selettore. Le notifiche globali avviano o arrestano coerentemente lo scheduler delle altre schede, interrompendo il trasferimento globale attivo in caso di stop. La sincronizzazione delle preferenze tollera eventi storage che arrivino prima dell'inizializzazione dello scheduler.
+
+
+## 23 dicembre 2026 alle ore 03:48 CET · Reso resiliente il rilascio del lease LRU
+
+Il percorso LRU ora rilascia sempre il lease anche se l'acquisizione o la transazione falliscono; il flag locale di operazione viene azzerato in ogni caso. Evita che un errore temporaneo di IndexedDB lasci la scheda bloccata e impedisca successive operazioni cache.
+
+
+## 23 dicembre 2026 alle ore 03:47 CET · Rafforzata la sincronizzazione cartella tra schede
+
+Aggiunto il fallback tramite eventi `storage` per propagare anche lo stato collegato/scollegato della cartella quando BroadcastChannel non è disponibile. La selezione in corso ha una scadenza di sicurezza di 60 secondi se la scheda viene chiusa durante il selettore. Il coordinamento attende anche eventuali operazioni LRU della stessa scheda prima di cancellare o trasferire; aggiunti controlli statici dedicati.
+
+
+## 23 dicembre 2026 alle ore 03:46 CET · Coordinamento multi-scheda e correzione dei testi
+
+La sezione del prototipo issue 1 usa il titolo «Spazio di archiviazione» e, con cartella locale pronta, il messaggio «I file locali sono pronti. I download automatici sono disattivati.». Aggiunto un lease IndexedDB con acquisizione, rinnovo, scadenza e rilascio per consentire un solo worker RD-13 tra schede. BroadcastChannel e storage events propagano stato della cartella, preferenze, avanzamento e cancellazione; la selezione della cartella viene segnalata prima dell'apertura del selettore. Il worker controlla il record già presente prima di trasferire una risorsa, evitando duplicati tra scheduler di schede diverse. La sezione File locali e i suoi file sorgente non sono stati modificati.
+
+
+## 23 dicembre 2026 alle ore 03:37 CET · Reso atomico il gate locale prima del commit cache
+
+Estesa `storage-core.js` con un controllo opzionale eseguito dentro la transazione IndexedDB, subito prima delle scritture asset/progress. Il runtime passa il gate `!localMode && !CinefexSources.status().connected && !needsPermission`; se la cartella viene selezionata prima della scrittura finale, la transazione viene abortita senza asset parziali o contatori aggiornati. Aggiunto test storage per il commit rifiutato. Nessuna modifica a `local-source.js` o ai suoi handler.
+
+
+## 23 dicembre 2026 alle ore 03:37 CET · Completata la mappatura degli errori del trasferimento
+
+Il runtime traduce ora quota, superamento limite/byte, streaming non disponibile, errori IndexedDB e annullamenti intenzionali nei rispettivi stati RD-13; gli abort volontari o dovuti alla selezione della cartella non generano falsi avvisi rossi. La UI disabilita i comandi finché manifest e database non sono pronti, nasconde i comandi globali a download completato e sincronizza in tempo reale il campo budget con lo slider. Il touch LRU viene saltato mentre è in corso la selezione della cartella.
+
+
+## 23 dicembre 2026 alle ore 03:36 CET · Ripristinata la coda globale dopo la disattivazione del prefetch
+
+Corretto un doppio metodo `clearPriority` nello scheduler: ora gli elementi promossi alla priorità vengono reinseriti nella coda globale quando questa è attiva o in pausa, evitando che la disattivazione di Prefetch li perda. Verificato direttamente in V8 il caso scheduler: 4 elementi prioritari tornano alla coda globale, che conserva tutti e 6 gli elementi e riprende dal globale. La suite Node completa resta da eseguire.
+
+
+## 23 dicembre 2026 alle ore 03:35 CET · Separati gli effetti di Interrompi globale e Prefetch
+
+Interrompi e la disattivazione del globale annullano soltanto un trasferimento appartenente alla coda globale; un trasferimento on-demand continua. Disattivando Prefetch, le priorità in attesa tornano nella coda globale quando questa è attiva/in pausa e l'asset prioritario in corso viene restituito al globale se opportuno. Dopo la rimozione della cartella locale, il prefetch riprende secondo la preferenza salvata; il globale resta in pausa e richiede Riprendi. L'etichetta del globale nel prototipo specifica ora l'ambito issue 1.
+
+
+## 23 dicembre 2026 alle ore 03:34 CET · Corretto il passaggio dalla priorità on-demand al globale
+
+Quando Prefetch viene disattivato, gli elementi ancora nella coda prioritaria vengono rimessi nella coda globale se questa è attiva o in pausa; l'asset prioritario in corso viene annullato e, se necessario, restituito al globale. In questo modo il toggle Prefetch non perde risorse appartenenti a una sessione globale. Aggiunto un test scheduler dedicato. Il runtime disabilita i controlli finché manifest e database non sono pronti; la pulizia cache ricrea lo scheduler per eliminare anche le code in memoria.
+
+
+## 23 dicembre 2026 alle ore 03:33 CET · Isolato il caricamento del runtime cache e completato il coordinamento delle code
+
+Il Reader issue 1 carica ora un solo loader leggero; i moduli RD-13 vengono richiesti soltanto con il parametro prototipo, evitando richieste aggiuntive nelle visite normali. Il runtime si inizializza anche se gli script terminano dopo DOMContentLoaded e mostra un errore RD-13 se manifest/database non sono disponibili. Il comando Prefetch OFF svuota soltanto la coda prioritaria, senza interferire con la coda globale; la cancellazione ricrea lo scheduler e rimuove anche le code in memoria. Nessuna modifica al resolver o agli handler File locali.
+
+
+## 23 dicembre 2026 alle ore 03:30 CET · Rafforzati i gate runtime e l'osservazione della cartella locale
+
+Il selettore della cartella porta RD-13 in modalità sospesa prima di eseguire gli handler locali; un MutationObserver osserva la conclusione o l'annullamento dell'azione senza sostituire API o handler esistenti. Gli abort intenzionali non vengono mostrati come errori. Il comando Interrompi non rimette in coda l'asset abortito. Il budget viene controllato prima del commit: il globale si sospende al tetto e il prefetch può liberare soltanto asset inattivi tramite LRU; lo storage viene aggiornato dopo le scritture e all'apertura del dialogo. La suite Node completa e la verifica browser restano da eseguire.
+
+
+## 23 dicembre 2026 alle ore 03:27 CET · Collegato il primo runtime cache al Reader reale issue 1
+
+Aggiunto `diagnostics/rd13/reader-cache.js`, caricato nell'HTML dell'issue 1 ma attivo soltanto con `rd13-prototype=1` e namespace prototipo. Il modulo inserisce la sezione Cache dopo il nodo File locali senza riscriverlo; usa il manifest dedicato, scheduler, IndexedDB RD-13, trasferimento singolo con limite, controllo MIME/byte/CRC32 e commit atomico. Sono collegati i toggle indipendenti, i comandi globali manuali, il budget, la barra storage, il conteggio e la cancellazione con conferma. La cartella locale resta prioritaria: il selettore sospende RD-13 prima di eseguire gli handler locali esistenti; un osservatore rileva la fine della scansione o l'annullamento senza sostituire le API della cartella. Lo stato collegato o in attesa permessi blocca i download RD-13, abortisce il trasferimento attivo e mantiene i dati cache. Lo stop globale non reinserisce in coda l'asset abortito. `assets/js/local-source.js`, `remote-media.js`, `reader-info.js`, il markup/handler File locali e il percorso video non sono stati modificati. Aggiunti test statici d'integrazione; non è stata eseguita una prova browser o un download reale.
+
+
+## 23 dicembre 2026 alle ore 03:25 CET · Isolato il manifest immagini dell'issue 1
+
+Creato `diagnostics/rd13/issue-1-manifest.json` derivando gli asset dalle righe del manifest candidato che includono l'issue 1. L'inventario contiene 154 URL immagine unici, 34.471.243 byte complessivi, massimo asset 2.048.773 byte; tutti i 90 URL immagine citati dai due ReadingView nativi sono inclusi. I quattro font OTF del manifest sono attribuiti agli issue 127–172, non all'issue 1: non vanno conteggiati nel pilota del primo fascicolo. Aggiornato il test manifest per leggere il file dedicato invece di cercare un array inline nella pagina d'ingresso, che ora è un redirect. Nessun download reale, runtime cache o modifica Reader è stato introdotto in questo passaggio.
+
+
+## 23 dicembre 2026 alle ore 03:22 CET · Reso prototype.html l'ingresso del Reader reale issue 1
+
+La pagina `diagnostics/rd13/prototype.html` apre ora direttamente il Reader originale dell'issue 1 con il flag isolato `rd13-prototype=1`. La precedente pagina di diagnostica trasferimenti è stata conservata come `diagnostics/rd13/transfer-test.html` per non perdere il test tecnico esistente. Nessun runtime cache è stato ancora attivato: il Reader continua a usare il percorso normale e il prossimo passaggio è collegare impostazioni, scheduler, IndexedDB e resolver nel solo contesto prototipo. Nessuna modifica a File locali, contenuti, immagini o video.
+
+
+## 23 dicembre 2026 alle ore 03:18 CET · Avviato l'ingresso del Reader reale issue 1 per RD-13
+
+Creato `diagnostics/rd13/reader-entry.html`, ingresso tecnico non linkato che apre tramite navigazione top-level il Reader reale `issues/1/index.html?rd13-prototype=1`, senza iframe né duplicazione del fascicolo. In `assets/js/local-source.js` il contesto Reader prototipo ora usa database e flag dedicati (`cinefex-rd13-reader-prototype-v1`, `cinefex-rd13-reader-prototype-enabled`); il percorso di produzione usa namespace distinti (`cinefex-rd13-production-v1`, `cinefex-rd13-production-enabled`) e la diagnostica standalone conserva il proprio. Aggiunti controlli statici per ingresso e isolamento. Il gate della cartella locale resta prima del lookup RD-13. Il runtime di download e le impostazioni reali non sono ancora collegati; suite Node completa e verifica browser non eseguite. Nessuna modifica a File locali, Reader core, video, mapping o contenuti.
+
+## 23 dicembre 2026 alle ore 03:14 CET · Catalogati gli errori RD-13 e precisata la visibilità del box
+
+Esaminati scheduler, primitive di storage/trasferimento, resolver locale, prototipo e test esistenti. La diagnostica del prototipo raccoglie già errori operativi in un elenco, ma non dispone ancora di codici centralizzati o di una tassonomia UI definitiva. ROADMAP e piano RD-13 ora distinguono gli errori già gestiti (rete/CORS/HTTP, risposta opaca, MIME, streaming, dimensione/byte/CRC, quota, IndexedDB/transazioni, annullamento e generation obsoleta) dalle condizioni della cartella locale, che restano esclusivamente nella sezione File locali. Precisata la regola richiesta: verde soltanto con cartella locale collegata e accessibile; rosso indipendente dalla cartella per errori RD-13; nessun box se cartella scollegata e nessun errore. Pausa, stop volontario, budget raggiunto e modalità locale non sono errori. Aggiornata anche l'anteprima: il box rosso resta visibile con errore RD-13 anche quando la cartella è scollegata; il verde compare soltanto con cartella collegata e accessibile. I tre controlli File locali restano invariati. La stessa regola è stata resa permanente in AGENTS.md.
+
+
+
+## 23 dicembre 2026 alle ore 03:05 CET · Resa dinamica l'anteprima delle impostazioni RD-13
+
+Corretta l'anteprima su feedback: i tre pulsanti File locali sono ora dinamici e simulano selezione/cambio, riconnessione permessi, controllo e ritorno ad Archive.org, inclusi stato, progress e disabilitazione durante le operazioni. Cartella collegata o permessi pendenti disabilitano visibilmente i toggle RD-13 e nascondono budget/comandi globali; il conteggio risorse resta visibile. Il box RD-13 è stato spostato subito sotto la barra usage/quota. Il download simulato aggiorna progressivamente il conteggio; «Cancella cache» azzera risorse e progressi, mentre un successivo «Avvia» ricomincia il conteggio da zero. Nessuna funzione reale di File locali, IndexedDB o cache viene invocata.
+
+## 23 dicembre 2026 alle ore 02:58 CET · Aggiornata l'anteprima delle sole impostazioni RD-13
+
+Aggiornata diagnostics/rd13/ux-preview.html su richiesta: l'anteprima è circoscritta alle impostazioni cache e non simula il collegamento della cartella. La sezione «File locali» è una rappresentazione statica separata, con descrizione e tre pulsanti esistenti non collegati a RD-13; subito dopo compare il box di stato RD-13 autonomo, verde nello stato regolare e con variante rossa attivabile per anteprima errore. Rimangono simulati toggle, budget, comandi e conteggi cache; nessun accesso a IndexedDB, filesystem o preferenze reali. Aggiornati i riferimenti in ROADMAP e piano RD-13. Nessuna integrazione nel Reader issue 1 o nella UI di produzione.
+
+## 23 dicembre 2026 alle ore 02:54 CET · Separato il box RD-13 dalla sezione File locali
+
+Recepita come vincolo permanente la richiesta di non modificare né integrare la sezione «File locali»: descrizione dinamica, stato, progress bar, markup, handler e pulsanti «Cambia cartella», «Controlla di nuovo la cartella» e «Usa Archive.org» devono restare invariati. Il prototipo aggiunge subito dopo un box RD-13 autonomo, verde nello stato regolare e rosso in caso di errore. La cartella locale influenza soltanto il gate interno RD-13, non l'interfaccia locale. Aggiornati AGENTS, ROADMAP e piano RD-13; nessun codice UI è stato ancora modificato.
+
+## 23 dicembre 2026 alle ore 02:52 CET · Bloccato il lookup RD-13 con cartella locale configurata
+
+Aggiunto nel resolver un gate immediatamente prima dell'unico accesso a rd13Blob(): se la cartella è collegata oppure i permessi attendono riconnessione, un miss locale restituisce null e il chiamante prosegue sul percorso Archive.org. Il controllo è limitato al ramo RD-13 e non modifica scelta, scansione, indice, handle, permessi o lettura dei file locali. Aggiunto un test statico d'integrazione che verifica che il gate preceda e renda irraggiungibile l'unico lookup RD-13 in entrambi gli stati. La suite non è stata ancora eseguita nel checkout.
+
+## 23 dicembre 2026 alle ore 02:50 CET · Ridefinito il prototipo RD-13 come Reader end-to-end reale
+
+La richiesta operativa chiarisce che il prototipo da validare prima del rollout non è la sola anteprima UX né la pagina tecnica del downloader: deve essere il Reader completo dell'issue 1, nascosto e circoscritto, con cache, cartella locale e impostazioni realmente funzionanti. Aggiornati ROADMAP e piano RD-13 per separare i test automatici, l'integrazione end-to-end senza duplicare fascicolo o moduli, l'isolamento di flag/preferenze/database, il rollback verificabile, il test completo issue 1 e la promozione della stessa implementazione sul sito principale. La cartella locale resta intatta e prioritaria; nessun cambiamento video. Nessuna integrazione applicativa o attivazione sul sito principale è ancora stata eseguita.
+
+## 23 dicembre 2026 alle ore 02:46 CET · Corretta la posizione Cache in tutti i riferimenti del piano
+
+Allineati anche i riferimenti dettagliati della guida RD-13: la Cache è subito sotto «File locali», dopo «Visualizzazione predefinita». Rimossi due riferimenti residui alla posizione precedente. Nessuna modifica al codice del Reader o al sistema File locali.
+
+## 23 dicembre 2026 alle ore 02:45 CET · Spostata la sezione Cache sotto File locali e rilevato un gate RD-13 mancante
+
+Aggiornata la decisione UX: nel dialogo «Informazioni su questo lettore» l'ordine è «Visualizzazione predefinita», «File locali», «Cache»; il prototipo interattivo simula ora una sezione File locali autonoma e colloca Cache subito sotto. Migliorati anche i controlli simulati di prefetch e normalizzazione del budget. Durante la verifica del resolver è emersa una lacuna concreta: dopo un miss locale, o mentre i permessi attendono riconnessione, local-source.js può consultare rd13Blob() invece di passare direttamente ad Archive.org. Il sistema di gestione della cartella locale non è stato modificato; il gate va aggiunto esclusivamente al ramo RD-13 e coperto da test prima dell'integrazione/attivazione. Aggiornati ROADMAP e piano RD-13. Nessun cambiamento al Reader di produzione, ai dati locali o al percorso video.
+
+## 23 dicembre 2026 alle ore 02:39 CET · Realizzato il prototipo interattivo della UX RD-13
+
+Trasformata `diagnostics/rd13/ux-preview.html` da mockup statico a prototipo interattivo: toggle indipendenti, budget sincronizzato, simulazione Avvia/Pausa/Riprendi/Interrompi, modalità cartella locale e conferma di cancellazione con il testo approvato. La barra «Risorse già scaricate» resta visibile in tutti gli stati e non ha testo secondario; la barra storage usa `navigator.storage.estimate()` quando disponibile. La simulazione non accede a directory, IndexedDB o preferenze reali. Aggiunto un collegamento dal prototipo tecnico; aggiornati ROADMAP e piano RD-13; corretto il mockup locale rimuovendo il microcopy non desiderato. Nessuna modifica al Reader di produzione o al percorso video.
+
+
+## 23 dicembre 2026 alle ore 02:33 CET · Mantenuto il riepilogo delle risorse scaricate e chiarita la conferma di cancellazione
+
+Con cartella locale collegata, la barra «Risorse già scaricate» resta visibile come conteggio statico delle risorse RD-13 complete e verificate conservate; non rappresenta un trasferimento attivo e non avanza mentre RD-13 è inattivo. Il pulsante «Cancella cache» resta sempre visibile, senza descrizione in tutti gli stati. La conferma avverte che saranno eliminate tutte le risorse già scaricate, se presenti, e i relativi dati RD-13, mentre cartella locale e file non verranno modificati. La cache completa resta conservata quando si collega la cartella; i trasferimenti incompleti vengono abortiti prima del commit. Aggiornati ROADMAP e piano RD-13; aggiunto il riferimento visivo v3. Nessuna modifica applicativa.
+
+## 23 dicembre 2026 alle ore 02:26 CET · Registrati i riferimenti visivi RD-13 e la UX con cartella locale
+
+Aggiunti due mockup statici SVG in `docs/images/`: modalità RD-13 attiva e modalità cartella locale collegata. La barra storage resta sempre visibile e misura solo lo storage dell'origine browser; la directory locale non viene sommata. Con cartella configurata o permessi da riconnettere, i due toggle restano visibili ma disabilitati, mentre budget, progresso e comandi globali sono nascosti; «Cancella cache» resta limitato a RD-13. Documentati fallback diretto Archive.org, lettura mista locale/remota, offline, permessi scaduti, cambio/rimozione cartella, cancellazione cache, trasferimenti in corso, riapertura e più schede. Chiarita anche la semantica del comando principale: «Avvia» durante lo stato non avviato/interrotto, disabilitato durante l'esecuzione; «Riprendi» prende il posto di «Avvia» nello stato in pausa, con «Interrompi» separato. Nessuna modifica applicativa.
+
+## 23 dicembre 2026 alle ore 02:15 CET · Semplificata la UX RD-13 e allineati i comandi globali
+
+La proposta Cache è stata ridisegnata sul dialogo reale «Informazioni su questo lettore», riutilizzando CSS e token del Reader. Definiti due interruttori indipendenti per prefetch on-demand e download globale, copy breve, barra storage sempre visibile, budget mostrato solo con globale attivo e anteprima statica dedicata. Il comando globale si chiama «Avvia» ed è disabilitato dopo l'avvio; «Pausa» e «Riprendi» si alternano in base allo stato e non sono mai presenti insieme. La UI di produzione resta subordinata ai test automatici e al pilota previsti da RD-13.
+
+
+## 23 dicembre 2026 alle ore 01:57 CET · Chiarita l'inattività completa di RD-13 con cartella locale
+
+Rifinite le formulazioni operative in ROADMAP e piano: priorità on-demand, LRU e progresso RD-13 si applicano soltanto quando non esiste una cartella locale configurata. La presenza della cartella disattiva entrambe le code e ogni accesso alla cache; il fallback per risorse mancanti resta direttamente Archive.org. Nessuna modifica applicativa.
+
+## 23 dicembre 2026 alle ore 01:56 CET · Definita la precedenza assoluta della cartella locale e la posizione UX RD-13
+
+Formalizzata in AGENTS e sincronizzata in ROADMAP e nel piano RD-13 la precedenza assoluta della cartella locale. Se configurata, anche quando richiede riconnessione dei permessi, RD-13 non legge/scrive asset, non avvia download on-demand o globali e non esegue eviction; i file mancanti passano direttamente ad Archive.org. La selezione/riconnessione sospende il globale e abortisce trasferimenti in corso senza commit; la rimozione non riprende il globale automaticamente. «Cancella cache» resta limitato al database RD-13 e preserva handle, indice e contenuti locali. La UI sarà prima mostrata come anteprima nel prototipo e poi integrata nel dialogo «Informazioni su questo lettore», dopo i disclaimer e prima di «Visualizzazione predefinita». Nessuna modifica applicativa eseguita in questo passaggio.
+
+## 23 dicembre 2026 alle ore 01:52 CET · Serializzato anche il percorso immagini locale
+
+Le immagini risolte tramite `CinefexSources.image()` ora condividono una coda singola: ogni Blob locale viene assegnato e rilasciato dopo load/error prima della successiva risoluzione. La sostituzione di un'immagine annulla l'attesa precedente, evitando che un elemento obsoleto blocchi la coda. Il test d'integrazione controlla la catena `const job=imageQueue.then(...)` e la revoca dell'URL temporaneo. La consegna `remote-media.js` resta progressiva per i Blob RD-13; i fallback Archive.org continuano a caricarsi in parallelo.
+
+## 23 dicembre 2026 alle ore 01:51 CET · Allineata l'asserzione di rilascio URL ai nuovi flussi media
+
+Il test d'integrazione ora verifica la revoca diretta dell'URL temporaneo nel `finally`, coerente con il percorso che crea l'URL soltanto quando il Blob locale è disponibile. La modifica correggeva un'asserzione obsoleta, non il comportamento runtime.
+
+## 23 dicembre 2026 alle ore 01:49 CET · Rifinita la consegna progressiva senza rallentare i fallback remoti
+
+I risultati locali sono risolti uno alla volta e il Blob temporaneo viene rilasciato dopo il load; quando manca una copia locale, il caricamento Archive.org parte subito e può proseguire in parallelo con gli altri fallback. Corretto il fake IndexedDB dei test storage affinché le letture restituiscano copie strutturali, come IndexedDB reale: i test di rollback non devono mutare accidentalmente gli oggetti persistiti prima del commit. Nessuna modifica al percorso video.
+
+## 23 dicembre 2026 alle ore 01:39 CET · Individuato un ulteriore gate RAM nel resolver media
+
+L'ispezione del percorso `local-source.js`/`remote-media.js` ha rilevato che il resolver attuale può ricevere fino a 100 URL e aggregare i Blob con `Promise.all` prima di inviarli al frame. Il flag RD-13 resta spento per default: prima di abilitarlo nel Reader occorre rendere progressiva o strettamente limitata questa consegna, senza accumulare Blob. Registrato il gate in ROADMAP e nel piano tecnico; nessuna modifica al Reader è stata effettuata in questa fase.
+
+## 23 dicembre 2026 alle ore 01:38 CET · Allineati i test dello scheduler alla concorrenza singola
+
+Adeguati i casi di pausa e interruzione per completare ogni trasferimento simulato prima di richiederne un altro: il core ora rifiuta esplicitamente una seconda risorsa mentre la prima è attiva. Nessuna modifica al comportamento Reader/video.
+
+## 23 dicembre 2026 alle ore 01:37 CET · Resi espliciti i limiti RAM del downloader RD-13
+
+La RAM è un vincolo architetturale per entrambi i dispositivi Android: scheduler con una sola risorsa attiva, trasferimento a flusso con soglia di 10 MiB per asset, arresto del flusso oltre soglia, nessuna cache Blob/bitmap RD-13 in RAM e fallback Archive.org per risorse non ammissibili. Il Reader conserva priorità e non dipende dal downloader. Aggiornati AGENTS, prototipo, test e piano tecnico; la verifica completa di storage/atomicità, quota, eviction, epoch e fallback resta aperta.
+
+## 23 dicembre 2026 alle ore 01:34 CET · Corretto lo scheduler del prototipo RD-13 e verificata la copertura immagini dell'issue 1
+
+Il manifest del prototipo include tutte le 154 immagini dell'issue 1 e quattro font; il confronto con `issues/1/reading.js` conferma che i 90 URL immagine dichiarati nei due ReadingView nativi (articolo 1 e articolo 2) sono tutti presenti. Estratta la logica di coda in `diagnostics/rd13/core.js`: stato globale persistente, ripristino in pausa dopo riapertura, interruzione limitata alla coda globale, priorità on-demand autonoma e ripartenza globale soltanto su comando esplicito. Aggiunti test Node built-in per manifest, stati, priorità, deduplicazione e fairness. Aggiornati prototipo e documenti RD-13. Restano da completare i test storage/atomicità, quota, epoch e fallback e il pilota manuale sui dispositivi. Nessuna modifica al Reader o al percorso video.
+
+## 23 dicembre 2026 alle ore 01:24 CET · Ridefinito RD-13 come download globale a controllo manuale
+
+Su richiesta dell'utente, il piano RD-13 distingue ora il prefetch globale manuale dai download on-demand automatici dei contenuti visitati. Il globale non parte da solo: richiede Avvia e offre Pausa, Riprendi e Interrompi; dopo chiusura/crash torna in pausa e riparte soltanto su comando. Pausa/interruzione globale non bloccano la priorità on-demand, che condivide scheduler, deduplicazione e storage. L'aumento del budget non avvia il globale; la riduzione sospende il globale e adegua la cache via LRU senza espellere contenuti attivi. Definite anche le fasi distinte per test prototipo, pilota, implementazione della sezione Cache (barra storage unica, budget, stato/progresso, comandi e cancellazione), rollout manuale Pixel e cache on-demand sul Lenovo. Aggiornati ROADMAP e piano tecnico; nessuna modifica applicativa o test browser eseguito.
+
+## 23 dicembre 2026 alle ore 01:18 CET · Chiarita la gerarchia visiva del limite download
+
+Rivista la proposta della sezione Cache dopo aver rilevato l'ambiguità del controllo: il valore selezionato (es. «6 GB») va mostrato sopra lo slider e allineato a destra; sotto compaiono soltanto gli estremi «1 GB» e «8 GB», rispettivamente a sinistra e a destra. Vietato affiancare il valore corrente allo slider o ripetere l'intervallo vicino al valore corrente. Eventuale campo numerico resta sincronizzato e chiaramente associato alla selezione. Aggiornati ROADMAP e piano RD-13; nessuna modifica applicativa o verifica browser.
+
+## 23 dicembre 2026 alle ore 01:16 CET · Definita la sezione Cache e il perimetro di «Cancella cache»
+
+Consolidata la proposta d'interfaccia RD-13: sezione «Cache» con una sola barra `usage/quota` dell'origine, limite download globale 1–8 GB (default 6 GB) e pulsante «Cancella cache». Il comando elimina tutta la cache sotto il controllo di Cinefex (asset, progressi, checkpoint, metadati e futuri namespace applicativi), non la cache HTTP interna del browser né dati di altri siti; conferma esplicita e preservazione di preferenze, budget, flag, traduzioni e cartella locale. La pulizia deve essere mirata e coordinata tramite generation/epoch per impedire commit tardivi. Aggiornati ROADMAP e piano RD-13; nessun codice applicativo modificato o test browser eseguito.
+
+## 23 dicembre 2026 alle ore 01:12 CET · Unificata la visualizzazione dell'archiviazione e ridefinito il budget del prefetch RD-13
+
+Accolta la nuova impostazione: una sola barra «Archiviazione utilizzata dal sito» basata su `navigator.storage.estimate()` (`usage/quota`) con scala dinamica sulla quota restituita dal browser, senza tetto fisso di 10 GB né rilevamento user-agent; un solo slider/input per il limite del download globale RD-13 da 1 a 8 GB, default 6 GB, autosalvato. `usage` include già i dati RD-13 e gli altri dati di storage dell'origine: non sommare il conteggio Blob e non mostrare una seconda barra; la cache HTTP interna del browser non è necessariamente inclusa. Il conteggio esatto dei Blob resta interno per budget/LRU. Il prefetch globale si ferma al budget senza eviction ciclica; la LRU libera spazio soltanto per contenuti richiesti dall'utente o dopo aumento del budget. Aggiornati ROADMAP e piano RD-13; nessuna modifica applicativa o test browser eseguito.
+
+## 23 dicembre 2026 alle ore 01:04 CET · Definita la visualizzazione della stima di archiviazione Chrome nelle impostazioni RD-13
+
+Consolidata la proposta UX per l'archiviazione: mostrare in primo piano la cache Cinefex, conteggiata dalla somma dei `Blob.size` RD-13 rispetto al budget, e separatamente «Spazio utilizzato dal sito in Chrome (stima)», basato su `navigator.storage.estimate()` (`usage`/`quota`) e riferito all'intera origine, non al solo database RD-13, alla RAM o allo spazio totale del dispositivo. Aggiornare la stima all'apertura delle impostazioni e dopo operazioni cache concluse, senza polling continuo; se API/valori mancano, mostrare «Non disponibile» senza degradare Reader o cache. La stima resta informativa e non governa LRU, budget o fallback. Aggiornati ROADMAP e piano tecnico; nessuna modifica applicativa né test manuale eseguito.
+
+## 23 dicembre 2026 alle ore 00:41 CET · Definita la cache a capacità limitata con priorità LRU per i contenuti visitati
+
+La revisione di fattibilità ha confermato che IndexedDB consente di gestire una cache applicativa a budget con espulsione selettiva; Storage API e quota browser restano controlli distinti e best-effort. La visita di un articolo o fascicolo deve prevalere sul prefetch globale: le risorse richieste vengono promosse e, quando il budget non basta, si espellono prima gli asset RD-13 meno recenti non appartenenti al contenuto attivo. Il nuovo download resta soggetto a verifica, commit atomico e quota reale; se non è possibile fare spazio, il Reader usa Archive.org senza blocchi. Formalizzati inoltre budget UI 1–8 GB (default 6 GB), autosalvataggio, contatori distinti, cancellazione limitata al database RD-13 e protezione dai commit tardivi tramite epoch. Aggiornati ROADMAP e piano tecnico; nessuna modifica applicativa o test manuale eseguiti.
+
+## 23 dicembre 2026 alle ore 00:33 CET · Invalidata la cache del resolver per il pilota
+
+Aggiornata la query cache key di `local-source.js` a `rd13-1` nei tre punti di ingresso del pilota: `index.html`, `session.html` e `issues/1/index.html`. La sessione Reader usa il resolver aggiornato nel contenitore; il frame dell'issue continua a delegare le risoluzioni al contenitore. Gli altri 171 indici non sono stati toccati: l'invalidazione estesa andrà eseguita soltanto quando il rollout verrà esteso oltre l'issue 1 o quando sarà necessario supportare l'apertura diretta di altri fascicoli con la nuova cache.
+
+
+## 23 dicembre 2026 alle ore 00:32 CET · Collegato il lookup RD-13 al resolver con flag spento
+
+Integrato in `assets/js/local-source.js` il lookup del database `cinefex-rd13-prototype-v1` per sole immagini e font, dietro `localStorage` key `cinefex-rd13-enabled` (disattivato per default). Sono accettati soltanto record completi con Blob/dimensione coerenti e, per le immagini, size/CRC32 conformi ai metadati attesi; ogni miss o errore mantiene il fallback Archive.org. La risoluzione da cartella locale conserva la precedenza esistente. La pagina pilota consente di attivare il flag solo dopo 158/158 risorse complete e di disattivarlo senza cancellare la cache. Nessuna modifica a `reader.js`, mapping, dati dei fascicoli o percorso video. Sintassi di `local-source.js` e script pilota verificata; controlli statici su flag default-off, esclusione video, record completi e fallback superati. Nessun test browser né download eseguito.
+
+## 23 dicembre 2026 alle ore 00:30 CET · Creato il prototipo isolato RD-13
+
+Aggiunta `diagnostics/rd13/prototype.html`, pagina autonoma non collegata al Reader, con pilota manuale di 154 immagini issue 1 e quattro font (158 URL, 34.617.643 byte dichiarati). Include scheduler unico, priorità issue con fairness, concorrenza 1, IndexedDB dedicato, verifica HTTP/MIME/byte/CRC32, commit atomico, ripresa dai record completi, retry/backoff, pausa/ripresa/arresto e stop sicuro per quota. Nessun download automatico, integrazione produzione, Service Worker o modifica video. Controllo statico: sintassi OK, 154/154 record immagine coerenti con `issues/1/data.js`, 158 URL unici, font presenti e video esclusi. Il pilota browser resta da eseguire su Lenovo e Pixel; nessun asset è stato scaricato da questa pagina.
+
+## 23 dicembre 2026 alle ore 00:27 CET · Budget RD-13 differenziato per dispositivo
+
+L'utente ha comunicato lo spazio fisico libero: Pixel 10a 32 GB (96/128 GB usati), Lenovo TB-8705F 8,41 GB (23,59/32 GB usati). A fronte di 7.593.418.957 byte lordi di immagini/font, il margine nominale è circa 24,41 GB sul Pixel ma soltanto 0,82 GB sul Lenovo, prima di overhead e variazioni. RD-13 resta sul prototipo isolato e sul pilota issue 1 + quattro font; il Lenovo non deve ricevere il catalogo globale completo e, dopo il pilota, potrà usare solo cache selettiva/prioritaria entro un budget conservativo. Il Pixel è il candidato al rollout globale progressivo, subordinato a pilota, quota Storage API e fallback; `persist()` negato significa best-effort, non blocco del Reader. Aggiornati ROADMAP e piano tecnico. Nessun download massivo avviato.
+
+## 23 dicembre 2026 alle ore 00:25 CET · Semplificato il piano d'implementazione RD-13
+
+Su richiesta dell'utente, ridotti gate e verifiche al minimo necessario per sicurezza e rollback. Le evidenze già disponibili (12/12 CORS nell'ultima esecuzione sui tre ambienti, IndexedDB sopravvissuto alla riapertura su Lenovo e Pixel, quota stimata e manifest staticamente riconciliato) sono considerate sufficienti per iniziare un prototipo isolato: non ripetere test CORS/storage, inventari, misure manuali di RAM/spazio fisico o audit metadata non bloccanti. RL-30 ora prescrive controlli statici/programmatici durante lo sviluppo e una sola verifica manuale consolidata su Lenovo e Pixel prima del rollout. RD-13 parte con IndexedDB già verificato, trasferimento singolo, concorrenza 1, flag spento, resolver legacy sempre disponibile e senza Service Worker/OPFS/worker aggiuntivi nel primo prototipo. Il pilota resta limitato a issue 1 e quattro font; rollout progressivo solo dopo test automatici, prova consolidata e rollback. Video e codice Reader non coinvolti.
+
+## 23 dicembre 2026 alle ore 00:22 CET · Audit statico storage e punti d'integrazione RD-13
+
+Analizzati `local-source.js`, `remote-media.js` e `font-source.js` senza modificarli. L'IndexedDB di `local-source.js` conserva l'handle della cartella locale, mentre gli asset risolti sono mantenuti in LRU RAM da 48 MiB; il resolver pagina può ricevere fino a 100 URL ed elaborarli con `Promise.all`. Questo percorso non è una cache remota persistente e non va riutilizzato per il bulk. Documentato inoltre che le API web standard forniscono stime di quota/uso, non spazio fisico libero; `deviceMemory`, ove disponibile, è una stima grossolana della RAM installata, non della RAM libera. Per il gate storage serve quindi un rilevamento una tantum dalle impostazioni Android. Nessuna modifica applicativa, nessun download o test manuale ripetuto.
+
+## 23 dicembre 2026 alle ore 00:21 CET · Confermata persistenza IndexedDB sul Pixel 10a
+
+L'utente ha confermato che, dopo chiusura completa e riapertura della PWA/Chrome, il campione IndexedDB RD-13 da 19.041 byte (`c94f3693`) è stato ritrovato. Chiuso il controllo specifico di sopravvivenza dopo riapertura sul Pixel 10a; restano best-effort la persistenza browser (il precedente `persist()` negato), lo spazio fisico e la quota effettivamente scrivibile. Non ripetere la diagnostica CORS né i download campione; nessun bulk autorizzato.
+
+## 23 dicembre 2026 alle ore 00:20 CET · Riconciliazione statica del manifest e margine storage
+
+Verificati staticamente i sei shard e lo shard ReadingView extra, con confronto dei quattro font canonici: 55.651 immagini e 4 font, 55.655 URL, 7.593.418.957 byte; nessun conflitto per URL e metadati dei font coerenti. La distribuzione per fascicolo è 138–857 riferimenti (mediana 232), per 24,55–91,98 MB dichiarati (mediana 43,00 MB). Lenovo e Pixel riportano entrambi 10.737.418.240 byte disponibili stimati: il margine aritmetico sul catalogo lordo è 3.143.999.283 byte (2,93 GiB; 29,28%), ma non dimostra spazio fisico o capacità realmente scrivibile e non include overhead/variazioni della quota. Verificato anche che `Cinefex-1-p56-img01.png` è mappata a 230.548 byte e CRC32 `2237030995` (`85566253` hex), quindi il valore diagnostico è coerente. Nessun asset scaricato; gate storage e compatibilità restano aperti; Reader e video invariati.
+
+## 23 dicembre 2026 alle ore 00:17 CET · Nuova diagnostica Pixel 10a: 12/12 campioni CORS riusciti
+
+La seconda esecuzione, effettuata senza cancellare i dati di prova, ha restituito 12/12 Fetch CORS riusciti: 8 immagini e 4 font, byte e CRC32 conformi, immagini decodificate e font caricati. Anche `Cinefex-1-p56-img01.png`, fallita nella prima esecuzione, ha restituito 230.548 byte e CRC32 `85566253` conformi. Il fallimento non si è riprodotto, ma la causa resta indeterminata e il campione non dimostra stabilità sull'intero catalogo. IndexedDB scrittura/lettura OK; non è stata verificata la sopravvivenza dopo riapertura. Quota e uso restano stime; la precedente negazione di `navigator.storage.persist()` non è stata modificata perché la richiesta non è stata ripetuta. Aggiornati ROADMAP e piano RD-13: il campione CORS Pixel è positivo, mentre gate storage, stabilità e compatibilità restano aperti. Nessuna modifica al Reader o al sistema video e nessun download massivo.
+
+
+## 23 dicembre 2026 alle ore 00:13 CET · Chiarito il campo CRC32 del campione Pixel 10a
+
+Il confronto statico del manifest candidato e di `diagnostics/rd13/diagnostic.js` ha chiarito che `85566253` nel report è il CRC32 atteso stampato in esadecimale, non un valore di byte: corrisponde a `2237030995` decimale nel manifest. La risorsa `Cinefex-1-p56-img01.png` ha dimensione attesa 230.548 byte e CRC32 atteso `85566253`; il fetch fallito non ha restituito byte leggibili né un CRC effettivo. Corrette le descrizioni in ROADMAP e nel piano tecnico, evitando di classificare il CRC come anomalia. Resta aperto soltanto il fallimento CORS del campione, non attribuibile con i dati disponibili. Nessun test ripetuto e nessuna modifica applicativa.
+
+## 23 dicembre 2026 alle ore 00:12 CET · Diagnostica RD-13 sul Pixel 10a: un campione CORS fallito
+
+L'utente ha condiviso il report Pixel 10a (Android 10, Chrome 159): 11/12 Fetch CORS riusciti; sette immagini e quattro font con byte/CRC32 conformi e decodifica/caricamento OK. `Cinefex-1-p56-img01.png` ha fallito `fetch` dopo 106.731 ms, redirect su `ia800407.us.archive.org`; il valore `85566253` nel report è il CRC32 atteso in esadecimale (decimale `2237030995`), non un conteggio di byte; il manifest dichiara 230.548 byte. IndexedDB scrittura/lettura OK su 19.041 byte (`c94f3693`), Cache API opaque di prova accettata e cancellata; quota stimata 10.738.029.987 byte, disponibili 10.737.418.240, uso 611.747. La precedente richiesta `persist()` era stata negata; non è documentata la sopravvivenza IndexedDB dopo riapertura e non sono noti RAM/spazio fisico. Aggiornati ROADMAP e piano RD-13: gate ancora chiuso. Prossimo passo circoscritto: confronto statico size/CRC del campione con il manifest, senza ripetere la diagnostica completa. Nessun cambiamento a Reader, Service Worker di produzione o video.
+
+
+## 23 dicembre 2026 alle ore 00:04 CET · Richiesta di persistenza negata sul Pixel 10a
+
+L'utente ha riferito che sul Google Pixel 10a la richiesta `navigator.storage.persist()` è stata negata. Registrato come risultato parziale della Fase 2: lo storage resta utilizzabile in modalità best-effort, ma può essere espulso dal browser; la negazione non dimostra che IndexedDB non funzioni e non blocca di per sé il Reader. Restano da acquisire quota/uso, test IndexedDB e Cache API, sopravvivenza del campione dopo riapertura e dati hardware/browser. Nessun prototipo bulk autorizzato e nessuna modifica applicativa, Reader, Service Worker di produzione o sistema video.
+
+
+
+## 23 dicembre 2026 alle ore 00:00 CET · Diagnostica storage RD-13 superata sul Lenovo TB-8705F
+
+L'utente ha eseguito una sola volta la diagnostica isolata sul Lenovo TB-8705F (Android 10, Chrome 159, PWA già installata). Tutti i 12 campioni (8 immagini e 4 font) hanno superato Fetch CORS, HTTP 200, byte/CRC32; immagini decodificate e font caricati. `navigator.storage.estimate()` ha riportato quota 10.740.943.298 byte e disponibili stimati 10.737.418.240 byte; uso dopo i test 3.525.058 byte. IndexedDB scrittura/lettura OK e campione 19.041 byte (`c94f3693`) ritrovato dopo chiusura completa e riapertura del browser. Cache API ha accettato una risposta opaque di prova, poi eliminata. `navigator.storage.persist()` non è stato richiesto sul Lenovo: esito sconosciuto. La disponibilità stimata supera nominalmente il fabbisogno lordo catalogo immagini/font (7.593.418.957 byte) di circa 2,93 GiB, ma non basta ad autorizzare il bulk: quota variabile, overhead e spazio fisico libero non verificati. Nessuna modifica applicativa, Reader, Service Worker di produzione o sistema video.
+
+
+## 22 dicembre 2026 alle ore 23:42 CET · Chiusura Fase 1 RD-13 e avvio Fase 2 senza dipendenza dal deploy diagnostico
+
+Rivalutato il run Pages 51188545041: build, controlli e upload dell'artefatto sono riusciti; il solo deploy ha ricevuto zero artefatti dalla lettura dei metadati (`Found 0 artifact(s)`). L'audit metadata Archive.org (43 item, 160 ZIP, 2.025 file diretti) non è stato eseguito e non attesta presenza o checksum remoti. Per evitare ulteriori tentativi Pages, è stato riclassificato come controllo supplementare non bloccante. La Fase 1 inventario/manifest è chiusa sulla base del confronto globale size/CRC e del manifest candidato generato dai mapping del repository; la Fase 2 parte con quota/storage IndexedDB, persistenza dopo riapertura, benchmark su Lenovo TB-8705F e Pixel 10a e valutazione prestazionale. Nessuna modifica applicativa, Reader, Service Worker di produzione o sistema video.
+
+## 22 dicembre 2026 alle ore 23:37 CET · Gestita la duplicazione dell'artefatto Pages nei tentativi ripetuti
+
+Il secondo tentativo di rieseguire il solo job `deploy` ha fallito perché il medesimo workflow run conteneva due artefatti chiamati `github-pages`: il primo upload del tentativo iniziale era rimasto associato al run e il retry ne ha creato un secondo. `actions/deploy-pages@v4` rifiuta esplicitamente la selezione ambigua. Evitare ulteriori retry del job nello stesso run. Per ottenere un run pulito, incrementata la cache key della diagnostica metadati a v=3 e aggiunti messaggi distinti per script caricato o non raggiungibile; il nuovo push avvierà un nuovo workflow run con un solo artefatto. Ripristinato inoltre il paragrafo introduttivo permanente completo di CHANGELOG secondo AGENTS.md. Nessuna modifica a Reader, Service Worker di produzione o sistema video.
+
+
+## 22 dicembre 2026 alle ore 23:31 CET · Corretto errore di sintassi nella diagnostica metadati RD-13
+
+Dopo la segnalazione che il pulsante «Avvia verifica metadati» non produceva alcun effetto, è stato individuato un errore di sintassi JavaScript nella regex di normalizzazione dei percorsi (`normalize`): impediva il parsing dell'intero script, quindi il listener del pulsante non veniva mai registrato. Corretta la regex per rimuovere gli slash iniziali, invalidata la cache dello script (v=2) e aggiunto un messaggio visibile per gli errori JavaScript della pagina. Nessuna richiesta Archive.org o download media è stato eseguito da questa diagnostica durante la correzione; Reader e sistema video invariati.
+
+
+## 22 dicembre 2026 alle ore 23:26 CET · Verificata la raggiungibilità dell'API metadata per la chiusura della Fase 1 RD-13
+
+Completati i controlli statici sul manifesto di audit: 43 identificativi Archive.org, 160 contenitori ZIP e 2.025 file diretti, senza riferimenti a identificativi mancanti o duplicati nei due elenchi. Tentata l'esecuzione dell'API metadata dagli strumenti disponibili: il browser web non apre gli endpoint `archive.org/metadata`, il runtime container non risolve `archive.org` e il connettore GitHub rifiuta URL esterni al dominio GitHub. Nessun risultato sui metadati è stato quindi acquisito e nessun esito sui file viene presunto. La diagnostica browser isolata resta l'unico passaggio necessario: eseguirla una volta e acquisire il report JSON. Nessun media è stato scaricato; Reader e sistema video invariati.
+
+ Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 22 dicembre 2026 alle ore 23:14 CET · Aggiunto Pixel 10a alla matrice Android RD-13 e predisposto audit metadati Archive.org
+
+L'utente ha indicato il Google Pixel 10a come dispositivo Android recente da affiancare al Lenovo TB-8705F già disponibile e con PWA installata. Il Lenovo resta il riferimento reale per la fascia datata; il Pixel 10a è il riferimento recente. Non sono state ancora rilevate le versioni Android/Chrome, RAM, spazio o quota e non è stato eseguito alcun benchmark su questi dispositivi. Verificata inoltre la copertura delle copertine: 172/172 URL della home sono presenti nel manifest candidato. Il manifest include 55.651 immagini e 4 font unici (55.655 URL, 7.593.418.957 byte); nessun conflitto di metadati per URL esatto. Censiti 43 identificativi Archive.org, 160 ZIP e 2.025 file diretti. Preparata una diagnostica isolata che legge soltanto i metadati ufficiali: resta da eseguire una volta nel browser, perché l'endpoint Archive.org non è accessibile dagli strumenti di ispezione disponibili in questa sessione. Nessun asset è stato scaricato e nessuna modifica al Reader o al sistema video.
+
+
+## 22 dicembre 2026 alle ore 23:14 CET · Completati confronto globale size/CRC e manifest candidato RD-13
+
+Completato il confronto globale dei metadati immagini per tutti i 172 fascicoli, usando blocchi da 20 issue: 106 gruppi size/CRC ripetuti, 402 URL coinvolti e 296 occorrenze oltre la prima; 23 gruppi attraversano i confini dei blocchi (173 URL, 150 occorrenze oltre la prima). Le coppie size/CRC non dimostrano identità byte-per-byte. Generato il manifest candidato `data/rd13/manifest-candidate.json`, con sei shard immagini, tre immagini ReadingView aggiuntive e quattro font OTF unici: 55.651 immagini, 4 font, 55.655 URL e 7.593.418.957 byte. Video e poster `local-media` esclusi. Il candidato conserva URL, issue associati, dimensioni e CRC32; nessun asset Archive.org è stato scaricato e nessun confronto dei byte effettivi è stato eseguito. Restano da verificare i metadati ufficiali degli ZIP contenitori, storage browser e sostenibilità prestazionale. Nessuna modifica al Reader o al sistema video.
+
+
+## 22 dicembre 2026 alle ore 22:49 CET · Definito il Lenovo TB-8705F come dispositivo Android di riferimento RD-13
+
+L'utente ha indicato che il tablet Lenovo TB-8705F è già in suo possesso e ha la PWA Cinefex Reader installata. I prossimi benchmark Android devono usare questo dispositivo come piattaforma reale primaria; il caricamento del Reader/PWA può essere verificato direttamente sul tablet, senza richiedere una nuova installazione. Prima delle misure vanno rilevati Android, Chrome, RAM e spazio disponibili, quota storage e API supportate: tali valori non sono dedotti dal modello. La matrice RL-30 dovrà comunque includere anche un dispositivo Android recente. Aggiornati ROADMAP e piano RD-13; nessun test sul dispositivo è stato eseguito in questa operazione e nessun codice applicativo è stato modificato.
+
+
+## 22 dicembre 2026 alle ore 22:44 CET · Completata la distribuzione dimensionale immagini RD-13
+
+Analizzati in sola lettura tutti i 172 `issues/<n>/data.js` in nove blocchi consecutivi. I 55.648 URL immagine remoti `localAssets` totalizzano 7.592.962.590 byte; la distribuzione completa è stata calcolata per dieci fasce dimensionali. Le tre immagini ReadingView aggiuntive degli issue 5, 75 e 86 (309.967 byte complessivi) sono state classificate separatamente, portando il totale immagini a 55.651 URL e 7.593.272.557 byte. Nei confronti size/CRC interni ai blocchi sono stati rilevati almeno 110 gruppi ripetuti, con 382 URL coinvolti e 272 occorrenze oltre la prima; il confronto tra blocchi resta da completare e nessuna coppia size/CRC è stata trattata come prova di identità. Nessun asset è stato scaricato, nessun byte è stato confrontato e nessun codice applicativo è stato modificato. ROADMAP e piano RD-13 aggiornati; restano il confronto incrociato size/CRC, il controllo dei metadati IA e la generazione del manifest candidato.
+
+## 22 dicembre 2026 alle ore 22:31 CET · Completato l'inventario URL immagini e font RD-13
+
+Analizzati in sola lettura i 172 `issues/<n>/data.js`: 55.648 URL immagine remoti distinti nei `localAssets`, per 7.592.962.590 byte dichiarati. Non sono stati rilevati URL esatti ripetuti nei mapping; i confronti tra fascicoli hanno incluso le fasce che condividono archivi ZIP. Riconciliati 9.382 riferimenti immagine ReadingView: 9.379 mappati e tre URL aggiuntivi negli issue 5, 75 e 86, con size/CRC in `reading.js` ma senza file locali nel tree Git. Aggiungendoli, le immagini remote sono 55.651 URL per 7.593.272.557 byte. Separati 751 poster `local-media` (9.919.926 byte), 751 video (7.043.301.775 byte, esclusi) e 184 riferimenti font in quattro URL OTF (146.400 byte unici). Il fabbisogno RD-13 immagini+font è 7.593.418.957 byte (circa 7,0719 GiB), prima di deduplicazione per contenuto. Il file più grande è 9.295.847 byte (issue 159); distribuzione completa e gruppi size/CRC ripetuti restano aperti. Nessun asset è stato scaricato; nessuna modifica al Reader o al sistema video. Aggiornati ROADMAP e piano RD-13.
+
+## 22 dicembre 2026 alle ore 22:20 CET · Definita la scansione locale read-only per l'inventario RD-13
+
+Dopo il superamento preliminare del campione CORS, la prossima analisi dell'inventario viene circoscritta a una singola scansione locale dei 172 `data.js`, con script temporaneo non committato e senza richieste agli asset Archive.org. La deduplicazione certa in questa fase è per URL esatto; coppie size/CRC coincidenti sono soltanto candidati e non provano identità dei byte. La scansione deve produrre conteggi, byte dichiarati, distribuzione, massimo file, anomalie di metadati e riconciliazione dei riferimenti ReadingView, comprese le eccezioni issue 5, 75 e 86. Nessun download massivo o modifica al Reader/video autorizzati. Aggiornati ROADMAP e piano RD-13 per riflettere il gate CORS preliminare e il metodo d'inventario circoscritto.
+
+## 22 dicembre 2026 alle ore 22:18 CET · Superati i primi test CORS e persistenza RD-13
+
+Eseguita dall'utente la diagnostica isolata su Chrome 159 desktop: 12/12 Fetch CORS leggibili (8 immagini e 4 font), HTTP 200, byte e CRC32 conformi; tutte le immagini si decodificano e i quattro font vengono caricati. I redirect verso `view_archive.php` non impediscono la lettura dei byte. La richiesta esplicita `navigator.storage.persist()` è stata concessa. I 12 trasferimenti sequenziali hanno richiesto complessivamente 110,359 secondi per circa 1,7 MB: misura singola, non rappresentativa né estrapolabile al catalogo, ma sufficiente a rendere prioritaria l'analisi delle prestazioni. Il risultato supera il gate CORS preliminare sui campioni e non autorizza il bulk: restano da verificare quote, persistenza effettiva dopo riapertura, altri browser/dispositivi e compatibilità Android. Aggiornati ROADMAP e piano RD-13; nessun asset del catalogo scaricato e nessun codice del Reader o video modificato.
+
+## 22 dicembre 2026 alle ore 22:10 CET · Resa compatibile la diagnostica RD-13 con browser meno recenti
+
+Aggiornata la pagina diagnostica isolata: `diagnostic.js` usa sintassi ES5 e rileva esplicitamente Fetch/Promise, senza optional chaining, nullish coalescing, async/await, object spread o altre sintassi recenti che impedivano il parsing su Chrome datati. Aggiunta la registrazione degli header HTTP disponibili e l'indicazione di verificare `Access-Control-Allow-Origin` in DevTools quando il browser non lo espone a JavaScript. La richiesta `navigator.storage.persist()` è stata separata dal test ordinario e richiede ora un'azione esplicita con spiegazione e conferma. Aggiornata la guida RD-13: eliminato il criterio di completamento che richiedeva la riproduzione video dalla cache, sostituendolo con la sola verifica che il percorso video legacy non sia stato modificato. Nessun test browser è stato eseguito e nessun codice del Reader, Service Worker di produzione o percorso video è stato modificato.
+
+## 22 dicembre 2026 alle ore 22:06 CET · Esteso il gate RD-13 ai dispositivi Android datati
+
+L'utente ha chiarito che Cinefex Reader dovrà essere utilizzabile anche come PWA installata da Chrome su telefoni e tablet Android fino a circa dieci anni di età, con RAM e hardware limitati. Aggiunta RL-30 in AGENTS come requisito permanente: test su dispositivi reali, progressive enhancement, priorità assoluta alla lettura, concorrenza adattiva, buffering/memoria limitati, pausa/ripresa e fallback legacy quando API o downloader non sono compatibili. Estesa RD-13 e il piano tecnico con matrice Android/Chrome, prove PWA, misure di reattività, memoria, storage, batteria e stabilità. Nessuna soglia minima di RAM o versione Android è stata inventata; va determinata tramite test. La diagnostica CORS appena aggiunta non è ancora stata eseguita sui browser o dispositivi target. Il deploy del commit precedente è riuscito. Nessuna modifica al Reader o al sistema video.
+
+## 22 dicembre 2026 alle ore 22:04 CET · Creata diagnostica isolata CORS e storage RD-13
+
+Aggiunta `diagnostics/rd13/index.html` con logica in `diagnostics/rd13/diagnostic.js`, non collegata al Reader e senza avvio automatico. Il test manuale usa 8 immagini reali dell'issue 1 e i quattro font OTF unici dell'issue 172 (12 URL), in sequenza. Registra fetch CORS, redirect/URL finale, MIME, byte, CRC32, caricamento visuale indipendente, FontFace, stima quota, richiesta persist, scrittura/lettura IndexedDB e prova Cache API opaque temporanea. Il campione IndexedDB resta cancellabile dall'interfaccia; la cache opaque viene eliminata al termine. Non sono stati eseguiti test browser né download di massa; il gate CORS/storage resta aperto. Nessuna modifica al Reader, al percorso video o ai Service Worker di produzione.
+
+## 22 dicembre 2026 alle ore 22:01 CET · Inventario font separato dai video RD-13
+
+Analizzati i 172 file `issues/<n>/data.js` e classificati i 935 riferimenti non immagine: 751 video per 7.043.301.775 byte (esclusi da RD-13) e 184 riferimenti font OTF, presenti nei mapping degli issue 127–172. I font sono quattro URL distinti, ripetuti nei 46 fascicoli: GillSans.otf (31.480 byte), GillSans-Italic.otf (31.392), Benguiat-Book.otf (39.436) e Benguiat-BookItalic.otf (44.092), per 146.400 byte unici complessivi. Nei mapping degli issue 1–126 non risultano riferimenti font. Aggiornati inventario, checklist e stima RD-13; la deduplicazione delle immagini e il test CORS/storage restano aperti. Nessun asset scaricato e nessun codice applicativo modificato.
+
+## 22 dicembre 2026 alle ore 21:58 CET · Coordinamento del download globale e del prefetch per fascicolo
+
+L'utente ha richiesto che il download preventivo globale di immagini e font coesista con il prefetch immediato dei fascicoli visitati. Aggiornata la progettazione RD-13: le due code sono priorità distinte di un solo scheduler, con registro URL e storage condivisi; i download già in corso vengono riutilizzati, quelli verificati saltati e la priorità del fascicolo non azzera né interrompe la coda globale. La scheda precisa il budget immagini remote + font, esclude integralmente i video e mantiene il fabbisogno font non quantificato finché non sarà separato dai video. Nessun codice applicativo modificato e nessun asset scaricato. Prossimo lavoro: inventario font sui 172 fascicoli, deduplicazione e test CORS/storage reali.
+
+## 22 dicembre 2026 alle ore 21:50 CET · Esclusione dei video dal download globale RD-13
+
+L'utente ha deciso che il download preventivo globale al primo avvio deve includere esclusivamente immagini e font. I video sono esclusi integralmente dalla nuova coda, dal manifest, dal budget storage e dall'intercettazione del nuovo Service Worker. Il percorso video esistente, incluso download, resolver, player, seek e fallback Archive.org, deve restare totalmente invariato; nessuna modifica a `reader.js` per RD-13. Il censimento delle 935 risorse non immagine non consente ancora di isolare il fabbisogno dei font, perché il totale aggrega video e font: la fase inventario dovrà separarli prima di stimare la cache. Aggiornati il piano RD-13 e la scheda ROADMAP. Nessun codice applicativo modificato.
+
+## 22 dicembre 2026 alle ore 21:44 CET · Ricerca di fattibilità del download globale RD-13
+
+Approfondita la richiesta di scaricare automaticamente tutti i media al primo avvio, indipendentemente dalle pagine visitate. La ricerca conferma che una coda gestita dalla pagina può procedere mentre la scheda resta aperta e riprendere da IndexedDB alle visite successive; le richieste in corso possono interrompersi alla chiusura e la persistenza browser resta best-effort salvo concessione di `persist()`. Background Fetch non è Baseline; Periodic Background Sync non è disponibile in una normale scheda Chrome.
+
+Individuato un possibile blocco determinante: gli URL media del Reader usano `archive.org/download/...zip/...`. La visualizzazione cross-origin via elemento HTML non garantisce accesso ai byte con `fetch`. Se le risposte sono opaque, Cache API può conservarle ma Chrome applica padding di quota indicato da Workbox in circa 7 MB per risposta; l'ordine di grandezza potenziale sarebbe circa 1,05 GiB per le 154 immagini issue 1 e circa 385,5 GiB per 56.399 riferimenti, prima della deduplicazione. La documentazione indipendente sugli endpoint IA segnala assenza CORS sui download binari; serve comunque un test browser live sui redirect e URL esatti. Nessun endpoint alternativo è approvato.
+
+Aggiornati `docs/IMAGE-DELIVERY-PLAN.md` e scheda RD-13 in ROADMAP con gate CORS/storage bloccante, inventario, architettura condizionata, integrazione con i resolver esistenti, piano per immagini/video, test cross-browser, rollout automatico e rollback del Service Worker già installato. Nessuna modifica applicativa, nessun download di media, nessuna registrazione Service Worker o attivazione di provider esterni.
+
+## 22 dicembre 2026 alle ore 21:28 CET · Riprogettazione RD-13 come cache locale browser
+
+L'utente ha richiesto di verificare una cache progressiva nel browser, mantenendo Internet Archive come fonte e fallback, e di archiviare il precedente piano di hosting esterno. Conservata integralmente la precedente `docs/IMAGE-DELIVERY-PLAN.md` in `docs/archive/IMAGE-DELIVERY-PLAN-hosting-externo-2026-12-22.md`; il percorso originario contiene ora il piano RD-13 riformulato da zero. Aggiornata la scheda e il riepilogo RD-13 in ROADMAP.
+
+La verifica tecnica indica che Service Worker + Cache API possono memorizzare immagini cross-origin; per risposte opaque `Cache.put()` è ammesso, ma status/header/byte non sono leggibili e la validazione deve basarsi sul caricamento/decodifica lato client. Cache API e IndexedDB usano quote browser variabili, soggette a espulsione; la persistenza può essere negata. Una coda controllata dalla pagina può scaricare a bassa priorità mentre il sito resta aperto e riprendere alle visite successive, ma non garantisce lavoro dopo la chiusura. Background Fetch non è una base interoperabile. I video restano esclusi finché Range/206 non sono verificati.
+
+Il volume lordo noto è circa 14,65 GB (immagini, video e font), quindi il download integrale non parte automaticamente alla prima visita: richiede opt-in, verifica quota, limiti e possibilità di pausa. Nessun codice applicativo modificato, nessun Service Worker registrato, nessun asset scaricato o cache attivata.
+
+## 22 dicembre 2026 alle ore 21:22 CET · Riconciliazione integrale dei ReadingView RD-13
+
+Recuperati e parsati tutti i 172 `reading.js`: 9.382 riferimenti immagine, di cui 9.379 URL presenti come chiavi esatte in `ISSUE.localAssets`; tre eccezioni non mappate negli issue 5, 75 e 86, non corrispondenti neppure per percorso locale, dimensione e CRC32. Tutti i 714 record `source` dichiarano `sourceBytes` e `sourceCrc` (presenza dei metadati, non verifica dei byte HTML). La scansione dei 28.895 HTML pagina resta aperta: il connettore non espone un recupero bulk e il code search non restituisce risultati indicizzati. Nessuna modifica applicativa, download di immagini o trasferimento eseguiti.
+
+## 22 dicembre 2026 alle ore 21:16 CET · Riconvalida dei mapping immagini RD-13
+
+Riletti e parsati tutti i 172 `data.js`: 57.334 risorse e 14.652.918.691 byte lordi, in coerenza con l'inventario precedente. Confermato nell'albero Git che i 28.895 HTML pagina e i 714 HTML ReadingView sono presenti ma che le sole tre immagini del repository sono icone dell'app. I campioni ReadingView degli issue 41, 60, 100 e 126 risultano mappati in `localAssets`; per l'issue 5 una variante `images_400` è fuori dal mapping, ma conserva metadati locali nel `reading.js` e non è ospitata nel repository. I campioni HTML 1, 127 e 172 usano URL esterni in `data-media-src`. Ripetizioni `(size, CRC32)` confermate in più gruppi, specialmente 127–172, senza calcolo SHA-256 sui byte. Nessuna deduplicazione, modifica applicativa o trasferimento eseguiti. La riconciliazione completa di tutti i `reading.js`/HTML e la verifica SHA-256 restano aperte; il connettore disponibile non espone i byte binari necessari per questi ultimi controlli.
+
+## 22 dicembre 2026 alle ore 21:10 CET · Primo vaglio dei provider gratuiti RD-13
+
+Esaminati Cloudflare R2, DBByte e jsDelivr. R2 include 10 GB-mese e quote operative gratuite, ma oltre tali quote applica tariffe usage-based e non soddisfa da solo il vincolo assoluto di nessun addebito. DBByte Free dichiara 5 GB storage, 100 GB di banda e 10.000 richieste per finestra di 30 giorni; il limite storage è inferiore ai 7,60 GB lordi delle sole immagini. jsDelivr è gratuito ma vieta l'uso come hosting generico di immagini e l'hosting di video o grandi quantità di media. I benchmark CDN pubblici consultati non includono Archive.org in condizioni comparabili e non provano un miglioramento del Reader. Nessun provider approvato; nessun upload eseguito. RD-13 prosegue con deduplicazione e riconciliazione prima di riaprire la selezione. Fonti: https://developers.cloudflare.com/r2/pricing/ ; https://dbbyte.com/pricing ; https://dbbyte.com/docs ; https://www.jsdelivr.com/terms/acceptable-use-policy ; https://www.jsdelivr.com/network ; https://www.cdnchart.com/en/regions/eu.
+
+
+## 22 dicembre 2026 alle ore 21:09 CET · Vincolo di hosting esclusivamente gratuito
+
+L'utente ha chiarito che il percorso immagini/video di RD-13 non può comportare alcun costo, neppure minimo: sono esclusi piani a pagamento, API a pagamento, overage, prove gratuite con rischio di addebito e servizi che possano generare spese automatiche. Le quote gratuite devono essere verificate sulle fonti ufficiali e risultare adeguate al fabbisogno realistico. Prima di scegliere un provider occorre vagliare benchmark pubblici attendibili rispetto ad Archive.org; poi è obbligatorio un pilota piccolo, comparativo e ripetibile. Vietati trasferimenti massivi prima di un miglioramento significativo dimostrato e dell'approvazione dell'utente. Archive.org resta fallback. La regola permanente è RL-29; RD-13 è stata allineata a questi gate.
+
+- **22 dicembre 2026 alle ore 20:59 CET:** Estesa l'analisi di RD-13 a tutti i 172 `data.js`: 57.334 voci `ISSUE.localAssets`, di cui 56.399 immagini per 7.602.882.516 byte lordi (7,08 GiB) e 935 video/font per 7.050.036.175 byte. Delle immagini, 751 sono poster `local-media` (9.919.926 byte); 55.648 riferimenti non `local-media` pesano 7.592.962.590 byte. Nei gruppi di otto issue emergono almeno 248 ripetizioni di coppie size/CRC32, non ancora confermate con SHA-256 e senza deduplicazione tra gruppi. La scansione del tree trova tre immagini fuori dalle cartelle issue e nessuna sotto `issues/<n>/assets/`. Campioni `reading.js`/`localAssets` (issue 1, 2, 11, 40, 127, 140, 172) e `BROWSE_SOURCES`/`localAssets` (1, 2, 127, 172) non mostrano immagini aggiuntive rispetto al mapping. Il volume lordo supera di 7,6 volte il limite Pages di 1 GB: il pilota hosted nello stesso sito resta sospeso in attesa di riconciliazione e deduplicazione globale SHA-256 e confronto di hosting separato. Nessun asset è stato scaricato e nessun codice applicativo è stato modificato.
+- **22 dicembre 2026 alle ore 20:51 CET:** Completata la scansione dei 172 `issues/<n>/data.js` per censire `ISSUE.localAssets`. Gli issue 1–40 mappano 6.789 immagini JPEG/PNG per 1.251.108.446 byte dichiarati (1,165 GiB), prima della deduplicazione globale: il subtotale supera il limite di 1 GB del sito GitHub Pages. Dal fascicolo 127 i mapping includono anche video e font, esclusi dal conteggio immagini. Campionati i `reading.js` degli issue 1, 2, 11, 40, 127, 140 e 172: i relativi URL immagine si sovrappongono al patrimonio mappato e non vanno sommati senza riconciliazione. Nessuna immagine è stata scaricata o modificata e nessun codice applicativo è stato toccato. Il gate di hosting integrale nello stesso sito Pages è sospeso in attesa di deduplicazione globale e confronto di architetture alternative; nessun pilota hosted avviato.
+- **22 dicembre 2026 alle ore 20:44 CET:** Rifatta RD-13 attorno all'hosting same-origin degli originali JPEG/PNG e a un'ottimizzazione progressiva e reversibile. L'analisi del repository corregge l'assunzione sui 958 elementi: BROWSE_SOURCES è il mapping browse/catalogo (239.524.040 byte dichiarati), non l'intero inventario delle immagini Reader. Sul fascicolo 1 risultano 154 immagini mappate in ISSUE.localAssets (34.471.243 byte), 90 URL immagine ReadingView e 72 record pagina; i file immagine non sono ancora presenti in issues/1/assets/. L'albero Git attuale totalizza 255.559.162 byte, di cui 125.727.620 byte in 1.837 JS: dato aggregato da distinguere dai payload effettivamente caricati. RD-13 passa in ADESSO con priorità MASSIMA; RD-03 è RIMANDATO fino alla sua chiusura. Il piano prevede inventario completo e gate Pages prima dell'importazione, pilota issue 1 con byte/CRC32, resolver hosted opt-in e fallback Archive.org, estensione per gruppi e successiva riduzione del prefetch da tre pagine alla sola successiva. Nessun codice applicativo o asset è stato modificato.
+
+## 22 dicembre 2026 alle ore 20:40 CET · Ripristinato lo stato precedente a RD-13
+
+Annullati in un unico ripristino tutti i cambiamenti introdotti da `9895a56d4648d641ca212553bf24cf272abfc908` in poi, riportando l'albero del repository allo snapshot del suo genitore `eadd33ef8b5ba3075709596aa1079d5ff43d8edd`. Il ripristino è stato pubblicato come nuovo commit, senza riscrivere la cronologia né usare force push. Il precedente piano RD-13 e le successive modifiche sono ritirati per riprogettare l'attività sulla strategia di hosting locale delle immagini originali e ottimizzazione progressiva indicata dall'utente. Questa voce è l'unica differenza rispetto allo snapshot precedente al commit indicato.
+
+
+## 22 dicembre 2026 alle ore 18:29 CET · Uniformata la grafia del titolo Star Trek: Il film
+
+Precisata RL-10: nelle traduzioni dei titoli delle opere è vietato il trattino lungo `–`; se occorre un trattino, usare il trattino breve `-`. Uniformata la resa italiana del titolo *Star Trek: The Motion Picture* in `Star Trek: Il film` nei metadati della home, nelle sidebar dei fascicoli 1 e 2, nel dizionario di localizzazione e nel credito tradotto a pagina 33 del fascicolo 1. Le keyword che riportano soltanto `Star Trek` restano invariate; non risultano campi `related` o `keywords` valorizzati nei dati delle sidebar dei fascicoli 1 e 2.
+
+## 22 dicembre 2026 alle ore 18:23 CET · Precisata la localizzazione dei titoli delle opere
+
+Aggiornata RL-10: per titoli di film, serie, libri e altre opere si usa la versione italiana ufficiale quando esiste; ogni applicazione va segnalata all'utente indicando titolo originale e resa italiana, senza richiedere conferma preventiva. Restano invariati i nomi di persone, aziende, studi e marchi. I nomi dei franchise si valutano caso per caso; `Star Wars` resta un'eccezione esplicita e non va tradotto. La regola evita sia la conservazione automatica dei titoli inglesi sia la traduzione indiscriminata dei nomi di franchise.
+
+## 22 dicembre 2026 alle ore 18:18 CET · Uniformati nomi archive.org, date e tooltip del tema
+
+Uniformato il nome visualizzato del servizio a `Archive.org` (A maiuscola), mantenendo invariati gli URL canonici minuscoli. Corretto il titolo hover del selettore tema: in italiano mostra «Modalità chiara»/«Modalità scura» e aggiorna anche l'etichetta accessibile nella lingua corrente, senza tornare all'inglese dopo un cambio tema. Deep audit delle date visibili: rilevato che il renderer home restituiva mesi italiani minuscoli e che le date generate dinamicamente in altre sezioni non passavano tutte dai selettori specifici del Reader. Aggiunta normalizzazione dei mesi nei testi UI italiani (incluse stringhe composte come «Cinefex 4, aprile 1981»), preservando il maiuscolo integrale quando già usato; corretto anche `displayDate` della home per produrre direttamente «Aprile 1981». Cache busting: `i18n.js?v=21` nelle pagine index/session/search/titles, `theme.js?v=code2` nelle pagine che lo caricano e `library.js?v=homefix4` in home. Verificati parsing JavaScript e casi rappresentativi di date e nome del servizio; nessuna verifica visiva browser eseguita.
+
+## 22 dicembre 2026 alle ore 18:14 CET · Localizzati i titoli delle storie nei fascicoli 1 e 2
+
+Corretti i metadati italiani visibili in home e nella sidebar Contents dei fascicoli 1 e 2: «The Empire Strikes Back» ora appare come «L'Impero colpisce ancora»; «Star Trek: The Motion Picture» e il titolo abbreviato «Star Trek» sono resi «Star Trek – Il film»; «Alien» e «Greg Jein» restano invariati. Aggiunti i campi `stories_it` al catalogo home e `title_it` ai record `ISSUE.stories`, applicati solo quando la lingua italiana è selezionata; i titoli originali restano disponibili in inglese. Caricato `issue-localization.js` dopo `data.js` e `i18n.js` dopo la costruzione dell'interfaccia nelle sole pagine dei fascicoli 1 e 2, così da applicare i titoli italiani alla sidebar e tradurre le etichette («Stories», «Related», «Companies») senza alterare i nomi propri delle voci correlate. La stessa sequenza di caricamento è ora prescritta in RL-10 per i fascicoli futuri. `Star Wars` resta invariato. Aggiornata RL-10 in AGENTS per rendere obbligatoria questa verifica di metadati e sidebar prima della chiusura e della verifica del fascicolo nel manifest. Il manifest non è stato modificato: gli stati dei fascicoli 1 e 2 restano quelli esistenti. Verificati parsing JavaScript e JSON, selezione delle forme italiane solo in modalità IT, titoli risultanti dal localizzatore, traduzione delle etichette «02/03 STORIES», «Related» e «Companies», conservazione di `Star Wars` e cache delle pagine coinvolte. Nessuna verifica visiva browser eseguita.
+
+## 22 dicembre 2026 alle ore 18:10 CET · Corrette le localizzazioni della sezione File locali
+
+Corretto il pannello «Informazioni su questo lettore»: la sezione «File locali» ora viene resa con una frase italiana completa e con il collegamento al file ZIP mantenuto nella posizione corretta. La sostituzione diretta evita che le traduzioni frammentarie di «downloaded» e «issue» producano testo misto. Uniformati i riferimenti al servizio al nome esatto `archive.org` in tutte le stringhe italiane, comprese le varianti «Internet Archive», «Internet Archivio» e «Archivio.org»; resta tradotto «Archivio» quando indica la categoria editoriale. Un audit della localizzazione ha inoltre rilevato cache obsolete in `search.html` e `titles.html`: la cache di `i18n.js` è stata uniformata alla versione `v19` in index, session, search e titles; gli asset Info di search e titles sono stati riallineati a `view4`/`view2`. Verificati parsing JavaScript, output delle traduzioni interessate e assenza di varianti errate del nome del servizio nel dizionario. Non eseguita una verifica visiva nel browser. Nessun aggiornamento ROADMAP o AGENTS necessario.
+
+## 22 dicembre 2026 alle ore 18:03 CET · Confermata la visualizzazione dei disclaimer nel Reader
+
+L’utente ha confermato che ora funziona tutto: l’avvertenza breve sulle traduzioni IA è visibile in fondo al pannello «Comandi di lettura» e la sezione completa «AI-assisted translations» è presente nel pannello «Informazioni su questo lettore», insieme a «Independent version». La doppia collocazione è intenzionale. Nessun aggiornamento ROADMAP o AGENTS necessario: non cambia lo stato delle attività né le regole permanenti.
+
+## 22 dicembre 2026 alle ore 18:01 CET · Ripristinato il disclaimer IA nel pannello Info
+
+Ripristinata la sezione «AI-assisted translations» in «Informazioni su questo lettore», come richiesto. Il disclaimer breve resta anche nel paragrafo esistente in fondo a «Comandi di lettura»; le due collocazioni sono intenzionali. Aggiornata la cache di `reader-info.js` nelle pagine principale e sessione.
+
+## 22 dicembre 2026 alle ore 18:00 CET · Consolidato il disclaimer nel pannello Comandi di lettura
+
+Resa persistente l’avvertenza breve sulle traduzioni assistite dall’IA nel paragrafo informativo in fondo al pannello del Reader, insieme all’attribuzione e al link Archive.org, senza aggiungere righe o sezioni. Rimossa la sezione duplicata «AI-assisted translations» dal pannello Informazioni su questo lettore; resta l’informativa sulla versione indipendente. Aggiornate le cache di `i18n.js` nella sessione e di `reader-info.js` nelle pagine interessate.
+
+## 22 dicembre 2026 alle ore 17:57 CET · Corretta la maiuscola del mese nella sidebar
+
+La data del fascicolo nella sidebar conserva ora l’iniziale maiuscola del mese in italiano (per esempio «Marzo 1980»), mentre l’intestazione superiore mantiene il mese interamente maiuscolo. La correzione è limitata alla formattazione della data localizzata.
+
+## 22 dicembre 2026 alle ore 17:53 CET · Reso più conciso il disclaimer delle traduzioni
+
+Riformulata l’avvertenza già presente nel paragrafo informativo del pannello «Comandi di lettura»: «Le traduzioni italiane sono assistite dall’IA e possono contenere errori o omissioni». Il testo resta nello stesso paragrafo dell’attribuzione e prima del link ad Archive.org; non sono stati aggiunti righe, elementi o sezioni al pannello. Aggiornata la cache dello script i18n caricato dal Reader iframe. L’utente ha confermato il corretto funzionamento della verifica umana del Reader.
+
+## 22 dicembre 2026 alle ore 17:52 CET · Aggiunto il disclaimer breve delle traduzioni
+
+Nel testo informativo del pannello «Comandi di lettura», aggiunta in italiano una breve avvertenza sulle traduzioni assistite dall’IA, mantenendo il testo nella stessa riga/paragrafo dell’attribuzione e prima del collegamento ad Archive.org. Nessuna nuova riga o sezione. L’utente ha confermato che la verifica umana del Reader funziona.
+
+## 22 dicembre 2026 alle ore 17:50 CET · Localizzati i mesi nel lettore
+
+Aggiunta la conversione dei mesi inglesi in italiano per la data del fascicolo nell’intestazione superiore e nella scheda della barra laterale. La localizzazione opera sui due elementi specifici del Reader, anche quando il contenuto viene aggiornato dinamicamente nell’iframe, senza intervenire sui testi editoriali o sui dati originali del catalogo. Verificata staticamente la presenza dei selettori e la sintassi JavaScript; nessuna verifica visiva browser eseguita.
+
+## 22 dicembre 2026 alle ore 17:20 CET · Completata la revisione delle finestre e delle sezioni nascoste
+
+Estesa la localizzazione delle stringhe dinamiche nei pannelli di esportazione PDF singola e cumulativa, nei controlli delle cartelle locali e negli stati di avanzamento. Resi espliciti i testi italiani di tutte le sezioni della guida del lettore, comprese le istruzioni desktop e touch, il pannello per nascondere i comandi e i riferimenti ad Archive.org. Il traduttore della pagina contenitore osserva ora anche il documento dell’iframe del lettore, che ospita i dialoghi e i controlli attivi. Le esclusioni editoriali comprendono anche anteprime degli articoli e schede dei filmati, per non alterarne titoli o descrizioni. Rimosso un frammento di sostituzione troppo generico che avrebbe potuto intervenire sulla parola inglese “of” in testi non d’interfaccia. Aggiornata la cache del dizionario. Controllati staticamente sintassi JavaScript, struttura JSON, presenza delle sezioni tradotte, collegamento iframe e selettori di esclusione; nessuna verifica visiva browser eseguita.
+
+## 22 dicembre 2026 alle ore 17:19 CET · Corretta la localizzazione dei pannelli del lettore
+
+Il controllo dell’interfaccia attiva ha individuato la causa delle traduzioni parziali: il lettore visualizza il fascicolo in un iframe same-origin, mentre la localizzazione della pagina contenitore non raggiungeva in modo affidabile i pannelli interni e le stringhe inserite dinamicamente. Aggiunto il monitoraggio del documento del lettore e dei suoi aggiornamenti. La finestra «Comandi di lettura» viene ora ricostruita in italiano, mantenendo le varianti desktop/mobile e includendo navigazione, indice, ingrandimento, gallerie, segnalibri e istruzioni per nascondere i comandi; tradotti anche il testo di attribuzione e il collegamento ad Archive.org. Estese le traduzioni dei messaggi e delle istruzioni delle finestre PDF singole e cumulative e dello stato dei file locali. Rafforzate le esclusioni per testo editoriale, anteprime degli articoli e metadati dei filmati. Aggiornata la cache del dizionario nelle pagine principali. Verifiche statiche del codice e del catalogo; nessun controllo visivo browser eseguito.
+
+## 22 dicembre 2026 alle ore 17:07 CET · Estesa la traduzione italiana dell’interfaccia
+
+Esteso il dizionario runtime e il catalogo italiano con le etichette mancanti e le stringhe dinamiche della navigazione, della modalità lettura, dei comandi, delle gallerie, dei segnalibri, dei filmati, delle finestre informative, degli strumenti PDF e delle istruzioni di aiuto, comprese le sezioni visualizzate solo in determinate condizioni. Tradotti anche i messaggi dinamici di avanzamento, gli errori e le opzioni per l’esportazione singola e in blocco. Esclusi dalla traduzione automatica anche titoli editoriali, nomi di film, intestazioni degli articoli e snippet dei risultati, oltre ai testi degli articoli e alle didascalie. Corretto il caso «Mark as read» che veniva tradotto in modo frammentario («Mark come letto»). Il traduttore ora esclude esplicitamente il testo editoriale del pannello Reading View e le figure, così da limitare la localizzazione all’interfaccia. Aggiornati i riferimenti cache della libreria, della ricerca, dell’indice titoli e del lettore condiviso. La verifica effettuata è statica sul codice e sulle stringhe; non è stata eseguita una verifica visiva nel browser.
+
+## 22 dicembre 2026 alle ore 17:01 CET · Aggiunta informativa sul progetto e sulle traduzioni
+
+Aggiornato il pannello Informazioni, visibile dalla libreria e dal lettore, con due avvisi in inglese e italiano: il sito è una versione indipendente del Cinefex Reader e non è il sito ufficiale della rivista; le traduzioni italiane sono state realizzate con l'aiuto dell'intelligenza artificiale, possono contenere errori o parti mancanti e non sono ufficiali. Aggiunto il supporto alla lingua scelta anche nella finestra informativa della sessione di lettura. Aggiornate le versioni dei file richiamati dalla libreria e dalla pagina di sessione per mostrare subito le modifiche.
+
+
+## 22 dicembre 2026 alle ore 16:53 CET · Completata la prima stesura dell'articolo 2 del fascicolo 3
+
+Aggiunti i record italiani per le pagine 47, 48, 51, 52, 55 e 56 di *Making Beaches Out of Grains of Sand* (Jordan Fox), completando la copertura testuale delle pagine editoriali dichiarate nei riferimenti dell'articolo; la pagina 42 è solo un'apertura illustrata senza testo. Le didascalie sono state inserite nei rispettivi array `captions`, mantenendo le ripetizioni associate alle singole immagini. Il manifest è stato sincronizzato e l'issue 3 resta `in_progress`, `verified:false`. La traduzione dell'articolo 2 è pronta per la revisione editoriale, non ancora revisionata né verificata nel browser. Fonti HTML e immagini originali non sono state modificate.
+
+## 22 dicembre 2026 alle ore 16:51 CET · Revisione editoriale del primo articolo del fascicolo 3
+
+Completata la revisione editoriale dei 22 record associati alle pagine dell'articolo *Tauntauns, Walkers & Probots*, confrontandone testi e didascalie con il ReadingView nativo locale. Corretti due refusi nei record delle pagine 13 e 21 (forma grammaticale «un’ottantina» e termine tecnico «contromaschera»). Confermati mapping delle pagine, titoli/firma, contenuti editoriali e collocazione delle didascalie; nessuna modifica alle fonti HTML o alle immagini. La revisione editoriale dell'articolo 1 non equivale alla verifica browser finale dell'intero fascicolo: issue 3 resta `in_progress` e `verified:false`.
+
+## 22 dicembre 2026 alle ore 16:49 CET · Proseguita la traduzione del fascicolo 3
+
+Aggiunta la traduzione della pagina sorgente 44 del secondo articolo (*Making Beaches Out of Grains of Sand*), con le tre didascalie associate alle immagini e copertura sincronizzata nel manifest. La revisione editoriale del primo articolo è stata avviata con un controllo a campione dei record iniziali: non sono emerse omissioni evidenti nelle pagine esaminate, ma la revisione dell'intero articolo non è ancora attestata. Il terzo articolo resta da tradurre; il fascicolo rimane `in_progress` e `verified:false`. Fonti native e immagini sono rimaste inalterate.
+
+## 22 dicembre 2026 alle ore 16:47 CET · Avviata la traduzione del secondo articolo del fascicolo 3
+
+Creata la traduzione integrale della pagina sorgente 43 di *Making Beaches Out of Grains of Sand* (Jordan Fox), inclusi titolo, firma e testo editoriale; la pagina è registrata nel manifest. Il primo articolo del fascicolo risulta già coperto dai record italiani esistenti, mentre il secondo e il terzo richiedono ancora traduzione e confronto completo con i rispettivi ReadingView nativi. Il fascicolo resta `in_progress` e `verified:false`; non sono state modificate fonti HTML o immagini. Proseguire con le pagine del secondo articolo, mantenendo le didascalie nei rispettivi array `captions`.
+
+## 22 dicembre 2026 alle ore 16:40 CET · Esteso e distinto l'ambito delle traduzioni
+
+Aggiornate RD-05 e RD-07 su richiesta dell'utente. RD-05 ora copre i fascicoli 4–10, da tradurre usando i ReadingView HTML nativi dichiarati nei rispettivi `reading.js`, con verifica di integrità delle fonti. RD-07 ora copre 11–172 e distingue esplicitamente le fonti per intervallo: testi già ricostruiti per 11–40 secondo RL-09; ReadingView nativi ordinari per 41–126; ReadingView `interactive` per 127–172, subordinati a verifica individuale di idoneità.
+
+Non presumere che 127–172 abbiano tutti lo stesso formato: l'ispezione dei metadati dell'issue 127 mostra `interactive`, mentre l'issue 172 dichiara il formato speciale `mank`. La roadmap richiede quindi verifica per ogni fascicolo e sospensione dei casi non verificabili, senza ricorrere a OCR o fonti non autorizzate. RD-12 mantiene invariato il proprio perimetro di fonti MCP, limitato a ReadingView nativi verificati e testi 11–40. AGENTS non modificato: le regole permanenti RL-07–RL-10 già disciplinano fonti native, formati e completezza; l'estensione riguarda l'ambito e la sequenza delle attività, da registrare in ROADMAP.
+
+## 22 dicembre 2026 alle ore 16:35 CET · Allineata la gerarchia delle sezioni della roadmap
+
+Riorganizzate anche le schede operative, non soltanto il riepilogo: RD-05, RD-07 e RD-12 sono ora raccolte in PROSSIMO nell'ordine previsto; RD-13 e RD-11 restano in PIÙ AVANTI, con RD-11 ultima per priorità minima. La scheda RD-12 conserva il gate già superato e non risulta avviata.
+
+## 22 dicembre 2026 alle ore 16:34 CET · Superato il gate delle fonti per RD-12 e riallineata la roadmap
+
+L'utente ha confermato la verifica umana dei testi degli issue 11–40 nel Reader: sono disponibili e leggibili. Insieme all'audit ReadingView 1–172 (505/505 record conformi) e alla conferma umana dell'apertura delle fonti native senza link corrotti, questo completa il gate delle fonti previsto da RL-08 per RD-12. La roadmap non deve più presentare RD-12 come bloccata dalla disponibilità dei ReadingView o dei testi 11–40; l'attività resta DA FARE e viene collocata dopo le priorità di traduzione, senza dichiarare avviato lo sviluppo MCP.
+
+Riallineata la sequenza di ROADMAP: RD-05 e RD-07 precedono RD-12; RD-11 è distinta come funzione conversazionale integrata nel sito, mentre RD-12 resta il connettore MCP remoto per client AI esterni. Corrette inoltre la dipendenza superata da RD-04, il riferimento RL-06 errato in RD-07 e il riferimento storico a RD-09 in RD-03. I profili stilistici e il glossario di RD-03 sono chiariti come appunti temporanei. Nessuna modifica ad AGENTS: RL-08 definisce il gate e non contiene stato di avanzamento; la verifica utente ne attesta ora il superamento.
+
+## 22 dicembre 2026 alle ore 16:30 CET · Chiusura RD-04 e rimozione dell'importatore temporaneo
+
+L'utente ha completato la verifica umana nell'app Reader: non sono stati rilevati link corrotti nei ReadingView. Insieme all'importazione 82–172 conclusa senza errori e all'audit d'integrità 1–172 (505/505 record conformi, nessun file mancante o inatteso), questo completa RD-04. Rimosso dal repository l'importatore temporaneo `import_readingviews_once.py`; eliminate da AGENTS le istruzioni ormai obsolete relative alla sua presenza. RD-04 è stata rimossa dalla ROADMAP e il codice permanente è stato marcato come ritirato nel registro. Nessun HTML ReadingView è stato modificato o rimosso.
+
+## 22 dicembre 2026 alle ore 16:27 CET · Audit ReadingView 1–172 e recupero dei codici RD
+
+L'utente ha completato l'audit read-only 1–172, con esclusione automatica degli issue 11–40: 142 fascicoli esaminati, 505 record/file, tutti `OK`, senza `MISSING`, `MISMATCH`, `UNEXPECTED` o `READING_JS_ERROR`. L'importazione 82–172 si era conclusa con 339 file già validi, 75 nuovi file pubblicati e verificati singolarmente, 0 errori e un solo articolo senza metadati nativi: issue 113, articolo 1, formato `indexed`, correttamente escluso perché non prevede un ReadingView HTML nativo. L'integrità byte/CRC32 è quindi verificata; resta da confermare l'apertura delle fonti locali nell'app Reader.
+
+Retro-engineering mirato della cronologia Git: le schede operative mancanti RD-05, RD-07 e RD-11 sono state recuperate dalle versioni precedenti della ROADMAP e reinserite con le rispettive descrizioni. Sono stati ricostruiti anche i significati storici dei codici ritirati: RD-01, traduzione dell'articolo 3 del fascicolo 2 (la precedente nota che lo considerava privo di una scheda storica recuperabile era inesatta); RD-02, audit e verifica finale del fascicolo 2; RD-06, verifica visiva e automazione dei badge; RD-09, verifica del loader e dei collegamenti Reader View; RD-10, indice e ricerca italiana. Le relative chiusure e motivazioni sono già documentate nelle voci storiche del CHANGELOG. RD-08 riguardava la preparazione progressiva delle fonti 41–172: la procedura è stata assorbita nell'importazione unificata RD-04, quindi il codice viene ritirato senza riutilizzarlo. RD-04 resta aperta esclusivamente per la verifica di apertura nell'app Reader e la successiva rimozione dell'importatore temporaneo.
+
+## 22 dicembre 2026 alle ore 15:14 CET · Rilascio della cache ZIP tra fascicoli
+
+Durante l'importazione 82–172 il Codespace è stato terminato durante il download dell'archivio dell'issue 158, dopo la pubblicazione verificata dei file degli issue 156 e 157. L'ispezione dell'importatore ha rilevato che `zip_cache` era dichiarata fuori dal ciclo degli issue e tratteneva in memoria gli archivi ZIP di tutti i fascicoli già elaborati. Spostato il rilascio della cache all'inizio di ogni fascicolo: gli archivi restano riutilizzabili tra gli articoli dello stesso fascicolo, ma non si accumulano tra fascicoli. La procedura di verifica e pubblicazione individuale non cambia.
+
+
+## 22 dicembre 2026 alle ore 08:49 CET · Verifica remota ReadingView basata sul branch Git
+
+Durante l'importazione 82–172, la verifica post-push HTTP ha segnalato come assente `issues/82/assets/3.ReadingView.html`, benché il file fosse già presente su `main`. La lettura indipendente del file dal repository ha confermato 44.567 byte e CRC32 796483558, conformi ai metadati del `reading.js`. Corretto `import_readingviews_once.py`: la verifica remota ora aggiorna il riferimento `origin/main` con `git fetch` e legge il blob con `git show` in modalità binaria, evitando falsi 404 e conversioni di newline dei servizi HTTP. La verifica resta obbligatoria prima di passare al file successivo.
+
+
+
+## 22 dicembre 2026 alle ore 08:45 CET · Fallback API per la verifica post-pubblicazione dei ReadingView
+
+Il primo file del lotto 82–172 è stato committato su `main`, ma la verifica immediata tramite `raw.githubusercontent.com` ha restituito temporaneamente 404. La presenza e l'integrità sono state controllate indipendentemente tramite GitHub Contents API: `issues/82/assets/2.ReadingView.html`, 58.576 byte, CRC32 276771318, conformi ai metadati del `reading.js`. Aggiornato `import_readingviews_once.py`: in caso di 404 del servizio Raw, la verifica remota ricorre alla Contents API e distingue un file realmente assente da un ritardo di propagazione. Il commit già pubblicato resta valido; il processo si era arrestato prima dell'articolo successivo, come previsto dal controllo fail-safe.
+
+## 22 dicembre 2026 alle ore 08:40 CET · Importazione ReadingView con verifica remota dopo ogni commit
+
+Su decisione dell'utente, modificato `import_readingviews_once.py` per pubblicare gli HTML mancanti di 82–172 uno alla volta direttamente su `main`: controllo preventivo della presenza e dell'integrità su `origin/main`; riuso degli HTML già scaricati localmente se conformi; download soltanto quando il file manca sia in remoto sia localmente; verifica byte length/CRC32 prima della scrittura e dopo la scrittura locale; commit e push isolati per singolo HTML; nuova lettura da `origin/main` e verifica byte/CRC32 dopo il push, prima di procedere. I file già presenti e conformi su `main` vengono saltati; file remoti o locali non conformi generano un errore senza sovrascrittura o cancellazione. Il processo ammette i file non tracciati delle cartelle ReadingView nell'intervallo richiesto, così da recuperare i download locali già prodotti dal tentativo interrotto. Aggiornata RD-04: niente dry-run integrale preliminare per 82–172; resta obbligatorio l'audit completo 1–172 dopo l'importazione e la verifica manuale di apertura nell'app Reader.
+
+## 22 dicembre 2026 alle ore 07:32 CET · Corretto l'ordinamento e la gestione dei timestamp del CHANGELOG
+
+Rilevato che alcune voci erano state etichettate con l'ora convenzionale errata `19:00` e che altre non erano state inserite nella posizione cronologica corretta. Le ore storiche ricostruibili sono state corrette usando i timestamp dei commit che hanno introdotto le rispettive modifiche; le voci datate sono state riordinate dalla più recente alla più vecchia, ed è stata corretta anche l'intestazione con il duplicato `ore ore`. Aggiornata RL-20 in `AGENTS.md`: prima di ogni nuova voce è obbligatorio acquisire l'ora dalla sorgente temporale, usare `Europe/Rome`, vietato ogni orario-segnaposto e obbligatorio inserire le voci in ordine cronologico decrescente. Se l'ora non è verificabile, non va inventata. Nessuna voce della sezione `Cronologia precedente` è stata modificata.
+
+## 22 dicembre 2026 alle ore 07:27 CET · Audit ReadingView 1–81 superato integralmente
+
+Dopo il caricamento dei file mancanti fino all'issue 81, l'utente ha eseguito `scripts/audit_readingview_integrity.py` sul branch `main`, intervallo 1–81 con esclusione automatica 11–40. Esaminati 51 fascicoli e 300 record/file: 300 `OK`, 0 `MISSING`, 0 `MISMATCH`, 0 `UNEXPECTED`, 0 `READING_JS_ERROR`. Tutti i ReadingView attesi risultano presenti e conformi a byte length e CRC32; nessun HTML inatteso. Report locale: `/tmp/readingview-integrity-1-81-final.json`. L'esito chiude la verifica d'integrità del blocco fino all'81 e conferma che non risultano file attesi saltati nell'inventario dei `reading.js`. RD-04 resta aperta: il prossimo passo è il dry-run dell'importatore unificato per gli issue 82–172; non è ancora iniziato alcun download di quel blocco.
+
+
+## 22 dicembre 2026 alle ore 07:24 CET · Unificato l'importatore ReadingView e rimosso lo script dedicato
+
+L'importatore `import_readingviews_once.py` è stato corretto per includere tutti gli articoli che dichiarano `source`, `sourceBytes` e `sourceCrc`, senza filtro sul campo `format`: sono quindi coperti anche ReadingView `interactive`, `mank` e formati equivalenti. Lo script gestisce HTML diretti e membri HTML di ZIP su archive.org, retry, cache degli archivi, verifica byte length/CRC32 prima e dopo la scrittura, skip dei file già conformi e protezione degli asset preesistenti. In caso di push rifiutato interrompe il lotto senza proseguire con working tree sporco e conserva il file verificato per il riallineamento. Rimosso `import_readingviews_127_172_once.py`; aggiornati RL-07, la documentazione degli strumenti e RD-04 per imporre prima l'audit 1–81, poi dry-run/import 82–172 e audit finale.
+
+
+## 22 dicembre 2026 alle ore 06:53 CET · Primo audit ReadingView e correzione del parser URL
+
+Eseguito in Codespaces l'audit read-only degli issue 1–81, con esclusione automatica degli issue 11–40: 51 fascicoli esaminati, 310 record/file, con 96 `OK`, 194 `MISSING`, 0 `MISMATCH`, 10 `UNEXPECTED` e 10 `READING_JS_ERROR`. I dieci errori riguardano le fonti degli issue 41–44, i cui URL contengono uno slash codificato (`%2F`) nel nome del membro ZIP. Il parser estraeva il basename prima di decodificare l'URL, facendo fallire il riconoscimento e classificando erroneamente come inattesi i dieci HTML locali corrispondenti. Corretto `source_filename()` per decodificare prima il percorso completo e ricavare successivamente il basename. Nessun file HTML è stato modificato; non è stato rilevato alcun mismatch tra i file riconosciuti. Il conteggio dei mancanti resta provvisorio finché l'audit non sarà ripetuto con la versione corretta dello script. La ROADMAP RD-04 è stata aggiornata: prima di riprendere l'importazione 82–126 occorre aggiornare il Codespace, ripetere l'audit e analizzare gli esiti definitivi.
+
+
+## 22 dicembre 2026 alle ore 06:46 CET · Preparato audit automatico d'integrità ReadingView
+
+Aggiunto `scripts/audit_readingview_integrity.py` per controllare in un'unica esecuzione i ReadingView del checkout locale: legge i metadati da ciascun `issues/<n>/reading.js`, ricava il nome del file dal campo `source` e confronta dimensione e CRC32 effettivi con `sourceBytes` e `sourceCrc`. L'intervallo predefinito è 1–172, così lo stesso script potrà essere riutilizzato a caricamento completato; per l'audit corrente fino all'issue 81 si specificano esplicitamente gli estremi. Gli issue 11–40 sono sempre esclusi. Il report distingue `OK`, `MISSING`, `MISMATCH`, `UNEXPECTED` e `READING_JS_ERROR`, con output testuale e JSON. È uno strumento read-only: non scarica, corregge, elimina o sovrascrive asset. Il controllo puntuale già eseguito sull'issue 81 è conforme (57.284 byte; CRC32 509215085); l'audit completo deve ancora essere eseguito nel Codespace sul checkout aggiornato di `main`. L'apertura nell'app Reader resta fuori dall'audit e sarà eseguita manualmente dall'utente.
+
+## 22 dicembre 2026 alle ore 06:37 CET · Avvio audit d'integrità dei ReadingView fino all'issue 81
+
+Prima di riprendere l'importazione dal lotto 82–126, viene eseguito un audit read-only dei ReadingView già presenti su `main` per gli issue 1–81, esclusi 11–40. Il precedente controllo aveva contato i percorsi HTML, ma non aveva confrontato i byte effettivi con `sourceBytes` e `sourceCrc` nei rispettivi `reading.js`; quel conteggio non equivale quindi a una verifica d'integrità. L'audit distingue file validi, mancanti e non conformi e non modifica né sovrascrive gli asset esistenti. L'apertura effettiva nell'app Reader resta una verifica separata.
+
+## 22 dicembre 2026 alle ore 06:28 CET · Corretto il conteggio ReadingView degli issue 1–66
+
+Il conteggio precedente era incompleto perché considerava soltanto il blocco 41–66. La verifica del tree completo di GitHub (branch main, non il solo log dei commit) rileva **36 fascicoli con almeno un HTML ReadingView, per un totale di 57 file** tra gli issue 1 e 66: issue 1–10 = 10 fascicoli e 23 file; issue 41–66 = 26 fascicoli e 34 file; issue 11–40 = nessun HTML ReadingView nativo previsto. La ROADMAP RD-04 è stata corretta con questi totali. Il lotto 67–126 resta in corso e non è conteggiato come completato.
+
+ Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 22 dicembre 2026 alle ore 06:26 CET · Ripreso il caricamento ReadingView dal fascicolo 67
+
+Dopo il push rifiutato durante il lotto precedente, il Codespace è stato riallineato con `origin/main` tramite fetch e rebase senza conflitti; il push dei commit locali è riuscito. La verifica del tree GitHub mostra 34 HTML ReadingView nei fascicoli 41–66: i fascicoli 41–45 erano già presenti e i 21 fascicoli 46–66 risultano ora pubblicati. L'utente ha avviato il lotto 67–126; al momento di questa nota non è ancora disponibile il riepilogo finale e non si considera completata la copertura 5–126. La ROADMAP RD-04 è stata aggiornata per ripartire dal lotto 67–126 e mantenere il successivo lotto 127–172 separato.
+
+
+
+## 22 dicembre 2026 alle ore 06:07 CET · Pubblicati e documentati gli script temporanei ReadingView
+
+Aggiunto in root `import_readingviews_127_172_once.py`, limitato agli issue 127–172: include le fonti HTML dichiarate anche come `interactive` o formati equivalenti, valida dimensione e CRC32, isola gli errori per articolo e pubblica ogni file verificato con commit separato. Aggiornato `AGENTS.md`: RL-07 ammette temporaneamente i due script di importazione nella root e la nuova sezione finale ne documenta nome, scopo e rimozione richiesta al termine della procedura. Nessuna importazione è stata eseguita da questa modifica; l'esecuzione resta da effettuare in Codespaces.
+## 22 dicembre 2026 alle ore 06:03 CET · Preparato importatore monouso per i ReadingView 127–172
+
+Preparato uno script autonomo da eseguire una sola volta in Codespaces, fuori dal repository (`/tmp/import_readingviews_127_172_once.py`). A differenza dello script generico già presente in root, include le voci con fonte e impronte anche quando `format` è `interactive` o altro formato, limita le risorse a HTML diretti o membri HTML di ZIP su archive.org, isola gli errori per articolo, applica retry ai download, verifica byte length/CRC32 e pubblica un file per commit. Non modifica pipeline né fonti; esclude 11–40 e non sovrascrive asset esistenti. La ROADMAP RD-04 ora specifica i passaggi in Codespaces e i gate residui. Lo script è stato generato e controllato sintatticamente nel processo di preparazione, ma non è stato eseguito né sono stati caricati file 127–172.
+
+## 22 dicembre 2026 alle ore 06:00 CET · Caricamento ReadingView 5–126 in corso e fix residuo per 127–172
+
+L'utente ha avviato in Codespaces il caricamento effettivo dei ReadingView per gli issue 5–10 e 41–126. La ROADMAP RD-04 distingue ora questa fase dal lavoro ancora necessario sugli issue 127–172: alcune relative fonti HTML sono dichiarate nei `reading.js` con formato `interactive` (e altri formati non `native`), quindi il filtro originale dello script, limitato a `format == "native"`, le escludeva. Prima di procedere su 127–172 occorre correggere il filtro usando la presenza di `source`, `sourceBytes` e `sourceCrc`, verificando che ogni risorsa sia un ReadingView HTML, e completare la gestione degli errori per articolo. Il caricamento 5–126 è stato avviato dall'utente ma il suo esito, i file effettivamente pubblicati e le verifiche GitHub non sono ancora stati controllati indipendentemente. Restano esclusi gli issue 11–40; ogni file nuovo già caricato e verificato deve essere conservato.
+
+## 22 dicembre 2026 alle ore 05:20 CET · Completato il download del dry-run ReadingView
+
+L'utente ha comunicato che la fase di download avviata con `python /tmp/import_readingviews_once.py --dry-run` in Codespaces è terminata. La ROADMAP RD-04 registra il download concluso, ma mantiene l'attività IN CORSO: l'output completo non è ancora stato esaminato e non è quindi possibile attestare che tutte le fonti previste siano state scaricate/estratte o abbiano superato byte length e CRC32. Nessuna importazione effettiva, scrittura di asset, commit o push è autorizzata sulla sola base del download. Prossimo passaggio: acquisire e controllare il riepilogo completo del dry-run, quindi decidere se procedere all'importazione effettiva. Restano esclusi issue 1–4 e 11–40; ogni ReadingView nuovo già caricato e verificato dovrà essere conservato in caso di errore successivo.
+
+## 22 dicembre 2026 alle ore 05:11 CET · Inserita RD-13 per le prestazioni di caricamento delle immagini
+
+Aggiunta alla ROADMAP RD-13, con priorità media, per ridurre i tempi di caricamento delle immagini nell'app italiana e inglese senza comprometterne la qualità visiva. L'attività parte da misurazioni e diagnosi; richiede di preservare gli asset originali, confrontare eventuali varianti con le immagini di partenza e verificare i risultati su desktop e mobile, con cache fredda e calda. Non sono state apportate modifiche al codice o alle immagini.
+
+## 22 dicembre 2026 alle ore 04:22 CET · Avvio del dry-run per l'importazione una tantum dei ReadingView
+
+L'utente ha avviato la procedura autorizzata da RL-07 in GitHub Codespaces. Il primo tentativo si è interrotto correttamente perché lo script temporaneo non tracciato si trovava nella root del repository e rendeva sporco il working tree. Lo script è stato quindi spostato fuori dal repository in `/tmp/import_readingviews_once.py`; il dry-run è stato rilanciato ed è attualmente in esecuzione con download delle fonti. Nessun risultato finale è ancora disponibile e non è stata autorizzata né avviata l'importazione effettiva: nessun asset nuovo, commit o push è da considerarsi eseguito in questa fase.
+
+Il perimetro documentato è issue 5–10 e 41–172; issue 1–4 esclusi perché già caricati e verificati, issue 11–40 esclusi. Il passo successivo è attendere l'output completo del dry-run, controllare fonti, byte length e CRC32, poi verificare Git e i permessi di push prima dell'importazione effettiva. I ReadingView nuovi già caricati e verificati devono essere conservati anche in caso di errore successivo; il rollback può rimuovere soltanto file nuovi non verificati. La verifica nell'app Reader resta successiva all'importazione.
+
+## 22 dicembre 2026 alle ore 04:10 CET · Conservazione dei ReadingView verificati durante il rollback
+
+Su ulteriore decisione dell'utente, RL-07 è stata precisata: un errore nella procedura una tantum non deve rimuovere i ReadingView nuovi che siano già stati caricati e verificati byte/CRC32; il rollback può rimuovere soltanto i file nuovi non verificati, senza toccare asset preesistenti. L'ambiente di esecuzione non riesce al momento a risolvere i domini esterni (DNS), quindi non è stato possibile scaricare Archive.org e nessun ReadingView è stato estratto o caricato. È stato predisposto fuori dal repository uno script locale temporaneo che scarica le sole fonti dichiarate, verifica byte/CRC32 e pubblica ogni HTML verificato separatamente su `main`, senza sovrascritture; lo script è stato sottoposto a controllo sintattico e ai test locali dei parser URL. Non sono stati aggiunti script, workflow o automazioni permanenti al repository.
+
+## 22 dicembre 2026 alle ore 03:57 CET · Annullato il prototipo MCP basato sull'indice testuale generico
+
+Su decisione esplicita dell'utente, rimossi integralmente il generatore del corpus precedente, i relativi test, il Worker, le configurazioni e le dipendenze MCP. Rimossi anche dalla pipeline Pages i build, i test e il dry-run del prototipo: il sito torna a non avere dipendenze dal progetto MCP. Il prototipo precedente usava assets/data/search/text come fonte e non è approvato per il connettore futuro; nessuno dei suoi file, risultati, conteggi o implementazioni va riutilizzato. La roadmap RD-12 è stata riportata a DA FARE e subordinata al caricamento, alla verifica d'integrità e all'apertura nell'app di tutti i ReadingView HTML nativi previsti dal catalogo, oltre alla verifica dei testi editoriali già presenti per gli issue 11–40. Regola permanente aggiunta ad AGENTS RL-08: il futuro MCP potrà basarsi esclusivamente sui ReadingView HTML nativi locali verificati e sui testi già disponibili per 11–40; è vietato qualsiasi corpus OCR o derivato da indici non autorizzati. Nessun endpoint MCP è stato pubblicato.
+
+## 22 dicembre 2026 alle ore 03:50 CET · Primo Worker MCP e build verificato
+
+Aggiunti mcp/worker.js, mcp/package.json, mcp/wrangler.toml e mcp/README.md. Il Worker usa Cloudflare Agents SDK 0.37.1 con MCP Server/Client 2.4.0 e trasporto Streamable HTTP stateless; espone search_catalog, get_article, get_page e get_issue, tutti read-only. La ricerca usa i postings inglesi, AND, frasi, fino a tre varianti inglesi, filtri per fascicolo/anno, ranking deterministico e paginazione. Gli estratti sono limitati; i risultati dichiarano la granularità page_text, senza distinguere artificialmente prosa e didascalie. Le richieste di ricerca sono limitate a 15 shard e 24 fascicoli candidati per chiamata; eventuale copertura ridotta viene dichiarata.
+
+Il dry-run Wrangler è passato nella pipeline Pages run 361: bundle 1.247,40 KiB, 217,07 KiB gzip. Nella stessa esecuzione il build rigoroso del corpus è riuscito: 172 fascicoli, 14.864 pagine, 81.692 termini, 878 shard, 68 MB. Il workflow copia mcp/ in /tmp prima di installare le dipendenze, per non includere node_modules nell'artefatto GitHub Pages. Un run precedente che installava le dipendenze nella directory del repository è stato annullato prima della pubblicazione Pages; il run successivo è terminato con successo.
+
+Il codice non è ancora stato collegato a un bucket R2 reale: il nome in wrangler.toml è provvisorio, non esistono credenziali Cloudflare configurate e non è stato pubblicato alcun endpoint. Restano da implementare upload atomico/versionato del corpus, rate limiting e protezioni antiabuso; non sono ancora stati eseguiti MCP Inspector o test end-to-end su ChatGPT e Claude. Non distribuire il Worker in questa fase.
+
+
+
+## 22 dicembre 2026 alle ore 03:44 CET · Inventario reale del corpus inglese per RD-12
+
+Aggiunto mcp/build_corpus.py, che riutilizza esclusivamente gli indici inglesi già presenti in assets/data/search/text/, il catalogo e i metadati issues/<n>/reading.js: nessun OCR, download o contenuto italiano. Il builder associa le pagine agli articoli tramite gli indici esistenti, produce JSON per fascicolo e shard lessicali, e genera link Reader nel formato verificato ?reading=text#page=<ref>. Aggiunti tre test unitari e i relativi controlli nella pipeline Pages. Il primo build reale ha prodotto 172 fascicoli, 14.864 pagine, 81.692 termini, 878 shard e 68 MB; non sono emerse lacune di copertura a livello di fascicolo. La pipeline è stata aggiornata per ripetere il build in modalità rigorosa, fuori dalla directory pubblicata su Pages. L'indice sorgente aggrega il testo per pagina e non consente una distinzione affidabile tra prosa e didascalie: il corpus mantiene quindi la granularità page_text, senza inventare classificazioni.
+
+Valutato Cloudflare Workers + R2 come candidato, non ancora approvato: la quota R2 Free documentata è ampiamente sufficiente per 68 MB, mentre il limite di 10 ms CPU per richiesta del piano Workers Free richiede benchmark. Cloudflare Agents SDK v2 createMcpHandler stateless è il candidato per Streamable HTTP; server, bucket e distribuzione remota non sono ancora implementati o pubblicati.
+
+
+
+
+## 22 dicembre 2026 alle ore 03:38 CET · Avvio dello sviluppo MCP e verifica delle superfici mobile
+
+Su richiesta dell'utente, RD-12 è passata da DA FARE a IN CORSO ed è stata portata in ADESSO, in parallelo alla traduzione del fascicolo 3. La fase di collegamento ai client è stata aggiornata sulla base della ricerca documentale: ChatGPT mobile non supporta la connessione MCP diretta; va sperimentato separatamente il percorso ChatGPT Remote, che richiede un computer host attivo. Anthropic documenta invece i connettori MCP remoti nell'app Claude iOS/Android, con configurazione mobile ancora in beta; il piano prevede di configurare prima dal web e verificare l'uso dall'app senza computer acceso. L'avvio operativo parte dall'inventario del corpus inglese esistente e da un prototipo, senza introdurre traduzioni o indicizzazione italiana. Nessun server remoto è ancora pubblicato.
+
+## 22 dicembre 2026 alle ore 03:33 CET · Limite ChatGPT MCP su dispositivi mobili
+
+Aggiornata la fase di collaudo RD-12 sulla base della documentazione ufficiale OpenAI: le connessioni MCP personalizzate sono dichiarate disponibili su ChatGPT web; la FAQ specifica che non è possibile collegare server MCP personalizzati da mobile. Il target ChatGPT garantito dal piano è quindi il browser web. Non assumere che la connessione web si trasferisca o sia utilizzabile nell'app iOS/Android soltanto perché si accede allo stesso account. La pagina ufficiale elenca Business ed Enterprise/Edu per le connessioni MCP personalizzate; l'utente ha riferito un'esperienza positiva di connessione sul proprio account, da verificare sul server concreto senza generalizzare. Nessun codice MCP modificato.
+ Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 22 dicembre 2026 alle ore 03:31 CET · Domande italiane su corpus MCP inglese
+
+Chiarito il requisito linguistico di RD-12: l'utente deve poter interrogare in italiano il corpus che, nella prima versione, resta esclusivamente inglese. Il modello conversazionale del client traduce/espande la query breve in inglese prima della ricerca e restituisce la sintesi in italiano; il server restituisce estratti inglesi e riferimenti verificabili. Non si traducono né si indicizzano preventivamente gli articoli italiani. La roadmap include ora test cross-lingua e casi d'uso italiani/inglesi. La ricerca documentale ha confermato che la traduzione delle query è una strategia consolidata di cross-language information retrieval, ma l'efficacia va misurata sul lessico Cinefex/VFX. Nessun codice MCP è stato implementato.
+
+
+## 22 dicembre 2026 alle ore 03:29 CET · Prima versione MCP limitata al corpus inglese
+
+Riformulata RD-12 su decisione dell'utente: le fasi iniziali e il primo MCP useranno esclusivamente i contenuti editoriali inglesi e i relativi metadati. Rimossa l'integrazione italiana dal perimetro di inventario, schema, ricerca, server e collaudo iniziali. L'eventuale corpus italiano sarà valutato soltanto dopo il collaudo dell'MCP inglese e una decisione esplicita dell'utente; non verrà aggiunto automaticamente. Nessun codice applicativo o infrastruttura è stato modificato.
+
+
+## 22 dicembre 2026 alle ore 03:26 CET · Confermata la connessione MCP personalizzata su ChatGPT
+
+L'utente ha verificato direttamente che il proprio account ChatGPT consente di collegare un server MCP personalizzato. Aggiornata RD-12: rimossa l'ipotesi che l'accesso ChatGPT personale possa essere un blocco; resta da collaudare il server Cinefex effettivo su ChatGPT e Claude, inclusi trasporto, autenticazione e chiamate agli strumenti. La conferma riguarda la possibilità di collegare MCP nell'account dell'utente, non certifica ancora la compatibilità del futuro endpoint né il funzionamento dei tool. Nessun codice server o infrastruttura è stato creato in questa modifica.
+
+## 22 dicembre 2026 alle ore 03:24 CET · Priorità alta per MCP remoto multipiattaforma
+
+Aggiunta RD-12 per progettare e realizzare un server MCP remoto del fork, con corpus editoriale inglese primario e traduzioni italiane integrative. La ricerca preliminare delle specifiche e della documentazione ufficiale indica Streamable HTTP come trasporto remoto comune; Claude supporta custom connector remoti, mentre la connessione MCP personalizzata in ChatGPT web è attualmente limitata ai workspace Business ed Enterprise/Edu. La compatibilità effettiva va quindi verificata sulla superficie e sul piano ChatGPT disponibili, senza promettere supporto all'account personale. Cloudflare Workers è un candidato serverless da valutare, non una scelta approvata. L'impostazione iniziale è read-only e retrieval lessicale sul corpus del fork: niente LLM server-side, embeddings o fine-tuning nella prima versione; il modello client formula la risposta a partire dagli estratti con riferimenti. Nessun server, codice applicativo o hosting è stato creato o attivato in questa fase.
+## 22 dicembre 2026 alle ore 03:20 CET · Correzione delle didascalie della pagina 37 dell’issue 3
+
+Il controllo incrociato del numero di didascalie per pagina ha rilevato un’associazione incompleta nel record 037: sostituite le didascalie con le tre corrispondenti alle immagini della pagina sorgente 37. La didascalia della pagina sorgente 38 resta nel record 038. Nessuna modifica alle immagini o alla fonte HTML.
+
+## 22 dicembre 2026 alle ore 03:18 CET · Traduzione issue 3, apertura e pagine 34, 37, 38 e 41
+
+Aggiunto il record della pagina di apertura 4 con titolo, sottotitolo, nomi dei collaboratori e firma tradotti; aggiunti i record completi delle pagine 34, 37, 38 e 41 del primo articolo, comprese le didascalie, la biografia e i crediti finali. Aggiornata la copertura del manifest. Il primo articolo richiede ancora una verifica di copertura pagina per pagina rispetto alla fonte prima di considerarlo concluso; il fascicolo resta in corso e non verificato. Fonti e immagini originali inalterate.
+
+## 22 dicembre 2026 alle ore 03:13 CET · Traduzione issue 3, pagine 29–33
+
+Aggiunti i record italiani per le pagine 29, 30, 32 e 33 del primo articolo, *Tauntauns Walkers & Probots* (Paul Mandell), traducendo integralmente i blocchi editoriali presenti e le didascalie. Aggiornata la copertura del manifest; il fascicolo resta in corso e non verificato. Fonti HTML e immagini originali inalterate.
+
+## 22 dicembre 2026 alle ore 03:12 CET · Traduzione issue 3, pagine 18, 21, 22, 25 e 26
+
+Aggiunti i record italiani per cinque pagine del primo articolo, *Tauntauns Walkers & Probots* (Paul Mandell), con testo editoriale e didascalie tradotti dalla fonte ReadingView nativa. Aggiornata la copertura del manifest; il fascicolo resta in corso e non verificato. Nessuna modifica alla fonte HTML o alle immagini originali.
+
+## 22 dicembre 2026 alle ore 03:05 CET · Chiusura RD-06: pipeline di sincronizzazione dei badge
+
+La run GitHub Actions `50950318253` (commit `5e1c5e59175f26b4ffcd732b14c06536c20c3868`) si è conclusa con `success`. Tutti i passaggi del job `deploy` sono riusciti: sincronizzazione del manifest, test dell'automazione, validazione del repository e Reader View, build dell'indice italiano e pubblicazione GitHub Pages. RD-06 è chiusa; nessuna verifica visiva aggiuntiva è necessaria, poiché era già stata confermata dall'utente.
+
+## 22 dicembre 2026 alle ore 03:01 CET · Automazione dello stato dei badge di traduzione
+
+La verifica visiva dei badge è stata confermata dall'utente per home/Fascicoli, Esplora e Cerca; modalità inglese e assenza del badge per i fascicoli completati risultano corrette. RD-06 è stata quindi ristretta alla sincronizzazione automatica dei dati. Introdotto `scripts/sync_translation_status.py`: deriva `translated_pages`, `not_started` e `in_progress` dai record JSON reali; non assegna mai `completed` né `verified: true`, che restano subordinati alla verifica finale e alla conferma esplicita dell'utente. La pipeline Pages esegue sincronizzazione, controllo di coerenza e test dedicati prima della pubblicazione. AGENTS RL-13 definisce la procedura normativa; ROADMAP RD-06 registra il lavoro automatizzato residuo.
+
+## 22 dicembre 2026 alle ore 02:56 CET · Traduzione pagina 17 del primo articolo del fascicolo 3
+
+Aggiunto il record italiano della pagina sorgente 17 di *Tauntauns Walkers & Probots* (Paul Mandell), traducendo integralmente il testo editoriale e la didascalia dalla fonte ReadingView nativa già presente nel fork. Aggiornato il manifest con la pagina 17; stato del fascicolo mantenuto `in_progress` e `verified: false`. Nessuna modifica alla fonte HTML, alle immagini o al renderer. La verifica umana/browser resta rinviata alla conclusione dell'intero fascicolo, secondo RL-12.
+
+## 22 dicembre 2026 alle ore 02:52 CET · Timestamp della mappatura storica RL
+
+Aggiunta data e ora locali alla sezione «Mappatura dei codici precedenti» di AGENTS.md, senza modificare le corrispondenze o la numerazione corrente. Nessuna modifica alle regole operative o al codice.
+
+## 22 dicembre 2026 · 02:50 CET · Correzione priorità iniziali delle regole AGENTS
+
+Corretto l'ordine iniziale su indicazione dell'utente: RL-01 è «Lingua» e RL-02 è «Precedenza e conflitti», mantenute come prime due regole. La gerarchia normativa e la lettura obbligatoria di AGENTS passano a RL-03; repository canonico e autonomia operativa diventano RL-04 e RL-05. Le regole RL-06–RL-21 conservano i rispettivi codici. Aggiornati indice, sezioni e mappatura storica; nessuna modifica a ROADMAP o codice applicativo.
+
+## 22 dicembre 2026 alle ore 02:49 CET · Audit e rinumerazione delle regole AGENTS
+
+Eseguito l'audit completo di AGENTS.md e riorganizzate le regole per priorità operativa, rinominandole in sequenza da RL-01 (gerarchia normativa) a RL-21 (commit e resoconto). Accorpate le sovrapposizioni tra gerarchia, responsabilità documentali, fonte unica, revisione Markdown e gestione del CHANGELOG; distinti i controlli editoriali, l'integrità del Reader e le verifiche tecniche. Corretti anche il riferimento alla catalogazione delle fonti e i rimandi ai codici nella ROADMAP. I codici storici RL-22, RL-23, RL-24 e RL-26 restano ritirati e riservati. Nessun codice applicativo, traduzione, fonte o stato operativo è stato modificato.
+
+## 22 dicembre 2026 · 02:49 CET · Registro RD in fondo alla ROADMAP
+
+Recepita la disposizione dell'utente: il registro permanente dei codici RD è ora l'ultima sezione della ROADMAP e la relativa tabella ne costituisce l'ultima riga. RL-14, RL-16 e RL-28 precisano questa collocazione vincolante. Il registro mantiene esclusivamente codice e stato; nessuna attività o contenuto operativo è stato modificato.
+
+
+## 22 dicembre 2026 · 02:45 CET · Gerarchia normativa e riordino di AGENTS
+
+Riorganizzato AGENTS per priorità operativa e aggiunta RL-29: gerarchia esplicita piattaforma → richieste utente → AGENTS → tutti gli altri file del repository. AGENTS va letto nella versione corrente di main prima di ogni risposta o operazione; gli altri documenti non possono derogarne le regole. Razionalizzate le sezioni, separati i codici ritirati e chiariti i confini tra revisione documentale circoscritta e audit generale. Nessuna modifica applicativa o alla ROADMAP.
+
+
+## 22 dicembre 2026 · 02:41 CET · Ripristinata la separazione semantica dei tre documenti
+
+Il registro permanente RD è stato spostato da AGENTS.md a ROADMAP.md, sua sede corretta: in ROADMAP conserva esclusivamente codice e stato, senza note descrittive, schede concluse o cronologia. AGENTS.md contiene esclusivamente regole e ora RL-16 indica la sede corretta; RL-28 impone una verifica congiunta della separazione semantica prima di ogni modifica ai tre documenti. CHANGELOG registra soltanto l'errore corretto e l'intervento effettivo. La precedente voce delle 02:40 descrive il passaggio intermedio e va letta come superata da questa correzione. La tabella della ROADMAP è stata ridotta ai soli campi codice/stato per rispettare il perimetro definito da RL-28.
+
+
+## 22 dicembre 2026 · 02:40 CET · Registro permanente dei codici RD
+
+Aggiunto in AGENTS.md un registro non eliminabile dei codici RD assegnati, con stato attivo o ritirato. RL-16 ora impone di consultare e aggiornare il registro prima di assegnare nuovi codici e alla chiusura delle attività: la rimozione delle schede concluse dalla ROADMAP non può più far perdere la memoria degli identificatori. Registrato RD-01 come ritirato per prudenza perché non compare una scheda storica recuperabile; nessun codice esistente viene riassegnato. Corretta inoltre la tabella ROADMAP eliminando una riga ADESSO vuota duplicata e la seconda occorrenza incoerente di RD-03 in PROSSIMO.
+
+
+## 22 dicembre 2026 · 02:36 CET · Traduzione issue 3, pagine 13–14
+
+Aggiunte le traduzioni editoriali e le didascalie delle pagine 13 e 14 del primo articolo, *Tauntauns Walkers & Probots*. Aggiornato il manifest; il lavoro sull'articolo resta in corso. Fonti HTML e immagini originali inalterate.
+
+
+## 22 dicembre 2026 · 02:34 CET · Traduzione issue 3, pagine 9–10
+
+Completate le traduzioni editoriali e le didascalie delle pagine 9 e 10 del primo articolo, *Tauntauns Walkers & Probots*. Aggiunti i record JSON e aggiornato il manifest; la lavorazione dell'articolo e del fascicolo resta in corso. Nessuna fonte HTML o immagine originale è stata modificata.
+
+
+## 22 dicembre 2026 alle ore 02:31 CET · Chiusura RD-09 e avvio della traduzione del fascicolo 3
+
+- La revisione mirata di `reader-content.js` conferma che gli href HTTP(S), `mailto:`, `ns://Page/`, `ns://Video/` e `reader://state/` sono preservati e instradati al router condiviso; `reader.js` gestisce le destinazioni interne e apre i collegamenti HTTP(S)/mailto. Non è emerso un difetto concreto e non sono state necessarie modifiche al codice.
+- La pipeline Pages eseguita sullo stato corrente ha completato con successo `scripts/verify-reader-view.py` e `python -m unittest discover -s scripts/reader-view -p 'test_*.py'` nel passaggio «Validate repository package and Reader View». RD-09 è quindi chiusa; nessun nuovo test o automatismo è stato introdotto.
+- Avviata RD-03: il fascicolo 3 passa a IN CORSO. La traduzione procede articolo per articolo con il metodo editoriale sperimentale; la verifica browser dell'intero fascicolo resta riservata alla fine.
+
+
+## 22 dicembre 2026 alle ore 02:29 CET · Chiarita la gestione manuale delle fonti 5–10
+
+- RD-04 assegna esplicitamente all'utente il recupero e il caricamento manuale dei 13 HTML mancanti. L'agente non deve predisporre né usare script, pipeline o automazioni per scaricarli o caricarli.
+- Dopo il caricamento manuale, restano all'agente la validazione di byte length e CRC32 e l'aggiornamento dello stato nel catalogo fonti. La validazione può svolgersi in parallelo alla traduzione del fascicolo 3, senza introdurre attività automatiche.
+
+
+## 22 dicembre 2026 alle ore 02:23 CET · Idea futura per una ricerca conversazionale con LLM
+
+- Aggiunta RD-11 a priorità minima per valutare una modalità di ricerca intelligente bilingue basata su un LLM gratuito, con Gemini come possibile candidato e gli esempi di interrogazioni richiesti.
+- La scheda distingue il recupero contestuale (RAG) dal fine-tuning e chiarisce il vincolo di GitHub Pages: la chiave API non può essere esposta nel client; serve un proxy/serverless con segreti protetti, quote e fallback. Nessuna tecnologia o provider è ancora stato scelto.
+
+## 22 dicembre 2026 alle ore 02:19 CET · Conferma del corretto funzionamento della ricerca italiana
+
+- L'utente ha confermato che tutte le modalità di ricerca funzionano correttamente sul sito. La verifica funzionale manuale della ricerca italiana è quindi considerata superata; RD-10 è conclusa e rimossa dalla ROADMAP.
+- Il ripristino di `snippet()` e `query.mark` resta intenzionale: non riaprire le modifiche annullate in `6989780`. I commit sugli snippet non modificavano il matching né l'insieme dei risultati.
+
+## 22 dicembre 2026 alle ore 02:14 CET · Ripristino dell'evidenziazione precedente nella ricerca italiana
+
+- Ripristinato `assets/js/search.js` allo stato precedente a `eb6b9b1`, eliminando `snippetItalian()` e tornando alla funzione comune `snippet()` con `query.mark`. Il commit intermedio `9ff3b4c` aveva aggiunto l'evidenziazione delle stopword nelle frasi tra virgolette, ma interveniva soltanto sulla resa degli snippet: non cambiava parsing, matching delle frasi o insieme dei risultati. Anche tale modifica è stata rimossa dal revert `6989780`.
+- Aggiornata la cache key in `search.html` a `search.js?v=italian5`. Matching, indice e percorso inglese restano invariati; eventuali differenze nell'elenco delle pagine non sono spiegate da questi interventi e richiedono un'indagine separata. La verifica live dopo il deploy resta aperta.
+
+
+## 22 dicembre 2026 alle ore 02:00 CET · Ripristino dell'intestazione permanente del CHANGELOG
+
+- Ricollocati in apertura il titolo e il paragrafo introduttivo permanenti, che erano stati separati e dispersi nel corpo della cronologia.
+- Aggiunta RL-27 ad AGENTS.md per impedire che futuri aggiornamenti spostino, riscrivano o rimuovano questi elementi.
+
+## 22 dicembre 2026 alle ore 01:44 CET · Integrazione della ricerca italiana con il nuovo indice
+
+- `assets/js/search.js` ora carica nel solo ramo italiano `assets/data/search/it/`: metadati, shard dei postings e testi pagina generati dalla pipeline Pages. Rimossa la scansione del manifest e dei JSON editoriali a ogni ricerca.
+- Il ramo italiano usa lookup per token, intersezione AND, verifica delle frasi normalizzate, prefissi, filtri anno/tipo, ordinamento e paginazione; mantiene le card e i collegamenti ai Reader View esistenti.
+- Il percorso inglese e il generatore inglese non sono stati modificati. Aggiornata la cache key dello script in `search.html`.
+- La verifica nel sito dei casi di ricerca italiani resta aperta: il completamento funzionale è implementato, ma non va considerato convalidato nel browser finché non vengono provati query, filtri e link.
+
+## 22 dicembre 2026 alle ore 01:40 CET · Prima generazione reale riuscita dell'indice italiano
+
+- La pipeline Pages ha completato `build-search-it.py` sul corpus effettivo: 3 fascicoli, 92 pagine, 9.686 parole, 258 shard e indice di circa 0,66 MB. Le 92 pagine corrispondono ai record registrati per i fascicoli 1, 2 e 11, incluse le traduzioni parziali.
+- Il deploy ha avuto esito positivo sia sul commit che ha introdotto la generazione sia sul successivo commit documentale. I controlli Reader View e i 6 test Python della pipeline sono passati.
+- RD-10 registra completate la generazione reale e la rigenerazione completa a ogni deploy. Restano da implementare il loader dell'indice italiano e l'allineamento funzionale della ricerca; il motore italiano attuale continua a leggere manifest e JSON pagina per pagina. Il percorso inglese non è stato modificato.
+
+
+## 22 dicembre 2026 alle ore 01:39 CET · Condizione per standardizzare il metodo editoriale
+
+- Precisata RD-03 come sperimentazione limitata al fascicolo 3: il metodo non diventa automaticamente una regola generale.
+- Dopo la prova, l'adozione richiede una valutazione congiunta positiva dell'utente. Solo allora la procedura approvata sarà formalizzata in AGENTS.md e applicata a tutti i fascicoli successivi ancora da tradurre; se l'esito è negativo, il metodo sarà rivisto e non esteso.
+- Aggiunti rimandi condizionali alle attività future RD-05, RD-07 e RD-08. Nessuna regola permanente è stata introdotta prima dell'approvazione.
+
+## 22 dicembre 2026 alle ore 01:36 CET · Nuovo standard editoriale per il fascicolo 3
+
+- Estesa RD-03: la traduzione procede articolo per articolo e richiede lettura integrale della fonte, profilo stilistico specifico per autore, traduzione per significato, confronto bilingue semantico e revisione monolingue italiana.
+- Il profilo non deve uniformare gli autori: interviste e citazioni mantengono le voci degli intervistati; la riformulazione non autorizza aggiunte, abbellimenti o cambiamenti d'intenzione. Le scelte tecniche confluiscono in un glossario contestuale.
+- La verifica umana del Reader View resta successiva al superamento dei controlli editoriali. I fascicoli 1 e 2 restano completati e intatti; nessun loro contenuto o stato viene riaperto.
+
+## 22 dicembre 2026 alle ore 01:28 CET · Inclusione di titoli e firme nell'indice italiano
+
+- La seconda generazione reale è fallita sulla pagina 34 del fascicolo 1: il record ha un titolo italiano e una firma, ma `translation` e `captions` sono vuoti. Il generatore considerava soltanto testo e didascalie, escludendo quindi contenuti editoriali effettivamente presenti.
+- Esteso il corpus ricercabile ai campi `heading` e `byline`, oltre a `translation` e `captions`; aggiunta la validazione dei tipi dei primi tre campi. Il testo inglese continua a non entrare nell'indice.
+- La generazione reale resta non verificata: il prossimo deploy deve confermare che tutte le pagine registrate, comprese quelle con solo titolo/firma o sole didascalie, siano accettate e indicizzate.
+
+## 22 dicembre 2026 alle ore 01:24 CET · Gestione delle pagine con sole didascalie
+
+- La prima esecuzione reale del generatore ha raggiunto il corpus ma si è fermata sulla pagina 9 del fascicolo 1: il record è intenzionalmente caption-only (`translation` vuota, didascalie tradotte presenti).
+- Corretto il generatore per accettare una pagina se contiene testo editoriale oppure almeno una didascalia; continua a rifiutare record senza contenuto ricercabile e a validare il tipo dei campi.
+- La pipeline non ha pubblicato un artefatto in questa esecuzione. Ripetere la generazione reale prima di considerare conclusa la prima fase.
+
+## 22 dicembre 2026 alle ore 01:22 CET · Generazione dell'indice italiano nella pipeline Pages
+
+- Aggiunto alla pipeline Pages il passaggio che esegue `scripts/indexing/build-search-it.py` prima dell'upload dell'artefatto.
+- Ogni deploy rigenera l'intero indice dal manifest e dai JSON italiani, includendo tutte le traduzioni registrate e parziali; nessun file inglese viene modificato e il generatore inglese non viene eseguito né alterato.
+- Il risultato viene incluso nell'artefatto pubblicato, senza duplicare file generati nel repository. La prima esecuzione reale della pipeline serve a validare il generatore sul corpus corrente; l'integrazione nel motore di ricerca resta separata e successiva.
+
+## 22 dicembre 2026 alle ore 01:20 CET · Correzione del generatore italiano
+
+- Corretto il parser dei file registrati del corpus inglese: il formato usa chiavi tra virgolette doppie e il generatore ora legge esattamente il payload JSON senza alterare escape o newline.
+- Corretta la dipendenza di RD-03: il fascicolo 2 è chiuso e verificato, quindi non deve più comparire come attività aperta né come codice di dipendenza attivo.
+- Eseguito il controllo di sintassi Python e la prova isolata del generatore su fixture: completati con esito positivo. La prova sul corpus reale resta da eseguire.
+
+## 22 dicembre 2026 alle ore 01:17 CET · Chiusura del fascicolo 2 e avvio dell'indice italiano
+
+- L'utente ha confermato che la verifica umana/browser finale del fascicolo 2 è superata. Aggiornato subito il manifest a `status: completed` e `verified: true`; `completed_issues` passa da 1 a 2. Il fascicolo 1 era già completato e verificato.
+- Rimosso RD-02 dalla ROADMAP perché concluso. Il badge «Traduzione in corso» non è un'etichetta GitHub separata: viene generato dal renderer in base allo stato del manifest; la correzione dei campi elimina il badge del fascicolo 2.
+- Rafforzata RL-11: alla conferma esplicita dell'utente che la verifica finale è superata, il manifest va aggiornato subito, senza attendere una richiesta successiva.
+- Avviata RD-10. Creato un generatore autonomo per l'indice italiano, separato dal generatore inglese. La prova su fixture isolata conferma che testo tradotto e didascalie entrano nell'indice, mentre il testo inglese resta escluso.
+- La generazione sull'intero corpus reale e l'integrazione nel solo ramo italiano restano le fasi successive. Nessuna modifica a `search.js` o al comportamento inglese.
+
+## 22 dicembre 2026 alle ore 01:05 CET · Conferma del caricamento Reader View del fascicolo 2
+
+- L'utente conferma che il Reader View funziona per tutti e tre gli articoli del fascicolo 2. Registrato questo esito nella checklist RD-02; non equivale ancora alla verifica consolidata completa prevista da RL-10, che include anche la modalità inglese e gli altri controlli di resa.
+- Il manifest resta `in_progress` e `verified: false`: non è stata dichiarata la chiusura del fascicolo né modificata la copertura delle traduzioni.
+- Corretta anche la formulazione residua in RL-16 che prescriveva ancora la sincronizzazione meccanica a ogni modifica, in contrasto con RL-17.
+
+## 22 dicembre 2026 alle ore 01:03 CET · Sincronizzazione bidirezionale dei documenti
+
+- Chiarita in RL-17 la regola richiesta: ogni modifica alla ROADMAP comporta un aggiornamento contestuale del CHANGELOG e ogni modifica al CHANGELOG comporta un aggiornamento contestuale della ROADMAP, sempre nello stesso commit.
+- La sincronizzazione è bidirezionale ma non comporta duplicazione: la ROADMAP mantiene stato e pianificazione; il CHANGELOG conserva gli eventi, le motivazioni e le conseguenze. Quando il contenuto sostanziale dell'altro documento non cambia, si aggiorna il relativo riferimento di allineamento.
+- Aggiornati contestualmente AGENTS.md, ROADMAP.md e CHANGELOG.md. Da ora non sono ammesse modifiche isolate a uno solo dei due documenti.
+
+
+## 22 dicembre 2026 alle ore 01:01 CET · Sincronizzazione documentale basata sugli eventi
+
+- Ridefinita RL-17: ROADMAP conserva soltanto il lavoro aperto o futuro; al completamento o abbandono, l'attività viene rimossa integralmente e l'esito resta nella cronologia del CHANGELOG.
+- La sincronizzazione nella stessa operazione e nello stesso commit si applica ai cambiamenti sostanziali di stato, pianificazione, dipendenze, ambito e decisioni operative. Le correzioni puramente editoriali non richiedono modifiche artificiali all'altro documento.
+- Rimossi dalla ROADMAP l'obbligo di aggiornamento meccanico e il riferimento di allineamento formale. AGENTS.md, ROADMAP.md e CHANGELOG.md ora distinguono esplicitamente stato corrente e cronologia senza duplicazioni.
+## 22 dicembre 2026 alle ore 00:58 CET · Correzione dello stato di verifica del fascicolo 2
+
+- Rettificata la valutazione precedente: l'assenza di una voce riepilogativa nel CHANGELOG non significava che il confronto editoriale non fosse stato eseguito. Le sessioni di lavoro del 21 dicembre avevano già attestato il completamento editoriale degli articoli 1 e 2; i relativi commit confermano il completamento dei record e le correzioni delle pagine 34, 37 e 41 dell'articolo 2.
+- L'articolo 1 era stato dichiarato completato con 10 sezioni native, 72 paragrafi e 27 didascalie. L'articolo 2 (*Miniature Giant*) era stato confrontato con la fonte HTML per testi, interviste, didascalie, biografia e crediti. Per l'articolo 3, i commit `b21437e`, `58d225d`, `cc8ab96` e `29a7e2a` documentano la traduzione integrale delle 12 sezioni native e delle didascalie; il commit `5bb0228` registra inoltre una revisione editoriale della pagina 59. L'utente conferma che i controlli editoriali dell'intero fascicolo sono conclusi.
+- Corretto RD-02: non resta da ripetere l'audit editoriale; l'unico passaggio finale ancora da eseguire è la verifica umana/browser consolidata secondo RL-10. Il manifest rimane correttamente `in_progress` e `verified: false` fino a tale verifica.
+
+
+## 22 dicembre 2026 alle ore 00:53 CET · Semplificazione delle regole documentali
+
+- Ritirata RL-26 perché duplicava RL-17. Chiarita in RL-17 la distinzione: ROADMAP mantiene lo stato corrente; CHANGELOG registra solo modifiche effettive, motivazioni e conseguenze, senza ripetere schede, checklist o avanzamenti già leggibili nella roadmap.
+- Nessun aggiornamento della ROADMAP: questa modifica riguarda esclusivamente la regola di documentazione.
+
+## 22 dicembre 2026 alle ore 00:52 CET · Sincronizzazione obbligatoria tra ROADMAP e CHANGELOG
+
+- Aggiunta RL-26 ad AGENTS.md: ogni cambiamento sostanziale di avanzamento o configurazione di un'attività in ROADMAP deve essere spiegato nel CHANGELOG nella stessa operazione e nello stesso commit. La registrazione deve chiarire motivo e conseguenze senza duplicare la scheda di lavoro.
+- La valutazione iniziale si basava sulle sole voci riepilogative del CHANGELOG e non aveva considerato le conferme operative delle sessioni precedenti né l'intera sequenza dei commit di traduzione. La conclusione è stata successivamente rettificata nella voce del 00:58 CET: i controlli editoriali del fascicolo 2 risultano completati e resta soltanto la verifica umana/browser finale.
+- Nessun avanzamento del fascicolo 2 è stato dichiarato né sono stati modificati ROADMAP o manifest in assenza di prove documentali sufficienti.
+
+## 22 dicembre 2026 · 00:50 CET · Chiarimento del perimetro Reader View nella ROADMAP
+
+- RD-09 ora separa la verifica del loader e dei collegamenti dalla raccolta delle fonti: lo switch è già confermato funzionante su tutti i 172 fascicoli e non resta un'attività aperta.
+- Esplicitata la strategia per gruppi: fascicolo 4 già caricato e validato; fascicoli 5–10 in RD-04; issue 11–40 basati esclusivamente sul testo indicizzato esistente secondo RL-06; issue 41–172 con preparazione progressiva delle fonti in RD-08.
+- RD-04 ristretto ai fascicoli 5–10: 13 file nativi ancora da caricare e validare (8 per 5–7 e 5 per 8–10). Nessuna modifica alle fonti o al codice applicativo.
+
+## 22 dicembre 2026 · 00:43 CET · Allineamento della documentazione alle fonti locali e ai controlli attuali
+
+- Aggiornato `README.md`: chiarita la priorità del ReadingView HTML locale del fork, il fallback all'URL originale esatto, il caricamento manuale delle fonti e la natura storica dei rapporti in `docs/`.
+- Aggiornato `scripts/reader-view/README.md`: rimossa l'indicazione obsoleta secondo cui gli HTML nativi vengono caricati da Archive.org o dalla cartella locale selezionata; chiarita la sequenza locale-prima/fallback-originale.
+- Precisato che `docs/VERIFICATION.json` è un rapporto storico ereditato dal progetto originale e non rappresenta una verifica browser corrente del fork.
+- Confermato il perimetro operativo: il workflow Pages conserva il deploy e i soli controlli statici/unit test; nessun download automatico delle fonti, Playwright o audit browser è stato aggiunto.
+- Nessun file applicativo, configurazione dei fascicoli 1–4, fonte nativa, traduzione o codice dello switch Page / Fit text / Reader view è stato modificato.
+
+## 22 dicembre 2026 alle ore 00:36 CET · Ripristino della cronologia e formato temporale
+
+- Ripristinata la cronologia storica precedente alla riorganizzazione del 21 dicembre, recuperandola dalla versione di CHANGELOG.md presente nel commit `cbd9f7cf77adac90d0300f070d69848cdd2e26f3`.
+- Reintegrate le registrazioni successive documentate nei commit della repository, mantenendo distinti gli interventi e i relativi esiti.
+- Corrette le date degli eventi registrati dopo le 23:00 UTC: in Italia erano già avvenuti il 22 dicembre. Le voci recenti riportano l'ora locale CET.
+- Da questo aggiornamento, ogni nuova voce deve riportare data e ora locale Europe/Rome.
+
+## 22 dicembre 2026 · 00:30 CET · Conferma dello switch su tutti i fascicoli
+
+- L'utente ha verificato che lo switch Page / Fit text / Reader view è funzionante su tutti i fascicoli del catalogo.
+- La conferma riguarda la presenza e il funzionamento dello switch; non equivale alla verifica del caricamento e della correttezza dei contenuti di ogni Reading View, che resta soggetta ai criteri RL-10 e allo stato del singolo fascicolo.
+- Non intervenire sulla logica dello switch in assenza di una nuova anomalia riproducibile.
+
+## 22 dicembre 2026 · 00:29 CET · Conferma definitiva del fascicolo 1
+
+- Il fascicolo 1 è già stato confrontato con la fonte autorizzata: la traduzione italiana di tutti i contenuti editoriali e delle didascalie è completa al 100%.
+- La verifica umana/browser consolidata era già stata eseguita e confermata dall'utente. Non va ripetuta né registrata come attività ancora da fare.
+- Il manifest era già coerente sullo stato: issue 1 `status: completed`, `verified: true`, `completed_issues: 1`. I 56 identificatori in `translated_pages` corrispondono esattamente ai 56 record JSON presenti in `content/it/issues/1/pages/`.
+- Correzione del metadato di destinazione nel manifest: `target_file` indicava il vecchio percorso inesistente `assets/data/search/it/text/{issue}.js`; i record attuali sono invece file per pagina in `content/it/issues/{issue}/pages/{page}.json`. Il percorso è stato uniformato nel campo per tutti i fascicoli, senza cambiare stati, copertura o contenuti delle traduzioni.
+- Procedura di verifica: controlli statici e programmatici previsti da RL-13 durante il lavoro; una sola verifica umana/browser consolidata a fascicolo completo secondo RL-10. Per il fascicolo 1 entrambe le fasi sono già concluse. Non eseguire una nuova verifica umana.
+
+## 22 dicembre 2026 · 00:26 CET · Conferma browser del ripristino dello switch e degli articoli del fascicolo 4
+
+- **Conferma utente:** dopo il commit `4766c1282166a06813595871b9844e55e97d62e5`, lo switch Page / Fit text / Reader view è nuovamente visibile e funzionante; gli articoli del fascicolo 4 si caricano correttamente nel Reader View.
+- **Causa tecnica dello switch assente:** il `SyntaxError: Missing catch or finally after try` in `assets/js/reading-view.js` impediva al browser di analizzare ed eseguire l'intero modulo condiviso. La correzione del blocco `try` aveva risolto il sorgente, ma il fascicolo 3 conservava il riferimento cache `complete3`; l'invalidazione a `complete5` ha forzato il caricamento dello script corretto.
+- **Confronto con il progetto originale:** lo switch Page / Fit text / Reader view appartiene anche al Reader originale; non è una personalizzazione introdotta dal fork. Va mantenuta l'implementazione originale condivisa, senza ricostruire lo switch come componente nuovo.
+- **Procedura fonti native:** il loader prova prima il file locale `issues/<n>/assets/<basename-di-source>`; solo se manca o non è raggiungibile usa il valore originale e non alterato di `source` in `issues/<n>/reading.js`. Byte length e CRC32 sono controllati contro `sourceBytes` e `sourceCrc`. I file vengono caricati manualmente; nessun recupero automatico o correzione di URL esterni.
+- **Conseguenza operativa:** quando si modifica uno script condiviso, aggiornare il cache key soltanto negli indici interessati. Se lo switch manca, verificare prima gli errori di parsing JavaScript, quindi cache key e sequenza degli script; non cambiare arbitrariamente la logica di visibilità. La verifica positiva dei fascicoli 3 e 4 non equivale alla verifica di tutti i fascicoli 4–172.
+
+## 22 dicembre 2026 · 00:22 CET · Invalidazione della cache Reader View per il fascicolo 3
+
+- **Causa:** il fix del parser in `assets/js/reading-view.js` era già presente, ma `issues/3/index.html` continuava a richiamare lo script con il vecchio cache key `complete3`. Il browser poteva quindi riutilizzare la copia JavaScript precedente, che conteneva il `SyntaxError` e impediva la creazione dello switch.
+- **Correzione:** aggiornato il riferimento del solo fascicolo 3 a `complete5`, così il browser richiede la versione corrente dello script condiviso.
+- **Confronto upstream:** il modulo originale contiene la stessa inizializzazione dei controlli; la differenza rilevante nel fork è il loader delle traduzioni italiane. Non modificare la logica originale di visibilità dello switch senza una nuova causa riproducibile.
+
+## 22 dicembre 2026 · 00:15 CET · Correzione del SyntaxError nel loader delle traduzioni
+
+- **Causa verificata:** in `assets/js/reading-view.js`, `loadItalianTranslations()` apriva un blocco `try` senza `catch` o `finally`. Il parser JavaScript interrompeva l'intero file con `SyntaxError: Missing catch or finally after try`; di conseguenza lo switch Page / Fit text / Reader view non veniva mai creato in nessun fascicolo.
+- **Correzione:** aggiunto il `catch` che azzera la Promise del manifest e rilancia l'errore. In caso di errore di caricamento, un tentativo successivo può ripartire senza lasciare in cache una Promise rifiutata.
+- **Ambito:** script condiviso; non sono stati modificati i file dei singoli fascicoli. Questa è la causa concreta dell'assenza dello switch; la precedente ipotesi relativa a `CinefexReading` non era la diagnosi corretta.
+
+## 22 dicembre 2026 · 00:09 CET · Ripristino dell'inizializzazione condivisa del Reader View
+
+- **Problema:** un'integrazione opzionale per lo stato di lettura veniva inizializzata prima di pubblicare `window.CinefexReader`; se il modulo `CinefexReading` non era disponibile, l'eccezione interrompeva `reader.js` e il successivo `reading-view.js` non poteva creare lo switch.
+- **Correzione:** pubblicata l'API del lettore prima dell'integrazione e resa quest'ultima condizionale alla presenza di `window.CinefexReading`. Il selettore Page / Fit text / Reader view non dipende più dal modulo opzionale di stato.
+- **Ambito:** modifica allo script condiviso `assets/js/reader.js`, quindi valida per tutti i fascicoli. È un fix difensivo della sequenza di inizializzazione; il ripristino visivo nel browser resta da confermare.
+
+## 22 dicembre 2026 · 00:01 CET · Reader View: fonti locali e rimozione dei controlli browser automatici
+
+- **Decisione:** il file HTML caricato nel fork è la fonte primaria; l'URL originale già dichiarato in `reading.js` è il solo fallback. Nessun URL esterno viene corretto automaticamente e nessuna fonte viene scaricata in CI.
+- **Loader:** `assets/js/reading-view.js` cerca prima `issues/<n>/assets/<filename>` e solo se non è disponibile tenta `article.source`. La verifica byte length/CRC32 continua a impedire l'uso di contenuti diversi da quelli dichiarati.
+- **CI:** rimossi Playwright, Chromium, server HTTP di test, test browser globale e preparazione/download automatico delle fonti. Restano audit statico Reader View e test Python pertinenti.
+- **Script rimossi:** `scripts/test-reader-browser.py`, `scripts/prepare-readingview-sources.py`, il relativo test di preparazione e il validatore di riconciliazione completa del CHANGELOG.
+- **Cache:** aggiornato il riferimento a `reading-view.js` nei fascicoli dal 4 al 172; gli indici dei fascicoli 1–3 restano intatti perché verificati dall'utente.
+- **Documentazione:** AGENTS definisce upload manuale, priorità locale, fallback originale e registro operativo sintetico. La ROADMAP non considera più Playwright o download automatici come criteri.
+
+## 21 dicembre 2026 · 23:35 CET · Sincronizzazione manuale della cronologia e stato della verifica
+
+**Commit:** 16a1ad015507b310e95342844e8eebe1834cc207  
+**Perché:** registrare il commit che corregge il test di sicurezza e distinguere il fallimento del primo tentativo dal nuovo controllo ancora in corso.
+
+**File e modifiche**
+- CHANGELOG.md: registrati il commit 98b84865aa5eb77136431698986f79686b4ff46a e il run 50915448560, con la causa del fallimento e il successivo fix.
+- AGENTS.md: precisata la copertura obbligatoria dei test di regressione del preparatore.
+- ROADMAP.md: aggiornato il criterio tecnico di RD-09 senza dichiarare completato il ripristino.
+
+**GitHub Actions:** il run [50915569507](https://github.com/espdav/cinefex-reader-ita/actions/runs/50915569507) è `in_progress` all'ultima consultazione. CHANGELOG e audit statico sono superati; la preparazione delle fonti native è in corso. Test browser e deploy non sono ancora iniziati.
+
+## 21 dicembre 2026 · 23:35 CET · Aggiornamento documentale della pipeline Pages
+
+**Data:** 21 dicembre 2026  
+**Perché:** sincronizzare manualmente la cronologia e lo stato osservato della pipeline senza interrompere il run Pages in corso.
+
+**File e modifiche**
+- AGENTS.md: aggiunta la copertura test di regressione per il parsing sicuro dei percorsi ZIP.
+- ROADMAP.md: precisato che preparazione, test browser e deploy restano da completare.
+- CHANGELOG.md: registrati i commit 98b84865aa5eb77136431698986f79686b4ff46a e 16a1ad015507b310e95342844e8eebe1834cc207, con gli esiti CI osservati.
+
+**Controlli:** consultati commit e run GitHub. Aggiornamento esclusivamente documentale con [skip ci]; il run 50915569507 prosegue sul commit applicativo precedente.
+
+## 21 dicembre 2026 · 23:33 CET · Correzione del controllo dei separatori nei nomi sorgente
+
+**Commit:** 16a1ad015507b310e95342844e8eebe1834cc207  
+**Perché:** correggere il controllo di sicurezza che, nella prima implementazione del parsing degli URL ZIP, non riconosceva un singolo backslash codificato nel nome. Il primo test CI ha individuato la regressione prima del recupero delle fonti.
+
+**File e modifiche**
+- scripts/prepare-readingview-sources.py: controllo del backslash reso esplicito tramite il carattere `chr(92)`, così da rifiutare anche un singolo separatore Windows.
+- AGENTS.md: chiarito che i nomi non sicuri includono un singolo backslash e che i casi devono avere test di regressione.
+- ROADMAP.md: mantenuta aperta RD-09 e precisato che la preparazione, il browser test e la pubblicazione devono ancora concludersi.
+- CHANGELOG.md: registrati il commit precedente e il risultato della prima esecuzione CI.
+
+**GitHub Actions:** il run [50915448560](https://github.com/espdav/cinefex-reader-ita/actions/runs/50915448560) è terminato con `failure`: CHANGELOG e audit statico erano superati, ma uno dei 10 test unitari falliva perché il controllo del backslash non riconosceva un singolo carattere. La correzione è stata introdotta in questo commit.
+
+## 21 dicembre 2026 · 23:32 CET · Correzione del controllo dei separatori nei nomi sorgente
+
+**Commit:** 98b84865aa5eb77136431698986f79686b4ff46a  
+**Perché:** il primo fix per i percorsi ZIP decodificava correttamente i separatori %2F, ma il controllo di sicurezza del nome manteneva un confronto troppo restrittivo e non intercettava un singolo backslash codificato. La correzione rende esplicito il controllo del carattere separatore Windows.
+
+**File e modifiche**
+- scripts/prepare-readingview-sources.py: corretto il controllo dei backslash nel nome HTML, mantenendo la decodifica dell'intero percorso prima dell'estrazione del basename.
+- scripts/reader-view/test_source_preparation.py: il test di regressione copre un backslash codificato nel nome.
+- AGENTS.md: precisato che anche un singolo backslash rende non sicuro il nome.
+- ROADMAP.md: specificato che i casi di codifica e i separatori non sicuri hanno copertura unitaria.
+- CHANGELOG.md: registrati il commit precedente, il fix e lo stato osservato della relativa CI.
+
+**GitHub Actions:** il run [50915448560](https://github.com/espdav/cinefex-reader-ita/actions/runs/50915448560) risultava `failure` al momento della sincronizzazione; il suo esito sarà aggiornato dopo la conclusione.
+
+## 21 dicembre 2026 · 23:05 CET · Sincronizzazione della registrazione del caricamento locale
+
+**Commit:** 93e25eb30415c2621abf89c206d177f8a24b689b  
+**Perché:** completare la registrazione del commit che aveva introdotto il caricamento locale delle fonti native e aggiornare lo stato effettivo della pipeline Pages. La sincronizzazione precedente aveva duplicato la voce del commit 3d20001; le due osservazioni dello stesso run sono ora consolidate nel suo esito finale.
+
+**File e modifiche**
+- CHANGELOG.md: registrato il commit fbe83f0124bcae7a39019e7658f4ed3814077089 con il risultato reale della pipeline; eliminata la seconda voce duplicata di 3d20001 e mantenuta la sua informazione finale.
+- CHANGELOG.md: aggiunta questa voce distinta per la sincronizzazione documentale.
+
+**GitHub Actions:** il run [50910257966](https://github.com/espdav/cinefex-reader-ita/actions/runs/50910257966) si è concluso con `failure`. I controlli CHANGELOG e Reader View statico e i 6 test Python sono riusciti; la preparazione delle fonti si è fermata su 10 URL ZIP degli issue 41–44, nei quali il percorso interno HTML contiene separatori codificati `%2F`. Sono state validate 495 fonti, di cui 487 scaricate. I test browser e il deploy sono stati saltati.
+
+## Cronologia precedente
+
+- **2026-12-21:** The two issue-2 native Reading View files are tracked locally at `issues/2/assets/1.ReadingView.html` and `issues/2/assets/2.ReadingView.html`; their byte lengths and CRC32 match the fingerprints in this fork's `issues/2/reading.js`. No third-party repository may be consulted for further source discovery. Next: inventory only the native sources present in this fork and proceed within the article scope defined by its own `issues/2/reading.js`.
+
+- **2026-12-21:** Standardized the mandatory pre-translation Reading View discovery procedure in Section 2A. Rechecked issue 2 across both fork branches and both upstream branches using complete recursive Git trees, and queried GitHub path history for the two expected filenames: neither native HTML file is tracked or has path history in those repositories. `issues/2/reading.js` supplies the exact article titles/authors, expected filenames, byte lengths, and CRC32 values, but its source URLs point to prohibited Archive.org content; no download was attempted. The 72 `issues/2/pages/*.html` files are image wrappers, not editorial sources. Issue 2 remains blocked and unverified. Next: use the standardized discovery checklist for every issue and resume issue 2 only when both native HTML sources are available through an allowed source.
+
+
+- **2026-12-21:** Added a shared translation-status badge to the home issue catalogue, the Esplora title cards, and both grouped-issue and individual-page results in Cerca. Bumped the affected CSS/JS asset versions so browsers do not retain cached pre-badge files. The badge reads `Non Tradotto` for every issue that is not both completed and verified; completed/verified issues display no badge. Status is read from `content/it/manifest.json`, so the UI stays synchronized with translation progress. Rechecked issue 2 source availability in the current tree and Git history: no native Reading View HTML is present, so its two legacy draft records remain uncertified. Next: resume issue 2 only if its authoritative HTML source is supplied or found; otherwise identify the next issue with native Reading View HTML.
+
+- **2026-12-21:** Completed the translation-record coverage and source inventory pass for *Into the V’ger Maw with Douglas Trumbull*: all 24 translatable native page sections have Italian records, while page 5 is image-only. Checked the caption-only pages and the source/Italian paragraph and caption inventories on pages 14–18 and 29–33; page 31 includes its opening effects descriptions, interview, and four captions. Identified a Reader View ordering issue: translated prose was emitted before all figures, moving image groups away from their positions among the source paragraphs. Updated `reader-content.js` to interleave translated paragraphs and original figures in native source order, preserving captions inside figures and original image assets. This code change is not yet browser-verified. Issue 1 remains `in_progress`, `verified:false`, because article 2 and final Reader View checks remain. Next: run browser regression on article 1, then finish article 2 Reader View verification.
+
+- **2026-12-21:** Completed another source-to-Italian pass on the first article's ending and found a further omission on source page 31: the two opening editorial paragraphs describing the transcendence animation and the laser-scanned exterior wormhole were absent from the Italian prose, although the later interview was present. Added both paragraphs before the existing interview text, preserving the four caption entries and their figure order. Rechecked page 29's four caption entries, page 32's opening question and interview, and page 33's closing credit against native HTML; their content is represented. Earlier checks of pages 4, 6–12, and 14–18 found no definite additional omission in this pass. Issue 1 remains `in_progress`, `verified:false`; full sentence-level review of every first-article paragraph/caption and browser Reader View regression remain outstanding. Next: continue the audit of pages 19–28 and verify the actual rendered reader, including page 31 captions.
+
+- **2026-12-21:** Continued sentence-level comparison of first-article pages 19–28 against the native Reading View HTML. On page 19, corrected `one frame fit right in front of the other`: in context it describes the physical model sections overlapping, not a camera shot, so the Italian now reads `un elemento si inserisse perfettamente davanti all’altro`. Reviewed the current Italian text and caption records for pages 20, 22–24, 26–28; no additional definite omission was established in this pass. Coverage and manifest are unchanged. Next: continue sentence-level source comparison on the remaining first-article pages, then run real Reader View regression checks for header, text, and caption placement. Issue 1 remains `in_progress`, `verified:false`.
+
+- **2026-12-21:** Fixed first-article header translation lookup in `reader-content.js`. Its source HTML begins with an image-only page 5 before the title on page 4, so looking up the header by `article.refs[0]` incorrectly searched translation page 5. The renderer now resolves the page number containing the native `<articleTitle>` and uses that record's translated `heading`/`byline`. JavaScript syntax check passed. Next: verify Reader View behavior and finish editorial review; no browser test is claimed.
+
+- **2026-12-21:** Localized the first article's Reader View header in page 4's Italian record: `Nelle fauci di V’ger con Douglas Trumbull` and `Intervista di Don Shay`. The native Reader View renderer already supports translated `heading` and `byline` fields, added earlier for article 2; this change supplies the missing article 1 values without duplicating them in the body translation. Next: verify the header and caption placement in Reader View and continue the semantic audit. Issue 1 remains in progress and unverified.
+
+- **2026-12-21:** Reconciled the page inventory against all 25 native `<page>` elements in the first article. Removed orphan records 017, 021, and 025 and their manifest entries: the source has no page elements with those numbers, and their caption text duplicates captions already present under source pages 016, 020, and 024 (which contain images labelled p17, p21, and p25). Issue 1 manifest coverage is now 56 IDs: 24 valid first-article source pages plus 32 second-article source pages. Page 5 remains image-only and its legacy OCR-derived record stays excluded. No translated source content was lost; duplicate caption arrays are removed only after confirming the corresponding captions remain under their actual source page records. Next: finish semantic comparison and Reader View tests; issue 1 remains in progress and unverified.
+
+- **2026-12-21:** Normalized first-article page 11 to `full_page_translation` (8/8 source paragraphs) and page 33 to `full_page_translation` (closing copyright and special-effects photography credit). Localized the film title in the page 33 credit as `Star Trek – Il film`. No manifest coverage change.
+
+- **2026-12-21:** Normalized first-article pages 9 and 10 to `caption_translation` after confirming the native source contains no editorial paragraphs and has two and one caption blocks respectively; the Italian arrays match those counts. No manifest coverage change.
+
+- **2026-12-21:** Reconciled the page-status metadata for first-article pages 27 and 28 after comparing the source inventories: page 27 has 10/10 editorial paragraphs and page 28 has 7/7. Both records are now `full_page_translation`. No manifest coverage change.
+
+- **2026-12-21:** Reconciled the page-status metadata for first-article pages 23 and 24 after checking the native source inventories: page 23 has 13/13 editorial paragraphs; page 24 has 4/4 paragraphs and 4/4 captions. Both records are now `full_page_translation`. No manifest coverage change.
+
+- **2026-12-21:** Reviewed first-article page 19's ten-paragraph translation against the native source, refined `front snoot of a mini-mole` to `cono frontale di un Mini-Mole`, and normalized the record to `full_page_translation`. No manifest coverage change. Next: continue semantic review of remaining first-article pages and test Reader View.
+
+- **2026-12-21:** Refined first-article page 20 caption 4 against the native source: clarified that the electronic shutter records up to two hundred progressively shifted images on one negative. Confirmed page 20 has seven editorial paragraphs and four captions, all represented in Italian, and normalized its record to `full_page_translation`. No manifest coverage change. Next: continue semantic review of remaining first-article pages and test Reader View.
+
+- **2026-12-21:** Found and corrected a major omission in the first article. Native source page 31 contains four editorial paragraphs following its four caption groups; the Italian record previously contained only the captions. Translated all four paragraphs in full, retained the four captions, and changed the record to `full_page_translation`. This page includes the interview explanation of the proposed slit-scan warp-drive effect and why the technique was abandoned. No manifest coverage change: page 31 was already indexed. Page 20 has also been normalized to `full_page_translation`; caption 4 now more clearly describes the progressively shifted exposures. Page 19 has also been normalized to `full_page_translation`, with the lighting term `front snoot` rendered as `cono frontale`. Pages 23 and 24 have now also been normalized to `full_page_translation` after matching their 13 and 4 source paragraphs respectively. Pages 27 and 28 have now also been normalized to `full_page_translation` after matching their 10 and 7 source paragraphs respectively. Pages 9 and 10 are confirmed caption-only and now carry `caption_translation`; their two and one caption blocks respectively are represented in Italian. Page 11's eight prose paragraphs and page 33's closing photography/copyright credit are now marked `full_page_translation`; page 33's film title is localized as `Star Trek – Il film`. Next: continue semantic review of remaining first-article pages and test Reader View. Issue 1 remains `in_progress`, `verified:false`.
+
+- **2026-12-21:** Continued review of the final article section. Compared the Italian prose structure on pages 19, 20, 23, 24, 27, and 28 with the source inventory; their paragraph counts align (10, 7, 13, 4, 10, and 7 respectively). Confirmed page 22's three captions and page 26's single caption are the only content on those source pages and normalized both records to `caption_translation`. Pages 20 and 24 retain their four captions each; page 32's restored opening question brings its prose to 11 blocks, matching the source, alongside two captions. Page 33 contains the closing copyright/photography credit. This is a structural and editorial pass, not yet final sentence-by-sentence certification of every page or a browser-rendered Reader View test. Next: continue source-level sentence and caption comparison for pages 19–28, then verify pages 32–33 in the reader.
+
+- **2026-12-21:** Checked source-page paragraph and caption counts across the remaining first-article section (pages 19, 20, 22–24, 26–28, 32, and 33). Found a missing opening interviewer question on source page 32 (`With your motion control system?`), which had been omitted while the answer and remaining interview were present. Restored the question at the start of page 32's Italian translation and set the record to `full_page_translation`; its two caption entries remain present. The other inspected records have matching prose/caption counts, but their final semantic review is still pending. Next: continue sentence-level checks on pages 19–28 and verify the end matter on pages 32–33. Issue 1 remains in progress and unverified.
+
+- **2026-12-21:** Audited the next first-article section against native HTML. Page 15's thirteen editorial paragraphs are represented in Italian; page 16's three prose paragraphs and four caption entries match the source (the caption groups include images labelled p16 and p17 within the same source page element); page 18 is caption-only and its single caption is translated. Normalized page 15 and 16 to `full_page_translation` and page 18 to `caption_translation`. Next: continue with source pages 19–28 and 32–33, checking text and caption-to-image order. Issue 1 remains in progress and unverified.
+
+- **2026-12-21:** Continued the first-article audit against native source HTML. Reviewed the Italian prose on source pages 4, 6, 7, and 8 against the corresponding source paragraphs; all content is represented (some long source paragraphs are intentionally split into shorter Italian paragraphs). Confirmed page 4's nine source paragraphs, page 6's five, page 8's ten, and page 7's full nine-paragraph content despite its eleven Italian paragraph blocks. Corrected the repeated title punctuation to `Star Trek – Il film` and normalized these four records to `full_page_translation`. Together with the preceding page-boundary audit, source pages 12, 14, 29, and 31 have also been reconciled for caption placement/status. Next: continue the article audit with pages 15, 16, 18–28, and 32–33; issue 1 remains in progress and unverified.
+
+- **2026-12-21:** Began the source audit of *Into the V’ger Maw with Douglas Trumbull*. The native HTML contains 25 page elements and no page-num 13 or 30. Source page 5 contains only an image group with no caption or editorial text. The three captions referring to printed page 13 and the interview continuation are inside the native page 12 element; the two captions referring to printed page 30 are inside native page 31, before its two page-31 captions. Existing Italian records 012, 029, and 031 already carry these source contents; no invented 013/030 records are appropriate. Normalized translation statuses for 012 (`full_page_translation`) and caption-only records 014, 029, 031 (`caption_translation`). Next: audit the remaining prose and figure/caption mappings across all native page elements; issue 1 remains in progress and unverified.
+
+- **2026-12-21:** Completed the final content audit of *Creating an Alien Ambience*: all 32 native `<page>` sections (34–71, excluding absent page tags) have corresponding Italian records; prose paragraph counts and boundaries match source, all 50 caption blocks are translated in order, and page 71 includes the closing credits located outside its final page element. Cross-checked the caption text against the source for all caption-bearing pages and reviewed prose page-by-page across the article. The audit exposed one Reader View presentation issue on page 34: the article title and byline were also being repeated as body text while the header remained English. Added optional translated `heading`/`byline` support to the native Reader View header and moved the page 34 byline into its dedicated JSON field, leaving the page translation body empty. The page-by-page structural audit confirms 32/32 prose paragraph counts (including the expected additional closing-credit paragraph on page 71) and 50/50 caption entries. Next: run package and Reader View regression checks, then resume the first article's unresolved pages (5, 13, 30). Issue 1 remains `in_progress`, `verified:false` because the first article is not yet fully audited.
+
+- **2026-12-21:** Completed a structural and caption-to-source audit across all 32 native page sections of *Creating an Alien Ambience* (source page numbers 34–71, excluding numbers with no `<page>` section). Every source prose paragraph has a corresponding Italian paragraph; page 71 additionally includes the closing publication credits outside the final page element. All source caption blocks match the Italian caption arrays in count and order, including caption-only pages, and the original figure placement is retained by the reader renderer. Refined page 60 caption 1: `sospeso con un’imbracatura a fili` → `sospeso a un sistema di cavi`, more faithfully reflecting the source’s wire rig. This establishes coverage and caption mapping, not a claim that every sentence has received a final stylistic proofread. Next: perform final editorial pass on the article and test the rendered Reader View before changing any completion/verification status.
+
+- **2026-12-21:** Audited all three caption blocks on source page 42 directly against the native Reading View HTML and confirmed their order and image association. Corrected the grammatical typo `fu sceluto` → `fu scelto` in the first caption. No coverage change; manifest remains unchanged. Continue semantic prose/caption audit across pages 34–50, then remaining page ranges.
+
+- **2026-12-21:** Continued the native-source audit of *Creating an Alien Ambience*. Compared all nine prose paragraphs on source page 56 with the Italian record; paragraph sequence and coverage match. Corrected a grammatical agreement error in the facehugger finger passage (`uno dei dita` → `una delle dita`). The page remains `full_page_translation`; this is an editorial correction, not a coverage change. Next: continue the semantic audit of the remaining second-article pages and verify every caption against its figure.
+
+- **2026-12-21:** Corrected two substantive omissions in *Creating an Alien Ambience* using the native Reading View HTML. Page 51 had ten source paragraphs but only nine Italian paragraph blocks because two adjacent source paragraphs had been merged; restored the original paragraph boundary. Page 52 had five source editorial paragraphs absent from its Italian record; translated all five and retained its four existing captions in their original caption array. Programmatic comparison confirms page 51: 10/10 prose paragraphs, 0/0 captions; page 52: 5/5 prose paragraphs, 4/4 captions. Both records are now `full_page_translation`; issue 1 remains `in_progress`, `verified:false`, and its manifest page list already contained 51 and 52. Next: continue auditing the remaining pages of the second article and verify figure-caption placement in Reader View.
+
+
+- **2026-12-21:** Extended the page-by-page audit of *Creating an Alien Ambience*: pages 57, 58, and 62 are caption-only and their 3, 1, and 3 captions respectively match the native HTML in order; page 60 has six editorial paragraphs and four captions, all represented in the Italian JSON. Together with the previous audit, pages 55, 56, 57, 58, 60, 62, 67, 68, and 71 have now been structurally checked against native source paragraph/caption counts. This is a structural and text-alignment check, not final issue verification. Next: continue auditing the remaining pages and inspect all caption-to-figure mappings in the reader.
+
+
+- **2026-12-21:** Audited the second article's native source pages 55 and 56 against their Italian records. Both contain nine source paragraphs and nine corresponding Italian paragraphs; neither has caption-bearing image groups. Paragraph order and page boundaries align. Removed obsolete unpadded draft duplicates `39.json`–`45.json`: each was marked partial and superseded by its canonical padded page record (039–045), which is already present in the manifest. Updated the repository inventory; the article remains in progress and unverified. Next: continue the source-to-translation audit for the remaining article pages, including captions and end matter.
+
+
+- **2026-12-21:** Reconciled the issue 1 page-file inventory after removing the invalid `061.json`: 67 JSON files remain, including the seven unpadded legacy duplicates and `005.json`, which still require inspection against the source before cleanup.
+
+
+- **2026-12-21:** Continued the native-source audit of *Creating an Alien Ambience*. Compared pages 67, 68, and 71 paragraph-by-paragraph and caption-by-caption against `issues/1/assets/2.ReadingView.html`; all five captions on 67, four on 68, and four on 71 are represented in order. Added the article's closing photography/reproduction acknowledgements to page 71, which were outside the final `<page>` element in the source HTML and absent from the translation record. The article remains in progress and unverified. Next: continue auditing the remaining source pages and reconcile the legacy unpadded page JSON files before any completion claim.
+
+
+- **2026-12-21:** Corrected a page-boundary mapping error in *Creating an Alien Ambience*: the editorial text stored under page 061 belongs to native source page 060 (the HTML has no page-num 61). Merged the complete prose into 060 alongside its four captions, removed the invalid 061 record and manifest reference. The article remains in progress and unverified. Next: continue source-to-JSON audit of the remaining pages and reconcile legacy files.
+
+
+- **2026-12-21:** Ripresa la revisione del secondo articolo, *Creating an Alien Ambience*, direttamente dal Reading View HTML nativo. Rifinita la pagina sorgente 40: resi più naturali e precisi i riferimenti al reparto effetti speciali e ai direttori artistici. La pagina resta `full_page_translation`; l’articolo e il fascicolo restano non verificati. Prossima azione: continuare il confronto pagina per pagina tra HTML nativo e JSON italiani, verificando soprattutto completezza editoriale e corrispondenza delle didascalie.
+
+- **2026-12-21:** Removed the obsolete `content/TRANSLATION_STATUS.md` pointer file. `AGENTS.md` remains the sole human-readable progress and handoff document; `content/it/manifest.json` remains the machine-readable tracker.
+
+- **2026-12-21:** Added this mandatory per-commit status and handoff contract. Reorganized the repository overview in `README.md` so it documents application architecture and usage rather than translation progress. No editorial translations were added in this documentation change.
+
+- **22 dicembre 2026 alle ore 01:56 CET:** Allineata l'evidenziazione degli snippet nel solo percorso italiano. La ricerca italiana ora individua i termini nei token normalizzati dell'indice e li evidenzia sugli intervalli del testo originale, evitando mancate evidenziazioni dovute ad accenti e apostrofi. Il percorso inglese e il generatore degli indici non sono stati modificati. La verifica interattiva nel sito e la valutazione delle diverse strategie di caricamento restano aperte.
+
 ## 23 dicembre 2026 alle ore 05:11 CET · Verificata la visualizzazione delle immagini dalla cartella locale
 
 Nel prototipo RD-13 issue 1 su PC, con cartella locale collegata e Prefetch/Download globale disattivati, l'utente ha aperto una pagina con più immagini e ha confermato che tutte vengono visualizzate correttamente. La prova attesta la lettura degli asset presenti nella cartella nel caso osservato; non verifica pagine miste, inattività RD-13 tramite diagnostica, riapertura del Reader, transizioni durante trasferimento, multi-scheda o Android. Le 10 risorse RD-13 già scaricate restano conservate; la cache non è stata cancellata.
