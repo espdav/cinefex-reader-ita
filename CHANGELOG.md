@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 02:58 CET · Aggiornata l'anteprima delle sole impostazioni RD-13
+
+Aggiornata diagnostics/rd13/ux-preview.html su richiesta: l'anteprima è circoscritta alle impostazioni cache e non simula il collegamento della cartella. La sezione «File locali» è una rappresentazione statica separata, con descrizione e tre pulsanti esistenti non collegati a RD-13; subito dopo compare il box di stato RD-13 autonomo, verde nello stato regolare e con variante rossa attivabile per anteprima errore. Rimangono simulati toggle, budget, comandi e conteggi cache; nessun accesso a IndexedDB, filesystem o preferenze reali. Aggiornati i riferimenti in ROADMAP e piano RD-13. Nessuna integrazione nel Reader issue 1 o nella UI di produzione.
+
 ## 23 dicembre 2026 alle ore 02:54 CET · Separato il box RD-13 dalla sezione File locali
 
 Recepita come vincolo permanente la richiesta di non modificare né integrare la sezione «File locali»: descrizione dinamica, stato, progress bar, markup, handler e pulsanti «Cambia cartella», «Controlla di nuovo la cartella» e «Usa Archive.org» devono restare invariati. Il prototipo aggiunge subito dopo un box RD-13 autonomo, verde nello stato regolare e rosso in caso di errore. La cartella locale influenza soltanto il gate interno RD-13, non l'interfaccia locale. Aggiornati AGENTS, ROADMAP e piano RD-13; nessun codice UI è stato ancora modificato.
