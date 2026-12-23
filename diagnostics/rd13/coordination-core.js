@@ -1,0 +1,9 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CinefexRD13Coordination=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';
+function createCoordinator(db,owner,ttl,clock){if(!db||!owner)throw new TypeError('Database and owner are required');ttl=Number.isFinite(ttl)&&ttl>0?ttl:20000;clock=typeof clock==='function'?clock:Date.now;const key='rd13Lease';
+function run(mode,work){return new Promise((resolve,reject)=>{let value;const tx=db.transaction('meta',mode),store=tx.objectStore('meta');try{work(store,v=>{value=v})}catch(e){try{tx.abort()}catch{}reject(e);return}tx.oncomplete=()=>resolve(value);tx.onabort=()=>reject(tx.error||Error('Lease transaction aborted'));tx.onerror=()=>{}})}
+function acquire(){return run('readwrite',(store,set)=>{const r=store.get(key);r.onsuccess=()=>{const current=r.result,now=clock();if(!current||current.expiresAt<=now||current.owner===owner){store.put({key,owner,expiresAt:now+ttl});set(true)}else set(false)}})}
+function renew(){return run('readwrite',(store,set)=>{const r=store.get(key);r.onsuccess=()=>{const current=r.result;if(!current||current.owner!==owner){set(false);return}store.put({key,owner,expiresAt:clock()+ttl});set(true)}})}
+function release(){return run('readwrite',(store,set)=>{const r=store.get(key);r.onsuccess=()=>{if(r.result?.owner===owner)store.delete(key);set(true)}})}
+function status(){return run('readonly',(store,set)=>{const r=store.get(key);r.onsuccess=()=>set(r.result||null)})}
+return{acquire,renew,release,status,owner}}
+return{createCoordinator};});

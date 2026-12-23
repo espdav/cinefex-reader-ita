@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:46 CET · Coordinamento multi-scheda e correzione dei testi
+
+La sezione del prototipo issue 1 usa il titolo «Spazio di archiviazione» e, con cartella locale pronta, il messaggio «I file locali sono pronti. I download automatici sono disattivati.». Aggiunto un lease IndexedDB con acquisizione, rinnovo, scadenza e rilascio per consentire un solo worker RD-13 tra schede. BroadcastChannel e storage events propagano stato della cartella, preferenze, avanzamento e cancellazione; la selezione della cartella viene segnalata prima dell'apertura del selettore. Il worker controlla il record già presente prima di trasferire una risorsa, evitando duplicati tra scheduler di schede diverse. La sezione File locali e i suoi file sorgente non sono stati modificati.
+
+
 ## 23 dicembre 2026 alle ore 03:37 CET · Reso atomico il gate locale prima del commit cache
 
 Estesa `storage-core.js` con un controllo opzionale eseguito dentro la transazione IndexedDB, subito prima delle scritture asset/progress. Il runtime passa il gate `!localMode && !CinefexSources.status().connected && !needsPermission`; se la cartella viene selezionata prima della scrittura finale, la transazione viene abortita senza asset parziali o contatori aggiornati. Aggiunto test storage per il commit rifiutato. Nessuna modifica a `local-source.js` o ai suoi handler.
