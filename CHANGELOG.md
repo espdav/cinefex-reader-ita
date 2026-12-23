@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 23 dicembre 2026 alle ore 09:18 CET · Prima esecuzione Node nativa e riallineamento dei test RD-13
+
+Il nuovo job Node 20 del run Pages 1495 (51284527310) ha eseguito 117 casi: 103 superati e 13 falliti, con un caso annullato perché il test padre è fallito. Il job è terminato prima delle verifiche successive e non ha prodotto un nuovo artefatto Pages. L'ispezione dei log ha individuato asserzioni statiche non aggiornate rispetto al runtime già presente: cache key del loader (31 contro i vecchi riferimenti 26/30), condizione di attivazione del Reader, percorso di sincronizzazione quando la cartella locale viene rimossa e flag di abilitazione che considera anche la coda copertine. Non sono stati modificati runtime o controlli File locali. Aggiornate soltanto le asserzioni interessate per descrivere il comportamento corrente, mantenendo i controlli semantici; la suite deve essere rieseguita prima di considerare superata la verifica.
+
 
 ## 23 dicembre 2026 alle ore 09:15 CET · Test RD-13 Node integrati nel workflow Pages e gate manuale ridotto
 
