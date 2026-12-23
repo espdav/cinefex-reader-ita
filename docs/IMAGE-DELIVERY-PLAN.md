@@ -1,6 +1,6 @@
 # RD-13 — Download globale e cache locale di immagini e font
 
-**Stato:** inventario e manifest completati; prototipo isolato corretto per la macchina a stati globale e le code indipendenti; prototipo UX interattivo allineato al design system pronto; test deterministici iniziali disponibili; verifiche storage/epoch/fallback e pilota browser ancora da completare.  
+**Stato:** inventario, manifest, primitive RD-13 e anteprima UX simulata disponibili; prototipo end-to-end del Reader reale issue 1, gate locale, impostazioni collegate e rollback ancora da implementare e verificare.  
 **Obiettivo:** il download globale di immagini e font parte soltanto su comando esplicito dell'utente. La visita di un articolo/fascicolo avvia il download on-demand delle risorse mancanti soltanto se il relativo interruttore è attivo, indipendentemente dallo stato globale. Le due priorità condividono scheduler, registro URL e storage, senza duplicare trasferimenti. Il globale conserva uno stato persistente (non avviato, attivo, in pausa, interrotto o completato); dopo chiusura/crash un'attività precedentemente attiva viene ripristinata in pausa e richiede «Riprendi». Il budget e la quota effettiva del browser limitano i trasferimenti senza garantire la conservazione dell'intero catalogo.
 
 ## 1. Ambito e dati già verificati
@@ -150,61 +150,37 @@ Completare la suite Node nel checkout e aggiungere test deterministici per il ga
 
 Eseguire con `node --test diagnostics/rd13/tests/*.test.cjs`, senza framework browser aggiuntivi e senza ripetere diagnostiche manuali già eseguite. La suite completa nel checkout non è ancora dichiarata eseguita.
 
-### Fase 2 — Prototipo UX interattivo
+### Fase 2 — Prototipo end-to-end del Reader reale (da implementare)
 
-**Aggiornata secondo la nuova decisione di layout:** `diagnostics/rd13/ux-preview.html` è il prototipo interattivo della sezione Cache, collegato dalla pagina tecnica `diagnostics/rd13/prototype.html`. La nuova disposizione richiesta è: «Visualizzazione predefinita», «File locali», «Cache». La sezione Cache deve essere immediatamente sotto File locali; il prototipo simula la sezione locale senza accedere alla directory reale.
+L'anteprima diagnostics/rd13/ux-preview.html resta uno strumento di design e non costituisce il prototipo funzionale richiesto. Il prototipo end-to-end deve aprire il Reader reale dell'issue 1 in un ingresso tecnico nascosto e non pubblicizzato, riutilizzando issues/1/index.html, i dati, i ReadingView, i CSS, gli asset e tutti i moduli condivisi già esistenti. Non copiare né clonare l'HTML del Reader, il fascicolo, reader.js, reader-content.js, reading-view.js, i dataset o il sistema File locali.
 
-L'anteprima mostra:
-- barra unica «Archiviazione utilizzata dal sito» con `usage/quota` reale quando disponibile e fallback «Non disponibile»;
-- budget globale 1–8 GB, default 6 GB, slider e input numerico sincronizzati e autosalvataggio;
-- stato/progresso globale e controlli contestuali Avvia/Pausa/Riprendi/Interrompi;
-- «Cancella cache» con conferma, limitata al database pilota RD-13;
-- stato alternativo di cartella locale configurata, simulato esplicitamente e senza accedere/modificare la cartella reale: RD-13 appare disattivato e i comandi globali non sono utilizzabili.
+Prima di introdurre il wrapper verificare come vengono caricati gli script, come il Reader risolve le risorse e come il dialogo informazioni comunica con eventuali frame. L'ingresso nascosto non deve compromettere user activation richiesta dalla File System Access API. La modalità prototipo deve essere attivata da un contesto esplicito e non deve diventare raggiungibile dalla navigazione pubblica o dal catalogo.
 
-Il prototipo simula Avvia/Pausa/Riprendi/Interrompi, i toggle indipendenti, il budget sincronizzato, la modalità cartella locale e la conferma di cancellazione. La barra storage usa `navigator.storage.estimate()` se disponibile; i conteggi sono dimostrativi. La simulazione non apre/modifica directory, IndexedDB o preferenze. Non modifica il Reader di produzione né il percorso video.
+Isolare rigorosamente:
+- database IndexedDB RD-13 del prototipo, distinto da qualsiasi database di produzione;
+- flag centrale, preferenze e budget prototipo, senza leggere o sovrascrivere preferenze di produzione;
+- manifest e scope delle risorse limitati all'issue 1 e ai quattro font;
+- cancellazione cache limitata al namespace prototipo.
 
-### Fase 3 — Pilota manuale unico e limitato
+Il Reader deve essere realmente funzionante: navigazione completa, ReadingView, immagini, font, video legacy, File locali reali, impostazioni, trasferimenti e fallback. Il prototipo non deve simulare né duplicare le funzioni. Il sistema video resta invariato.
 
-Usare le 154 immagini dell'issue 1 (incluse tutte le immagini dei due articoli nativi, 90 URL ReadingView) e i quattro font. Eseguire una sessione consolidata su Lenovo TB-8705F e una su Pixel 10a, riutilizzando le PWA installate. Verificare:
-- avvio, pausa, ripresa e interruzione globale; nessun avvio automatico dopo riapertura;
-- chiusura/riapertura, conservazione dei record completi e ripresa dal checkpoint su comando;
-- senza cartella locale: visita issue/articolo mentre globale è in pausa/interrotto e continuità della priorità on-demand;
-- con cartella locale: risorse trovate nella cartella, fallback Archive.org per quelle mancanti e totale assenza di lookup, scritture, eviction e download RD-13;
-- scelta della cartella durante un trasferimento RD-13: arresto senza commit e globale in pausa;
-- «Cancella cache» non altera la cartella locale né i suoi permessi;
-- lettura offline delle risorse disponibili e reattività del Reader.
+### Fase 3 — Impostazioni reali e integrazione RD-13
 
-Non ripetere CORS, test IndexedDB isolati o controlli di persistenza già superati.
+Integrare la sezione Cache effettiva nel dialogo assets/js/reader-info.js, subito dopo «File locali», nell'ordine «Visualizzazione predefinita» → «File locali» → «Cache». Collegare i controlli direttamente a scheduler, IndexedDB, quota e stato reali: barra «Archiviazione utilizzata dal sito», barra «Risorse già scaricate», toggle indipendenti, budget 1–8 GB default 6, stato/progresso, Avvia/Pausa/Riprendi/Interrompi e «Cancella cache» con conferma. Nessuna simulazione residua nel percorso prototipo.
 
-### Fase 4 — Implementazione della UX e del sistema definitivo
+La cartella locale resta la fonte primaria indipendente. Se connected o needsPermission, nessun lookup RD-13, enqueue, download on-demand/globale, scrittura o eviction; un miss locale passa direttamente ad Archive.org. Il gate va applicato soltanto al ramo RD-13. Non modificare scelta, scansione, indice, handle, permessi, riconnessione, lettura, cambio o rimozione della cartella. Se viene selezionata durante un trasferimento, abortire prima del commit, conservare asset completi/checkpoint e lasciare il globale in pausa.
 
-Trasferire nel Reader la sezione Cache approvata in fase 2, nel dialogo `assets/js/reader-info.js`, immediatamente sotto la sezione «File locali». Mantenere invariati markup, controlli, handler e funzionamento di File locali; aggiungere la Cache dopo di essa.
+### Fase 4 — Rollback verificabile
 
-Integrare:
-- barra unica `usage/quota`, scala dinamica e fallback «Non disponibile»;
-- slider e input sincronizzati 1–8 GB, default 6 GB, autosalvataggio;
-- stato/progresso globale e comandi contestuali Avvia/Pausa/Riprendi/Interrompi;
-- cancellazione cache RD-13 con conferma e generation/epoch;
-- persistenza dei checkpoint e ripristino in pausa dopo riapertura.
+Usare un flag centrale distinto per prototipo e produzione. Con flag prototipo spento, il Reader torna al percorso Archive.org legacy. Il rollback non deve cancellare automaticamente database, asset, preferenze o checkpoint; deve disattivare immediatamente lookup e scheduler RD-13 e non richiedere modifiche ai fascicoli. Verificare anche la riattivazione esplicita e l'assenza di avvii automatici. Nessun Service Worker nel primo rilascio.
 
-Integrare il gate esclusivamente nel ramo RD-13 prima di qualsiasi lookup cache: se `connected` o `needsPermission`, RD-13 deve restituire immediatamente senza consultare IndexedDB, senza enqueue, download globale/on-demand, scrittura o eviction; il chiamante prosegue direttamente con Archive.org. Non modificare le funzioni del sistema File locali (scelta, scansione, indice, handle, permessi, lettura e rimozione). Se la cartella viene scelta durante un trasferimento, abortire senza commit e conservare i dati completi/checkpoint. Quando la cartella viene rimossa, l'on-demand può tornare operativo; il globale non riparte e richiede comando esplicito. «Cancella cache» elimina soltanto il database RD-13 e non modifica la cartella locale.
+### Fase 5 — Verifica end-to-end dell'issue 1
 
-Il globale resta non avviato per default. Implementare LRU soltanto per richieste on-demand quando non è configurata una cartella locale e per riduzioni del budget; il globale si ferma al tetto senza eviction ciclica.
+Completare prima i controlli automatici: suite Node, gate locale, isolamento dei namespace, integrità, atomicità, ripresa, quota, fallback e diff video. Poi una sola verifica browser consolidata del prototipo completo: lettura normale, immagini/font, ReadingView, video invariato, trasferimento reale, pausa/ripresa/interruzione, chiusura/riapertura, cache offline, cartella locale reale, permessi da riconnettere, file mancanti/corrotti, fallback Archive.org, cancellazione isolata e rollback. Per i dispositivi Android applicare la sessione unica prevista da RL-30; non ripetere test CORS/IndexedDB già superati.
 
-### Fase 5 — Rollout progressivo e differenziato
+### Fase 6 — Promozione della stessa implementazione sul sito principale
 
-Solo dopo test automatici, anteprima UX, pilota e rollback verificato:
-- abilitare il controllo globale manuale sul Pixel 10a soltanto quando non è configurata una cartella locale;
-- mantenere sul Lenovo TB-8705F il bulk globale disabilitato;
-- se la cartella locale viene selezionata, sospendere immediatamente RD-13 e non riprenderlo automaticamente alla sua rimozione;
-- prima/durante ogni scrittura controllare budget, quota e margine; su quota insufficiente fermare il bulk e mantenere il fallback;
-- conservare completati/checkpoint e rollback immediato tramite flag centrale.
-
-Il download globale non deve essere dichiarato completo finché tutte le risorse del manifest non sono verificate.
-
-### Fase 6 — Verifica finale consolidata
-
-Nella sessione manuale prevista prima dell'abilitazione globale verificare su entrambi i dispositivi Reader, immagini/font, controlli globali ammessi, priorità on-demand soltanto senza cartella locale, precedenza e fallback della cartella locale, pausa/ripresa, chiusura/riapertura, offline, cancellazione e fallback. Non reinstallare la PWA. Se il Lenovo non supera il percorso downloader, disabilitare il bulk su quel dispositivo e mantenere il Reader utilizzabile.
+Soltanto dopo il superamento dei gate e la verifica completa dell'issue 1, promuovere sul sito principale la stessa implementazione già provata, senza riscriverla o duplicarla. L'attivazione resta centrale, controllata e progressiva. Il globale manuale è candidato sul Pixel 10a soltanto senza cartella locale; sul Lenovo il bulk globale resta disabilitato. Il percorso Archive.org e il rollback devono restare disponibili.
 
 ## 4. Rollback obbligatorio ma semplice
 
