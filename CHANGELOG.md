@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:37 CET · Reso atomico il gate locale prima del commit cache
+
+Estesa `storage-core.js` con un controllo opzionale eseguito dentro la transazione IndexedDB, subito prima delle scritture asset/progress. Il runtime passa il gate `!localMode && !CinefexSources.status().connected && !needsPermission`; se la cartella viene selezionata prima della scrittura finale, la transazione viene abortita senza asset parziali o contatori aggiornati. Aggiunto test storage per il commit rifiutato. Nessuna modifica a `local-source.js` o ai suoi handler.
+
+
 ## 23 dicembre 2026 alle ore 03:37 CET · Completata la mappatura degli errori del trasferimento
 
 Il runtime traduce ora quota, superamento limite/byte, streaming non disponibile, errori IndexedDB e annullamenti intenzionali nei rispettivi stati RD-13; gli abort volontari o dovuti alla selezione della cartella non generano falsi avvisi rossi. La UI disabilita i comandi finché manifest e database non sono pronti, nasconde i comandi globali a download completato e sincronizza in tempo reale il campo budget con lo slider. Il touch LRU viene saltato mentre è in corso la selezione della cartella.

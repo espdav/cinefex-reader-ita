@@ -27,3 +27,5 @@ test('production issue 1 loads only a dormant prototype loader, not cache runtim
 
 test('global stop and global toggle never abort an active on-demand transfer',()=>{assert.ok(cacheRuntime.includes("if(active?.source==='global')controller?.abort()"));assert.ok(cacheRuntime.includes("next.source==='priority'&&!prefetchOn"))});
 test('removing the local folder re-enables only the saved prefetch preference, not global resume',()=>{assert.ok(cacheRuntime.includes('if(!localMode&&prefetchOn)priority()'));assert.ok(!cacheRuntime.includes('scheduler.resumeGlobal();priority()'))});
+
+test('RD-13 rechecks the local-folder gate inside the atomic IndexedDB commit transaction',()=>{assert.ok(cacheRuntime.includes('gen,undefined,()=>!localMode&&!local()'));assert.ok(cacheRuntime.includes("localMode=true;controller?.abort()"))});
