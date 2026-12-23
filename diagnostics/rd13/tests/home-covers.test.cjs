@@ -36,6 +36,11 @@ test('cover option label, adjacent 12px progress counter, manifest loading and l
  assert.match(runtime,/rd13-cover-count\{font-size:12px;margin:8px 0 14px;text-align:left\}/);
  assert.match(runtime,/homeCoverUrls\.has\(url\)/);
  assert.match(runtime,/if\(localMode\|\|local\(\)\)return original\(url,expected\)/);
+ assert.match(runtime,/async function count\(\)\{const a=await rows\(\),byUrl=new Map\(manifest\.map\(item=>\[item\.url,item\]\)\),verified=a\.filter/);
+ assert.match(runtime,/row\.blobSize===item\.size/);
+ assert.match(runtime,/Resources already downloaded \(including covers\)/);
+ assert.match(runtime,/c\.n\+' \/ '\+manifest\.length/);
+ assert.equal(new Set([...JSON.parse(fs.readFileSync(path.join(root,'diagnostics/rd13/pilot-manifest.json'),'utf8')).assets.map(x=>x.url),...home.assets.map(x=>x.url)]).size,1258);
 
 test('disabling covers retains verified cache entries and reactivation refreshes count from IndexedDB',()=>{
  assert.match(runtime,/async function queueHomeCovers\(refresh=false\).*const token=\+\+homeQueueRefresh,stored=await rows\(\)/);
@@ -49,8 +54,8 @@ test('disabling covers retains verified cache entries and reactivation refreshes
  assert.match(runtime,/else if\(!homeCoversOn&&wasHome\)\{scheduler\.clearHomeCoverQueue\(\);if\(active\?\.source==='home-cover'\)controller\?\.abort\(\)\}/);
 });
 test('prototype loader and entry pages invalidate the shared runtime cache',()=>{
- assert.match(loader,/rd13-pilot-29/);
- for(const file of ['index.html','issues/1/index.html','issues/12/index.html','issues/132/index.html'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/reader-cache-loader\.js\?v=rd13-pilot-29/);
+ assert.match(loader,/rd13-pilot-30/);
+ for(const file of ['index.html','issues/1/index.html','issues/12/index.html','issues/132/index.html'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/reader-cache-loader\.js\?v=rd13-pilot-30/);
 });
 test('all cover, Reader, Prefetch and global transfers use the shared single-slot scheduler',()=>{
  assert.match(runtime,/if\(pumping\|\|localMode\|\|local\(\)\)return;pumping=true/);
