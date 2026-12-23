@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:19 CET · Esteso il prototipo RD-13 agli issue 12 e 132
+
+Aggiunta integrazione isolata del loader RD-13 agli issue 12 (ReadingView indicizzato) e 132 (quattro ReadingView `interactive`). Il runtime seleziona il manifest dal numero del fascicolo e la promozione Prefetch usa lo stesso identificativo; generati manifest per 181 immagini dell'issue 12 e 754 dell'issue 132, escludendo video, poster `local-media` e font. La priorità Reader riutilizza i marcatori pagina già prodotti da `reader-content.js` per renderer indicizzati e interattivi. File locali, renderer editoriali e percorso video non vengono modificati. Restano da eseguire le prove manuali browser EN/IT sulle due tipologie.
+
+
 ## 23 dicembre 2026 alle ore 06:10 CET · Allineati tutti i toggle al completamento del trasferimento Reader attivo
 
 La verifica d'integrazione ha rilevato che il toggle Globale e quello Prefetch conservavano ancora un abort del trasferimento Reader in corso in alcuni handler. Rimossi tutti gli abort introdotti per tali toggle: le richieste Reader pendenti vengono ritirate quando entrambe le code sono inattive, ma l'asset già in trasferimento termina; la selezione della cartella locale continua invece ad abortirlo prima del commit. Aggiornate le regressioni per entrambi i toggle.
