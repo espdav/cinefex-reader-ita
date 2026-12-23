@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:32 CET · Localizzata la UI RD-13 e ampliata la verifica multilingue
+
+La UI cache del prototipo issue 1 ora seleziona l'inglese o l'italiano usando la preferenza condivisa `cinefex-language`. Sono localizzati controlli, diagnostica, stati, messaggi di errore e conferma «Cancella cache»; il comportamento e la sezione File locali restano invariati. Aggiunti test statici per entrambe le serie di stringhe e aggiornata la cache key a `rd13-pilot-8`. La ROADMAP richiede ora di eseguire le prove end-to-end sia in EN sia in IT. Il deploy Pages del run 1420 è riuscito in tutti gli step, incluso Deploy; non è stata però eseguita una sessione browser interattiva, quindi le prove funzionali restano aperte.
+
 ## 23 dicembre 2026 alle ore 04:28 CET · Rifinita la diagnostica e dimensionato il comando di pulizia RD-13
 
 La riga «Diagnostica download» ora perde il bordo inferiore quando il pannello è aperto; il contenuto diagnostico ha più respiro prima di «Risorse già scaricate» e il testo esplicativo è riallineato più in alto. «Cancella cache» usa font e padding dei pulsanti «Controlla di nuovo la cartella» e «Usa Archive.org». Aggiornata la cache key del runtime e aggiunto un test di regressione CSS. La diagnosi del deploy precedente ha individuato un errore temporaneo nella lettura dei metadati dell'artefatto Pages: l'upload `github-pages` risultava completato, ma `actions/deploy-pages` ha ricevuto zero artefatti. Non risultano errori nei passaggi di build o upload; il deploy va ritentato senza modificare la configurazione sulla base di questa evidenza.
