@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:28 CET · Rifinita la diagnostica e dimensionato il comando di pulizia RD-13
+
+La riga «Diagnostica download» ora perde il bordo inferiore quando il pannello è aperto; il contenuto diagnostico ha più respiro prima di «Risorse già scaricate» e il testo esplicativo è riallineato più in alto. «Cancella cache» usa font e padding dei pulsanti «Controlla di nuovo la cartella» e «Usa Archive.org». Aggiornata la cache key del runtime e aggiunto un test di regressione CSS. La diagnosi del deploy precedente ha individuato un errore temporaneo nella lettura dei metadati dell'artefatto Pages: l'upload `github-pages` risultava completato, ma `actions/deploy-pages` ha ricevuto zero artefatti. Non risultano errori nei passaggi di build o upload; il deploy va ritentato senza modificare la configurazione sulla base di questa evidenza.
+
 ## 23 dicembre 2026 alle ore 04:25 CET · Invalidata la cache del loader RD-13
 
 Aggiornata anche la query del `reader-cache-loader.js` nell'indice dell'issue 1, così il browser carica la versione che include il nuovo modulo di gate. Aggiunta un'asserzione di regressione sull'allineamento della cache key tra indice e loader.
