@@ -57,7 +57,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - Mostrare stato e avanzamento del download globale (risorse verificate rispetto al manifest, incluse quelle già acquisite dalla coda prioritaria), distinti dalla barra di archiviazione. Non introdurre una seconda barra di storage o presentare il progresso globale come spazio occupato.
 - Quando il budget è raggiunto, sospendere il globale senza eviction per continuare il catalogo. L'eviction LRU serve soltanto a fare spazio per contenuti richiesti dall'utente o per adeguare la cache dopo una riduzione del budget.
 - Aumento del budget: aggiorna il tetto, ma non avvia né riprende il globale; l'utente deve premere «Avvia» o «Riprendi». Riduzione del budget: sospendere il globale e rimuovere progressivamente soltanto asset completi non attivi in LRU fino al nuovo tetto; mai rimuovere risorse protette/in uso. Se non è possibile rientrare subito nel limite, mantenere il globale sospeso e segnalare lo stato.
-- «Cancella cache» richiede conferma, elimina tutte le cache applicative Cinefex e i relativi progressi, incrementa generation/epoch e impedisce commit tardivi; preserva preferenze, budget, flag, traduzioni e cartella locale. Dopo la pulizia il globale resta non avviato e richiede un nuovo comando esplicito.
+- «Cancella cache» richiede conferma e rimuove tutte le risorse RD-13 già scaricate (immagini e font), i metadati, le code, i checkpoint e i progressi; incrementa generation/epoch e impedisce commit tardivi. Preserva preferenze, budget, flag, traduzioni e cartella locale. Il testo della conferma deve dire chiaramente che saranno eliminate tutte le risorse già scaricate, se presenti, e precisare che la cartella locale e i suoi file non vengono modificati. Dopo la pulizia il globale resta non avviato e richiede un nuovo comando esplicito.
 
 **UX della sezione «Cache» nel pannello «Informazioni su questo lettore»:**
 1. La sezione è subito dopo i disclaimer e prima di «Visualizzazione predefinita». Anteprima statica fedele al design system: `diagnostics/rd13/ux-preview.html`, che riutilizza il CSS effettivo di `assets/css/reader-info.css` e i token del tema.
@@ -288,3 +288,6 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-11 | ATTIVO |
 | RD-12 | ATTIVO |
 | RD-13 | ATTIVO |
+
+
+**Precisazione UX — cache conservata con cartella locale:** la barra «Risorse già scaricate» rimane visibile anche quando la cartella locale è collegata. Rappresenta il numero di risorse RD-13 complete e verificate ancora conservate, non l'attività di download e non lo spazio occupato. Non cambia durante la modalità locale. Il pulsante «Cancella cache» è sempre presente, senza descrizione in nessuno stato; la conferma avverte che verranno eliminate tutte le risorse già scaricate, se presenti, oltre ai relativi dati RD-13, mentre la cartella locale e i suoi file restano intatti.

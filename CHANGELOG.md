@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 02:33 CET · Mantenuto il riepilogo delle risorse scaricate e chiarita la conferma di cancellazione
+
+Con cartella locale collegata, la barra «Risorse già scaricate» resta visibile come conteggio statico delle risorse RD-13 complete e verificate conservate; non rappresenta un trasferimento attivo e non avanza mentre RD-13 è inattivo. Il pulsante «Cancella cache» resta sempre visibile, senza descrizione in tutti gli stati. La conferma avverte che saranno eliminate tutte le risorse già scaricate, se presenti, e i relativi dati RD-13, mentre cartella locale e file non verranno modificati. La cache completa resta conservata quando si collega la cartella; i trasferimenti incompleti vengono abortiti prima del commit. Aggiornati ROADMAP e piano RD-13; aggiunto il riferimento visivo v3. Nessuna modifica applicativa.
+
 ## 23 dicembre 2026 alle ore 02:26 CET · Registrati i riferimenti visivi RD-13 e la UX con cartella locale
 
 Aggiunti due mockup statici SVG in `docs/images/`: modalità RD-13 attiva e modalità cartella locale collegata. La barra storage resta sempre visibile e misura solo lo storage dell'origine browser; la directory locale non viene sommata. Con cartella configurata o permessi da riconnettere, i due toggle restano visibili ma disabilitati, mentre budget, progresso e comandi globali sono nascosti; «Cancella cache» resta limitato a RD-13. Documentati fallback diretto Archive.org, lettura mista locale/remota, offline, permessi scaduti, cambio/rimozione cartella, cancellazione cache, trasferimenti in corso, riapertura e più schede. Chiarita anche la semantica del comando principale: «Avvia» durante lo stato non avviato/interrotto, disabilitato durante l'esecuzione; «Riprendi» prende il posto di «Avvia» nello stato in pausa, con «Interrompi» separato. Nessuna modifica applicativa.
