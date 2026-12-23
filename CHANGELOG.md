@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 02:26 CET · Registrati i riferimenti visivi RD-13 e la UX con cartella locale
+
+Aggiunti due mockup statici SVG in `docs/images/`: modalità RD-13 attiva e modalità cartella locale collegata. La barra storage resta sempre visibile e misura solo lo storage dell'origine browser; la directory locale non viene sommata. Con cartella configurata o permessi da riconnettere, i due toggle restano visibili ma disabilitati, mentre budget, progresso e comandi globali sono nascosti; «Cancella cache» resta limitato a RD-13. Documentati fallback diretto Archive.org, lettura mista locale/remota, offline, permessi scaduti, cambio/rimozione cartella, cancellazione cache, trasferimenti in corso, riapertura e più schede. Chiarita anche la semantica del comando principale: «Avvia» durante lo stato non avviato/interrotto, disabilitato durante l'esecuzione; «Riprendi» prende il posto di «Avvia» nello stato in pausa, con «Interrompi» separato. Nessuna modifica applicativa.
+
 ## 23 dicembre 2026 alle ore 02:15 CET · Semplificata la UX RD-13 e allineati i comandi globali
 
 La proposta Cache è stata ridisegnata sul dialogo reale «Informazioni su questo lettore», riutilizzando CSS e token del Reader. Definiti due interruttori indipendenti per prefetch on-demand e download globale, copy breve, barra storage sempre visibile, budget mostrato solo con globale attivo e anteprima statica dedicata. Il comando globale si chiama «Avvia» ed è disabilitato dopo l'avvio; «Pausa» e «Riprendi» si alternano in base allo stato e non sono mai presenti insieme. La UI di produzione resta subordinata ai test automatici e al pilota previsti da RD-13.

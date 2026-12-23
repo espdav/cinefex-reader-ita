@@ -97,6 +97,22 @@ La UI mostra una sola barra **«Archiviazione utilizzata dal sito»**, con `usag
 
 **Profilo dispositivi:** il Pixel 10a è il candidato al rollout globale manuale progressivo, subordinato al pilota e ai controlli runtime, soltanto in assenza di una cartella locale configurata. Sul Lenovo TB-8705F non abilitare il bulk globale; mantenere i download on-demand dei fascicoli visitati entro limiti conservativi solo quando non è configurata una cartella locale. Non ripetere misure manuali di spazio/RAM né diagnostiche CORS/IndexedDB già superate.
 
+
+
+### 2.5 Modalità UX con cartella locale collegata
+
+Quando la cartella locale è configurata o attende la riconnessione dei permessi, la sezione Cache passa alla modalità locale:
+- La barra «Archiviazione utilizzata dal sito» resta sempre visibile e continua a mostrare soltanto `usage/quota` di `navigator.storage.estimate()` per l'origine browser. Non comprende la directory locale e non deve sommarne i file.
+- Mostrare un indicatore «Cartella locale collegata» e il nome della cartella.
+- I toggle «Prefetch dei fascicoli visitati» e «Download globale del catalogo» restano visibili ma disabilitati, con motivazione breve. Non modificarne le preferenze memorizzate.
+- Nascondere budget, slider/input, stato/progresso globale e tutti i pulsanti Avvia/Pausa/Riprendi/Interrompi.
+- Mantenere «Cancella cache» disponibile con conferma: cancella esclusivamente namespace/database RD-13, code, progressi e checkpoint; non modifica file, handle, indice o permessi locali.
+- I comandi per cambiare/riconnettere/rimuovere la cartella restano nella sezione «File locali», separata dalla Cache.
+
+**Risoluzione risorse e casi operativi:** ogni richiesta prova prima la cartella locale. Se il file è presente e leggibile, lo apre direttamente senza copiarlo in RD-13. Se manca, è corrotto o non è accessibile, usa direttamente il relativo URL Archive.org, senza lookup cache RD-13, enqueue on-demand, download globale, scrittura o eviction. Una pagina può quindi combinare asset locali e remoti. Offline, gli asset locali presenti restano leggibili; quelli mancanti non sono disponibili. Un file locale corrotto può essere recuperato da Archive.org se la rete è disponibile. Permessi scaduti o da riconnettere mantengono RD-13 inattivo: il Reader può usare Archive.org per proseguire e mostra «Riconnetti cartella». La selezione di una nuova cartella aggiorna indice e handle senza modificare i file della precedente. La scelta/riconnessione durante un trasferimento RD-13 abortisce il trasferimento prima del commit e conserva risorse complete e checkpoint. La rimozione esplicita della cartella ripristina il percorso Archive.org; il prefetch può tornare operativo secondo la preferenza memorizzata, ma il globale resta fermo e richiede «Riprendi»/«Avvia» esplicito. Chiusura, crash e riapertura non riavviano mai automaticamente il globale. Più schede devono condividere il gate di modalità locale per impedire che una scheda continui a usare RD-13 mentre un'altra ha selezionato la cartella. La cartella non viene mai copiata, modificata o cancellata da RD-13.
+
+**Riferimenti visivi:** `docs/images/rd13-cache-active.svg` mostra la sezione Cache in modalità RD-13 attiva; `docs/images/rd13-cache-local-folder.svg` mostra la stessa sezione con cartella locale collegata. Sono mockup statici di riferimento, non screenshot del browser collegato a dati reali.
+
 ## 3. Piano di implementazione
 
 ### Stato attuale — prototipo isolato
