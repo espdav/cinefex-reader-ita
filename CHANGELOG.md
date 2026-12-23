@@ -2,6 +2,13 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 09:15 CET · Test RD-13 Node integrati nel workflow Pages e gate manuale ridotto
+
+Il run Pages 1494 (51283493182) ha pubblicato con successo il tree corrente sul commit di trigger 398a2dba9a450f53a7101b12b6d081e7518f3846; il run ha prodotto un solo artefatto github-pages. La ROADMAP è stata riallineata a questo deploy e le verifiche manuali sono state ridotte ai soli gate ancora necessari: scheduler integrato sui tre tipi di Reader, 172 copertine, transizioni sicure File locali/cancellazione, riapertura durante trasferimento e sessione Android RL-30.
+
+Aggiunto al workflow Pages Node 20 e l'esecuzione di tutte le suite diagnostics/rd13/tests/*.test.cjs con node:test. I test sono senza browser automation: coprono core scheduler, storage atomico, streaming limitato, lease, gate locale, manifest, copertine, diagnostica e integrazione statica del runtime. Non attestano rendering reale, API browser o comportamento PWA sui dispositivi. Il risultato della prima esecuzione CI sul runtime attuale resta da acquisire; non presentare i precedenti 47/47 o 62/62 come validazione della versione corrente. Playwright, Chromium e Computer Use non vengono introdotti.
+
+
 ## 23 dicembre 2026 alle ore 09:04 CET · Priorità rigide e preemption del trasferimento RD-13
 
 Definito e implementato l'ordine stretto Reader → Prefetch del fascicolo corrente → copertine → Globale; fuori dalla lettura dei fascicoli l'ordine è copertine → Globale. Rimosso il burst di fairness che poteva far avanzare il Globale mentre Prefetch era ancora in coda. Se arriva una richiesta Reader diversa dall'URL attivo, il trasferimento inferiore viene abortito e riaccodato in testa alla propria coda, purché il processo sia ancora abilitato; se l'URL coincide, il Reader condivide il trasferimento. Aggiunto `deferPriority` al core per conservare il lavoro Prefetch interrotto. Aggiornati i test scheduler per l'ordine rigido e la serializzazione. La ROADMAP dettaglia transizioni, toggle, errori, quota, dedup, lazy images, navigazione e gate locale. Il coordinamento lease continua a garantire un solo writer, ma l'arbitraggio della priorità Reader tra schede diverse resta aperto e non viene dichiarato risolto. Cache key aggiornata a `rd13-pilot-31`.
