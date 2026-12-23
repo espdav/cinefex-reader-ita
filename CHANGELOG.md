@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:52 CET · Deploy Pages 1485 verificato e suite d'integrazione riallineata
+
+Verificato il run Pages 1485 (`51269518154`) sul commit `b7e14a7c2fc84328cf3b9c4b226ebfe6190e469b`: tutti i passaggi del job, incluso Upload site e Deploy, sono `success`. La suite `node --test diagnostics/rd13/tests/integration.test.cjs` ha superato 47/47 casi sul contenuto dell'artefatto pubblicato dal run 1484 dopo l'aggiornamento di tre asserzioni obsolete; il runtime non è stato modificato dal commit 1485. La ROADMAP distingue ora questa suite nativa da 47 casi dalla precedente esecuzione estesa 62/62 tramite harness V8. Corretto inoltre il criterio del Reader: con Prefetch e Globale entrambi inattivi non si consulta né alimenta RD-13 e si usa Archive.org. La verifica manuale Prefetch-only richiesta dopo il nuovo deploy resta in attesa dell'esito dell'utente.
+
 ## 23 dicembre 2026 alle ore 07:48 CET · Verificata la suite d'integrazione RD-13
 
 Il deploy Pages del commit precedente è riuscito. La suite `node --test diagnostics/rd13/tests/integration.test.cjs`, eseguita sul contenuto esatto dell'artefatto pubblicato, ha inizialmente evidenziato tre asserzioni obsolete: un test descriveva ancora l'attivazione Reader senza gate, uno usava il vecchio percorso relativo del loader e uno si aspettava la precedente gestione del trasferimento su `pagehide`. Riallineati i tre test al comportamento corrente senza modificare il runtime. Nuova esecuzione: 47 test superati, 0 falliti. Il controllo browser manuale e la verifica sui due dispositivi Android restano da eseguire secondo ROADMAP e RL-30.
