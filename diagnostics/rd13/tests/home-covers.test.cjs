@@ -54,8 +54,8 @@ test('disabling covers retains verified cache entries and reactivation refreshes
  assert.match(runtime,/else if\(!homeCoversOn&&wasHome\)\{scheduler\.clearHomeCoverQueue\(\);if\(active\?\.source==='home-cover'\)controller\?\.abort\(\)\}/);
 });
 test('prototype loader and entry pages invalidate the shared runtime cache',()=>{
- assert.match(loader,/rd13-pilot-29/);
- for(const file of ['index.html','issues/1/index.html','issues/12/index.html','issues/132/index.html'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/reader-cache-loader\.js\?v=rd13-pilot-29/);
+ assert.match(loader,/rd13-pilot-30/);
+ for(const file of ['index.html','issues/1/index.html','issues/12/index.html','issues/132/index.html'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/reader-cache-loader\.js\?v=rd13-pilot-30/);
 });
 test('all cover, Reader, Prefetch and global transfers use the shared single-slot scheduler',()=>{
  assert.match(runtime,/if\(pumping\|\|localMode\|\|local\(\)\)return;pumping=true/);
