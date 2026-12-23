@@ -8,6 +8,7 @@ const home=JSON.parse(fs.readFileSync(path.join(root,'diagnostics/rd13/home-cove
 const parseAssigned=source=>JSON.parse(source.slice(source.indexOf('=')+1).replace(/;\s*$/,''));
 const catalog=parseAssigned(fs.readFileSync(path.join(root,'assets/data/catalog.js'),'utf8'));
 const runtime=fs.readFileSync(path.join(root,'diagnostics/rd13/reader-cache.js'),'utf8');
+const core=fs.readFileSync(path.join(root,'diagnostics/rd13/core.js'),'utf8');
 const library=fs.readFileSync(path.join(root,'assets/js/library.js'),'utf8');
 const search=fs.readFileSync(path.join(root,'assets/js/search.js'),'utf8');
 const reader=fs.readFileSync(path.join(root,'assets/js/reader.js'),'utf8');
@@ -34,4 +35,23 @@ test('cover option label, adjacent 12px progress counter, manifest loading and l
  assert.match(runtime,/rd13-cover-count\{font-size:12px;margin:8px 0 14px;text-align:left\}/);
  assert.match(runtime,/homeCoverUrls\.has\(url\)/);
  assert.match(runtime,/if\(localMode\|\|local\(\)\)return original\(url,expected\)/);
+
+test('disabling covers retains verified cache entries and reactivation refreshes count from IndexedDB',()=>{
+ assert.match(runtime,/async function queueHomeCovers\(refresh=false\).*const token=\+\+homeQueueRefresh,stored=await rows\(\)/);
+ assert.match(runtime,/if\(homeCoversOn&&!wasHome\)queueHomeCovers\(true\)/);
+ assert.match(runtime,/if\(homeCoversOn\)queueHomeCovers\(true\);else\{homeQueueRefresh\+\+/);
+ assert.match(runtime,/const token=\+\+homeQueueRefresh,stored=await rows\(\);if\(token!==homeQueueRefresh/);
+ assert.match(runtime,/homeQueueRefresh\+\+;homeCoverSuppressed=true/);
+ assert.match(runtime,/scheduler\.setCompleted\(completed\);if\(!homeCoversOn\|\|homeCoverSuppressed/);
+ assert.match(runtime,/next\.source==='home-cover'&&homeCoversOn&&!folderBlocked&&e\.name==='AbortError'\)scheduler\.deferHomeCover\(next\.item\)/);
+ assert.match(runtime,/if\(homeCoverUrls\.has\(m\.url\)\)\{completed\.add\(m\.url\);scheduler\.setCompleted\(completed\)\}/);
+ assert.match(runtime,/else if\(!homeCoversOn&&wasHome\)\{scheduler\.clearHomeCoverQueue\(\);if\(active\?\.source==='home-cover'\)controller\?\.abort\(\)\}/);
+});
+test('all cover, Reader, Prefetch and global transfers use the shared single-slot scheduler',()=>{
+ assert.match(runtime,/if\(pumping\|\|localMode\|\|local\(\)\)return;pumping=true/);
+ assert.match(runtime,/if\(pumping\|\|leasePending\|\|localMode\|\|local\(\)\|\|!coordinator\)return/);
+ assert.match(runtime,/heartbeat=setInterval\(\(\)=>\{coordinator\.renew\(\)/);
+ assert.match(runtime,/const next=scheduler\.nextItem\(\)/);
+ assert.match(core,/if\(active\.size>=1\)return null/);
+});
 });

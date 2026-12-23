@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 08:36 CET · Preservazione cache copertine e coordinamento code RD-13
+
+La disattivazione di «Precaricamento copertine» arresta soltanto la coda dedicata e abortisce il fetch eventualmente attivo, senza cancellare record IndexedDB verificati. La riattivazione rilegge i record completi dal database, riallinea l'insieme `completed` del scheduler e ricostruisce la coda dalle sole URL mancanti; questo corregge anche il caso in cui il completamento sia avvenuto in un'altra scheda. Se l'utente riattiva rapidamente mentre l'abort è ancora in corso, il catch del trasferimento riaccoda l'asset attivo soltanto quando il toggle è nuovamente ON. Gli eventi di completamento tra schede aggiornano il contatore; token di aggiornamento invalidano le letture IndexedDB obsolete dopo toggle o cancellazione cache. Le code Reader, Prefetch, copertine e Globale restano serializzate dallo stesso scheduler a slot singolo e dal lease multi-scheda; nessuna coda avvia un trasferimento parallelo.
+
 ## 23 dicembre 2026 alle ore 08:29 CET · Esteso il precaricamento a tutte le copertine dell'app
 
 Rinominata l'opzione visibile in «Precaricamento copertine» e spostato il contatore subito sotto la riga, con margine dedicato e font da 12 px. Il perimetro è esplicitato come tutte le 172 copertine dell'app: le stesse URL del catalogo alimentano home, Browse/Esplora, Search e pulsante di copertina nel sidepanel Contents dei fascicoli. Il manifest resta composto dalle 172 copertine uniche; non vengono aggiunte immagini editoriali, poster o altre miniature. Il test dedicato confronta i riferimenti di rendering di home/Browse/Search/sidepanel e verifica che `data.cover` in tutti i 172 `issues/<n>/data.js` coincida con `catalog.js`. Aggiornata la cache key del loader e dei moduli a `rd13-pilot-28` nelle quattro pagine del prototipo.
