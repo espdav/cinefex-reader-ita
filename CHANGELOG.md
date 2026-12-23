@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 06:29 CET · Unificata la sessione RD-13 dei tre fascicoli pilota
+
+Il prototipo usa un manifest aggregato deduplicato per issue 1, 12 e 132 (1.089 immagini) e ricostruisce lo scheduler globale sull'intero insieme a ogni navigazione: database, stato globale, coda e denominatore del contatore restano comuni; una sessione interrotta dalla navigazione si ripristina in pausa. Aggiunto il controllo di sola lettura delle immagini della pagina corrente, che verifica record completi, dimensione e CRC32 ricalcolato dal Blob; il controllo non esegue lookup quando File locali è collegato o in attesa permessi. Aggiornata la cache key del prototipo e aggiunte regressioni statiche. I test browser di navigazione e verifica cache restano da eseguire.
+
+
 ## 23 dicembre 2026 alle ore 06:19 CET · Esteso il prototipo RD-13 agli issue 12 e 132
 
 Aggiunta integrazione isolata del loader RD-13 agli issue 12 (ReadingView indicizzato) e 132 (quattro ReadingView `interactive`). Il runtime seleziona il manifest dal numero del fascicolo e la promozione Prefetch usa lo stesso identificativo; generati manifest per 181 immagini dell'issue 12 e 754 dell'issue 132, escludendo video, poster `local-media` e font. La priorità Reader riutilizza i marcatori pagina già prodotti da `reader-content.js` per renderer indicizzati e interattivi. File locali, renderer editoriali e percorso video non vengono modificati. Restano da eseguire le prove manuali browser EN/IT sulle due tipologie.
