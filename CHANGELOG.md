@@ -2,9 +2,9 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
-## 23 dicembre 2026 alle ore 08:33 CET · Preservazione cache copertine e coordinamento code RD-13
+## 23 dicembre 2026 alle ore 08:36 CET · Preservazione cache copertine e coordinamento code RD-13
 
-La disattivazione di «Precaricamento copertine» arresta soltanto la coda dedicata e abortisce il fetch eventualmente attivo, senza cancellare record IndexedDB verificati. La riattivazione rilegge i record completi dal database, riallinea l'insieme `completed` del scheduler e ricostruisce la coda dalle sole URL mancanti; questo corregge anche il caso in cui il completamento sia avvenuto in un'altra scheda. Se l'utente riattiva rapidamente mentre l'abort è ancora in corso, il catch del trasferimento riaccoda l'asset attivo soltanto quando il toggle è nuovamente ON. Gli eventi di completamento tra schede aggiornano il contatore. Le code Reader, Prefetch, copertine e Globale restano serializzate dallo stesso scheduler a slot singolo e dal lease multi-scheda; nessuna coda avvia un trasferimento parallelo.
+La disattivazione di «Precaricamento copertine» arresta soltanto la coda dedicata e abortisce il fetch eventualmente attivo, senza cancellare record IndexedDB verificati. La riattivazione rilegge i record completi dal database, riallinea l'insieme `completed` del scheduler e ricostruisce la coda dalle sole URL mancanti; questo corregge anche il caso in cui il completamento sia avvenuto in un'altra scheda. Se l'utente riattiva rapidamente mentre l'abort è ancora in corso, il catch del trasferimento riaccoda l'asset attivo soltanto quando il toggle è nuovamente ON. Gli eventi di completamento tra schede aggiornano il contatore; token di aggiornamento invalidano le letture IndexedDB obsolete dopo toggle o cancellazione cache. Le code Reader, Prefetch, copertine e Globale restano serializzate dallo stesso scheduler a slot singolo e dal lease multi-scheda; nessuna coda avvia un trasferimento parallelo.
 
 ## 23 dicembre 2026 alle ore 08:29 CET · Esteso il precaricamento a tutte le copertine dell'app
 

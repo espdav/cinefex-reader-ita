@@ -38,6 +38,8 @@ test('cover option label, adjacent 12px progress counter, manifest loading and l
 
 test('disabling covers retains verified cache entries and reactivation refreshes count from IndexedDB',()=>{
  assert.match(runtime,/async function queueHomeCovers\(\).*const stored=await rows\(\)/);
+ assert.match(runtime,/const token=\+\+homeQueueRefresh,stored=await rows\(\);if\(token!==homeQueueRefresh/);
+ assert.match(runtime,/homeQueueRefresh\+\+;homeCoverSuppressed=true/);
  assert.match(runtime,/scheduler\.setCompleted\(completed\);if\(!homeCoversOn\|\|homeCoverSuppressed/);
  assert.match(runtime,/next\.source==='home-cover'&&homeCoversOn&&!folderBlocked&&e\.name==='AbortError'\)scheduler\.deferHomeCover\(next\.item\)/);
  assert.match(runtime,/if\(homeCoverUrls\.has\(m\.url\)\)\{completed\.add\(m\.url\);scheduler\.setCompleted\(completed\)\}/);
