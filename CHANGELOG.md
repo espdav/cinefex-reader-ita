@@ -1,6 +1,11 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+
+## 23 dicembre 2026 alle ore 09:48 CET · Stabilizzata la riga dell'opzione RD-13 durante l'espansione
+
+Le quattro righe-toggle RD-13 hanno ora altezza fissa di 42 px, larghezza e allineamento stabili; il testo è contenuto in uno span a riga singola con ellissi e la checkbox mantiene una colonna fissa. L'apertura dei contenuti associati non modifica quindi posizione, altezza o allineamento della riga dell'opzione attiva. Aggiornata la cache key a `rd13-pilot-33` e aggiunte asserzioni statiche per il layout. Nessuna modifica alla logica di trasferimento o alla sezione File locali.
+ Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
 ## 23 dicembre 2026 alle ore 09:43 CET · Allineate le asserzioni RD-13 alla UX corrente
 
