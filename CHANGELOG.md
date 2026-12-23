@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 23 dicembre 2026 alle ore 01:24 CET · Ridefinito RD-13 come download globale a controllo manuale
+
+Su richiesta dell'utente, il piano RD-13 distingue ora il prefetch globale manuale dai download on-demand automatici dei contenuti visitati. Il globale non parte da solo: richiede Avvia e offre Pausa, Riprendi e Interrompi; dopo chiusura/crash torna in pausa e riparte soltanto su comando. Pausa/interruzione globale non bloccano la priorità on-demand, che condivide scheduler, deduplicazione e storage. L'aumento del budget non avvia il globale; la riduzione sospende il globale e adegua la cache via LRU senza espellere contenuti attivi. Definite anche le fasi distinte per test prototipo, pilota, implementazione della sezione Cache (barra storage unica, budget, stato/progresso, comandi e cancellazione), rollout manuale Pixel e cache on-demand sul Lenovo. Aggiornati ROADMAP e piano tecnico; nessuna modifica applicativa o test browser eseguito.
+
 ## 23 dicembre 2026 alle ore 01:18 CET · Chiarita la gerarchia visiva del limite download
 
 Rivista la proposta della sezione Cache dopo aver rilevato l'ambiguità del controllo: il valore selezionato (es. «6 GB») va mostrato sopra lo slider e allineato a destra; sotto compaiono soltanto gli estremi «1 GB» e «8 GB», rispettivamente a sinistra e a destra. Vietato affiancare il valore corrente allo slider o ripetere l'intervallo vicino al valore corrente. Eventuale campo numerico resta sincronizzato e chiaramente associato alla selezione. Aggiornati ROADMAP e piano RD-13; nessuna modifica applicativa o verifica browser.
