@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:39 CET · Aggiornato il gate di verifica RD-13 dopo il deploy 1429
+
+Il run Pages 1429 (`51239370185`) sul commit `53070aef073cff57bad9aa866a16d973b3c67dd9` è riuscito in tutti i nove step, incluso Deploy. La validazione end-to-end resta aperta in inglese e italiano. L'utente usa un account ChatGPT gratuito senza Computer Use: le prove nel Reader reale devono essere eseguite dall'utente nel proprio browser; l'assistente prepara istruzioni e analizza le evidenze, senza fingere controllo browser né introdurre Playwright. Durante la revisione è stata individuata un'asserzione obsoleta nella suite di integrazione che richiedeva `rd13-pilot-9` nell'indice issue 1; aggiornata a `rd13-pilot-10` per allinearla a loader e pagina effettivi. La suite Node completa non è stata eseguita.
+
 ## 23 dicembre 2026 alle ore 04:37 CET · Separata stabilmente la riga delle risorse scaricate
 
 La riga «Risorse già scaricate» mantiene ora il bordo superiore anche quando «Diagnostica download» è aperta. Il contenuto della riga, la barra di progresso e il comando di pulizia sono distanziati leggermente dal separatore tramite margine e padding superiori. Aggiunta un'asserzione CSS di regressione e aggiornata la cache key a rd13-pilot-10; nessuna modifica al comportamento del downloader o alla sezione File locali.
