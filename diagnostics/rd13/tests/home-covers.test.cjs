@@ -31,13 +31,13 @@ test('all application covers have valid image integrity metadata and fit the tra
 });
 test('cover option label and integer toggle anchors stay fixed when the adjacent divider changes',()=>{
  assert.match(runtime,/home-covers-manifest\.json/);assert.match(runtime,/homeCoversOn=pref\('homeCovers','0'\)/);
- assert.match(runtime,/Precaricamento copertine<\/span> <input id="rd13HomeCovers"/);
+ assert.match(runtime,/Precaricamento copertine<\\/label><input id="rd13HomeCovers"/);
  assert.match(runtime,/<\/label><p id="rd13HomeCoverCount" class="rd13-muted rd13-cover-count"/);
  assert.match(runtime,/rd13-cover-count\{font-size:12px;margin:8px 0 14px;text-align:left\}/);
- assert.match(runtime,/\.rd13-toggle\{position:relative;display:block;box-sizing:border-box;width:100%;height:42px;min-height:42px;max-height:42px;overflow:hidden/);
- assert.match(runtime,/\.rd13-toggle>span\{position:absolute;left:0;right:29px;top:11px;display:block;height:20px;line-height:20px;.*white-space:nowrap\}/);assert.doesNotMatch(runtime,/\.rd13-toggle>span\{[^}]*top:50%|\.rd13-toggle>span\{[^}]*translateY/);
- assert.match(runtime,/\.rd13-toggle input\{position:absolute;top:12px;right:0;width:18px;height:18px;margin:0/);
- assert.match(runtime,/homeCoverUrls\.has\(url\)/);
+ assert.match(runtime,/\\.rd13-toggle\\{display:grid;grid-template-columns:minmax\\(0,1fr\\) 18px;column-gap:12px;align-items:center;box-sizing:border-box;width:100%;height:42px;min-height:42px;max-height:42px;overflow:hidden;border-bottom:1px solid/);
+ assert.match(runtime,/\\.rd13-toggle>label\\{display:block;min-width:0;margin:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;line-height:20px/);
+ assert.match(runtime,/\\.rd13-toggle>input\\{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:block;position:static;width:18px;height:18px;margin:0;padding:0/);
+ assert.match(runtime,/\\.rd13-toggle:has\\(\\+ \\.rd13-cover-count:not\\(\\[hidden\\]\\)\\),#readerInfo \\.rd13-toggle:has\\(\\+ #rd13Budget:not\\(\\[hidden\\]\\)\\),#readerInfo \\.rd13-toggle:has\\(\\+ \\.rd13-diagnostics:not\\(\\[hidden\\]\\)\\)\\{border-bottom-color:transparent\\}/);
  assert.match(runtime,/if\(localMode\|\|local\(\)\)return original\(url,expected\)/);
  assert.match(runtime,/async function count\(\)\{const a=await rows\(\),byUrl=new Map\(manifest\.map\(item=>\[item\.url,item\]\)\),verified=a\.filter/);
  assert.match(runtime,/row\.blobSize===item\.size/);
@@ -58,8 +58,8 @@ test('disabling covers retains verified cache entries and reactivation refreshes
  assert.match(runtime,/else if\(!homeCoversOn&&wasHome\)\{homeQueueRefresh\+\+;scheduler\.clearHomeCoverQueue\(\);if\(active\?\.source==='home-cover'\)controller\?\.abort\(\)\}/);
 });
 test('prototype loader and entry pages invalidate the shared runtime cache',()=>{
- assert.match(loader,/rd13-pilot-37/);
- for(const file of ['index.html','issues/1/index.html','issues/12/index.html','issues/132/index.html'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/reader-cache-loader\.js\?v=rd13-pilot-37/);
+ assert.match(loader,/rd13-pilot-38/);
+ for(const file of ['index.html','issues/1/index.html','issues/12/index.html','issues/132/index.html'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/reader-cache-loader\.js\?v=rd13-pilot-38/);
 });
 test('all cover, Reader, Prefetch and global transfers use the shared single-slot scheduler',()=>{
  assert.match(runtime,/if\(pumping\|\|localMode\|\|local\(\)\)return;pumping=true/);
