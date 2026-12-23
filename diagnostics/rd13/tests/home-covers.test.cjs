@@ -36,6 +36,11 @@ test('cover option label, adjacent 12px progress counter, manifest loading and l
  assert.match(runtime,/rd13-cover-count\{font-size:12px;margin:8px 0 14px;text-align:left\}/);
  assert.match(runtime,/homeCoverUrls\.has\(url\)/);
  assert.match(runtime,/if\(localMode\|\|local\(\)\)return original\(url,expected\)/);
+ assert.match(runtime,/async function count\(\)\{const a=await rows\(\),byUrl=new Map\(manifest\.map\(item=>\[item\.url,item\]\)\),verified=a\.filter/);
+ assert.match(runtime,/row\.blobSize===item\.size/);
+ assert.match(runtime,/Resources already downloaded \(including covers\)/);
+ assert.match(runtime,/c\.n\+' \/ '\+manifest\.length/);
+ assert.equal(new Set([...JSON.parse(fs.readFileSync(path.join(root,'diagnostics/rd13/pilot-manifest.json'),'utf8')).assets.map(x=>x.url),...home.assets.map(x=>x.url)]).size,1258);
 
 test('disabling covers retains verified cache entries and reactivation refreshes count from IndexedDB',()=>{
  assert.match(runtime,/async function queueHomeCovers\(refresh=false\).*const token=\+\+homeQueueRefresh,stored=await rows\(\)/);
