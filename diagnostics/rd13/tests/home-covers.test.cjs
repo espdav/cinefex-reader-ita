@@ -1,0 +1,15 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {createScheduler}=require('../core.js');
+const root=path.resolve(__dirname,'../../..');
+const home=JSON.parse(fs.readFileSync(path.join(root,'diagnostics/rd13/home-covers-manifest.json'),'utf8'));
+const catalogSource=fs.readFileSync(path.join(root,'assets/data/catalog.js'),'utf8');
+const catalog=JSON.parse(catalogSource.slice(catalogSource.indexOf('=')+1).replace(/;\\s*$/,''));
+const runtime=fs.readFileSync(path.join(root,'diagnostics/rd13/reader-cache.js'),'utf8');
+test('home cover manifest exactly covers the 172 catalogue entries',()=>{assert.equal(home.schemaVersion,1);assert.equal(home.count,172);assert.equal(home.assets.length,172);assert.equal(catalog.length,172);assert.equal(new Set(home.assets.map(x=>x.url)).size,172);assert.deepEqual(home.assets.map(x=>x.url).sort(),catalog.map(x=>x.cover).sort());assert.equal(home.totalBytes,home.assets.reduce((n,x)=>n+x.size,0))});
+test('all home covers have valid image integrity metadata and fit the transfer ceiling',()=>{for(const item of home.assets){assert.equal(item.home,true);assert.equal(item.type,'image');assert.ok(item.url.startsWith('https://archive.org/'));assert.ok(Number.isSafeInteger(item.size)&&item.size>0&&item.size<=10*1024*1024);assert.ok(Number.isSafeInteger(item.crc32));assert.equal(item.issues.length,1);assert.ok(item.issues[0]>=1&&item.issues[0]<=172)}});
+test('home cover preference, manifest loading, counter and local-source gate are wired in runtime',()=>{assert.match(runtime,/home-covers-manifest\\.json/);assert.match(runtime,/homeCoversOn=pref\\('homeCovers','0'\\)/);assert.match(runtime,/rd13HomeCovers/);assert.match(runtime,/rd13HomeCoverCount/);assert.match(runtime,/homeCoverUrls\\.has\\(url\\)/);assert.match(runtime,/if\\(localMode\\|\\|local\\(\\)\\)return original\\(url,expected\\)/)});
+test('global scheduler excludes home covers while current Reader work keeps highest priority',()=>{const assets=[{url:'issue-a',issues:[1]},{url:'cover-a',issues:[1],home:true}];const s=createScheduler(assets);s.startGlobal();assert.equal(s.snapshot().globalPending,1);s.setHomeCoverQueue(['cover-a']);s.setReaderPriority(['issue-a'],'none');const reader=s.nextItem();assert.equal(reader.source,'reader');s.finish(reader.item.url);const cover=s.nextItem();assert.equal(cover.source,'home-cover');s.finish(cover.item.url);assert.equal(s.nextItem(),null)});
