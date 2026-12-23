@@ -11,3 +11,6 @@ test('reader cache copy uses the approved title and automatic-download wording',
 
 test('storage-event fallback synchronizes connected folders even without BroadcastChannel',()=>{const s=fs.readFileSync(path.join(__dirname,'..','reader-cache.js'),'utf8');assert.match(s,/e\.key===P\+'folderState'/);assert.match(s,/folderPending/)});
 test('clear and LRU wait for same-tab worker or trim before taking the shared lease',()=>{const s=fs.readFileSync(path.join(__dirname,'..','reader-cache.js'),'utf8');assert.match(s,/function waitPump\(\)\{return leasePending\|\|pumping\|\|trimRunning/);assert.match(s,/if\(pumping\|\|leasePending\|\|trimRunning\)/)});
+
+test('new tabs inherit an in-progress local-folder selection and stale pending state expires safely',()=>{const s=fs.readFileSync(path.join(__dirname,'..','reader-cache.js'),'utf8');assert.match(s,/pendingFolder&&Date\.now\(\)-pendingFolder<900000/);assert.match(s,/Date\.now\(\)-stamp>=900000/)});
+test('global start and stop messages synchronize the active worker tab',()=>{const s=fs.readFileSync(path.join(__dirname,'..','reader-cache.js'),'utf8');assert.match(s,/m\.state==='running'.*scheduler\.startGlobal\(\).*pump\(\)/);assert.match(s,/m\.state==='stopped'.*controller\?\.abort\(\)/)});
