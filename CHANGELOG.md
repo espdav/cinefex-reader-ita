@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 07:36 CET · Bloccate anche le promozioni Prefetch durante la pausa
+
+Il gate della cache Reader è stato esteso alla coda Prefetch: una promozione issue non può più accodare risorse quando il globale non è `running`. Quando il gate si chiude, le richieste Prefetch vengono ricondotte alla coda globale (se la sessione è ancora attiva) o rimosse e un trasferimento Prefetch attivo viene abortito; così una pagina corrente non può essere scaricata indirettamente dalla priorità Prefetch mentre il globale è in pausa o disattivato. Aggiornata la regressione automatica e precisata la specifica RD-13.
+
+
 ## 23 dicembre 2026 alle ore 07:35 CET · Gate della cache Reader subordinato ai toggle RD-13
 
 La cache della pagina corrente non deve operare come percorso on-demand indipendente. Il resolver RD-13 è ora abilitato soltanto quando Prefetch è attivo, Download globale è attivo e la sessione globale è `running`; in pausa, con globale disattivato/interrotto o Prefetch disattivato, il flag del resolver viene rimosso, la coda Reader viene svuotata e un trasferimento Reader attivo viene abortito. In tali stati il Reader usa il percorso remoto Archive.org senza lookup o nuovi trasferimenti RD-13; gli asset già verificati restano conservati. Aggiornati test d'integrazione e specifica RD-13 nella ROADMAP. File locali e percorso video invariati.
