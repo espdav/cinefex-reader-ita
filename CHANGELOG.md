@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
-Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap.
+Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 23 dicembre 2026 alle ore 09:27 CET · Correzione della struttura della suite RD-13
+
+Il run Pages 1498 (51286201040) ha eseguito 117 casi: 114 superati, uno fallito e due annullati a cascata; il job si è fermato prima di build, upload e deploy. L'ispezione del file `home-covers.test.cjs` ha individuato una parentesi di chiusura mancante dopo le asserzioni del contatore: i test successivi erano annidati per errore nel test padre. Ripristinata la chiusura, così che i test di disattivazione copertine, invalidazione cache e scheduler siano indipendenti. Nessuna modifica al runtime o al comportamento dell'app.
+
 
 ## 23 dicembre 2026 alle ore 09:25 CET · Terza diagnosi dei test Node RD-13
 
@@ -10,9 +14,7 @@ Il run Pages 1497 (51285673843) non è arrivato al deploy: il job è fallito al 
 
 ## 23 dicembre 2026 alle ore 09:21 CET · Seconda diagnosi dei test Node RD-13
 
-Il run Pages 1496 (51285134090) ha eseguito 117 casi: 112 superati; due asserzioni effettive non aggiornate hanno fatto fallire i rispettivi test, con due casi annullati e il test padre della suite copertine segnalato come fallito. La prima asserzione non considerava l'optional chaining nel messaggio `progress` (`scheduler?.setCompleted`); la seconda si aspettava un vecchio bridge della home con l'elenco degli issue, mentre il bridge corrente invia `api.setPage([])` e lascia le copertine alla coda dedicata. Il job si è fermato prima della sincronizzazione/build/upload/deploy. Aggiornate esclusivamente queste due asserzioni nei test, senza modificare runtime o File locali; la suite completa deve essere rieseguita.
- Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
-## 23 dicembre 2026 alle ore 09:18 CET · Prima esecuzione Node nativa e riallineamento dei test RD-13
+Il run Pages 1496 (51285134090) ha eseguito 117 casi: 112 superati; due asserzioni effettive non aggiornate hanno fatto fallire i rispettivi test, con due casi annullati e il test padre della suite copertine segnalato come fallito. La prima asserzione non considerava l'optional chaining nel messaggio `progress` (`scheduler?.setCompleted`); la seconda si aspettava un vecchio bridge della home con l'elenco degli issue, mentre il bridge corrente invia `api.setPage([])` e lascia le copertine alla coda dedicata. Il job si è fermato prima della sincronizzazione/build/upload/deploy. Aggiornate esclusivamente queste due asserzioni nei test, senza modificare runtime o File locali; la suite completa deve essere rieseguita.## 23 dicembre 2026 alle ore 09:18 CET · Prima esecuzione Node nativa e riallineamento dei test RD-13
 
 Il nuovo job Node 20 del run Pages 1495 (51284527310) ha eseguito 117 casi: 103 superati e 13 falliti, con un caso annullato perché il test padre è fallito. Il job è terminato prima delle verifiche successive e non ha prodotto un nuovo artefatto Pages. L'ispezione dei log ha individuato asserzioni statiche non aggiornate rispetto al runtime già presente: cache key del loader (31 contro i vecchi riferimenti 26/30), condizione di attivazione del Reader, percorso di sincronizzazione quando la cartella locale viene rimossa e flag di abilitazione che considera anche la coda copertine. Non sono stati modificati runtime o controlli File locali. Aggiornate soltanto le asserzioni interessate per descrivere il comportamento corrente, mantenendo i controlli semantici; la suite deve essere rieseguita prima di considerare superata la verifica.
 
