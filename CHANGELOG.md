@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 04:11 CET · Riallineata la roadmap RD-13 alla validazione del prototipo reale
+
+La scheda RD-13 distingueva ancora fasi di integrazione già realizzate da verifiche non eseguite e descriveva come «verificato» il gate locale sulla sola base del codice. La roadmap ora registra il prototipo Reader issue 1, le impostazioni reali, il coordinamento multi-scheda e la diagnostica come implementati, ma mantiene esplicitamente aperta la validazione end-to-end. Il precedente risultato 58/58 è qualificato come esecuzione storica: i test aggiunti successivamente non sono ancora stati inclusi in una nuova esecuzione completa. Sostituite le fasi obsolete con una matrice di prove distinte per Archive.org, cartella locale collegata, permessi pendenti, transizioni durante trasferimento, multi-scheda, cancellazione, rollback e verifica Android RL-30. Nessun codice applicativo o comportamento del Reader è stato modificato.
+
 ## 23 dicembre 2026 alle ore 04:03 CET · Aggiunta diagnostica separata per Prefetch e download globale
 
 Il prototipo issue 1 espone ora, in un dettaglio chiuso per impostazione iniziale, contatori distinti per la coda prioritaria e quella globale: richieste accodate, selezioni, trasferimenti avviati, risorse già presenti, completamenti verificati, byte verificati, interruzioni, errori e richieste prioritarie condivise con un trasferimento globale già attivo. I contatori sono salvati nelle preferenze isolate del prototipo, sopravvivono ai ricaricamenti e vengono azzerati da «Cancella cache». Aggiunto un modulo puro con test dedicati; aggiornate le cache key del loader. Nessuna modifica a File locali, resolver media o percorso video. La verifica browser e i tre scenari end-to-end restano da eseguire.
