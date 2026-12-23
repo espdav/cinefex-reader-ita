@@ -15,3 +15,5 @@ test('failed global resource is checkpointed at the head for explicit retry',()=
 test('fairness gives the global queue service during sustained priority work',()=>{const s=createScheduler(manifest);s.startGlobal();s.promoteIssue(1);const first=s.nextItem();assert.equal(first.source,'priority');s.finish(first.item.url);const order=[];for(let i=0;i<7;i++){const n=s.nextItem();if(!n)break;order.push(n.source);s.finish(n.item.url)}assert.ok(order.includes('global'))});
 
 test('scheduler never admits more than one active transfer',()=>{const s=createScheduler(manifest);s.startGlobal();const first=s.nextItem();assert.ok(first);assert.equal(s.nextItem(),null);s.finish(first.item.url);assert.ok(s.nextItem())});
+
+test('disabling prefetch clears only the priority queue and preserves global work',()=>{const s=createScheduler(manifest);s.startGlobal();s.promoteIssue(1);s.clearPriority();assert.equal(s.snapshot().priorityPending,0);assert.equal(s.snapshot().globalPending,6);assert.equal(s.nextItem().source,'global')});
