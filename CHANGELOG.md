@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 09:59 CET · Correzione delle regressioni nei test RD-13
+
+Il workflow 1540 non ha raggiunto il deploy: il job Node si è fermato per una regex non valida in `home-covers.test.cjs` (slash di `</span>` non escapato) e quattro asserzioni obsolete in `integration.test.cjs` che richiedevano ancora `rd13-pilot-32` anziché la chiave corrente `rd13-pilot-36`. Corrette le sole asserzioni; nessuna modifica al runtime rispetto al commit `1b0c288`.
+
 ## 23 dicembre 2026 alle ore 09:58 CET · Ancoraggio assoluto delle etichette RD-13
 
 La precedente riga flex ad altezza fissa non impediva lo spostamento ottico del testo quando i contenuti adiacenti si espandevano. Ora ogni riga-toggle è un riferimento geometrico fisso e label e checkbox sono ancorate separatamente al suo centro con posizionamento assoluto; testo a 20 px di line-height e centratura `translateY(-50%)`, senza correzioni frazionarie. Aggiornata cache key a `rd13-pilot-36` e test statico per entrambi gli ancoraggi. Nessuna modifica alla logica downloader, File locali o video.
