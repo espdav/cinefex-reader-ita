@@ -24,3 +24,6 @@ test('folder picker pauses RD-13 before invoking the unchanged local-folder hand
 test('budget is enforced before atomic commit and usage estimate refreshes after storage changes',()=>{assert.match(cacheRuntime,/used\.bytes\+blob\.size>budget/);assert.match(cacheRuntime,/await refreshStorage\(\)/);assert.match(cacheRuntime,/dialogObserver\.observe\(d/)});
 
 test('production issue 1 loads only a dormant prototype loader, not cache runtime modules',()=>{assert.ok(issueHtml.includes('reader-cache-loader.js'));assert.ok(!issueHtml.includes('diagnostics/rd13/core.js'))});
+
+test('global stop and global toggle never abort an active on-demand transfer',()=>{assert.ok(cacheRuntime.includes("if(active?.source==='global')controller?.abort()"));assert.ok(cacheRuntime.includes("next.source==='priority'&&!prefetchOn"))});
+test('removing the local folder re-enables only the saved prefetch preference, not global resume',()=>{assert.ok(cacheRuntime.includes('if(!localMode&&prefetchOn)priority()'));assert.ok(!cacheRuntime.includes('scheduler.resumeGlobal();priority()'))});

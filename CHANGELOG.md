@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 23 dicembre 2026 alle ore 03:35 CET · Separati gli effetti di Interrompi globale e Prefetch
+
+Interrompi e la disattivazione del globale annullano soltanto un trasferimento appartenente alla coda globale; un trasferimento on-demand continua. Disattivando Prefetch, le priorità in attesa tornano nella coda globale quando questa è attiva/in pausa e l'asset prioritario in corso viene restituito al globale se opportuno. Dopo la rimozione della cartella locale, il prefetch riprende secondo la preferenza salvata; il globale resta in pausa e richiede Riprendi. L'etichetta del globale nel prototipo specifica ora l'ambito issue 1.
+
+
 ## 23 dicembre 2026 alle ore 03:34 CET · Corretto il passaggio dalla priorità on-demand al globale
 
 Quando Prefetch viene disattivato, gli elementi ancora nella coda prioritaria vengono rimessi nella coda globale se questa è attiva o in pausa; l'asset prioritario in corso viene annullato e, se necessario, restituito al globale. In questo modo il toggle Prefetch non perde risorse appartenenti a una sessione globale. Aggiunto un test scheduler dedicato. Il runtime disabilita i controlli finché manifest e database non sono pronti; la pulizia cache ricrea lo scheduler per eliminare anche le code in memoria.
