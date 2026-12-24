@@ -67,8 +67,7 @@ class PipelineTests(unittest.TestCase):
   (self.root/"issues/3/reading.js").write_text('window.CINEFEX_READING={"articles":[{"id":"a"},{"id":"b"}]};',encoding="utf-8")
   with self.assertRaisesRegex(ValueError,"duplicate source page"): translation_pipeline.prepare_issue(self.root)
 
- @patch("translation_pipeline.audit")
- def test_real_issue3_dry_run_includes_prefix_repair_and_legacy_footer_migrations(self,audit):
+ def test_real_issue3_dry_run_includes_prefix_repair_and_legacy_footer_migrations(self):
   root=Path(__file__).resolve().parents[1]
   result=translation_pipeline.prepare_issue(root)
   self.assertEqual(result["candidate_issue"],3)
