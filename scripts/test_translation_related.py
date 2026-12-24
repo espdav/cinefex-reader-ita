@@ -23,7 +23,7 @@ class RelatedTranslationTests(unittest.TestCase):
  def test_changes_keep_original_search_names_and_add_italian_labels(self):
   changes=build_related_changes(self.root,{"The Fly":"La mosca"})
   mapping=json.loads(changes["scripts/indexing/data/franchise-translations-it.json"])
-  related=json.loads(changes["assets/data/index-related.js"].split("=",1)[1].strip().removesuffix(";"))
+  related=json.loads(changes["assets/data/index-related.js"].decode("utf-8").split("=",1)[1].strip().removesuffix(";"))
   self.assertEqual(mapping["The Fly"],"La mosca")
   self.assertEqual(related["3"]["0"]["f"],["Star Wars","The Fly"])
   self.assertEqual(related["3"]["0"]["f_it"],["Star Wars","La mosca"])
