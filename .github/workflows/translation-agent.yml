@@ -79,7 +79,7 @@ jobs:
             echo "No eligible issue; nothing to commit."
             exit 0
           fi
-          git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/data.js" assets/data/catalog.js CHANGELOG.md
+          git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/data.js" assets/data/catalog.js assets/data/index-related.js scripts/indexing/data/franchise-translations-it.json CHANGELOG.md
           if git diff --cached --quiet; then
             echo "No repository changes to commit."
             exit 0

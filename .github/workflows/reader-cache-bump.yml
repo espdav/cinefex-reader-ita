@@ -1,0 +1,43 @@
+name: Refresh reader asset cache keys
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/bump_reader_cache.py'
+      - '.github/workflows/reader-cache-bump.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cinefex-reader-cache-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bump all 172 issue pages
+        run: python scripts/bump_reader_cache.py --root .
+      - name: Validate diff
+        run: git diff --check
+      - name: Commit and push
+        shell: bash
+        run: |
+          git add 'issues/*/index.html'
+          if git diff --cached --quiet; then
+            echo "All reader cache keys are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh reader.js cache key across all issues"
+          git push origin HEAD:main

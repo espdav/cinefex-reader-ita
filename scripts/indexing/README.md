@@ -52,3 +52,6 @@ To add caption layers to an existing OCR run, use `swift scripts/indexing/ocr-pa
 Some articles in `issues/<number>/reading.js` use the page text in `assets/data/search/text/`. Their paragraph boundaries and corrections refer to exact character positions. A checksum check stops an article from opening if its source text has changed.
 
 Rebuilding the word index from the existing page text keeps those positions. Running OCR again can change them. If you replace the page text, update the affected Reader view mappings and check the articles before publishing. The [Reader view tools](../reader-view/README.md) rebuild the reviewed layouts and check them against the index. Coverage and source checks are recorded in [docs/READER-VIEW.json](../../docs/READER-VIEW.json).
+
+
+Le titolazioni italiane delle voci correlate sono conservate in `scripts/indexing/data/franchise-translations-it.json`. `build-index.py` aggiunge `f_it` a `index-related.js` solo quando tutte le voci correlate di una storia dispongono di una traduzione; i nomi originali restano intatti per i collegamenti di ricerca.
