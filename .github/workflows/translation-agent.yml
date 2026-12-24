@@ -29,18 +29,21 @@ concurrency:
 jobs:
   translate:
     if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_privacy_opt_out) ||
-      ((github.event_name == 'schedule' || github.event_name == 'push') &&
-       vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' &&
-       vars.COPILOT_ZERO_COST_CONFIRMED == 'true' &&
-       vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true')
+      vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' &&
+      vars.COPILOT_ZERO_COST_CONFIRMED == 'true' &&
+      vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' &&
+      (
+        github.event_name == 'push' ||
+        github.event_name == 'schedule' ||
+        (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_privacy_opt_out)
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_privacy_opt_out) || ((github.event_name == 'schedule' || github.event_name == 'push') && vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true') }}
-      COPILOT_ZERO_COST_CONFIRMED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && 'I_CONFIRM_ZERO_COST_ONLY') || ((github.event_name == 'schedule' || github.event_name == 'push') && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && 'I_CONFIRM_ZERO_COST_ONLY') || '' }}
-      COPILOT_PRIVACY_OPT_OUT_CONFIRMED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_privacy_opt_out && 'I_CONFIRM_TRAINING_OPT_OUT') || ((github.event_name == 'schedule' || github.event_name == 'push') && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' && 'I_CONFIRM_TRAINING_OPT_OUT') || '' }}
+      CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' }}
+      COPILOT_ZERO_COST_CONFIRMED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && 'I_CONFIRM_ZERO_COST_ONLY' || '' }}
+      COPILOT_PRIVACY_OPT_OUT_CONFIRMED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' && 'I_CONFIRM_TRAINING_OPT_OUT' || '' }}
     steps:
       - name: Checkout current main
         uses: actions/checkout@v4
