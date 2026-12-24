@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bump the shared reader.js cache key in every issue page, exactly once."""
+"""Refresh shared Reader content/runtime cache keys in every issue page."""
 from __future__ import annotations
 import argparse
 from pathlib import Path
@@ -7,6 +7,7 @@ from pathlib import Path
 READER_CURRENT="../../assets/js/reader.js?v=inline3"
 OLD_CONTENT="../../assets/js/reader-content.js?v=readerfix4"
 NEW_CONTENT="../../assets/js/reader-content.js?v=readerfix5"
+OLD_VIEW_OLDEST="../../assets/js/reading-view.js?v=complete3"
 OLD_VIEW="../../assets/js/reading-view.js?v=complete4"
 OLD_VIEW_EARLY="../../assets/js/reading-view.js?v=complete5"
 NEW_VIEW="../../assets/js/reading-view.js?v=complete6"
@@ -22,13 +23,13 @@ def bump_reader_cache(root:Path)->list[Path]:
             raise ValueError(f"Issue {directory.name}: reader.js cache key is not current")
         if source.count(OLD_CONTENT)>1 or source.count(NEW_CONTENT)>1:
             raise ValueError(f"Issue {directory.name}: duplicate reader-content.js cache reference")
-        if source.count(OLD_VIEW)>1 or source.count(OLD_VIEW_EARLY)>1 or source.count(NEW_VIEW)>1:
+        if source.count(OLD_VIEW_OLDEST)>1 or source.count(OLD_VIEW)>1 or source.count(OLD_VIEW_EARLY)>1 or source.count(NEW_VIEW)>1:
             raise ValueError(f"Issue {directory.name}: duplicate reading-view.js cache reference")
         if source.count(NEW_CONTENT)==0 and source.count(OLD_CONTENT)!=1:
             raise ValueError(f"Issue {directory.name}: reader-content.js cache key is unknown")
-        if source.count(NEW_VIEW)==0 and source.count(OLD_VIEW)+source.count(OLD_VIEW_EARLY)!=1:
+        if source.count(NEW_VIEW)==0 and source.count(OLD_VIEW_OLDEST)+source.count(OLD_VIEW)+source.count(OLD_VIEW_EARLY)!=1:
             raise ValueError(f"Issue {directory.name}: reading-view.js cache key is unknown")
-        updated=source.replace(OLD_CONTENT,NEW_CONTENT).replace(OLD_VIEW,NEW_VIEW).replace(OLD_VIEW_EARLY,NEW_VIEW)
+        updated=source.replace(OLD_CONTENT,NEW_CONTENT).replace(OLD_VIEW_OLDEST,NEW_VIEW).replace(OLD_VIEW,NEW_VIEW).replace(OLD_VIEW_EARLY,NEW_VIEW)
         if updated!=source:
             path.write_text(updated,encoding="utf-8")
             changed.append(path)
