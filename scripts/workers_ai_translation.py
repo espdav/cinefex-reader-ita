@@ -32,7 +32,7 @@ def run_workers_ai_prompt(
 
     body = json.dumps({
         "messages": [
-            {"role": "system", "content": "Translate accurately into Italian and follow the requested structured output exactly."},
+            {"role": "system", "content": "Follow the user's request exactly and return only the requested content."},
             {"role": "user", "content": prompt},
         ]
     }, ensure_ascii=False).encode("utf-8")
@@ -70,3 +70,25 @@ def run_workers_ai_prompt(
     if not isinstance(content, str) or not content.strip():
         raise WorkersAIInvocationError("Workers AI response did not contain text")
     return content.strip()
+
+def probe_workers_ai(*, environ: dict[str, str] | None = None, opener: Callable = urllib.request.urlopen) -> None:
+    """Make one harmless, tiny request and validate the provider without touching repository data."""
+    marker = "CINEFEX_WORKERS_AI_OK"
+    response = run_workers_ai_prompt(
+        "Return exactly this marker, unchanged and without translation: " + marker,
+        environ=environ,
+        opener=opener,
+        timeout=60,
+    )
+    if marker not in response:
+        raise WorkersAIInvocationError("Workers AI probe returned an unexpected response")
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--probe", action="store_true", required=True,
+                        help="send one minimal provider check; never read or write project files")
+    parser.parse_args()
+    probe_workers_ai()
+    print(json.dumps({"probe": "success", "model": "@cf/google/gemma-4-26b-a4b-it", "repository_writes": False}))

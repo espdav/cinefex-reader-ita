@@ -3,7 +3,7 @@ import urllib.error
 import unittest
 from unittest.mock import patch
 
-from workers_ai_translation import WorkersAIInvocationError, run_workers_ai_prompt
+from workers_ai_translation import WorkersAIInvocationError, probe_workers_ai, run_workers_ai_prompt
 
 
 class FakeResponse:
@@ -72,6 +72,31 @@ class WorkersAITests(unittest.TestCase):
         with self.assertRaises(WorkersAIInvocationError) as caught:
             run_workers_ai_prompt("Translate.", environ=self.env, opener=fake_open)
         self.assertNotIn("secret", str(caught.exception))
+
+    def test_probe_uses_only_fixed_marker_and_never_exposes_response(self):
+        seen = {}
+
+        def fake_open(request, timeout):
+            seen["body"] = json.loads(request.data)
+            return FakeResponse(json.dumps({
+                "success": True,
+                "result": {"choices": [{"message": {"content": "CINEFEX_WORKERS_AI_OK"}}]},
+            }).encode())
+
+        self.assertIsNone(probe_workers_ai(environ=self.env, opener=fake_open))
+        prompt = seen["body"]["messages"][-1]["content"]
+        self.assertIn("CINEFEX_WORKERS_AI_OK", prompt)
+        self.assertNotIn("Cinefex", prompt.replace("CINEFEX", ""))
+
+    def test_probe_rejects_unexpected_model_response(self):
+        def fake_open(request, timeout):
+            return FakeResponse(json.dumps({
+                "success": True,
+                "result": {"choices": [{"message": {"content": "other"}}]},
+            }).encode())
+
+        with self.assertRaisesRegex(WorkersAIInvocationError, "unexpected response"):
+            probe_workers_ai(environ=self.env, opener=fake_open)
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 00:17 CET:** Aggiunto workflow separato workers-ai-probe.yml con permesso esclusivo contents: read e conferme manuali di costo/privacy. Verifica token, account, endpoint, modello e quota tramite un marker neutro senza leggere o scrivere file del repository; può essere eseguito con il gate live disattivato. Il workflow di traduzione resta indipendente e gated. Test aggiornati; nessuna chiamata al provider eseguita.
+
 - **25 dicembre 2026 alle ore 00:08 CET:** Sostituito il motore RD-14 previsto con Cloudflare Workers AI Free e Gemma 4: aggiunti client REST, test senza rete, gate persistenti e workflow privo di permesso Copilot. La traduzione resta disabilitata fino alla configurazione di account/token e alla conferma del piano Free e delle condizioni privacy. Nessuna chiamata al modello o scrittura editoriale.
 
 - **25 dicembre 2026 alle ore 00:05 CET:** Rafforzato il gate RD-14 in `.github/workflows/translation-agent.yml`: anche `workflow_dispatch` richiede ora tutte e tre le repository variables abilitate; le checkbox manuali sono soltanto una conferma aggiuntiva e non possono più aggirare i gate persistenti di costo e privacy. Con i valori correnti `false/false/true`, push, schedule e dispatch non possono avviare il job di traduzione. Nessuna richiesta Copilot o traduzione editoriale avviata. La barriera economica assoluta per Copilot AI Credits resta da dimostrare prima di abilitare i gate.

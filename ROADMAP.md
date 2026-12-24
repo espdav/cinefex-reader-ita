@@ -47,7 +47,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - [ ] Account verificato Workers Free senza servizi/crediti a pagamento e gate privacy confermato.
 - [ ] Test client: credenziali mancanti, parsing risposta, HTTP 429 senza retry, JSON non valido e timeout.
 - [ ] Workflow e preflight passano senza invocare il modello; con gate disabilitati ogni trigger resta skipped.
-- [ ] Una singola chiamata di prova controllata verifica modello, autenticazione e quota prima di abilitare la sequenza editoriale.
+- [ ] È disponibile il workflow separato workers-ai-probe.yml, manuale e con soli permessi contents: read: richiede entrambe le conferme e i gate persistenti, invia un marker neutro e non legge né modifica contenuti del repository. Il gate live resta false durante questa verifica. Solo dopo probe riuscito si può valutare l'abilitazione del workflow di traduzione. Una singola chiamata di prova controllata verifica modello, autenticazione e quota prima di abilitare la sequenza editoriale.
 - [ ] Prima attivazione limitata a un solo issue per run; nessuna traduzione parte prima del superamento dei gate.
 
 
