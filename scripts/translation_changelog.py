@@ -12,7 +12,8 @@ MONTHS={1:"gennaio",2:"febbraio",3:"marzo",4:"aprile",5:"maggio",6:"giugno",7:"l
 REVERSE={value:key for key,value in MONTHS.items()}
 PATTERN=re.compile(r"^- \*\*(\d{1,2}) ([a-zà]+) (\d{4}) alle ore (\d{2}:\d{2}) (CET|CEST):")
 
-def synchronized_now(runner=subprocess.run,now=None):
+def synchronized_now(runner=None,now=None):
+    runner = runner or subprocess.run
     try:
         result=runner(["timedatectl","show","-p","NTPSynchronized","--value"],capture_output=True,text=True,check=True)
     except (OSError,subprocess.CalledProcessError) as exc:

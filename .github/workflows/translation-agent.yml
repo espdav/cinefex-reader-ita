@@ -49,28 +49,32 @@ jobs:
         if: steps.gate.outputs.enabled == 'true'
         run: npm install --global @github/copilot
       - name: Execute one complete issue
+        id: execute
         if: steps.gate.outputs.enabled == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ vars.CINEFEX_TRANSLATION_ENABLED }}
           COPILOT_ZERO_COST_CONFIRMED: ${{ secrets.COPILOT_ZERO_COST_CONFIRMED }}
           COPILOT_PRIVACY_OPT_OUT_CONFIRMED: ${{ secrets.COPILOT_PRIVACY_OPT_OUT_CONFIRMED }}
-        run: python scripts/translation_executor.py --execute > "$RUNNER_TEMP/translation-report.json"
+        run: |
+          python scripts/translation_executor.py --execute > "$RUNNER_TEMP/translation-report.json"
+          ISSUE="$(REPORT="$RUNNER_TEMP/translation-report.json" python -c 'import json,os; print(json.load(open(os.environ["REPORT"]))["candidate_issue"] or "")')"
+          echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
       - name: Record verified runner timestamp
-        if: steps.gate.outputs.enabled == 'true'
+        if: steps.gate.outputs.enabled == 'true' && steps.execute.outputs.issue != ''
         run: python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"
       - name: Validate manifest and complete issue state
-        if: steps.gate.outputs.enabled == 'true'
+        if: steps.gate.outputs.enabled == 'true' && steps.execute.outputs.issue != ''
         run: |
           python scripts/sync_translation_status.py --check
           python scripts/translation_agent.py --dry-run
           python scripts/translation_pipeline.py --dry-run
           git diff --check
       - name: Commit and push one issue atomically
-        if: steps.gate.outputs.enabled == 'true'
+        if: steps.gate.outputs.enabled == 'true' && steps.execute.outputs.issue != ''
         shell: bash
         run: |
-          ISSUE="$(python -c 'import json,os; print(json.load(open(os.environ["REPORT"]))["candidate_issue"] or "")' REPORT="$RUNNER_TEMP/translation-report.json")"
+          ISSUE="${{ steps.execute.outputs.issue }}"
           if [[ -z "$ISSUE" ]]; then
             echo "No eligible issue; nothing to commit."
             exit 0

@@ -51,4 +51,14 @@ class ExecutorTests(unittest.TestCase):
   with self.assertRaises(RuntimeError): execute_issue(self.root,fail,apply=True)
   after={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
   self.assertEqual(before,after)
+ def test_existing_repository_checkpoints_match_authorized_sources(self):
+  from translation_executor import _validate_existing_record
+  from translation_source import extract_issue_native_sources
+  from indexed_translation_source import extract_issue_indexed_sources
+  root=Path(__file__).resolve().parents[1]
+  for issue,extractor,page_ref in [(3,extract_issue_native_sources,"4"),(11,extract_issue_indexed_sources,"5")]:
+   article=next(item for item in extractor(root,issue) if any(str(p["page"])==page_ref for p in item["pages"]))
+   source=next(p for p in article["pages"] if str(p["page"])==page_ref)
+   record=json.loads((root/f"content/it/issues/{issue}/pages/{int(page_ref):03d}.json").read_text(encoding="utf-8"))
+   _validate_existing_record(record,issue,article["source_file"],source)
 if __name__=="__main__": unittest.main()
