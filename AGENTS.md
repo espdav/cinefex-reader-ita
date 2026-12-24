@@ -109,7 +109,7 @@ La traduzione comprende anche i metadati visibili dell'interfaccia del fascicolo
 
 ### Metodo editoriale standard e autovalutazione iterativa
 
-Il metodo sperimentato sul fascicolo 3 costituisce la base editoriale comune per tutti i fascicoli 3–172. Non è subordinato a una preventiva approvazione umana: si applica progressivamente a ogni fascicolo e viene perfezionato sulla base dell'autovalutazione prima di certificare la produzione traduttiva. La verifica umana/browser resta una verifica separata del Reader e non è un gate per adottare il metodo, per proseguire al fascicolo successivo o per impostare `translation_complete`.
+Il metodo sperimentato sul fascicolo 3 costituisce la base editoriale comune per tutti i fascicoli 1–172. Non è subordinato a una preventiva approvazione umana: si applica progressivamente a ogni fascicolo e viene perfezionato sulla base dell'autovalutazione prima di certificare la produzione traduttiva. La verifica umana/browser resta una verifica separata del Reader e non è un gate per adottare il metodo, per proseguire al fascicolo successivo o per impostare `translation_complete`.
 
 Il metodo comprende obbligatoriamente:
 1. traduzione integrale e fedele di ogni unità editoriale e didascalia dalla sola fonte autorizzata, senza riassunti, omissioni, aggiunte o inferenze;
