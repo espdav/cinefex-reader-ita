@@ -32,6 +32,9 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
         raise ValueError(f"Issue {issue} page {ref}: existing checkpoint source mapping mismatch")
     translation=record.get("translation","")
     if not isinstance(translation,str): raise ValueError(f"Issue {issue} page {ref}: existing translation is invalid")
+    source_heading=source_page.get("source_heading","")
+    if bool(source_heading.strip())!=bool(str(record.get("heading","")).strip()):
+        raise ValueError(f"Issue {issue} page {ref}: existing heading checkpoint is incomplete")
     translated_paragraphs=translation.split("\n\n") if translation else []
     source_paragraphs=source_page.get("paragraphs",[])
     if len(translated_paragraphs)!=len(source_paragraphs):
@@ -182,7 +185,6 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     if issue is None: return {"candidate_issue":None,"model_invoked":False,"writes_performed":False,"sequence_complete":True}
     articles=_load_extracted(root,issue)
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
-    existing_dir.mkdir(parents=True,exist_ok=True)
     existing={}
     for item in articles:
         for page in item["pages"]:

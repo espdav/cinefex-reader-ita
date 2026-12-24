@@ -35,17 +35,21 @@ def extract_issue_indexed_sources(root:Path,issue:int)->list[dict]:
     # correction ranges, page assignments, and image metadata.
     validate(config,root)
     indexed_pages=read_index(root,issue)
+    issue_data=read_assignment(root/"issues"/str(issue)/"data.js")
+    page_metadata={str(page.get("ref")):page for page in issue_data.get("pages",[]) if isinstance(page,dict)}
     source_file=f"assets/data/search/text/{issue}.js"
     output=[]
     for article in config["articles"]:
         refs=[str(ref) for ref in article.get("refs",[])]
         if not refs or len(refs)!=len(set(refs)):
             raise ValueError(f"Issue {issue} article {article.get('id')}: invalid page refs")
-        by_page={
-            ref:{"page":ref,"source_heading":"","paragraphs":[],"paragraph_types":[],
-                 "paragraph_classes":[],"captions":[]}
-            for ref in refs
-        }
+        by_page={}
+        for ref in refs:
+            metadata=page_metadata.get(ref)
+            if metadata is None or not isinstance(metadata.get("title"),str):
+                raise ValueError(f"Issue {issue} article {article.get('id')}: page title metadata missing for {ref}")
+            by_page[ref]={"page":ref,"source_heading":metadata["title"],"paragraphs":[],
+                          "paragraph_types":[],"paragraph_classes":[],"captions":[]}
         for block in article.get("blocks",[]):
             if not isinstance(block,dict):
                 raise ValueError(f"Issue {issue}: invalid indexed block")
