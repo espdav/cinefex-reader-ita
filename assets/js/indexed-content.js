@@ -3,7 +3,8 @@
   function render(article, prose, figure, mark, extra) {
     if (!extra || !extra.index || !Array.isArray(extra.index.pages)) throw Error('Indexed article text index unavailable');
     if (!article.indexCrc || typeof article.indexCrc !== 'object') throw Error('Indexed article checksums unavailable');
-    const data = extra.index, translations = extra.translations || {};
+    const data = extra.index;
+    const translations = extra.translations || {};
     const translatedRefs = new Set(), captionIndexes = new Map(), blockIndexes = new Map();
     const pages = new Map((data?.pages || []).map(page => [page[0], page[2]]));
     for (const [ref, expected] of Object.entries(article.indexCrc)) {
