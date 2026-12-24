@@ -150,3 +150,28 @@ def parse_related_titles_response(response:str,names:list[str])->list[str]:
             raise ValueError(f"Proper name must remain unchanged: {source}")
         if "–" in title: raise ValueError("Long dash is forbidden in related titles")
     return titles
+
+def build_article_titles_prompt(issue:int,titles:list[str])->str:
+    if not titles or any(not isinstance(title,str) or not title.strip() for title in titles):
+        raise ValueError("Article title source values must be a non-empty list")
+    return (
+      "Traduci in italiano i titoli e sottotitoli editoriali degli articoli Cinefex. "
+      "Usa il titolo ufficiale italiano di film, serie, libri e opere quando esiste e lo conosci con certezza; "
+      "altrimenti conserva il titolo originale. Conserva nomi di persone, aziende, studi, marchi e termini tecnici. "
+      "Star Wars deve restare sempre esattamente Star Wars. Non usare il trattino lungo –; se necessario usa il trattino breve -. "
+      "Mantieni ordine e cardinalità, senza aggiungere spiegazioni. Restituisci soltanto JSON nella forma "
+      '{"titles":[...]}.\n'+json.dumps({"issue":issue,"source_article_titles":titles},ensure_ascii=False)
+    )
+
+def parse_article_titles_response(response:str,titles:list[str])->list[str]:
+    try: payload=json.loads(response.strip())
+    except json.JSONDecodeError as exc: raise ValueError(f"Article-title response is not strict JSON: {exc}") from exc
+    if not isinstance(payload,dict) or set(payload)!={"titles"} or not isinstance(payload["titles"],list):
+        raise ValueError("Article-title response must contain only a titles array")
+    translated=payload["titles"]
+    if len(translated)!=len(titles): raise ValueError("Article-title count does not match source")
+    for source,title in zip(titles,translated,strict=True):
+        if not isinstance(title,str) or not title.strip(): raise ValueError("Article-title translation is empty or invalid")
+        if source=="Star Wars" and title!="Star Wars": raise ValueError("Star Wars article title must remain unchanged")
+        if "–" in title: raise ValueError("Long dash is forbidden in article titles")
+    return translated

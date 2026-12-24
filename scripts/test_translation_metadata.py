@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from translation_metadata import apply_story_title_translations
+from translation_metadata import apply_story_title_translations, apply_article_title_translations
 
 
 class StoryMetadataTranslationTests(unittest.TestCase):
@@ -12,6 +12,11 @@ class StoryMetadataTranslationTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.issue_path = self.root / "data.js"
         self.catalog_path = self.root / "catalog.js"
+        self.reading_path = self.root / "reading.js"
+        self.reading_path.write_text('window.CINEFEX_READING=' + json.dumps({
+            "issue":3,"articles":[{"id":"a","title":"The Empire Strikes Back"},
+                                  {"id":"b","title":"Making Beaches Out of Grains of Sand"}]
+        },separators=(",",":")) + ';',encoding="utf-8")
         self.issue_path.write_text(
             'window.ISSUE=' + json.dumps({
                 "issue": 3,
@@ -32,6 +37,21 @@ class StoryMetadataTranslationTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_updates_article_titles_in_reading_metadata(self):
+        titles=["L'Impero colpisce ancora","Creare spiagge con granelli di sabbia"]
+        self.assertTrue(apply_article_title_translations(self.reading_path,3,titles))
+        reading=json.loads(self.reading_path.read_text(encoding="utf-8")[len("window.CINEFEX_READING="):-1])
+        self.assertEqual([x["title_it"] for x in reading["articles"]],titles)
+        self.assertFalse(apply_article_title_translations(self.reading_path,3,titles))
+
+    def test_refuses_partial_or_conflicting_article_title_overwrite(self):
+        titles=["L'Impero colpisce ancora","Creare spiagge con granelli di sabbia"]
+        apply_article_title_translations(self.reading_path,3,titles)
+        before=self.reading_path.read_text(encoding="utf-8")
+        with self.assertRaises(ValueError):
+            apply_article_title_translations(self.reading_path,3,["Titolo diverso",titles[1]])
+        self.assertEqual(self.reading_path.read_text(encoding="utf-8"),before)
 
     def test_updates_home_and_sidebar_titles_in_order(self):
         changed = apply_story_title_translations(

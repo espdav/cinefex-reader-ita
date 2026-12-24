@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply validated story-title translations to issue and home catalogue metadata."""
+"""Apply validated story and article titles to Italian Reader metadata."""
 from __future__ import annotations
 
 import json
@@ -104,3 +104,26 @@ def apply_story_title_translations(
             _atomic_replace(issue_data_path, data_source)
             raise
     return changed
+
+def apply_article_title_translations(reading_path:Path,issue:int,translated_titles:list[str])->bool:
+    if not isinstance(issue,int) or issue<1: raise ValueError("Issue number must be a positive integer")
+    if not isinstance(translated_titles,list) or not translated_titles:
+        raise ValueError("Article title translations must be a non-empty array")
+    if any(not isinstance(title,str) or not title.strip() for title in translated_titles):
+        raise ValueError("Every translated article title must be a non-empty string")
+    source,marker,data=_load_assignment(reading_path,"CINEFEX_READING")
+    if not isinstance(data,dict) or (data.get("issue") is not None and data.get("issue")!=issue) or not isinstance(data.get("articles"),list):
+        raise ValueError(f"{reading_path}: issue/article metadata mismatch")
+    articles=data["articles"]
+    if len(articles)!=len(translated_titles): raise ValueError(f"Issue {issue}: translated article title count mismatch")
+    for index,article in enumerate(articles):
+        if not isinstance(article,dict) or not isinstance(article.get("title"),str) or not article["title"].strip():
+            raise ValueError(f"Issue {issue}: invalid article title at index {index}")
+    existing=[article.get("title_it") for article in articles]
+    if any(value is not None for value in existing) and existing!=translated_titles:
+        raise ValueError(f"Issue {issue}: refusing to replace existing article title translations")
+    for article,title in zip(articles,translated_titles,strict=True): article["title_it"]=title
+    updated=_serialize_assignment(source,marker,data)
+    if updated==source: return False
+    _atomic_replace(reading_path,updated)
+    return True
