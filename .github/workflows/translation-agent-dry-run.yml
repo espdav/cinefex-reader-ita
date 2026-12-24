@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/translation_agent.py'
       - 'scripts/translation_pipeline.py'
+      - 'scripts/test_translation_pipeline.py'
       - 'scripts/indexed_translation_source.py'
       - 'scripts/test_indexed_translation_source.py'
       - 'scripts/test_story_title_prompt.py'
