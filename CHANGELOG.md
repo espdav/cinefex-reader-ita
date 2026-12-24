@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 23:01 CET:** Distinti nel report di preparazione il numero di pagine da riparare dal numero effettivo di paragrafi mancanti: per il checkpoint issue 3 pagina 52 è una pagina con cinque paragrafi da completare. Il test ora verifica entrambi i conteggi, evitando di confondere unità di pagina e blocchi editoriali.
+
 - **24 dicembre 2026 alle ore 23:00 CET:** Reso indipendente il test read-only issue 3: usa l'audit reale del planner invece di sostituirlo con un mock, così verifica anche la selezione sequenziale e la copertura dei checkpoint del repository.
 
 - **24 dicembre 2026 alle ore 22:59 CET:** Allineato il dry-run della pipeline all'executor: ora riconosce il prefisso parziale della pagina 52, prepara i cinque paragrafi mancanti e distingue le migrazioni dei footer legacy delle pagine 41 e 56 dalle nuove traduzioni. Il controllo finale aveva evidenziato che il planner read-only non applicava l'allowlist già usata dall'executor; aggiunto un test reale issue 3 senza AI né scritture.

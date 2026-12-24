@@ -67,6 +67,7 @@ def prepare_issue(root:Path)->dict:
         raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=int)}")
     pending_count=sum(len(x["pages"]) for x in pending_by_article)
     paragraph_repair_count=sum(len(x["pages"]) for x in paragraph_repairs_by_article)
+    paragraph_repair_block_count=sum(len(page.get("paragraphs",[])) for item in paragraph_repairs_by_article for page in item["pages"])
     pending_footer_count=sum(len(x["pages"]) for x in footer_pending_by_article)
     if not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages:
         raise ValueError(f"Issue {issue}: no missing translatable source pages or checkpoint repairs remain but translation_complete is false; manual reconciliation is required")
@@ -104,6 +105,7 @@ def prepare_issue(root:Path)->dict:
       "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
       "work_units":work_units,
       "pending_paragraph_repair_count":paragraph_repair_count,
+      "pending_paragraph_repair_block_count":paragraph_repair_block_count,
       "paragraph_repair_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in paragraph_repairs_by_article for p in x["pages"]],
       "paragraph_repair_work_units":paragraph_repair_work_units,
       "pending_footer_count":pending_footer_count,"footer_work_units":footer_work_units,
