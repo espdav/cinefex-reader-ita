@@ -225,7 +225,7 @@ def main() -> int:
                         check_part(issue, article_id, block, corpus, {block.get("index"): block.get("crc")} if block.get("index") else {})
 
         if needs_index:
-            if not any("reader-content.js?v=readerfix5" in src for src in sources):
+            if not any("reader-content.js?v=readerfix6" in src for src in sources):
                 fail(f"Issue {issue}: indexed Reader View still references a stale reader-content.js cache key")
             expected_reading_key = "reading-view.js?v=complete6"
             if not any(expected_reading_key in src for src in sources):
