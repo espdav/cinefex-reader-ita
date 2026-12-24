@@ -1,54 +1,42 @@
 import json
 import unittest
-
-from translation_prompt import build_translation_prompt, parse_translation_response
-
+from translation_prompt import build_translation_prompt,parse_translation_response,chunk_translation_pages
 
 class TranslationPromptTests(unittest.TestCase):
-    def setUp(self):
-        self.source = [
-            {"page": "4", "source_heading": "TITLE", "paragraphs": ["First.", "Second."], "captions": ["Caption."]},
-            {"page": "5", "source_heading": "", "paragraphs": ["Third."], "captions": []},
-        ]
-        self.output = {
-            "pages": [
-                {"page": "4", "heading": "TITOLO", "paragraphs": ["Primo.", "Secondo."], "captions": ["Didascalia."]},
-                {"page": "5", "heading": "", "paragraphs": ["Terzo."], "captions": []},
-            ]
-        }
-
-    def test_prompt_requires_exact_structural_coverage_and_keeps_captions_separate(self):
-        prompt = build_translation_prompt(3, {"id": "1", "title": "Article", "author": "Author"}, self.source)
-        self.assertIn("Star Wars deve restare sempre Star Wars", prompt)
-        self.assertIn('"captions"', prompt)
-        self.assertIn('"paragraphs"', prompt)
-        self.assertIn("Non unire né dividere elementi", prompt)
-
-    def test_validates_structural_translation_payload(self):
-        result = parse_translation_response(json.dumps(self.output, ensure_ascii=False), self.source)
-        self.assertEqual(result[0]["captions"], ["Didascalia."])
-        self.assertEqual(result[1]["heading"], "")
-
-    def test_accepts_single_json_code_fence_but_no_extra_prose(self):
-        fenced = "```json\n" + json.dumps(self.output, ensure_ascii=False) + "\n```"
-        self.assertEqual(len(parse_translation_response(fenced, self.source)), 2)
-        with self.assertRaisesRegex(ValueError, "strict JSON"):
-            parse_translation_response("Ecco la traduzione:\n" + json.dumps(self.output), self.source)
-
-    def test_rejects_missing_paragraphs_captions_and_reordered_pages(self):
-        broken = json.loads(json.dumps(self.output))
-        broken["pages"][0]["paragraphs"].pop()
-        with self.assertRaisesRegex(ValueError, "paragraph count"):
-            parse_translation_response(json.dumps(broken), self.source)
-        broken = json.loads(json.dumps(self.output))
-        broken["pages"][0]["captions"] = []
-        with self.assertRaisesRegex(ValueError, "caption count"):
-            parse_translation_response(json.dumps(broken), self.source)
-        broken = json.loads(json.dumps(self.output))
-        broken["pages"].reverse()
-        with self.assertRaisesRegex(ValueError, "page order"):
-            parse_translation_response(json.dumps(broken), self.source)
-
-
-if __name__ == "__main__":
-    unittest.main()
+ def setUp(self):
+  self.source=[{"page":"4","source_heading":"TITLE","paragraphs":["First.","Second."],"captions":["Caption."]},
+               {"page":"5","source_heading":"","paragraphs":["Third."],"captions":[]}]
+  self.output={"pages":[{"page":"4","heading":"TITOLO","paragraphs":["Primo.","Secondo."],"captions":["Didascalia."]},
+                        {"page":"5","heading":"","paragraphs":["Terzo."],"captions":[]}]}
+ def test_prompt_requires_exact_structural_coverage_and_keeps_captions_separate(self):
+  prompt=build_translation_prompt(3,{"id":"1","title":"Article","author":"Author"},self.source)
+  self.assertIn("Star Wars deve restare sempre Star Wars",prompt)
+  self.assertIn('"captions"',prompt); self.assertIn('"paragraphs"',prompt)
+  self.assertIn("Non unire né dividere elementi",prompt)
+ def test_validates_structural_translation_payload(self):
+  result=parse_translation_response(json.dumps(self.output,ensure_ascii=False),self.source)
+  self.assertEqual(result[0]["captions"],["Didascalia."]); self.assertEqual(result[1]["heading"],"")
+ def test_accepts_single_json_code_fence_but_no_extra_prose(self):
+  fenced="\x60\x60\x60json\n"+json.dumps(self.output,ensure_ascii=False)+"\n\x60\x60\x60"
+  self.assertEqual(len(parse_translation_response(fenced,self.source)),2)
+  with self.assertRaisesRegex(ValueError,"strict JSON"):
+   parse_translation_response("Ecco la traduzione:\n"+json.dumps(self.output),self.source)
+ def test_rejects_missing_paragraphs_captions_and_reordered_pages(self):
+  broken=json.loads(json.dumps(self.output)); broken["pages"][0]["paragraphs"].pop()
+  with self.assertRaisesRegex(ValueError,"paragraph count"): parse_translation_response(json.dumps(broken),self.source)
+  broken=json.loads(json.dumps(self.output)); broken["pages"][0]["captions"]=[]
+  with self.assertRaisesRegex(ValueError,"caption count"): parse_translation_response(json.dumps(broken),self.source)
+  broken=json.loads(json.dumps(self.output)); broken["pages"].reverse()
+  with self.assertRaisesRegex(ValueError,"page order"): parse_translation_response(json.dumps(broken),self.source)
+ def test_page_chunking_never_splits_pages_and_respects_character_limit(self):
+  pages=[{"page":str(i),"source_heading":"","paragraphs":["x"*7000],"captions":[]} for i in range(1,5)]
+  article={"id":"a","title":"A","author":"B"}
+  chunks=chunk_translation_pages(3,article,pages,max_characters=17000)
+  self.assertGreater(len(chunks),1)
+  self.assertEqual([p["page"] for chunk in chunks for p in chunk],["1","2","3","4"])
+  self.assertTrue(all(len(build_translation_prompt(3,article,chunk))<=17000 for chunk in chunks))
+ def test_single_oversized_page_fails_closed(self):
+  with self.assertRaisesRegex(ValueError,"exceeds"):
+   chunk_translation_pages(3,{"id":"a","title":"A","author":"B"},
+    [{"page":"1","source_heading":"","paragraphs":["x"*30000],"captions":[]}])
+if __name__=="__main__": unittest.main()
