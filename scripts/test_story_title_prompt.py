@@ -14,7 +14,7 @@ class StoryTitlePromptTests(unittest.TestCase):
  def test_article_title_prompt_and_parser(self):
   titles=["Turn on Your Heartlight: Inside E.T.","The Empire Strikes Back","Star Wars"]
   self.assertIn("source_article_titles",build_article_titles_prompt(11,titles))
-  self.assertEqual(parse_article_titles_response('{"titles":["Accendi il tuo cuore: dentro E.T.","L'Impero colpisce ancora","Star Wars"]}',titles),
+  self.assertEqual(parse_article_titles_response(json.dumps({"titles":["Accendi il tuo cuore: dentro E.T.","L'Impero colpisce ancora","Star Wars"]}),titles),
                    ["Accendi il tuo cuore: dentro E.T.","L'Impero colpisce ancora","Star Wars"])
   with self.assertRaisesRegex(ValueError,"Star Wars"):
    parse_article_titles_response('{"titles":["Titolo","Titolo","Guerre stellari"]}',titles)

@@ -17,6 +17,7 @@ class ExecutorTests(unittest.TestCase):
  def tearDown(self): self.tmp.cleanup()
  def fake_translator(self,prompt):
   if '"related_source_titles"' in prompt: return json.dumps({"titles":["Star Wars"]})
+  if '"source_article_titles"' in prompt: return json.dumps({"titles":["Titolo articolo IT"]})
   if '"source_titles"' in prompt: return json.dumps({"titles":["Titolo italiano"]})
   source=json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])
   return json.dumps({"pages":[{"page":p["page"],"heading":"Titolo" if p["source_heading"] else "",
@@ -27,7 +28,7 @@ class ExecutorTests(unittest.TestCase):
  def test_mock_translation_stages_complete_issue_without_writing(self,audit,extract):
   audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
   result=execute_issue(self.root,self.fake_translator,apply=False)
-  self.assertEqual(result["new_page_count"],1); self.assertEqual(result["translator_calls"],2)
+  self.assertEqual(result["new_page_count"],1); self.assertEqual(result["translator_calls"],3)
   self.assertFalse(result["writes_performed"])
   self.assertFalse((self.root/"content/it/issues/3/pages/004.json").exists())
  @patch("translation_executor.extract_issue_native_sources")
@@ -42,7 +43,9 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(page["translation"],"IT First paragraph.\n\nIT Second paragraph.")
   self.assertTrue(manifest["issues"]["3"]["translation_complete"])
   self.assertFalse(manifest["issues"]["3"]["verified"])
+  reading=(self.root/"issues/3/reading.js").read_text()
   self.assertIn("Titolo italiano",issue); self.assertIn("Titolo italiano",catalog)
+  self.assertIn("Titolo articolo IT",reading)
  @patch("translation_executor.extract_issue_native_sources")
  @patch("translation_executor.audit")
  def test_translator_failure_leaves_repository_files_untouched(self,audit,extract):
@@ -93,10 +96,11 @@ class ExecutorTests(unittest.TestCase):
   from translation_executor import execute_issue
   root=Path(__file__).resolve().parents[1]
   paths=["content/it/manifest.json","issues/3/data.js","assets/data/catalog.js",
-         "assets/data/index-related.js","scripts/indexing/data/franchise-translations-it.json"]
+         "assets/data/index-related.js","scripts/indexing/data/franchise-translations-it.json","issues/3/reading.js"]
   before={name:(root/name).read_bytes() for name in paths}
   def fake(prompt):
    if '"related_source_titles"' in prompt: return json.dumps({"titles":["Star Wars"]})
+   if '"source_article_titles"' in prompt: return json.dumps({"titles":["Articolo IT 1","Articolo IT 2","Articolo IT 3"]})
    if '"source_titles"' in prompt: return json.dumps({"titles":["Titolo IT 1","Titolo IT 2","Titolo IT 3"]})
    source=json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])
    return json.dumps({"pages":[{"page":page["page"],
@@ -109,7 +113,8 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(result["existing_page_count"],30)
   self.assertEqual(result["source_page_count"],37,result)
   self.assertEqual(result["new_page_count"],7,result)
-  self.assertEqual(result["translator_calls"],5)
+  self.assertEqual(result["translator_calls"],6)
+  self.assertEqual(result["article_title_new_count"],3)
   self.assertEqual(result["related_new_count"],1)
   self.assertFalse(result["writes_performed"])
   self.assertEqual(before,{name:(root/name).read_bytes() for name in paths})
