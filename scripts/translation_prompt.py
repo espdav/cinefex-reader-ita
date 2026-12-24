@@ -158,7 +158,7 @@ def build_related_titles_prompt(issue:int,names:list[str])->str:
       "Traduci in italiano le voci correlate di Cinefex. Sono nomi di franchise, opere, categorie editoriali, persone o aziende. "
       "Usa il titolo italiano ufficiale soltanto quando è certo; altrimenti conserva l'originale. "
       "Non tradurre nomi di persone, aziende, studi o marchi. Star Wars deve restare esattamente Star Wars. "
-      VFX_PRESERVATION_INSTRUCTION+" Non usare il trattino lungo –. Mantieni ordine e cardinalità e restituisci soltanto JSON "
+      +VFX_PRESERVATION_INSTRUCTION+" Non usare il trattino lungo –. Mantieni ordine e cardinalità e restituisci soltanto JSON "
       'nella forma {"titles":[...]}.\n'+json.dumps({"issue":issue,"related_source_titles":names},ensure_ascii=False)
     )
 
