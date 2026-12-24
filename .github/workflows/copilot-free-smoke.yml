@@ -1,0 +1,32 @@
+name: Copilot Free — authentication smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/copilot-free-smoke.yml'
+
+permissions:
+  copilot-requests: write
+
+concurrency:
+  group: copilot-free-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Install Copilot CLI
+        run: npm install --global @github/copilot
+      - name: Verify included Copilot access without repository content
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(copilot -p 'Reply with exactly CINEFEX_COPILOT_OK. Do not inspect files, use tools, or run commands.' -s)"
+          printf '%s\n' "$response"
+          test "$response" = "CINEFEX_COPILOT_OK"

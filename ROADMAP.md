@@ -50,6 +50,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 **Fatto quando**
 - [ ] Verificati ufficialmente disponibilità, autenticazione, quote e limiti del motore AI gratuito in GitHub Actions per l'account effettivo; dimostrato che nessuna configurazione può generare addebiti.
+- [ ] Eseguito un test minimo di autenticazione Copilot CLI in Actions con `GITHUB_TOKEN`, senza checkout o accesso ai contenuti editoriali; verificati esito e consumo dell'allowance inclusa.
 - [ ] Definito un solo motore AI e un orchestratore deterministico con permessi minimi, trigger sicuri, concorrenza singola, arresto su quota/errore e ripresa da checkpoint.
 - [ ] Implementato il controllo preventivo di AGENTS, ROADMAP, CHANGELOG, manifest, fonti ammesse e record già tradotti; dry-run dimostra che non sovrascrive né salta contenuti.
 - [ ] Verificata la ripresa del fascicolo 3 dai record esistenti senza rigenerare le 30 pagine già registrate.

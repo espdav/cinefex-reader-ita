@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 18:53 CET · Preparazione smoke test Copilot CLI gratuito
+
+Aggiunto un workflow manuale/triggerato dal solo cambiamento del workflow per verificare l'autenticazione Copilot CLI tramite il token effimero di Actions. Il test invia soltanto un prompt neutro, senza checkout, contenuti del repository, strumenti o permessi di lettura/scrittura; concede esclusivamente `copilot-requests: write`. Serve a verificare la disponibilità effettiva del motore Copilot Free prima di implementare l'agente editoriale. Non abilita additional usage, non configura segreti e non avvia traduzioni.
+
+
 ## 24 dicembre 2026 alle ore 18:51 CET · Allineamento checklist RD-14
 
 Rimossa dalla checklist RD-14 l'ultima formulazione residua che subordinava il passaggio al fascicolo successivo alla verifica Reader. La sequenza automatica dipende esclusivamente dal completamento della produzione traduttiva e dai controlli statici/programmatici; restano bloccanti soltanto i gate tecnici, di sicurezza ed economici previsti.
