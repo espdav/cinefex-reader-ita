@@ -2,6 +2,13 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 18:03 CET · Traduzioni indipendenti da RD-13
+
+Su decisione esplicita dell'utente, eliminato il completamento di RD-13 come prerequisito per avviare e proseguire le traduzioni: la traduzione dei 172 fascicoli è la priorità e RD-13 può avanzare in parallelo. L'ispezione tecnica ha rilevato che RD-13 lavora principalmente in `diagnostics/rd13/` e negli entry point del Reader, mentre i record editoriali sono in `content/it/`, nei dati catalogo e nei dati dei singoli issue; non emerge una dipendenza funzionale che imponga di serializzare le due attività. Restano necessari commit atomici su `main` e separazione dei file toccati.
+
+Per evitare che una regressione nei test RD-13 blocchi il deploy delle traduzioni, i test Node RD-13 sono stati separati dal workflow Pages in un workflow dedicato, attivato soltanto dalle modifiche pertinenti o manualmente. Pages continua a eseguire i controlli di traduzione, Reader View e build. Nessuna traduzione è stata avviata e nessun workflow AI è stato attivato.
+
+
 ## 24 dicembre 2026 alle ore 18:00 CET · Deroga RL-20 per timestamp GitHub Actions
 
 Su autorizzazione esplicita dell'utente, RL-20 è stata aggiornata: le esecuzioni GitHub Actions possono usare l'orologio UTC del runner per le nuove voci CHANGELOG solo dopo una verifica positiva della sincronizzazione di sistema (su Ubuntu, controllo previsto tramite `timedatectl show -p NTPSynchronized --value`). Se il controllo non è disponibile o non restituisce `yes`, il job deve arrestarsi senza scrivere. Il timestamp verificato va convertito in `Europe/Rome`. La sorgente `time` resta il riferimento preferito nelle conversazioni ChatGPT. ROADMAP RD-14 aggiornata per rimuovere il blocco di approvazione normativa e mantenere come gate l'implementazione e il test fail-closed. Nessun workflow o agente è stato ancora attivato.

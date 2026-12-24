@@ -1,0 +1,36 @@
+name: RD-13 scheduler and cache tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'diagnostics/rd13/**'
+      - 'index.html'
+      - 'issues/1/index.html'
+      - 'issues/12/index.html'
+      - 'issues/132/index.html'
+      - '.github/workflows/pages.yml'
+      - '.github/workflows/rd13-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rd13-tests
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test RD-13 scheduler, storage and integration
+        run: node --test diagnostics/rd13/tests/*.test.cjs
