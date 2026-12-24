@@ -93,7 +93,7 @@ def assert_no_unclassified_text(page: Node, issue: int, ref: str, captured: set[
     for node in [page, *descendants(page)]:
         if node.tag in {"script", "style", "articletitle", "p"} or is_image_group(node):
             continue
-        if has_ancestor_in(node, captured, page):
+        if node in captured or has_ancestor_in(node, captured, page):
             continue
         parent = node.parent
         supported = False
