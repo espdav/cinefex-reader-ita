@@ -51,7 +51,7 @@ class NativeSourceExtractionTests(unittest.TestCase):
         self.assertEqual(result["source_file"], "issues/3/assets/1.ReadingView.html")
         self.assertEqual([page["page"] for page in result["pages"]], ["4", "5"])
         self.assertEqual(result["pages"][0]["source_heading"], "Native Article Title")
-        self.assertEqual(result["pages"][0]["paragraphs"], ["First paragraph.", "Subtitle\nsecond line"])
+        self.assertEqual(result["pages"][0]["paragraphs"], ["First paragraph.", "Subtitle\nsecond line", "article by Example Author"])
         self.assertEqual(result["pages"][0]["captions"], [])
         self.assertEqual(result["pages"][0]["footers"], ["A biography."])
         self.assertEqual(result["pages"][1]["paragraphs"], ["Following paragraph.", "Not a figure: no image."])
