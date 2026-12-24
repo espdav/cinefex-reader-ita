@@ -23,6 +23,8 @@ on:
       - 'scripts/indexing/build-index.py'
       - 'scripts/indexing/data/franchise-translations-it.json'
       - 'scripts/bump_reader_cache.py'
+      - 'scripts/verify-reader-view.py'
+      - 'scripts/indexing/README.md'
       - 'scripts/test_bump_reader_cache.py'
       - 'issues/*/index.html'
       - 'issues/11/index.html'
@@ -119,8 +121,12 @@ jobs:
           python -m unittest discover -s scripts -p 'test_translation_source.py'
           python -m unittest discover -s scripts -p 'test_translation_prompt.py'
           python -m unittest discover -s scripts -p 'test_copilot_translation.py'
-      - name: Check indexed Reader renderer syntax
-        run: node --check assets/js/indexed-content.js
+      - name: Run complete agent unit suite
+        run: python -m unittest discover -s scripts -p 'test_*.py'
+      - name: Check Reader JavaScript syntax
+        run: |
+          node --check assets/js/indexed-content.js
+          node --check assets/js/reader.js
       - name: Test issue preparation pipeline
         run: python -m unittest discover -s scripts -p 'test_translation_pipeline.py'
       - name: Audit translation state (read-only)
