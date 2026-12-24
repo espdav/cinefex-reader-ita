@@ -31,6 +31,7 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("timeout-minutes: 60", self.text)
         self.assertIn("python scripts/translation_agent.py --dry-run", self.text)
         self.assertIn("python scripts/translation_executor.py --execute", self.text)
+        self.assertIn("id: translate", self.text)
         self.assertIn("python scripts/translation_changelog.py --report", self.text)
         self.assertIn("git push origin HEAD:refs/heads/main", self.text)
         self.assertNotIn("git push --force", self.text)

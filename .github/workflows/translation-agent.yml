@@ -82,6 +82,7 @@ jobs:
         run: python scripts/translation_agent.py --dry-run
 
       - name: Translate exactly one issue and stage its complete changes
+        id: translate
         shell: bash
         run: |
           set -euo pipefail

@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 20:12 CET:** Corretto il workflow operativo aggiungendo l'identificatore del passo di traduzione, necessario per esporre `has_work` e `issue` ai passi condizionali di aggiornamento CHANGELOG e commit. Rafforzato il test statico per impedire regressioni. Nessuna esecuzione AI.
+
 - **24 dicembre 2026 alle ore 20:10 CET:** Integrato il percorso operativo RD-14: workflow GitHub Actions manuale e schedulato (una sola issue per esecuzione), con gate espliciti per costo zero e opt-out privacy, concorrenza singola, client Copilot isolato, executor completo, controllo NTP prima del CHANGELOG e push fast-forward senza force. Lo schedule è inattivo finché non vengono impostate le variabili di conferma; il dispatch manuale richiede entrambe le conferme. Aggiunti test statici del workflow e collegati al dry-run. Il test mock end-to-end dell'issue 3 resta senza AI e senza scritture reali; nessun contenuto editoriale è stato inviato a Copilot.
 
 - **24 dicembre 2026 alle ore 19:26 CET:** Corretto il workflow dry-run: rimosso il riferimento a `test_story_title_prompt.py`, file mai presente nel repository. La suite del prompt esistente copre soltanto la traduzione delle pagine; i test dei titoli delle storie non sono ancora implementati e non vengono più dichiarati o invocati. Nessun modello o contenuto editoriale è stato eseguito.
