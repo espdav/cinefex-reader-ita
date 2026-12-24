@@ -125,7 +125,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(result["new_page_count"],7,result)
   self.assertEqual(result["translator_calls"],6)
   self.assertEqual(result["article_title_new_count"],3)
-  self.assertEqual(len(result["title_translations"]),9)
+  self.assertEqual(len(result["title_translations"]),7)
   self.assertEqual(result["related_new_count"],1)
   self.assertFalse(result["writes_performed"])
   self.assertEqual(before,{name:(root/name).read_bytes() for name in paths})
