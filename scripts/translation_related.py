@@ -10,8 +10,8 @@ MAPPING_PATH=Path("scripts/indexing/data/franchise-translations-it.json")
 
 def _load_assignment(path:Path,variable:str)->dict:
     raw=path.read_text(encoding="utf-8"); marker=f"window.{variable}="
-    if not raw.startswith(marker): raise ValueError(f"{path}: expected {marker}")
-    try: return json.loads(raw[len(marker):].strip().removesuffix(";"))
+    if marker not in raw: raise ValueError(f"{path}: expected {marker}")
+    try: return json.loads(raw.split(marker,1)[1].strip().removesuffix(";"))
     except json.JSONDecodeError as exc: raise ValueError(f"{path}: invalid JSON") from exc
 
 def related_names_for_issue(data:dict,issue:int)->list[str]:
