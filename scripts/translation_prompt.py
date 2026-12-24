@@ -81,3 +81,24 @@ def parse_story_titles_response(response:str,stories:list[str])->list[str]:
         if source=="Star Wars" and title!="Star Wars": raise ValueError("Star Wars title must remain unchanged")
         if "–" in title: raise ValueError("Long dash is forbidden in translated story titles")
     return titles
+
+MAX_TRANSLATION_PROMPT_CHARACTERS = 22000
+
+def chunk_translation_pages(issue:int,article:dict,pages:list[dict],max_characters:int=MAX_TRANSLATION_PROMPT_CHARACTERS)->list[list[dict]]:
+    """Split only at page boundaries so every source paragraph/caption stays intact."""
+    if not pages: raise ValueError("Cannot chunk an empty page list")
+    if not isinstance(max_characters,int) or max_characters<1000:
+        raise ValueError("Prompt chunk limit must be at least 1000 characters")
+    chunks=[]; current=[]
+    for page in pages:
+        candidate=current+[page]
+        if len(build_translation_prompt(issue,article,candidate))<=max_characters:
+            current=candidate
+            continue
+        if not current:
+            raise ValueError(f"Issue {issue} page {page.get('page')}: one complete page exceeds the prompt safety limit")
+        chunks.append(current); current=[page]
+        if len(build_translation_prompt(issue,article,current))>max_characters:
+            raise ValueError(f"Issue {issue} page {page.get('page')}: one complete page exceeds the prompt safety limit")
+    if current: chunks.append(current)
+    return chunks

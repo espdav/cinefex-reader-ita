@@ -9,7 +9,7 @@ import json,os,tempfile
 from pathlib import Path
 from typing import Callable
 from translation_agent import audit,load_json
-from translation_prompt import build_translation_prompt,parse_translation_response,build_story_titles_prompt,parse_story_titles_response
+from translation_prompt import build_translation_prompt,parse_translation_response,build_story_titles_prompt,parse_story_titles_response,chunk_translation_pages
 from translation_source import extract_issue_native_sources
 from indexed_translation_source import extract_issue_indexed_sources
 from translation_writer import build_page_record
@@ -196,11 +196,12 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     for item in articles:
         pending=[page for page in item["pages"] if str(page["page"]) not in existing]
         if not pending: continue
-        prompt=build_translation_prompt(issue,item["article"],pending)
-        response=translator(prompt); calls+=1
-        translated=parse_translation_response(response,pending)
-        for source_page,translated_page in zip(pending,translated,strict=True):
-            new_records.append(build_page_record(issue,item["article"],item["source_file"],source_page,translated_page))
+        for chunk in chunk_translation_pages(issue,item["article"],pending):
+            prompt=build_translation_prompt(issue,item["article"],chunk)
+            response=translator(prompt); calls+=1
+            translated=parse_translation_response(response,chunk)
+            for source_page,translated_page in zip(chunk,translated,strict=True):
+                new_records.append(build_page_record(issue,item["article"],item["source_file"],source_page,translated_page))
     source_titles,existing_titles=_story_sources(root,issue)
     if existing_titles is None and source_titles:
         title_response=translator(build_story_titles_prompt(issue,source_titles)); calls+=1

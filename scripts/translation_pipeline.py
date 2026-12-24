@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse,json
 from pathlib import Path
 from translation_agent import audit
-from translation_prompt import build_story_titles_prompt,build_translation_prompt
+from translation_prompt import build_story_titles_prompt,build_translation_prompt,chunk_translation_pages
 from translation_source import extract_issue_native_sources
 from indexed_translation_source import extract_issue_indexed_sources
 from translation_executor import _validate_existing_record
@@ -46,8 +46,11 @@ def prepare_issue(root:Path)->dict:
     if not pending_count: raise ValueError(f"Issue {issue}: no missing translatable source pages remain but translation_complete is false; manual reconciliation is required")
     work_units=[]
     for item in pending_by_article:
-        prompt=build_translation_prompt(issue,item["article"],item["pages"])
-        work_units.append({"article_id":item["article"]["id"],"pages":[p["page"] for p in item["pages"]],"prompt_characters":len(prompt)})
+        chunks=chunk_translation_pages(issue,item["article"],item["pages"])
+        for index,chunk in enumerate(chunks,1):
+            prompt=build_translation_prompt(issue,item["article"],chunk)
+            work_units.append({"article_id":item["article"]["id"],"chunk":index,
+                               "pages":[p["page"] for p in chunk],"prompt_characters":len(prompt)})
     issue_data=_assignment(root/"issues"/str(issue)/"data.js","ISSUE"); stories=issue_data.get("stories")
     if not isinstance(stories,list) or any(not isinstance(s,dict) or not isinstance(s.get("title"),str) for s in stories):
         raise ValueError(f"Issue {issue}: invalid sidebar story metadata")
