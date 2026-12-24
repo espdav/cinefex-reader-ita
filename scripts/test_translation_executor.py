@@ -107,7 +107,7 @@ class ExecutorTests(unittest.TestCase):
   result=execute_issue(root,fake,apply=False)
   self.assertEqual(result["candidate_issue"],3)
   self.assertEqual(result["existing_page_count"],30)
-  self.assertEqual(result["new_page_count"],8)
+  self.assertEqual(result["new_page_count"],8,result)
   self.assertEqual(result["translator_calls"],5)
   self.assertEqual(result["related_new_count"],1)
   self.assertFalse(result["writes_performed"])
