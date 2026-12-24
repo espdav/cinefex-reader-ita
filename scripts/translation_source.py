@@ -233,7 +233,7 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
                     paragraphs.append(value)
                     captured_blocks.add(block)
                 continue
-            if block.tag not in EXTRA_TEXT_BLOCKS or any(
+            if block.tag not in EXTRA_TEXT_BLOCKS or is_image_group(block) or any(
                 parent.tag in {"p", "articletitle"} or is_image_group(parent)
                 for parent in ancestors(block, page)
             ) or has_ancestor_in(block, captured_blocks, page):
