@@ -372,40 +372,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main()->int:
     import argparse
-    import os
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--execute",action="store_true",required=True,
-                        help="required: perform one complete issue only after explicit zero-cost/privacy gates")
+    parser.add_argument('--execute',action='store_true',required=True,help='perform one issue after explicit Workers AI gates')
     parser.parse_args()
-    required={
-        "CINEFEX_TRANSLATION_LIVE_ENABLED":"true",
-        "COPILOT_ZERO_COST_CONFIRMED":"I_CONFIRM_ZERO_COST_ONLY",
-        "COPILOT_PRIVACY_OPT_OUT_CONFIRMED":"I_CONFIRM_TRAINING_OPT_OUT",
-    }
+    required={'CINEFEX_TRANSLATION_LIVE_ENABLED':'true','WORKERS_AI_ZERO_COST_CONFIRMED':'I_CONFIRM_WORKERS_FREE_ONLY','WORKERS_AI_PRIVACY_CONFIRMED':'I_CONFIRM_WORKERS_AI_PRIVACY'}
     for name,value in required.items():
         if os.environ.get(name)!=value:
-            print(json.dumps({"blocked":True,"reason":f"required gate {name} is not confirmed",
-                              "model_invoked":False,"writes_performed":False}))
+            print(json.dumps({'blocked':True,'reason':f'required gate {name} is not confirmed','model_invoked':False,'writes_performed':False}))
             return 2
-    if not os.environ.get("GITHUB_TOKEN"):
-        print(json.dumps({"blocked":True,"reason":"isolated Copilot Requests token is unavailable",
-                          "model_invoked":False,"writes_performed":False}))
+    if not os.environ.get('CLOUDFLARE_API_TOKEN') or not os.environ.get('CLOUDFLARE_ACCOUNT_ID'):
+        print(json.dumps({'blocked':True,'reason':'Cloudflare Workers AI credentials are unavailable','model_invoked':False,'writes_performed':False}))
         return 2
     calls=0
     try:
-        from copilot_translation import run_copilot_prompt
+        from workers_ai_translation import run_workers_ai_prompt
         def counted_translator(prompt):
             nonlocal calls
             calls+=1
-            return run_copilot_prompt(prompt)
+            return run_workers_ai_prompt(prompt)
         result=execute_issue(ROOT,counted_translator,apply=True)
     except (OSError,ValueError,RuntimeError) as exc:
         import sys
-        print(json.dumps({"blocked":True,"error":str(exc),"model_invoked":calls>0,"translator_calls":calls,
-                          "writes_performed":False},ensure_ascii=False),file=sys.stderr)
+        print(json.dumps({'blocked':True,'error':str(exc),'model_invoked':calls>0,'translator_calls':calls,'writes_performed':False},ensure_ascii=False),file=sys.stderr)
         return 2
     print(json.dumps(result,ensure_ascii=False,indent=2))
     return 0
 
-if __name__=="__main__":
+if __name__=='__main__':
     raise SystemExit(main())

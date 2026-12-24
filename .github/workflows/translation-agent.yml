@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       confirm_zero_cost:
-        description: "Confermo di aver verificato che l'esecuzione non possa generare addebiti e che l'uso aggiuntivo sia disabilitato."
+        description: "Confermo account Workers Free, senza Workers Paid né crediti prepaid AI Gateway."
         required: true
         type: boolean
         default: false
-      confirm_privacy_opt_out:
-        description: "Confermo che Allow GitHub to use my data for AI model training è disattivato."
+      confirm_workers_ai_privacy:
+        description: "Confermo di aver verificato le condizioni privacy Workers AI."
         required: true
         type: boolean
         default: false
@@ -20,7 +20,6 @@ on:
 
 permissions:
   contents: write
-  copilot-requests: write
 
 concurrency:
   group: cinefex-translation-agent-main
@@ -30,20 +29,22 @@ jobs:
   translate:
     if: >-
       vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' &&
-      vars.COPILOT_ZERO_COST_CONFIRMED == 'true' &&
-      vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' &&
+      vars.WORKERS_AI_ZERO_COST_CONFIRMED == 'true' &&
+      vars.WORKERS_AI_PRIVACY_CONFIRMED == 'true' &&
+      vars.CLOUDFLARE_ACCOUNT_ID != '' &&
       (
         github.event_name == 'push' ||
         github.event_name == 'schedule' ||
-        (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_privacy_opt_out)
+        (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_workers_ai_privacy)
       )
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' }}
-      COPILOT_ZERO_COST_CONFIRMED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && 'I_CONFIRM_ZERO_COST_ONLY' || '' }}
-      COPILOT_PRIVACY_OPT_OUT_CONFIRMED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' && 'I_CONFIRM_TRAINING_OPT_OUT' || '' }}
+      CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.WORKERS_AI_ZERO_COST_CONFIRMED == 'true' && vars.WORKERS_AI_PRIVACY_CONFIRMED == 'true' }}
+      WORKERS_AI_ZERO_COST_CONFIRMED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.WORKERS_AI_ZERO_COST_CONFIRMED == 'true' && 'I_CONFIRM_WORKERS_FREE_ONLY' || '' }}
+      WORKERS_AI_PRIVACY_CONFIRMED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.WORKERS_AI_PRIVACY_CONFIRMED == 'true' && 'I_CONFIRM_WORKERS_AI_PRIVACY' || '' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Checkout current main
         uses: actions/checkout@v4
@@ -51,18 +52,18 @@ jobs:
           ref: main
           fetch-depth: 1
 
-      - name: Require explicit zero-cost and privacy gates
+      - name: Require explicit Workers AI zero-cost and privacy gates
         shell: bash
         run: |
           set -euo pipefail
           if [[ "$CINEFEX_TRANSLATION_LIVE_ENABLED" != "true" ||
-                "$COPILOT_ZERO_COST_CONFIRMED" != "I_CONFIRM_ZERO_COST_ONLY" ||
-                "$COPILOT_PRIVACY_OPT_OUT_CONFIRMED" != "I_CONFIRM_TRAINING_OPT_OUT" ]]; then
-            echo "::error::Traduzione bloccata: confermare prima costo massimo 0 € e opt-out privacy."
+                "$WORKERS_AI_ZERO_COST_CONFIRMED" != "I_CONFIRM_WORKERS_FREE_ONLY" ||
+                "$WORKERS_AI_PRIVACY_CONFIRMED" != "I_CONFIRM_WORKERS_AI_PRIVACY" ]]; then
+            echo "::error::Traduzione bloccata: confermare piano Workers Free e condizioni privacy."
             exit 2
           fi
-          if [[ -z "$GITHUB_TOKEN" ]]; then
-            echo "::error::GITHUB_TOKEN non disponibile."
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Credenziali Cloudflare mancanti."
             exit 2
           fi
           if [[ -n "$(git status --porcelain)" ]]; then
@@ -91,9 +92,6 @@ jobs:
           python scripts/sync_translation_status.py --check
           python scripts/translation_agent.py --dry-run
           python scripts/translation_pipeline.py --dry-run
-
-      - name: Install GitHub Copilot CLI
-        run: npm install --global @github/copilot
 
       - name: Translate exactly one issue and stage its complete changes
         id: translate
