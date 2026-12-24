@@ -94,7 +94,7 @@ def verify_native_sources(root: Path, issue: int) -> list[str]:
 
 
 def select_next_issue(manifest: dict) -> int | None:
-    """Select the first issue whose translation production is not complete, in order 3..172."""
+    """Select the first issue not explicitly verified by the user, in order 3..172."""
     issues = manifest.get("issues")
     if not isinstance(issues, dict):
         raise ValueError("Translation manifest issues must be an object")
@@ -107,21 +107,19 @@ def select_next_issue(manifest: dict) -> int | None:
         if not isinstance(entry, dict):
             raise ValueError(f"Issue {number}: manifest entry must be an object")
         status, verified = entry.get("status"), entry.get("verified")
-        translation_complete = entry.get("translation_complete", verified is True)
         if status not in ("not_started", "in_progress", "completed"):
             raise ValueError(f"Issue {number}: unsupported manifest status {status!r}")
         if not isinstance(verified, bool) or ((status == "completed") != verified):
-            raise ValueError(f"Issue {number}: completed and verified must be set together")
-        if not isinstance(translation_complete, bool):
-            raise ValueError(f"Issue {number}: translation_complete must be an explicit boolean")
-        if verified and not translation_complete:
-            raise ValueError(f"Issue {number}: verified issue cannot have incomplete translation")
-        if candidate is None and not translation_complete:
-            candidate = number
-        elif candidate is not None and translation_complete:
             raise ValueError(
-                f"Issue {number} has translation_complete ahead of unfinished issue {candidate}; "
-                "strict numeric translation order cannot skip an issue"
+                f"Issue {number}: completed and verified must be set together; "
+                "only explicit user confirmation may open the next issue"
+            )
+        if candidate is None and not verified:
+            candidate = number
+        elif candidate is not None and verified:
+            raise ValueError(
+                f"Issue {number} is verified ahead of unfinished issue {candidate}; "
+                "strict numeric progression cannot skip an issue"
             )
     return candidate
 
@@ -192,14 +190,9 @@ def audit(root: Path) -> dict:
                 f"Issue {number} checkpoint mismatch: files contain {len(records)} pages, "
                 f"manifest declares {len(declared)}"
             )
-        translation_complete = entry.get("translation_complete", entry["verified"])
-        if not isinstance(translation_complete, bool):
-            raise ValueError(f"Issue {number}: translation_complete must be a boolean")
-        if translation_complete and not records:
-            raise ValueError(f"Issue {number}: translation_complete issue has no page records")
         if entry["verified"]:
-            if not translation_complete or not records:
-                raise ValueError(f"Issue {number}: verified issue has incomplete translation records")
+            if not records:
+                raise ValueError(f"Issue {number}: verified issue has no page records")
         else:
             expected_status = "in_progress" if records else "not_started"
             if entry["status"] != expected_status:
@@ -238,13 +231,10 @@ def audit(root: Path) -> dict:
         "catalog_titles_present": bool(catalog_issue.get("stories")),
         "checkpoint_issues_audited": len(checkpoint_summary),
         "later_partial_work_is_not_skipped": True,
-        "reader_verification_is_non_blocking": True,
-        "reader_verification_is_non_blocking": True,
-        "translation_complete_required_before_next_issue": True,
+        "human_confirmation_required_before_next_issue": True,
         "next_step": (
-            f"Work only on issue {candidate_issue}; after full translation and automated checks, "
-            "set translation_complete and continue immediately to the next numeric issue. "
-            "Reader verification may happen later and never blocks progression."
+            f"Work only on issue {candidate_issue}; stop after its completion until "
+            "the user confirms the final Reader verification."
         ),
         "blocked_from_translation": True,
     }

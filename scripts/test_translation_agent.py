@@ -31,9 +31,9 @@ class TranslationAgentDryRunTests(unittest.TestCase):
             str(number): {"status": "not_started", "verified": False, "translated_pages": []}
             for number in range(1, 173)
         }
-        issues["1"] = {"status": "completed", "verified": True, "translation_complete": True, "translated_pages": ["1"]}
-        issues["2"] = {"status": "completed", "verified": True, "translation_complete": True, "translated_pages": ["1"]}
-        issues["3"] = {"status": "in_progress", "verified": False, "translation_complete": False, "translated_pages": ["4"]}
+        issues["1"] = {"status": "completed", "verified": True, "translated_pages": ["1"]}
+        issues["2"] = {"status": "completed", "verified": True, "translated_pages": ["1"]}
+        issues["3"] = {"status": "in_progress", "verified": False, "translated_pages": ["4"]}
         manifest = {"total_issues": 172, "issues": issues}
         (self.root / "content/it/manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         source = b"<html>authorized source</html>"
@@ -73,17 +73,17 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         self.assertFalse(report["model_invoked"])
         self.assertEqual(before, after)
 
-    def test_selector_advances_after_translation_without_reader_verification(self):
+    def test_selector_advances_only_after_explicit_verification(self):
         manifest = json.loads((self.root / "content/it/manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(MODULE.select_next_issue(manifest), 3)
-        manifest["issues"]["3"]["translation_complete"] = True
-        self.assertFalse(manifest["issues"]["3"]["verified"])
-        self.assertEqual(manifest["issues"]["3"]["status"], "in_progress")
+        manifest["issues"]["3"]["status"] = "completed"
+        manifest["issues"]["3"]["verified"] = True
         self.assertEqual(MODULE.select_next_issue(manifest), 4)
 
-    def test_later_translation_complete_issue_cannot_be_skipped_to(self):
+    def test_later_verified_issue_cannot_be_skipped_to(self):
         manifest = json.loads((self.root / "content/it/manifest.json").read_text(encoding="utf-8"))
-        manifest["issues"]["11"]["translation_complete"] = True
+        manifest["issues"]["11"]["status"] = "completed"
+        manifest["issues"]["11"]["verified"] = True
         with self.assertRaisesRegex(ValueError, "ahead of unfinished issue 3"):
             MODULE.select_next_issue(manifest)
 

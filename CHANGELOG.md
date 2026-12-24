@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 18:51 CET · Allineamento checklist RD-14
+
+Rimossa dalla checklist RD-14 l'ultima formulazione residua che subordinava il passaggio al fascicolo successivo alla verifica Reader. La sequenza automatica dipende esclusivamente dal completamento della produzione traduttiva e dai controlli statici/programmatici; restano bloccanti soltanto i gate tecnici, di sicurezza ed economici previsti.
+
+
 ## 24 dicembre 2026 alle ore 18:49 CET · Verifica Reader separata dall'avanzamento traduzioni
 
 Corretta la regola di sequenziamento su decisione esplicita dell'utente: l'agente deve tradurre i fascicoli in ordine numerico dal 3 al 172 senza attendere la verifica Reader o una conferma tra un fascicolo e il successivo. Introdotto nel manifest il flag indipendente `translation_complete`, che l'agente può impostare soltanto dopo traduzione integrale e controlli statici/programmatici; la selezione del fascicolo successivo dipende esclusivamente da questo flag. `verified` e `status=completed` restano riservati alla verifica Reader umana e alla conferma dell'utente, che possono avvenire in parallelo o dopo il fascicolo 172. Aggiornati AGENTS, ROADMAP, planner, sincronizzazione manifest e test per impedire che il gate umano blocchi la produzione sequenziale. Nessuna traduzione editoriale è stata avviata.
