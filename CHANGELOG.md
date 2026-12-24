@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 18:58 CET · Confermato opt-out training Copilot
+
+L'utente ha confermato di aver disattivato l'impostazione personale GitHub Copilot `Allow GitHub to use my data for AI model training`. Il gate privacy richiesto prima dell'invio di contenuti editoriali è soddisfatto sulla base della conferma dell'utente. Lo smoke test neutro precedente resta privo di checkout e contenuti del repository; non è stata ancora eseguita alcuna traduzione né trasmesso testo editoriale.
+
 ## 24 dicembre 2026 alle ore 18:55 CET · Smoke test Copilot Free riuscito e privacy editoriale
 
 Il workflow isolato `Copilot Free — authentication smoke test` è riuscito con `GITHUB_TOKEN`: Copilot CLI ha restituito la stringa attesa. Il job non ha eseguito checkout, non ha avuto permessi `contents`, non ha abilitato strumenti e non ha ricevuto contenuti del repository. Il test dimostra l'autenticazione e l'accesso a una richiesta Copilot Free nell'Actions runner, non quantifica l'allowance residua né garantisce una quota sufficiente per 172 fascicoli. La documentazione GitHub conferma che in un repository personale l'utilizzo è attribuito al Copilot seat del proprietario e che l'allowance inclusa è distinta dall'overage; additional usage resta disabilitato e il budget AI è impostato a zero.
