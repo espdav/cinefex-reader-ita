@@ -12,11 +12,12 @@ class CopilotClientTests(unittest.TestCase):
                 run_copilot_prompt("Translate.", environ={})
             runner.assert_not_called()
 
-    def test_invokes_cli_in_empty_directory_with_no_available_tools(self):
+    def test_invokes_cli_in_empty_directory_with_no_available_tools_and_credit_cap(self):
         def fake_run(command, **kwargs):
             self.assertIn("--available-tools=", command)
             self.assertIn("--disable-builtin-mcps", command)
             self.assertIn("--disable-client-telemetry", command)
+            self.assertIn("--max-ai-credits=30", command)
             self.assertEqual(command[0:2], ["copilot", "-p"])
             self.assertEqual(command[2], "Translate only this supplied text.")
             self.assertFalse(kwargs["env"].get("COPILOT_ALLOW_ALL"))

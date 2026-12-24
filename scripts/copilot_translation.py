@@ -40,12 +40,15 @@ def run_copilot_prompt(
 
     # Use an empty working directory and an empty tool allow-list. The model
     # receives only the prompt text; it cannot read or modify the checkout.
+    # The 30-credit per-response cap is a soft limit; the account-level
+    # additional-usage budget must independently be set to $0.
     with tempfile.TemporaryDirectory(prefix="cinefex-copilot-") as temporary:
         isolated = Path(temporary)
         source_env["COPILOT_HOME"] = str(isolated / "home")
         source_env["COPILOT_CACHE_HOME"] = str(isolated / "cache")
         command = [
             executable, "-p", prompt, "-s", "--no-auto-update",
+            "--max-ai-credits=30",
             "--available-tools=", "--disable-builtin-mcps", "--disable-client-telemetry",
         ]
         try:
