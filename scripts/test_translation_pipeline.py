@@ -19,7 +19,7 @@ class PipelineTests(unittest.TestCase):
  @patch("translation_pipeline.build_translation_prompt",return_value="prompt")
  @patch("translation_pipeline.extract_issue_native_sources")
  @patch("translation_pipeline.audit")
- def test_skips_existing_and_reports_pending(self,validate,build_titles,build_prompt,extract,audit):
+ def test_skips_existing_and_reports_pending(self,audit,extract,build_prompt,build_titles,validate):
   audit.return_value={"candidate_issue":3}
   extract.return_value=[{"article_id":"a","source_file":"issues/3/assets/a.html","pages":[
    {"page":"4","paragraphs":["old"],"captions":[]},{"page":"5","paragraphs":["new"],"captions":[]}]}]
