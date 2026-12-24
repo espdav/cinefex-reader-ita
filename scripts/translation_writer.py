@@ -35,7 +35,8 @@ def build_page_record(issue:int,article:dict,source_file:str,source_page:dict,tr
         if not isinstance(author,str): raise ValueError(f"Issue {issue} page {page}: invalid article author")
         record["heading"]=heading
         if author: record["byline"]=author
-    record["translation"]="\n\n".join(paragraphs); record["captions"]=captions\n    if source_footers: record["footers"]=footers
+    record["translation"]="\n\n".join(paragraphs); record["captions"]=captions
+    if source_footers: record["footers"]=footers
     types=source_page.get("paragraph_types")
     if types is not None:
         classes=source_page.get("paragraph_classes",[""]*len(paragraphs))
