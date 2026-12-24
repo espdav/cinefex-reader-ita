@@ -4,7 +4,9 @@ import unittest
 import zlib
 from pathlib import Path
 
-from translation_source import extract_native_article
+from translation_source import extract_issue_native_sources, extract_native_article
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class NativeSourceExtractionTests(unittest.TestCase):
@@ -59,6 +61,13 @@ class NativeSourceExtractionTests(unittest.TestCase):
         self.article["refs"] = ["4", "99"]
         with self.assertRaisesRegex(ValueError, "source pages missing"):
             extract_native_article(self.root, 3, self.article)
+
+    def test_issue3_all_native_articles_are_extractable_from_verified_local_sources(self):
+        articles = extract_issue_native_sources(ROOT, 3)
+        self.assertEqual([article["article_id"] for article in articles], ["1", "2", "3"])
+        self.assertEqual(sum(len(article["pages"]) for article in articles), 39)
+        self.assertTrue(all(page["paragraphs"] or page["captions"] or page["source_heading"]
+                            for article in articles for page in article["pages"]))
 
     def test_rejects_non_native_article(self):
         self.article["format"] = "indexed"
