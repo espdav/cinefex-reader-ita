@@ -2,6 +2,10 @@ name: Translation agent — gated autonomous issue run
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/translation-agent.yml'
   schedule:
     - cron: '17 */6 * * *'
 
