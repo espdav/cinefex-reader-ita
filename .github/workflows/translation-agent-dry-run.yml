@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/translation_agent.py'
+      - 'scripts/translation_pipeline.py'
       - 'scripts/test_translation_agent.py'
       - 'scripts/translation_source.py'
       - 'scripts/test_translation_source.py'

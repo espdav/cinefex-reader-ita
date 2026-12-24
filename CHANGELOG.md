@@ -2,6 +2,9 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 19:19 CET:** Corretto il filtro `paths` del workflow read-only affinché le modifiche al nuovo orchestratore di preparazione attivino sempre i test, anche quando cambia soltanto `translation_pipeline.py`.
+
+
 - **24 dicembre 2026 alle ore 19:18 CET:** Estesa la preparazione RD-14: i contenuti mancanti vengono raggruppati per articolo con prompt di traduzione strutturati; aggiunto un prompt separato per i titoli delle storie, con validazione di ordine, cardinalità, eccezione Star Wars e trattino breve. La preparazione verifica inoltre la corrispondenza dei titoli sorgente tra home e sidebar. Rimane esclusivamente read-only: nessuna invocazione AI, scrittura o modifica dei checkpoint, in attesa della prova del gate economico a costo zero.
 
 
