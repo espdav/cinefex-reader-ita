@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 19:12 CET · Aggiunta la verifica CLI senza richieste al modello
+
+Aggiunto un workflow manuale che installa Copilot CLI e verifica la sintassi dell'allow-list strumenti vuota insieme alla presenza dei flag di isolamento. Il job non esegue checkout, non riceve token o contenuti editoriali, non invoca prompt e non concede permessi GitHub. Serve a collaudare la riga di comando usata dal client prima di qualsiasi richiesta AI.
+
 ## 24 dicembre 2026 alle ore 19:11 CET · Aggiunto il writer non distruttivo dei record pagina
 
 Aggiunto `scripts/translation_writer.py`: converte esclusivamente output già validati in record JSON nel formato Reader, unisce i paragrafi con doppia newline, mantiene le didascalie nell'array dedicato e conserva la firma originale nella sola pagina con intestazione. Usa nomi pagina canonici a tre cifre e creazione esclusiva `O_EXCL`; rifiuta collisioni, identità/count non coerenti e percorsi sorgente non sicuri. In caso di errore durante la scrittura del chunk rimuove soltanto i file creati dalla stessa invocazione. Aggiunti test sintetici e collegati al workflow dry-run; nessuna traduzione o scrittura editoriale è stata eseguita.
