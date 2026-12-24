@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 22:58 CET:** Corretto il test isolato della pipeline: il caso footer-only ora dichiara tutti i mock aggiunti dal percorso di preparazione dei titoli e delle voci correlate e importa il modulo JSON usato dal fixture. La suite completa aveva rilevato un disallineamento tra decorator e argomenti del test, non un errore della pipeline.
+
 - **24 dicembre 2026 alle ore 22:57 CET:** Completato l'aggiornamento del fixture del parser: anche la seconda pagina di test dichiara esplicitamente `footers: []`, richiesto dallo schema rigoroso. Il precedente errore CI dipendeva da questo campo mancante; nessuna modifica al parser o chiamata AI.
 
 - **24 dicembre 2026 alle ore 22:56 CET:** Aggiornata l'aspettativa del test dell'estrattore nativo: il testo visibile «article by …» è una firma editoriale e va incluso nel testo sorgente da tradurre, in coerenza con RL-10; il nome dell'autore resta invariato. Nessuna modifica al comportamento dell'estrattore o ai contenuti editoriali.

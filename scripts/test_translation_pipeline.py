@@ -1,4 +1,4 @@
-import tempfile,unittest
+import json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 import translation_pipeline
@@ -28,12 +28,14 @@ class PipelineTests(unittest.TestCase):
   self.assertEqual(result["pending_page_count"],1); self.assertEqual(result["pending_pages"],[{"article_id":"a","page":"5"}])
   self.assertEqual(result["work_units"][0]["prompt_characters"],6); self.assertEqual(result["story_count"],1)
   self.assertFalse(result["model_invoked"]); self.assertFalse(result["writes_performed"])
+ @patch("translation_pipeline.plan_related_translations",return_value={"names":[],"missing":[],"mapping":{},"prompt":""})
+ @patch("translation_pipeline.build_article_titles_prompt",return_value="article titles")
  @patch("translation_pipeline.chunk_translation_pages",side_effect=lambda issue,article,pages:[pages])
  @patch("translation_pipeline.build_story_titles_prompt",return_value="titles")
  @patch("translation_pipeline.build_translation_prompt",return_value="prompt")
  @patch("translation_pipeline.extract_issue_native_sources")
  @patch("translation_pipeline.audit")
- def test_reports_footer_only_updates_for_existing_pages(self,audit,extract,build_prompt,chunker):
+ def test_reports_footer_only_updates_for_existing_pages(self,audit,extract,build_prompt,build_titles,chunker,build_article_titles,related):
   audit.return_value={"candidate_issue":3}
   extract.return_value=[{"article_id":"a","source_file":"issues/3/assets/a.html","pages":[
    {"page":"4","paragraphs":["old"],"captions":[],"footers":["Biography"]},
