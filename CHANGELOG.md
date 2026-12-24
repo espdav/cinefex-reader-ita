@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 22:59 CET:** Allineato il dry-run della pipeline all'executor: ora riconosce il prefisso parziale della pagina 52, prepara i cinque paragrafi mancanti e distingue le migrazioni dei footer legacy delle pagine 41 e 56 dalle nuove traduzioni. Il controllo finale aveva evidenziato che il planner read-only non applicava l'allowlist già usata dall'executor; aggiunto un test reale issue 3 senza AI né scritture.
+
 - **24 dicembre 2026 alle ore 22:58 CET:** Corretto il test isolato della pipeline: il caso footer-only ora dichiara tutti i mock aggiunti dal percorso di preparazione dei titoli e delle voci correlate e importa il modulo JSON usato dal fixture. La suite completa aveva rilevato un disallineamento tra decorator e argomenti del test, non un errore della pipeline.
 
 - **24 dicembre 2026 alle ore 22:57 CET:** Completato l'aggiornamento del fixture del parser: anche la seconda pagina di test dichiara esplicitamente `footers: []`, richiesto dallo schema rigoroso. Il precedente errore CI dipendeva da questo campo mancante; nessuna modifica al parser o chiamata AI.

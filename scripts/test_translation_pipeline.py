@@ -67,4 +67,20 @@ class PipelineTests(unittest.TestCase):
   (self.root/"issues/3/reading.js").write_text('window.CINEFEX_READING={"articles":[{"id":"a"},{"id":"b"}]};',encoding="utf-8")
   with self.assertRaisesRegex(ValueError,"duplicate source page"): translation_pipeline.prepare_issue(self.root)
 
+ @patch("translation_pipeline.audit")
+ def test_real_issue3_dry_run_includes_prefix_repair_and_legacy_footer_migrations(self,audit):
+  root=Path(__file__).resolve().parents[1]
+  result=translation_pipeline.prepare_issue(root)
+  self.assertEqual(result["candidate_issue"],3)
+  self.assertEqual(result["source_page_count"],37)
+  self.assertEqual(result["existing_page_count"],30)
+  self.assertEqual(result["pending_page_count"],7)
+  self.assertEqual(result["pending_paragraph_repair_count"],5)
+  self.assertEqual(result["paragraph_repair_pages"],[{"article_id":"2","page":"52"}])
+  self.assertEqual(result["legacy_footer_migration_count"],2)
+  self.assertEqual(result["legacy_footer_migration_pages"],["41","56"])
+  self.assertEqual(result["pending_footer_count"],0)
+  self.assertFalse(result["model_invoked"])
+  self.assertFalse(result["writes_performed"])
+
 if __name__=="__main__": unittest.main()

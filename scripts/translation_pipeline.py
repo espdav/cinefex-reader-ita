@@ -3,12 +3,14 @@
 from __future__ import annotations
 import argparse,json
 from pathlib import Path
-from translation_agent import audit
+from translation_agent import audit,load_json
 from translation_prompt import build_story_titles_prompt,build_article_titles_prompt,build_translation_prompt,chunk_translation_pages
 from translation_source import extract_issue_native_sources
 from indexed_translation_source import extract_issue_indexed_sources
-from translation_executor import _validate_existing_record
-from translation_agent import load_json
+from translation_executor import (
+    _validate_existing_record,_footer_translations_complete,_legacy_footer_split,
+    PREFIX_REPAIR_ALLOWLIST,
+)
 from translation_related import plan_related_translations
 
 def _assignment(path:Path,variable:str)->dict:
@@ -19,18 +21,21 @@ def _assignment(path:Path,variable:str)->dict:
 
 def prepare_issue(root:Path)->dict:
     report=audit(root); issue=report.get("candidate_issue")
-    if issue is None: return {"mode":"prepare-dry-run","candidate_issue":None,"pending_page_count":0,"model_invoked":False,"writes_performed":False}
+    if issue is None:
+        return {"mode":"prepare-dry-run","candidate_issue":None,"pending_page_count":0,
+                "model_invoked":False,"writes_performed":False}
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
     existing={str(int(p.stem)) for p in existing_dir.glob("*.json") if p.is_file() and p.stem.isdigit()} if existing_dir.exists() else set()
     config=_assignment(root/"issues"/str(issue)/"reading.js","CINEFEX_READING")
-    if 11<=issue<=40: extracted=extract_issue_indexed_sources(root,issue)
-    else: extracted=extract_issue_native_sources(root,issue)
+    extracted=extract_issue_indexed_sources(root,issue) if 11<=issue<=40 else extract_issue_native_sources(root,issue)
     metadata={str(a.get("id")):a for a in config.get("articles",[])}
-    pending_by_article=[]; footer_pending_by_article=[]; seen=set()
+    pending_by_article=[]; paragraph_repairs_by_article=[]; footer_pending_by_article=[]
+    seen=set(); legacy_footer_migration_pages=[]
     for item in extracted:
         article_id=str(item["article_id"]); source_meta=metadata.get(article_id)
         if source_meta is None: raise ValueError(f"Issue {issue}: extracted article {article_id} is absent from reading.js")
-        pages=[]; footer_pages=[]
+        pages=[]; repair_pages=[]; footer_pages=[]
+        article={"id":article_id,"title":source_meta.get("title",""),"author":source_meta.get("author","")}
         for page in item["pages"]:
             ref=str(page["page"])
             if ref in seen: raise ValueError(f"Issue {issue}: duplicate source page {ref} across articles")
@@ -38,28 +43,44 @@ def prepare_issue(root:Path)->dict:
             if ref in existing:
                 checkpoint=root/"content/it/issues"/str(issue)/"pages"/f"{int(ref):03d}.json"
                 record=load_json(checkpoint)
-                _validate_existing_record(record,issue,item["source_file"],page)
-                from translation_executor import _footer_translations_complete
-                if not _footer_translations_complete(record,page):
+                translated_count=_validate_existing_record(
+                    record,issue,item["source_file"],page,
+                    allow_prefix_repair=(issue,ref) in PREFIX_REPAIR_ALLOWLIST,
+                )
+                legacy_footer=_legacy_footer_split(record,page)
+                if legacy_footer is not None:
+                    legacy_footer_migration_pages.append(ref)
+                elif not _footer_translations_complete(record,page):
                     footer_pages.append({**page,"source_heading":"","paragraphs":[],"captions":[]})
+                if translated_count<len(page.get("paragraphs",[])):
+                    repair_pages.append({
+                        **page,"source_heading":"",
+                        "paragraphs":page["paragraphs"][translated_count:],
+                        "captions":[],"footers":[],
+                    })
             else:
                 pages.append(page)
-        article={"id":article_id,"title":source_meta.get("title",""),"author":source_meta.get("author","")}
         if pages: pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":pages})
+        if repair_pages: paragraph_repairs_by_article.append({"article":article,"source_file":item["source_file"],"pages":repair_pages})
         if footer_pages: footer_pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":footer_pages})
     if existing-seen:
         raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=int)}")
     pending_count=sum(len(x["pages"]) for x in pending_by_article)
+    paragraph_repair_count=sum(len(x["pages"]) for x in paragraph_repairs_by_article)
     pending_footer_count=sum(len(x["pages"]) for x in footer_pending_by_article)
-    if not pending_count and not pending_footer_count: raise ValueError(f"Issue {issue}: no missing translatable source pages or footer blocks remain but translation_complete is false; manual reconciliation is required")
-    work_units=[]
+    if not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages:
+        raise ValueError(f"Issue {issue}: no missing translatable source pages or checkpoint repairs remain but translation_complete is false; manual reconciliation is required")
+    work_units=[]; paragraph_repair_work_units=[]; footer_work_units=[]
     for item in pending_by_article:
-        chunks=chunk_translation_pages(issue,item["article"],item["pages"])
-        for index,chunk in enumerate(chunks,1):
+        for index,chunk in enumerate(chunk_translation_pages(issue,item["article"],item["pages"]),1):
             prompt=build_translation_prompt(issue,item["article"],chunk)
-            work_units.append({"article_id":item["article"]["id"],"chunk":index,
+            work_units.append({"kind":"new_pages","article_id":item["article"]["id"],"chunk":index,
                                "pages":[p["page"] for p in chunk],"prompt_characters":len(prompt)})
-    footer_work_units=[]
+    for item in paragraph_repairs_by_article:
+        for index,chunk in enumerate(chunk_translation_pages(issue,item["article"],item["pages"]),1):
+            prompt=build_translation_prompt(issue,item["article"],chunk)
+            paragraph_repair_work_units.append({"article_id":item["article"]["id"],"chunk":index,
+                                                "pages":[p["page"] for p in chunk],"prompt_characters":len(prompt)})
     for item in footer_pending_by_article:
         for index,chunk in enumerate(chunk_translation_pages(issue,item["article"],item["pages"]),1):
             prompt=build_translation_prompt(issue,item["article"],chunk)
@@ -76,15 +97,25 @@ def prepare_issue(root:Path)->dict:
     article_titles=[article.get("title","") for article in config.get("articles",[])]
     article_titles_prompt=build_article_titles_prompt(issue,article_titles)
     related_plan=plan_related_translations(root,issue)
-    return {"mode":"prepare-dry-run","candidate_issue":issue,"article_count":len(extracted),"source_page_count":len(seen),
-      "existing_page_count":len(existing),"pending_page_count":pending_count,
+    return {
+      "mode":"prepare-dry-run","candidate_issue":issue,"article_count":len(extracted),
+      "source_page_count":len(seen),"existing_page_count":len(existing),
+      "pending_page_count":pending_count,
       "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
-      "work_units":work_units,"pending_footer_count":pending_footer_count,"footer_work_units":footer_work_units,"story_count":len(story_titles),"story_prompt_characters":len(titles_prompt),
+      "work_units":work_units,
+      "pending_paragraph_repair_count":paragraph_repair_count,
+      "paragraph_repair_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in paragraph_repairs_by_article for p in x["pages"]],
+      "paragraph_repair_work_units":paragraph_repair_work_units,
+      "pending_footer_count":pending_footer_count,"footer_work_units":footer_work_units,
+      "legacy_footer_migration_count":len(legacy_footer_migration_pages),
+      "legacy_footer_migration_pages":legacy_footer_migration_pages,
+      "story_count":len(story_titles),"story_prompt_characters":len(titles_prompt),
       "article_title_count":len(article_titles),"article_title_prompt_characters":len(article_titles_prompt),
       "related_title_count":len(related_plan["names"]),"related_missing_count":len(related_plan["missing"]),
       "related_prompt_characters":len(related_plan["prompt"]),
       "model_invoked":False,"writes_performed":False,
-      "next_step":"Translate only pending pages and story titles after the verified zero-cost gate; validate the entire issue before one atomic commit."}
+      "next_step":"Translate only missing pages, paragraph suffixes, footers and metadata; migrate legacy footer slots without retranslation, validate the entire issue, then commit atomically.",
+    }
 
 def main()->int:
     parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("--dry-run",action="store_true",required=True); parser.parse_args()
