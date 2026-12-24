@@ -28,6 +28,16 @@ class TranslationPromptTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,"caption count"): parse_translation_response(json.dumps(broken),self.source)
   broken=json.loads(json.dumps(self.output)); broken["pages"].reverse()
   with self.assertRaisesRegex(ValueError,"page order"): parse_translation_response(json.dumps(broken),self.source)
+ def test_vfx_terms_are_preserved_and_literal_translations_are_rejected(self):
+  source=[{"page":"4","source_heading":"","paragraphs":["The motion capture team used mocap."],"captions":[],"footers":[]}]
+  valid={"pages":[{"page":"4","heading":"","paragraphs":["Il team motion capture ha usato mocap."],"captions":[],"footers":[]}]}
+  self.assertEqual(parse_translation_response(json.dumps(valid),source)[0]["paragraphs"][0],valid["pages"][0]["paragraphs"][0])
+  invalid={"pages":[{"page":"4","heading":"","paragraphs":["Il team di cattura movimento ha usato mocap."],"captions":[],"footers":[]}]}
+  with self.assertRaisesRegex(ValueError,"motion capture"):
+   parse_translation_response(json.dumps(invalid),source)
+  prompt=build_translation_prompt(3,{"id":"1","title":"Article","author":"Author"},source)
+  self.assertIn("motion capture",prompt)
+  self.assertIn("mocap",prompt)
  def test_page_chunking_never_splits_pages_and_respects_character_limit(self):
   pages=[{"page":str(i),"source_heading":"","paragraphs":["x"*7000],"captions":[]} for i in range(1,5)]
   article={"id":"a","title":"A","author":"B"}
