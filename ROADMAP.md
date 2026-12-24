@@ -47,7 +47,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - [ ] Account verificato Workers Free senza servizi/crediti a pagamento e gate privacy confermato.
 - [ ] Test client: credenziali mancanti, parsing risposta, HTTP 429 senza retry, JSON non valido e timeout.
 - [ ] Workflow e preflight passano senza invocare il modello; con gate disabilitati ogni trigger resta skipped.
-- [ ] Una singola chiamata di prova controllata verifica modello, autenticazione e quota prima di abilitare la sequenza editoriale.
+- [ ] Il dispatch manuale offre una modalità probe non distruttiva, predefinita e utilizzabile con il gate live disattivato; invia un marker neutro, verifica modello/autenticazione/quota e non modifica il repository. Solo dopo un probe riuscito si abilita la modalità translate e il gate live. Una singola chiamata di prova controllata verifica modello, autenticazione e quota prima di abilitare la sequenza editoriale.
 - [ ] Prima attivazione limitata a un solo issue per run; nessuna traduzione parte prima del superamento dei gate.
 
 
