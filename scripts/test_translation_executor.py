@@ -141,6 +141,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(result["new_page_count"],7,result)
   self.assertEqual(result["updated_page_count"],3,result)
   self.assertEqual(result["footer_repair_count"],0,result)
+  self.assertEqual(result["legacy_footer_migration_count"],2,result)
   self.assertEqual(result["translator_calls"],7)
   self.assertEqual(result["article_title_new_count"],3)
   self.assertEqual(len(result["title_translations"]),7)
@@ -161,5 +162,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(updated["footers"],["IT Footer source"])
   self.assertEqual(result["new_page_count"],0)
   self.assertEqual(result["repaired_page_count"],1)
+  self.assertEqual(result["updated_page_count"],1)
+  self.assertEqual(result["footer_repair_count"],1)
 
 if __name__=="__main__": unittest.main()

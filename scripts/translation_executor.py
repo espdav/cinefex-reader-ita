@@ -249,7 +249,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     if issue is None: return {"candidate_issue":None,"model_invoked":False,"writes_performed":False,"sequence_complete":True}
     articles=_load_extracted(root,issue)
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
-    existing={}; repair_tasks=[]; footer_repair_tasks=[]; page_updates={}
+    existing={}; repair_tasks=[]; footer_repair_tasks=[]; page_updates={}; legacy_footer_migration_ids=set()
     for item in articles:
         for page in item["pages"]:
             path=_record_path(root,issue,str(page["page"]))
@@ -269,6 +269,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
                     current_record["translation"]="\n\n".join(body_translations)
                     current_record["footers"]=footer_translations
                     page_updates[page_id]=current_record
+                    legacy_footer_migration_ids.add(page_id)
                 if not _footer_translations_complete(current_record,page):
                     footer_repair_tasks.append({"article":item["article"],"page":{
                         **page,"source_heading":"","paragraphs":[],"captions":[]
@@ -344,7 +345,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     if not apply:
         return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
                 "existing_page_count":len(existing),"new_page_ids":new_page_ids,
-                "new_page_count":len(new_records),"updated_page_count":len(page_updates),"updated_page_ids":sorted(page_updates,key=int),"footer_repair_count":len(footer_repair_tasks),"footer_repair_ids":footer_repair_ids,"story_count":len(source_titles),"article_title_count":len(article_titles_source),
+                "new_page_count":len(new_records),"updated_page_count":len(page_updates),"updated_page_ids":sorted(page_updates,key=int),"footer_repair_count":len(footer_repair_tasks),"footer_repair_ids":footer_repair_ids,"legacy_footer_migration_count":len(legacy_footer_migration_ids),"story_count":len(source_titles),"article_title_count":len(article_titles_source),
                 "article_title_new_count":sum(value is None for value in existing_article_titles),
                 "related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),
                 "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=int),
@@ -355,7 +356,10 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     written=apply_issue_changes(root,changes,allow_existing_page_updates=set(page_updates))
     return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
             "existing_page_count":len(existing),"new_page_ids":new_page_ids,
-            "new_page_count":len(new_records),"story_count":len(source_titles),"article_title_count":len(article_titles_source),
+            "new_page_count":len(new_records),"updated_page_count":len(page_updates),"updated_page_ids":sorted(page_updates,key=int),
+            "footer_repair_count":len(footer_repair_tasks),"footer_repair_ids":footer_repair_ids,
+            "legacy_footer_migration_count":len(legacy_footer_migration_ids),
+            "story_count":len(source_titles),"article_title_count":len(article_titles_source),
             "article_title_new_count":sum(value is None for value in existing_article_titles),
             "related_title_count":len(related_plan["names"]),"related_new_count":len(related_titles),
             "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=int),
