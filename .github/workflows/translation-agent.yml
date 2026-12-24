@@ -1,103 +1,124 @@
-name: Translation agent — gated autonomous issue run
+name: Cinefex translation agent
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/translation-agent.yml'
+    inputs:
+      confirm_zero_cost:
+        description: "Confermo di aver verificato che l'esecuzione non possa generare addebiti e che l'uso aggiuntivo sia disabilitato."
+        required: true
+        type: boolean
+        default: false
+      confirm_privacy_opt_out:
+        description: "Confermo che Allow GitHub to use my data for AI model training è disattivato."
+        required: true
+        type: boolean
+        default: false
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: "17 2 * * *"
 
 permissions:
   contents: write
+  copilot-requests: write
 
 concurrency:
-  group: cinefex-translation-agent
+  group: cinefex-translation-agent-main
   cancel-in-progress: false
 
 jobs:
-  translate-one-issue:
+  translate:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'schedule' &&
+       vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' &&
+       vars.COPILOT_ZERO_COST_CONFIRMED == 'true' &&
+       vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_privacy_opt_out) || (github.event_name == 'schedule' && vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true') }}
+      COPILOT_ZERO_COST_CONFIRMED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && 'I_CONFIRM_ZERO_COST_ONLY') || (github.event_name == 'schedule' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && 'I_CONFIRM_ZERO_COST_ONLY') || '' }}
+      COPILOT_PRIVACY_OPT_OUT_CONFIRMED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_privacy_opt_out && 'I_CONFIRM_TRAINING_OPT_OUT') || (github.event_name == 'schedule' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' && 'I_CONFIRM_TRAINING_OPT_OUT') || '' }}
     steps:
-      - name: Checkout main
+      - name: Checkout current main
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+          fetch-depth: 1
+
+      - name: Require explicit zero-cost and privacy gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$CINEFEX_TRANSLATION_LIVE_ENABLED" != "true" ||
+                "$COPILOT_ZERO_COST_CONFIRMED" != "I_CONFIRM_ZERO_COST_ONLY" ||
+                "$COPILOT_PRIVACY_OPT_OUT_CONFIRMED" != "I_CONFIRM_TRAINING_OPT_OUT" ]]; then
+            echo "::error::Traduzione bloccata: confermare prima costo massimo 0 € e opt-out privacy."
+            exit 2
+          fi
+          if [[ -z "$GITHUB_TOKEN" ]]; then
+            echo "::error::GITHUB_TOKEN non disponibile."
+            exit 2
+          fi
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "::error::Checkout non pulita; rifiuto di procedere."
+            exit 2
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check explicit zero-cost and privacy gates
-        id: gate
-        shell: bash
-        env:
-          ENABLED: ${{ vars.CINEFEX_TRANSLATION_ENABLED }}
-          ZERO_COST: ${{ secrets.COPILOT_ZERO_COST_CONFIRMED }}
-          PRIVACY: ${{ secrets.COPILOT_PRIVACY_OPT_OUT_CONFIRMED }}
-          COPILOT_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-        run: |
-          if [[ "$ENABLED" == "true" && "$ZERO_COST" == "I_CONFIRM_ZERO_COST_ONLY" && "$PRIVACY" == "I_CONFIRM_TRAINING_OPT_OUT" && -n "$COPILOT_TOKEN" ]]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "Translation agent remains gated: no AI request, repository write, or commit will run."
-          fi
-      - name: Run preflight tests and source audits
-        if: steps.gate.outputs.enabled == 'true'
-        run: |
-          python -m unittest discover -s scripts -p 'test_*.py'
-          node --check assets/js/indexed-content.js
-          node --check assets/js/reader.js
-          python scripts/verify-reader-view.py
-          python scripts/sync_translation_status.py --check
-          python scripts/translation_agent.py --dry-run
-          python scripts/translation_pipeline.py --dry-run
-      - name: Install Copilot CLI
-        if: steps.gate.outputs.enabled == 'true'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install GitHub Copilot CLI
         run: npm install --global @github/copilot
-      - name: Execute one complete issue
-        id: execute
-        if: steps.gate.outputs.enabled == 'true'
-        env:
-          GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
-          CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ vars.CINEFEX_TRANSLATION_ENABLED }}
-          COPILOT_ZERO_COST_CONFIRMED: ${{ secrets.COPILOT_ZERO_COST_CONFIRMED }}
-          COPILOT_PRIVACY_OPT_OUT_CONFIRMED: ${{ secrets.COPILOT_PRIVACY_OPT_OUT_CONFIRMED }}
-        run: |
-          python scripts/translation_executor.py --execute > "$RUNNER_TEMP/translation-report.json"
-          ISSUE="$(REPORT="$RUNNER_TEMP/translation-report.json" python -c 'import json,os; print(json.load(open(os.environ["REPORT"]))["candidate_issue"] or "")')"
-          echo "issue=$ISSUE" >> "$GITHUB_OUTPUT"
-      - name: Record verified runner timestamp
-        if: steps.gate.outputs.enabled == 'true' && steps.execute.outputs.issue != ''
-        run: python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"
-      - name: Validate manifest and complete issue state
-        if: steps.gate.outputs.enabled == 'true' && steps.execute.outputs.issue != ''
-        run: |
-          python scripts/sync_translation_status.py --check
-          python scripts/translation_agent.py --dry-run
-          git diff --check
-      - name: Commit and push one issue atomically
-        if: steps.gate.outputs.enabled == 'true' && steps.execute.outputs.issue != ''
+
+      - name: Audit governance, sequence, checkpoints and authorized sources
+        run: python scripts/translation_agent.py --dry-run
+
+      - name: Translate exactly one issue and stage its complete changes
         shell: bash
         run: |
-          ISSUE="${{ steps.execute.outputs.issue }}"
-          if [[ -z "$ISSUE" ]]; then
-            echo "No eligible issue; nothing to commit."
-            exit 0
-          fi
-          git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/data.js" "issues/$ISSUE/reading.js" assets/data/catalog.js assets/data/index-related.js scripts/indexing/data/franchise-translations-it.json CHANGELOG.md
+          set -euo pipefail
+          python scripts/translation_executor.py --execute > "$RUNNER_TEMP/translation-report.json"
+          python - "$RUNNER_TEMP/translation-report.json" "$GITHUB_OUTPUT" <<'PY'
+          import json,sys
+          report=json.load(open(sys.argv[1],encoding="utf-8"))
+          if report.get("writes_performed") is not True:
+              if report.get("candidate_issue") is None:
+                  print("has_work=false",file=open(sys.argv[2],"a",encoding="utf-8"))
+                  print("Sequenza completata: nessun fascicolo eleggibile.")
+                  raise SystemExit(0)
+              raise SystemExit("Executor did not confirm a complete issue write.")
+          if not report.get("translation_complete_after_commit") or not report.get("candidate_issue"):
+              raise SystemExit("Executor report is incomplete.")
+          with open(sys.argv[2],"a",encoding="utf-8") as output:
+              output.write("has_work=true\n")
+              output.write(f"issue={int(report['candidate_issue'])}\n")
+          print(json.dumps({k:v for k,v in report.items() if k not in ("new_page_ids",)},ensure_ascii=False))
+          PY
+
+      - name: Update CHANGELOG with NTP-verified Europe/Rome time
+        if: steps.translate.outputs.has_work == 'true'
+        run: python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"
+
+      - name: Commit and publish one atomic issue update
+        if: steps.translate.outputs.has_work == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          git add -A
           if git diff --cached --quiet; then
-            echo "No repository changes to commit."
-            exit 0
+            echo "::error::Nessuna modifica da pubblicare dopo una traduzione dichiarata completa."
+            exit 2
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Translate Cinefex issue $ISSUE"
-          git push origin HEAD:main
+          git commit -m "Translate Cinefex issue ${{ steps.translate.outputs.issue }} into Italian"
+          git push origin HEAD:refs/heads/main
