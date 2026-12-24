@@ -404,7 +404,7 @@ def extract_interactive_article(root:Path,issue:int,article:dict)->dict:
             raise ValueError(f"Issue {issue}: malformed interactive page cut")
         normalized_cuts.append((cut["at"],cut["ref"]))
     normalized_cuts.sort()
-    if normalized_cuts[0][0]!=0 or any(ref not in refs for _,ref in normalized_cuts):
+    if any(ref not in refs for _,ref in normalized_cuts):
         raise ValueError(f"Issue {issue}: interactive page cuts do not match article refs")
     def clean(start:int,end:int)->str:
         if start<0 or end<start or end>len(units):
