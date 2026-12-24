@@ -89,4 +89,28 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(mapping["Star Wars"],"Star Wars")
   self.assertEqual(related["3"]["0"]["f"],["Star Wars"])
   self.assertEqual(related["3"]["0"]["f_it"],["Star Wars"])
+ def test_mock_executor_runs_full_real_issue3_without_writing(self):
+  from translation_executor import execute_issue
+  root=Path(__file__).resolve().parents[1]
+  paths=["content/it/manifest.json","issues/3/data.js","assets/data/catalog.js",
+         "assets/data/index-related.js","scripts/indexing/data/franchise-translations-it.json"]
+  before={name:(root/name).read_bytes() for name in paths}
+  def fake(prompt):
+   if '"related_source_titles"' in prompt: return json.dumps({"titles":["Star Wars"]})
+   if '"source_titles"' in prompt: return json.dumps({"titles":["Titolo IT 1","Titolo IT 2","Titolo IT 3"]})
+   source=json.loads(prompt.split("MATERIALE SORGENTE JSON:\\n",1)[1])
+   return json.dumps({"pages":[{"page":page["page"],
+    "heading":("IT "+page["source_heading"]) if page["source_heading"] else "",
+    "paragraphs":[("IT "+value) if value else "" for value in page["paragraphs"]],
+    "captions":[("IT "+value) if value else "" for value in page["captions"]]}
+    for page in source["pages"]]},ensure_ascii=False)
+  result=execute_issue(root,fake,apply=False)
+  self.assertEqual(result["candidate_issue"],3)
+  self.assertEqual(result["existing_page_count"],30)
+  self.assertEqual(result["new_page_count"],9)
+  self.assertEqual(result["translator_calls"],6)
+  self.assertEqual(result["related_new_count"],1)
+  self.assertFalse(result["writes_performed"])
+  self.assertEqual(before,{name:(root/name).read_bytes() for name in paths})
+  self.assertFalse((root/"content/it/issues/3/pages/042.json").exists())
 if __name__=="__main__": unittest.main()
