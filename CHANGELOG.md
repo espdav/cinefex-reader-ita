@@ -2,7 +2,7 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
-## 24 dicembre 2026 alle ore 18:41 CET · Planner sequenziale in sola lettura
+## 24 dicembre 2026 alle ore 18:43 CET · Planner sequenziale in sola lettura
 
 Esteso il planner read-only per individuare il primo fascicolo non verificato nella sequenza 3–172. Il controllo riconcilia i checkpoint dei 170 fascicoli con i JSON effettivamente presenti, preserva il lavoro parziale successivo senza anticiparlo e rifiuta stati completati/verificati fuori sequenza. Per il fascicolo candidato, gli issue 11–40 controllano esclusivamente la presenza e la struttura delle fonti indicizzate già ricostruite nel fork; gli altri fascicoli verificano gli HTML ReadingView nativi dichiarati e le impronte byte/CRC32. Il planner non invoca modelli, non modifica file e non può assegnare la verifica umana: il passaggio al fascicolo successivo richiede lo stato esplicito del manifest dopo conferma dell'utente. L'automazione editoriale resta disabilitata.
 

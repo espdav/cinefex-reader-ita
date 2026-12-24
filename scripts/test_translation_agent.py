@@ -18,7 +18,7 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         for directory in ["content/it/issues/3/pages", "issues/3/assets", "assets/data"]:
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         (self.root / "AGENTS.md").write_text("RL-08 RL-09 RL-10 RL-12 RL-13", encoding="utf-8")
-        (self.root / "ROADMAP.md").write_text("RD-14 RD-03 RD-05 RD-07", encoding="utf-8")
+        (self.root / "ROADMAP.md").write_text("RD-14 RD-03 RD-05 RD-07 ordine numerico senza salti", encoding="utf-8")
         intro = (
             "# CHANGELOG — Registro operativo per agenti\n\n"
             "Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: "
