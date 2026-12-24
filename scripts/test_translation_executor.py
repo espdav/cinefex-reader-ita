@@ -66,7 +66,7 @@ class ExecutorTests(unittest.TestCase):
    _validate_existing_record(record,3,"source.html",source)
 
  def test_existing_issue3_checkpoints_match_and_issue11_partial_is_preserved(self):
-  from translation_executor import _validate_existing_record
+  from translation_executor import _validate_existing_record, _legacy_footer_split, PREFIX_REPAIR_ALLOWLIST
   from translation_source import extract_issue_native_sources
   from indexed_translation_source import extract_issue_indexed_sources
   root=Path(__file__).resolve().parents[1]
@@ -78,11 +78,17 @@ class ExecutorTests(unittest.TestCase):
     path=root/f"content/it/issues/3/pages/{int(source['page']):03d}.json"
     if path.is_file():
      record=json.loads(path.read_text(encoding="utf-8"))
-     try: _validate_existing_record(record,3,article["source_file"],source)
+     try: _validate_existing_record(record,3,article["source_file"],source,allow_prefix_repair=(3,str(source["page"])) in PREFIX_REPAIR_ALLOWLIST)
      except ValueError as exc: mismatches.append(f"page {source['page']}: {exc}")
      checked+=1
   self.assertEqual(checked,30)
   self.assertEqual(mismatches,[])
+  page41=json.loads((root/"content/it/issues/3/pages/041.json").read_text(encoding="utf-8"))
+  source41=next(p for a in articles for p in a["pages"] if p["page"]=="41")
+  self.assertIsNotNone(_legacy_footer_split(page41,source41))
+  page56=json.loads((root/"content/it/issues/3/pages/056.json").read_text(encoding="utf-8"))
+  source56=next(p for a in articles for p in a["pages"] if p["page"]=="56")
+  self.assertIsNotNone(_legacy_footer_split(page56,source56))
   page4=json.loads((root/"content/it/issues/3/pages/004.json").read_text(encoding="utf-8"))
   self.assertIn("Articolo di Paul Mandell",page4["translation"])
   self.assertEqual(page4["captions"],[])
@@ -133,9 +139,9 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(result["existing_page_count"],30)
   self.assertEqual(result["source_page_count"],37,result)
   self.assertEqual(result["new_page_count"],7,result)
-  self.assertEqual(result["updated_page_count"],2,result)
-  self.assertEqual(result["footer_repair_count"],2,result)
-  self.assertEqual(result["translator_calls"],8)
+  self.assertEqual(result["updated_page_count"],3,result)
+  self.assertEqual(result["footer_repair_count"],0,result)
+  self.assertEqual(result["translator_calls"],7)
   self.assertEqual(result["article_title_new_count"],3)
   self.assertEqual(len(result["title_translations"]),7)
   self.assertEqual(result["related_new_count"],1)
@@ -154,6 +160,6 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(updated["captions"],["A caption"])
   self.assertEqual(updated["footers"],["IT Footer source"])
   self.assertEqual(result["new_page_count"],0)
-  self.assertEqual(result["updated_page_count"],1)
+  self.assertEqual(result["repaired_page_count"],1)
 
 if __name__=="__main__": unittest.main()

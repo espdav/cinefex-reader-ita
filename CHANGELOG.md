@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 22:53 CET:** Aggiornati i test dell'executor per riflettere la struttura reale dei checkpoint dell'issue 3: pagina 52 è un prefisso parziale autorizzato, mentre le pagine 41 e 56 contengono footer tradotti in coda al testo storico da separare senza nuova traduzione. Corrette anche le asserzioni sul report di riparazione; la suite resta interamente mock/read-only.
+
 - **24 dicembre 2026 alle ore 22:52 CET:** Corretto un errore di escaping introdotto nella prima revisione del recupero legacy: i separatori dei paragrafi devono essere interpretati come newline reali, non come sequenze letterali `\\n`. Il controllo CI aveva rilevato il problema prima di qualsiasi traduzione o scrittura editoriale; la correzione ripristina il parsing dei checkpoint e mantiene invariati i dati sorgente.
 
 - **24 dicembre 2026 alle ore 22:50 CET:** Corretto il recupero dei checkpoint storici dell'issue 3: le traduzioni di footer già presenti in coda al testo vengono separate e conservate nei campi dedicati, mentre il checkpoint pagina 52 resta riconosciuto come prefisso parziale autorizzato. Corretto anche il confronto degli ID pagina nell'allowlist degli aggiornamenti, che impediva il salvataggio atomico dei record esistenti. Aggiunti controlli mirati; nessuna chiamata AI o modifica ai contenuti editoriali reali.
