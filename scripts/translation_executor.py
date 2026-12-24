@@ -14,6 +14,7 @@ from translation_source import extract_issue_native_sources
 from indexed_translation_source import extract_issue_indexed_sources
 from translation_writer import build_page_record
 from translation_metadata import apply_story_title_translations
+from translation_related import plan_related_translations,build_related_changes
 
 def _assignment(path:Path,variable:str):
     source=path.read_text(encoding="utf-8"); marker=f"window.{variable}="
@@ -107,7 +108,7 @@ def _metadata_changes(root:Path,issue:int,titles:list[str])->dict[str,bytes]:
             "assets/data/catalog.js":catalog_copy.read_bytes()
         }
 
-def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str])->dict[str,bytes]:
+def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],related_titles:dict[str,str]|None=None)->dict[str,bytes]:
     expected={str(page["page"]) for item in articles for page in item["pages"]}
     if not expected: raise ValueError(f"Issue {issue}: no translatable source pages")
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
@@ -128,6 +129,7 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
         page_path=f"content/it/issues/{issue}/pages/{int(record['page']):03d}.json"
         changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     changes.update(_metadata_changes(root,issue,titles))
+    changes.update(build_related_changes(root,related_titles or {}))
     manifest_path=root/"content/it/manifest.json"; manifest=load_json(manifest_path)
     entry=manifest.get("issues",{}).get(str(issue))
     if not isinstance(entry,dict) or entry.get("verified") is not False:
@@ -202,10 +204,17 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
         titles=parse_story_titles_response(title_response,source_titles)
     else:
         titles=existing_titles or []
-    changes=build_issue_changes(root,issue,articles,new_records,titles)
+    related_plan=plan_related_translations(root,issue)
+    if related_plan["missing"]:
+        from translation_prompt import parse_related_titles_response
+        related_response=translator(related_plan["prompt"]); calls+=1
+        related_titles=dict(zip(related_plan["missing"],parse_related_titles_response(related_response,related_plan["missing"]),strict=True))
+    else:
+        related_titles={}
+    changes=build_issue_changes(root,issue,articles,new_records,titles,related_titles)
     if not apply:
         return {"candidate_issue":issue,"article_count":len(articles),"existing_page_count":len(existing),
-                "new_page_count":len(new_records),"story_count":len(source_titles),"translator_calls":calls,
+                "new_page_count":len(new_records),"story_count":len(source_titles),"related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),"translator_calls":calls,
                 "model_invoked":calls>0,"writes_performed":False,"staged_file_count":len(changes),
                 "translation_complete_after_commit":True}
     written=apply_issue_changes(root,changes)

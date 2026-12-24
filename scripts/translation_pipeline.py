@@ -9,6 +9,7 @@ from translation_source import extract_issue_native_sources
 from indexed_translation_source import extract_issue_indexed_sources
 from translation_executor import _validate_existing_record
 from translation_agent import load_json
+from translation_related import plan_related_translations
 
 def _assignment(path:Path,variable:str)->dict:
     source=path.read_text(encoding="utf-8"); marker=f"window.{variable}="
@@ -59,10 +60,13 @@ def prepare_issue(root:Path)->dict:
     matches=[x for x in catalog if isinstance(x,dict) and x.get("issue")==issue]
     if len(matches)!=1 or matches[0].get("stories")!=story_titles: raise ValueError(f"Issue {issue}: home and sidebar source story inventories differ")
     titles_prompt=build_story_titles_prompt(issue,story_titles)
+    related_plan=plan_related_translations(root,issue)
     return {"mode":"prepare-dry-run","candidate_issue":issue,"article_count":len(extracted),"source_page_count":len(seen),
       "existing_page_count":len(existing),"pending_page_count":pending_count,
       "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
       "work_units":work_units,"story_count":len(story_titles),"story_prompt_characters":len(titles_prompt),
+      "related_title_count":len(related_plan["names"]),"related_missing_count":len(related_plan["missing"]),
+      "related_prompt_characters":len(related_plan["prompt"]),
       "model_invoked":False,"writes_performed":False,
       "next_step":"Translate only pending pages and story titles after the verified zero-cost gate; validate the entire issue before one atomic commit."}
 

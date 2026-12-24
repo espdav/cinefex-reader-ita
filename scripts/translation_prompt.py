@@ -123,3 +123,30 @@ def chunk_translation_pages(issue:int,article:dict,pages:list[dict],max_characte
             raise ValueError(f"Issue {issue} page {page.get('page')}: one complete page exceeds the prompt safety limit")
     if current: chunks.append(current)
     return chunks
+
+def build_related_titles_prompt(issue:int,names:list[str])->str:
+    if not names or any(not isinstance(name,str) or not name.strip() for name in names):
+        raise ValueError("Related-title source values must be a non-empty list")
+    return (
+      "Traduci in italiano le voci correlate di Cinefex. Sono nomi di franchise, opere, categorie editoriali, persone o aziende. "
+      "Usa il titolo italiano ufficiale soltanto quando è certo; altrimenti conserva l'originale. "
+      "Non tradurre nomi di persone, aziende, studi o marchi. Star Wars deve restare esattamente Star Wars. "
+      "Non usare il trattino lungo –. Mantieni ordine e cardinalità e restituisci soltanto JSON "
+      'nella forma {"titles":[...]}.\n'+json.dumps({"issue":issue,"related_source_titles":names},ensure_ascii=False)
+    )
+
+def parse_related_titles_response(response:str,names:list[str])->list[str]:
+    try: payload=json.loads(response.strip())
+    except json.JSONDecodeError as exc: raise ValueError(f"Related-title response is not strict JSON: {exc}") from exc
+    if not isinstance(payload,dict) or set(payload)!={"titles"}:
+        raise ValueError("Related-title response must contain only a titles array")
+    titles=payload["titles"]
+    if not isinstance(titles,list) or len(titles)!=len(names):
+        raise ValueError("Related-title count does not match source")
+    for source,title in zip(names,titles,strict=True):
+        if not isinstance(title,str) or not title.strip(): raise ValueError("Related-title translation is empty or invalid")
+        if source=="Star Wars" and title!="Star Wars": raise ValueError("Star Wars related title must remain unchanged")
+        if source in ("Industrial Light & Magic","Christopher Nolan","George Lucas","Dick Smith","James Cameron","Phil Tippett","Ray Harryhausen","Rick Baker","Robert Zemeckis","Willis O'Brien") and title!=source:
+            raise ValueError(f"Proper name must remain unchanged: {source}")
+        if "–" in title: raise ValueError("Long dash is forbidden in related titles")
+    return titles
