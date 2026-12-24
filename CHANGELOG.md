@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 23:21 CET:** Corretto il mapping dei nomi file delle fonti archiviate con slash e spazi URL-encoded: il percorso dichiarato viene decodificato prima di ricavare il basename locale. Applicato sia al planner sia all'estrattore, così i ReadingView ZIP degli issue 41–126 vengono risolti sul file locale corretto e poi verificati con byte/CRC32.
+
 - **24 dicembre 2026 alle ore 23:20 CET:** Estesa la verifica degli estrattori nativi anche a campioni rappresentativi delle fonti ZIP e URL dirette (issue 1, 4, 41 e 126), oltre all'audit completo degli issue 127–172 `interactive`/`mank`. La copertura automatica ora attraversa le tre famiglie di formato e le diverse modalità di acquisizione HTML autorizzata.
 
 - **24 dicembre 2026 alle ore 23:18 CET:** Corretto il vincolo sulle posizioni iniziali dei `pageCuts` interattivi: alcuni articoli iniziano legittimamente dopo un prefisso di 2–17 caratteri, quindi il primo taglio non deve essere forzato a offset zero. Rimane obbligatoria la corrispondenza di ogni riferimento con `article.refs`; nessun testo viene scartato.

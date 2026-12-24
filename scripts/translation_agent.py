@@ -10,7 +10,7 @@ import argparse
 import json
 import zlib
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote,urlparse
 from page_refs import canonical_page_ref,page_from_filename,page_sort_key
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,7 +72,7 @@ def verify_native_sources(root: Path, issue: int) -> list[str]:
         source = article.get("source")
         if not source:
             continue
-        filename = Path(urlparse(source).path).name
+        filename = Path(unquote(urlparse(source).path)).name
         if not filename or not isinstance(article.get("sourceBytes"), int) or not isinstance(article.get("sourceCrc"), int):
             raise ValueError(f"Issue {issue} article {article.get('id')}: incomplete source integrity metadata")
         asset = root / "issues" / str(issue) / "assets" / filename

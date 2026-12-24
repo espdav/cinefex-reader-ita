@@ -13,7 +13,7 @@ import zlib
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Iterator
-from urllib.parse import urlparse
+from urllib.parse import unquote,urlparse
 
 
 class Node:
@@ -166,7 +166,7 @@ def _verified_tree(root:Path,issue:int,article:dict):
         raise ValueError(f"Issue {issue} article {article.get('id')}: invalid sourceBytes")
     if isinstance(expected_crc,bool) or not isinstance(expected_crc,int) or not 0<=expected_crc<=0xFFFFFFFF:
         raise ValueError(f"Issue {issue} article {article.get('id')}: invalid sourceCrc")
-    filename=Path(urlparse(source).path).name
+    filename=Path(unquote(urlparse(source).path)).name
     if not filename or filename in (".","..") or "/" in filename or "\\" in filename:
         raise ValueError(f"Issue {issue} article {article.get('id')}: unsafe native source filename")
     relative=Path("issues")/str(issue)/"assets"/filename; path=root/relative
