@@ -75,10 +75,25 @@ def is_image_group(node: Node) -> bool:
     )
 
 
-def assert_no_unclassified_text(page: Node, issue: int, ref: str) -> None:
-    """Fail closed if visible text is outside supported heading/paragraph/caption blocks."""
+EXTRA_TEXT_BLOCKS = {"h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "li",
+                     "dt", "dd", "td", "th", "strong", "b", "em", "span", "a", "div"}
+
+
+def has_ancestor_in(node: Node, roots: set[Node], stop: Node) -> bool:
+    parent = node.parent
+    while parent is not None and parent is not stop:
+        if parent in roots:
+            return True
+        parent = parent.parent
+    return False
+
+
+def assert_no_unclassified_text(page: Node, issue: int, ref: str, captured: set[Node]) -> None:
+    """Fail closed if visible text is outside supported editorial blocks."""
     for node in [page, *descendants(page)]:
         if node.tag in {"script", "style", "articletitle", "p"} or is_image_group(node):
+            continue
+        if has_ancestor_in(node, captured, page):
             continue
         parent = node.parent
         supported = False
@@ -195,7 +210,6 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
     output_pages = []
     for ref in normalized_refs:
         page = by_ref[ref]
-        assert_no_unclassified_text(page, issue, ref)
         title_nodes = list(descendants(page, "articletitle"))
         if len(title_nodes) > 1:
             raise ValueError(f"Issue {issue} page {ref}: multiple articleTitle elements")
@@ -209,12 +223,34 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
         captions = [value for group in outer_groups if (value := text_content(group)).strip()]
 
         paragraphs = []
-        for paragraph in descendants(page, "p"):
-            if any(is_image_group(parent) for parent in ancestors(paragraph, page)):
+        captured_blocks: set[Node] = set()
+        for block in descendants(page):
+            if block.tag == "p":
+                if any(is_image_group(parent) for parent in ancestors(block, page)):
+                    continue
+                value = text_content(block)
+                if value:
+                    paragraphs.append(value)
+                    captured_blocks.add(block)
                 continue
-            value = text_content(paragraph)
+            if block.tag not in EXTRA_TEXT_BLOCKS or any(
+                parent.tag in {"p", "articletitle"} or is_image_group(parent)
+                for parent in ancestors(block, page)
+            ) or has_ancestor_in(block, captured_blocks, page):
+                continue
+            if block.tag == "div":
+                direct_text = "".join(child for child in block.children if isinstance(child, str))
+                if not direct_text.strip() or any(
+                    child.tag in {"p", "articletitle"} or is_image_group(child)
+                    for child in descendants(block)
+                ):
+                    continue
+            value = text_content(block)
             if value:
                 paragraphs.append(value)
+                captured_blocks.add(block)
+
+        assert_no_unclassified_text(page, issue, ref, captured_blocks)
 
         # Image-only pages with no visible caption contain nothing to translate.
         # Keep the original page/images in Reader, but do not require an empty record.
