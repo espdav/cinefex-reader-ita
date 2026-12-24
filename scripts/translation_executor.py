@@ -38,8 +38,22 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
     if record.get("source_file")!=source_file or normalize_heading(record.get("source_heading",""))!=normalize_heading(source_page.get("source_heading","")):
         raise ValueError(f"Issue {issue} page {ref}: existing checkpoint source mapping mismatch")
     translation=record.get("translation","")
-    if not isinstance(translation,str) or (source_page.get("paragraphs") and not translation.strip()):
+    source_paragraphs=source_page.get("paragraphs",[])
+    if not isinstance(translation,str) or (source_paragraphs and not translation.strip()):
         raise ValueError(f"Issue {issue} page {ref}: existing text checkpoint is empty or invalid")
+    paragraph_types=source_page.get("paragraph_types")
+    if paragraph_types is not None:
+        blocks=record.get("blocks")
+        if not isinstance(blocks,list) or len(blocks)!=len(source_paragraphs) or len(paragraph_types)!=len(source_paragraphs) or any(
+            not isinstance(block,dict) or block.get("type")!=kind or
+            not isinstance(block.get("translation"),str) or not block["translation"].strip()
+            for kind,block in zip(paragraph_types,blocks,strict=True)
+        ):
+            raise ValueError(f"Issue {issue} page {ref}: existing indexed paragraph checkpoint is incomplete")
+    else:
+        translated_paragraphs=[part for part in translation.split("\\n\\n") if part.strip()]
+        if len(translated_paragraphs)!=len(source_paragraphs):
+            raise ValueError(f"Issue {issue} page {ref}: existing paragraph checkpoint count mismatch")
     source_captions=source_page.get("captions",[])
     captions=record.get("captions",[])
     if not isinstance(captions,list):
