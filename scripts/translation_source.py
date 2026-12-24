@@ -77,7 +77,7 @@ def is_image_group(node: Node) -> bool:
 
 def assert_no_unclassified_text(page: Node, issue: int, ref: str) -> None:
     """Fail closed if visible text is outside supported heading/paragraph/caption blocks."""
-    for node in descendants(page):
+    for node in [page, *descendants(page)]:
         if node.tag in {"script", "style", "articletitle", "p"} or is_image_group(node):
             continue
         parent = node.parent
