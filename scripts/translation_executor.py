@@ -38,7 +38,7 @@ def _legacy_footer_split(record:dict,source_page:dict):
     translation=record.get("translation")
     if not isinstance(translation,str):
         return None
-    parts=translation.split("\\n\\n") if translation else []
+    parts=translation.split("\n\n") if translation else []
     body_count=len(source_page.get("paragraphs",[]))
     if len(parts)!=body_count+len(source_footers):
         return None
@@ -77,7 +77,7 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
         translated_count=len(blocks)
     else:
         legacy_footer_split=_legacy_footer_split(record,source_page)
-        translated_paragraphs=[part for part in translation.split("\\n\\n") if part.strip()]
+        translated_paragraphs=[part for part in translation.split("\n\n") if part.strip()]
         translated_count=len(source_paragraphs) if legacy_footer_split is not None else len(translated_paragraphs)
         if legacy_footer_split is None and translated_count!=len(source_paragraphs) and not (
             allow_prefix_repair and 0<translated_count<len(source_paragraphs)
@@ -266,7 +266,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
                 if legacy_footer_split is not None:
                     body_translations,footer_translations=legacy_footer_split
                     current_record=dict(record)
-                    current_record["translation"]="\\n\\n".join(body_translations)
+                    current_record["translation"]="\n\n".join(body_translations)
                     current_record["footers"]=footer_translations
                     page_updates[page_id]=current_record
                 if not _footer_translations_complete(current_record,page):
