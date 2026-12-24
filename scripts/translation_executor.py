@@ -51,7 +51,7 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
         ):
             raise ValueError(f"Issue {issue} page {ref}: existing indexed paragraph checkpoint is incomplete")
     else:
-        translated_paragraphs=[part for part in translation.split("\\n\\n") if part.strip()]
+        translated_paragraphs=[part for part in translation.split("\n\n") if part.strip()]
         if len(translated_paragraphs)!=len(source_paragraphs):
             raise ValueError(f"Issue {issue} page {ref}: existing paragraph checkpoint count mismatch")
     source_captions=source_page.get("captions",[])
