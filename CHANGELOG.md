@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 18:00 CET · Deroga RL-20 per timestamp GitHub Actions
+
+Su autorizzazione esplicita dell'utente, RL-20 è stata aggiornata: le esecuzioni GitHub Actions possono usare l'orologio UTC del runner per le nuove voci CHANGELOG solo dopo una verifica positiva della sincronizzazione di sistema (su Ubuntu, controllo previsto tramite `timedatectl show -p NTPSynchronized --value`). Se il controllo non è disponibile o non restituisce `yes`, il job deve arrestarsi senza scrivere. Il timestamp verificato va convertito in `Europe/Rome`. La sorgente `time` resta il riferimento preferito nelle conversazioni ChatGPT. ROADMAP RD-14 aggiornata per rimuovere il blocco di approvazione normativa e mantenere come gate l'implementazione e il test fail-closed. Nessun workflow o agente è stato ancora attivato.
+
+
 ## 24 dicembre 2026 alle ore 17:58 CET · Priorità agente traduzioni e RD-13
 
 Su decisione esplicita dell'utente, aggiunta RD-14 come attività a priorità MASSIMA per creare un agente gratuito e progressivo per le traduzioni dei fascicoli 3–172. La nuova attività prevede orchestrazione deterministica su GitHub Actions, un solo motore AI gratuito da verificare, checkpoint, ripresa senza sovrascritture, sequenza RD-03 → RD-05 → RD-07, controlli automatici e conferma umana Reader dopo ogni fascicolo. L'esecuzione autonoma resta bloccata finché non sono superati i gate indicati nella ROADMAP; in particolare RL-20 non è stato derogato e il runner non può inventare o sostituire la sorgente temporale richiesta. RD-13 è stata declassata da MASSIMA ad ALTA e resta in corso, dopo la predisposizione dell'infrastruttura RD-14. Nessuna traduzione o modifica al runtime è stata avviata.
