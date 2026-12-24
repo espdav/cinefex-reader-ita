@@ -28,6 +28,8 @@ class NativeSourceExtractionTests(unittest.TestCase):
   <div class="img-group"><p>Not a figure: no image.</p></div>
 </page>
 <page page-num="6"><div class="img-group"><img src="visual-only.jpg"/></div></page>
+<page page-num="7"><figure><img src="figure.jpg"/><figcaption>Figure caption.</figcaption></figure></page>
+<page page-num="8"><h2>Unsupported subtitle</h2></page>
 </body></html>"""
         data = self.html.encode("utf-8")
         (self.root / "issues/3/assets/1.ReadingView.html").write_bytes(data)
@@ -52,6 +54,16 @@ class NativeSourceExtractionTests(unittest.TestCase):
         self.assertEqual(result["pages"][0]["captions"], [])
         self.assertEqual(result["pages"][1]["paragraphs"], ["Following paragraph.", "Not a figure: no image."])
         self.assertEqual(result["pages"][1]["captions"], ["A useful image caption."])
+
+    def test_extracts_semantic_figure_caption(self):
+        self.article["refs"] = ["7"]
+        result = extract_native_article(self.root, 3, self.article)
+        self.assertEqual(result["pages"][0]["captions"], ["Figure caption."])
+
+    def test_rejects_unclassified_visible_subtitle(self):
+        self.article["refs"] = ["8"]
+        with self.assertRaisesRegex(ValueError, "unsupported visible text"):
+            extract_native_article(self.root, 3, self.article)
 
     def test_skips_image_only_page_without_visible_caption(self):
         self.article["refs"] = ["6"]

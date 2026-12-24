@@ -70,7 +70,31 @@ def has_image(node: Node) -> bool:
 
 def is_image_group(node: Node) -> bool:
     classes = node.attrs.get("class", "").split()
-    return node.tag == "div" and any(name.startswith("img-group") for name in classes) and has_image(node)
+    return (node.tag == "figure" and has_image(node)) or (
+        node.tag == "div" and any(name.startswith("img-group") for name in classes) and has_image(node)
+    )
+
+
+def assert_no_unclassified_text(page: Node, issue: int, ref: str) -> None:
+    """Fail closed if visible text is outside supported heading/paragraph/caption blocks."""
+    for node in descendants(page):
+        if node.tag in {"script", "style", "articletitle", "p"} or is_image_group(node):
+            continue
+        parent = node.parent
+        supported = False
+        while parent is not None and parent is not page:
+            if parent.tag in {"articletitle", "p"} or is_image_group(parent):
+                supported = True
+                break
+            parent = parent.parent
+        if supported:
+            continue
+        direct_text = "".join(child for child in node.children if isinstance(child, str))
+        if direct_text.strip():
+            sample = " ".join(direct_text.split())[:80]
+            raise ValueError(
+                f"Issue {issue} page {ref}: unsupported visible text in <{node.tag}>: {sample!r}"
+            )
 
 
 def text_content(node: Node) -> str:
@@ -171,6 +195,7 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
     output_pages = []
     for ref in normalized_refs:
         page = by_ref[ref]
+        assert_no_unclassified_text(page, issue, ref)
         title_nodes = list(descendants(page, "articletitle"))
         if len(title_nodes) > 1:
             raise ValueError(f"Issue {issue} page {ref}: multiple articleTitle elements")
