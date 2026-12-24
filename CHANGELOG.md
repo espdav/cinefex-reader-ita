@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 19:01 CET · Aggiunto estrattore deterministico per ReadingView nativi
+
+Aggiunto `scripts/translation_source.py`, estrattore read-only per articoli `native`: verifica prima byte length e CRC32 della fonte locale dichiarata in `reading.js`, poi separa per pagina intestazione, paragrafi e didascalie dei gruppi immagine. L'estrattore rifiuta formati non nativi, riferimenti pagina mancanti e fonti non conformi; non scarica fonti, non usa OCR e non scrive traduzioni. Aggiunti test con HTML sintetico e integrità CRC, collegati al workflow dry-run. Il motore AI e la scrittura dei record restano non implementati.
+
 ## 24 dicembre 2026 alle ore 18:58 CET · Confermato opt-out training Copilot
 
 L'utente ha confermato di aver disattivato l'impostazione personale GitHub Copilot `Allow GitHub to use my data for AI model training`. Il gate privacy richiesto prima dell'invio di contenuti editoriali è soddisfatto sulla base della conferma dell'utente. Lo smoke test neutro precedente resta privo di checkout e contenuti del repository; non è stata ancora eseguita alcuna traduzione né trasmesso testo editoriale.

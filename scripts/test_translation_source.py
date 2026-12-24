@@ -1,0 +1,70 @@
+import json
+import tempfile
+import unittest
+import zlib
+from pathlib import Path
+
+from translation_source import extract_native_article
+
+
+class NativeSourceExtractionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "issues/3/assets").mkdir(parents=True)
+        self.html = """<?xml version="1.0"?>
+<html><body>
+<page page-num="4">
+  <p>First <em>paragraph</em>.</p>
+  <articleTitle>Native Article Title</articleTitle>
+  <p>Subtitle<br/>second line</p>
+  <div>article by Example Author</div>
+</page>
+<page page-num="5">
+  <div class="img-group"><img src="photo.jpg"/>A useful image caption.</div>
+  <p>Following paragraph.</p>
+  <div class="img-group"><p>Not a figure: no image.</p></div>
+</page>
+</body></html>"""
+        data = self.html.encode("utf-8")
+        (self.root / "issues/3/assets/1.ReadingView.html").write_bytes(data)
+        self.article = {
+            "id": "1",
+            "format": "native",
+            "source": "https://archive.org/example/1.ReadingView.html",
+            "sourceBytes": len(data),
+            "sourceCrc": zlib.crc32(data) & 0xFFFFFFFF,
+            "refs": ["4", "5"],
+        }
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_extracts_paragraphs_headings_and_image_captions_in_page_order(self):
+        result = extract_native_article(self.root, 3, self.article)
+        self.assertEqual(result["source_file"], "issues/3/assets/1.ReadingView.html")
+        self.assertEqual([page["page"] for page in result["pages"]], ["4", "5"])
+        self.assertEqual(result["pages"][0]["source_heading"], "Native Article Title")
+        self.assertEqual(result["pages"][0]["paragraphs"], ["First paragraph.", "Subtitle\nsecond line"])
+        self.assertEqual(result["pages"][0]["captions"], [])
+        self.assertEqual(result["pages"][1]["paragraphs"], ["Following paragraph."])
+        self.assertEqual(result["pages"][1]["captions"], ["A useful image caption."])
+
+    def test_rejects_source_integrity_mismatch(self):
+        self.article["sourceCrc"] ^= 1
+        with self.assertRaisesRegex(ValueError, "source integrity mismatch"):
+            extract_native_article(self.root, 3, self.article)
+
+    def test_rejects_missing_article_page_reference(self):
+        self.article["refs"] = ["4", "99"]
+        with self.assertRaisesRegex(ValueError, "source pages missing"):
+            extract_native_article(self.root, 3, self.article)
+
+    def test_rejects_non_native_article(self):
+        self.article["format"] = "indexed"
+        with self.assertRaisesRegex(ValueError, "only native"):
+            extract_native_article(self.root, 3, self.article)
+
+
+if __name__ == "__main__":
+    unittest.main()

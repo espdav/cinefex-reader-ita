@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Extract authorized native ReadingView text into deterministic translation units.
+
+This module is read-only. It never fetches remote sources, performs OCR, or writes
+translation records. Native HTML is accepted only from the issue-local asset
+whose byte length and CRC32 match the article metadata in reading.js.
+"""
+from __future__ import annotations
+
+import json
+import zlib
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Iterator
+from urllib.parse import urlparse
+
+
+class Node:
+    __slots__ = ("tag", "attrs", "children", "parent")
+
+    def __init__(self, tag: str, attrs: dict[str, str] | None = None, parent: "Node | None" = None):
+        self.tag = tag
+        self.attrs = attrs or {}
+        self.children: list[Node | str] = []
+        self.parent = parent
+
+
+class TreeParser(HTMLParser):
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input",
+            "link", "meta", "param", "source", "track", "wbr"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("#document")
+        self.stack = [self.root]
+
+    def handle_starttag(self, tag, attrs):
+        node = Node(tag.lower(), {str(k).lower(): (v or "") for k, v in attrs}, self.stack[-1])
+        self.stack[-1].children.append(node)
+        if tag.lower() not in self.VOID:
+            self.stack.append(node)
+
+    def handle_startendtag(self, tag, attrs):
+        node = Node(tag.lower(), {str(k).lower(): (v or "") for k, v in attrs}, self.stack[-1])
+        self.stack[-1].children.append(node)
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        for index in range(len(self.stack) - 1, 0, -1):
+            if self.stack[index].tag == tag:
+                del self.stack[index:]
+                return
+
+    def handle_data(self, data):
+        if data:
+            self.stack[-1].children.append(data)
+
+
+def descendants(node: Node, tag: str | None = None) -> Iterator[Node]:
+    for child in node.children:
+        if isinstance(child, Node):
+            if tag is None or child.tag == tag:
+                yield child
+            yield from descendants(child, tag)
+
+
+def has_image(node: Node) -> bool:
+    return any(True for _ in descendants(node, "img"))
+
+
+def is_image_group(node: Node) -> bool:
+    classes = node.attrs.get("class", "").split()
+    return node.tag == "div" and any(name.startswith("img-group") for name in classes) and has_image(node)
+
+
+def text_content(node: Node) -> str:
+    pieces: list[str] = []
+    for child in node.children:
+        if isinstance(child, str):
+            pieces.append(child)
+        elif child.tag == "img":
+            continue
+        elif child.tag == "br":
+            pieces.append("\n")
+        else:
+            pieces.append(text_content(child))
+    lines = []
+    for line in "".join(pieces).replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        value = " ".join(line.split())
+        lines.append(value)
+    while lines and not lines[0]:
+        lines.pop(0)
+    while lines and not lines[-1]:
+        lines.pop()
+    result = "\n".join(lines)
+    while "\n\n\n" in result:
+        result = result.replace("\n\n\n", "\n\n")
+    return result
+
+
+def assignment(path: Path, variable: str) -> dict:
+    text = path.read_text(encoding="utf-8")
+    marker = f"window.{variable}="
+    if marker not in text:
+        raise ValueError(f"{path}: missing {marker}")
+    raw = text.split(marker, 1)[1].strip()
+    if raw.endswith(";"):
+        raw = raw[:-1]
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path}: invalid {variable} JSON: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"{path}: {variable} must be an object")
+    return value
+
+
+def extract_native_article(root: Path, issue: int, article: dict) -> dict:
+    """Return source text grouped by Reader page, paragraph, and image caption."""
+    if not isinstance(article, dict) or article.get("format") != "native":
+        raise ValueError(f"Issue {issue}: only native ReadingView articles are supported")
+    source = article.get("source")
+    refs = article.get("refs")
+    expected_bytes = article.get("sourceBytes")
+    expected_crc = article.get("sourceCrc")
+    if not isinstance(source, str) or not source or not isinstance(refs, list) or not refs:
+        raise ValueError(f"Issue {issue} article {article.get('id')}: incomplete source/ref metadata")
+    if isinstance(expected_bytes, bool) or not isinstance(expected_bytes, int) or expected_bytes <= 0:
+        raise ValueError(f"Issue {issue} article {article.get('id')}: invalid sourceBytes")
+    if isinstance(expected_crc, bool) or not isinstance(expected_crc, int) or not 0 <= expected_crc <= 0xFFFFFFFF:
+        raise ValueError(f"Issue {issue} article {article.get('id')}: invalid sourceCrc")
+
+    filename = Path(urlparse(source).path).name
+    if not filename or filename in (".", "..") or "/" in filename or "\\" in filename:
+        raise ValueError(f"Issue {issue} article {article.get('id')}: unsafe native source filename")
+    relative = Path("issues") / str(issue) / "assets" / filename
+    path = root / relative
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        raise ValueError(f"{relative}: authorized local ReadingView source unavailable: {exc}") from exc
+    actual_crc = zlib.crc32(data) & 0xFFFFFFFF
+    if len(data) != expected_bytes or actual_crc != expected_crc:
+        raise ValueError(
+            f"{relative}: source integrity mismatch "
+            f"(bytes {len(data)}/{expected_bytes}, CRC32 {actual_crc}/{expected_crc})"
+        )
+    try:
+        document = data.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{relative}: native source is not valid UTF-8") from exc
+
+    parser = TreeParser()
+    parser.feed(document)
+    parser.close()
+    all_pages = list(descendants(parser.root, "page"))
+    by_ref: dict[str, Node] = {}
+    for page in all_pages:
+        ref = page.attrs.get("page-num", "")
+        if not ref or ref in by_ref:
+            raise ValueError(f"{relative}: missing or duplicate page-num {ref!r}")
+        by_ref[ref] = page
+
+    normalized_refs = [str(ref) for ref in refs]
+    if len(normalized_refs) != len(set(normalized_refs)):
+        raise ValueError(f"Issue {issue} article {article.get('id')}: duplicate page refs")
+    missing = [ref for ref in normalized_refs if ref not in by_ref]
+    if missing:
+        raise ValueError(f"Issue {issue} article {article.get('id')}: source pages missing: {', '.join(missing)}")
+
+    output_pages = []
+    for ref in normalized_refs:
+        page = by_ref[ref]
+        title_nodes = list(descendants(page, "articletitle"))
+        if len(title_nodes) > 1:
+            raise ValueError(f"Issue {issue} page {ref}: multiple articleTitle elements")
+        heading = text_content(title_nodes[0]) if title_nodes else ""
+
+        groups = [node for node in descendants(page) if is_image_group(node)]
+        outer_groups = [
+            node for node in groups
+            if not any(is_image_group(parent) for parent in ancestors(node, page))
+        ]
+        captions = [text_content(group) for group in outer_groups]
+
+        paragraphs = []
+        for paragraph in descendants(page, "p"):
+            if any(is_image_group(parent) for parent in ancestors(paragraph, page)):
+                continue
+            value = text_content(paragraph)
+            if value:
+                paragraphs.append(value)
+
+        if not heading and not paragraphs and not captions:
+            raise ValueError(f"Issue {issue} page {ref}: no supported editorial text was extracted")
+        output_pages.append({
+            "page": ref,
+            "source_heading": heading,
+            "paragraphs": paragraphs,
+            "captions": captions,
+        })
+
+    return {
+        "issue": issue,
+        "article_id": str(article.get("id", "")),
+        "source_file": relative.as_posix(),
+        "pages": output_pages,
+    }
+
+
+def ancestors(node: Node, stop: Node) -> Iterator[Node]:
+    parent = node.parent
+    while parent is not None and parent is not stop:
+        yield parent
+        parent = parent.parent
+
+
+def extract_issue_native_sources(root: Path, issue: int) -> list[dict]:
+    config_path = root / "issues" / str(issue) / "reading.js"
+    config = assignment(config_path, "CINEFEX_READING")
+    if config.get("issue") != issue or not isinstance(config.get("articles"), list):
+        raise ValueError(f"{config_path}: invalid issue/article structure")
+    articles = [article for article in config["articles"] if article.get("format") == "native"]
+    if len(articles) != len(config["articles"]):
+        raise ValueError(f"Issue {issue}: mixed/non-native formats require a format-specific extractor")
+    if not articles:
+        raise ValueError(f"Issue {issue}: no native articles")
+    return [extract_native_article(root, issue, article) for article in articles]

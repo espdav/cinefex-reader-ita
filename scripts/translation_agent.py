@@ -239,7 +239,6 @@ def audit(root: Path) -> dict:
         "checkpoint_issues_audited": len(checkpoint_summary),
         "later_partial_work_is_not_skipped": True,
         "reader_verification_is_non_blocking": True,
-        "reader_verification_is_non_blocking": True,
         "translation_complete_required_before_next_issue": True,
         "next_step": (
             f"Work only on issue {candidate_issue}; after full translation and automated checks, "
