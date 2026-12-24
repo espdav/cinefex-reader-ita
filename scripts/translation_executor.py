@@ -218,3 +218,39 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
             "new_page_count":len(new_records),"story_count":len(source_titles),"translator_calls":calls,
             "model_invoked":calls>0,"writes_performed":True,"written_files":written,
             "translation_complete_after_commit":True}
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def main()->int:
+    import argparse
+    import os
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--execute",action="store_true",required=True,
+                        help="required: perform one complete issue only after explicit zero-cost/privacy gates")
+    parser.parse_args()
+    required={
+        "CINEFEX_TRANSLATION_LIVE_ENABLED":"true",
+        "COPILOT_ZERO_COST_CONFIRMED":"I_CONFIRM_ZERO_COST_ONLY",
+        "COPILOT_PRIVACY_OPT_OUT_CONFIRMED":"I_CONFIRM_TRAINING_OPT_OUT",
+    }
+    for name,value in required.items():
+        if os.environ.get(name)!=value:
+            print(json.dumps({"blocked":True,"reason":f"required gate {name} is not confirmed",
+                              "model_invoked":False,"writes_performed":False}))
+            return 2
+    if not os.environ.get("GITHUB_TOKEN"):
+        print(json.dumps({"blocked":True,"reason":"isolated Copilot Requests token is unavailable",
+                          "model_invoked":False,"writes_performed":False}))
+        return 2
+    try:
+        from copilot_translation import run_copilot_prompt
+        result=execute_issue(ROOT,run_copilot_prompt,apply=True)
+    except (OSError,ValueError,RuntimeError) as exc:
+        print(json.dumps({"blocked":True,"error":str(exc),"model_invoked":False,"writes_performed":False},
+                         ensure_ascii=False))
+        return 2
+    print(json.dumps(result,ensure_ascii=False,indent=2))
+    return 0
+
+if __name__=="__main__":
+    raise SystemExit(main())
