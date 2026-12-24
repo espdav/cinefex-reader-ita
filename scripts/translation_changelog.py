@@ -49,7 +49,7 @@ def prepend_entry(content:str,report:dict,when:datetime)->str:
            for item in pairs): raise ValueError("Invalid title translation pair")
     detail="; ".join(f"{item['type']}: {item['original']} → {item['italiano']}" for item in pairs)
     entry=(f"- **{stamp}:** Produzione traduttiva dell'issue {issue} registrata: {pages} nuove pagine e "
-           f"{updated} record preesistenti integrati ({footer_repairs} footer); "
+           f"{updated} record preesistenti integrati ({footer_repairs} footer ripristinati; {footer_migrations} footer legacy separati); "
            f"{stories} titoli storia, {articles} titoli articolo e {related} voci correlate verificati strutturalmente; manifest aggiornato con "
            "`translation_complete: true` e `verified: false`. La verifica Reader resta umana e non blocca "
            "l'avanzamento al fascicolo successivo.")

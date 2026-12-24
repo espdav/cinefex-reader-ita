@@ -28,7 +28,7 @@ class ChangelogTests(unittest.TestCase):
   report={"candidate_issue":3,"new_page_count":7,"story_count":1,"article_title_new_count":1,
           "related_new_count":1,"writes_performed":True,
           "title_translations":[{"type":"articolo","original":"The Fly","italiano":"La mosca"}]}
-  result=prepend_entry(INTRO+"\\n\\n- **24 dicembre 2026 alle ore 19:00 CET:** previous.",report,
+  result=prepend_entry(INTRO+"\n\n- **24 dicembre 2026 alle ore 19:00 CET:** previous.",report,
     datetime(2026,12,24,20,0,tzinfo=__import__("zoneinfo").ZoneInfo("Europe/Rome")))
   self.assertIn("The Fly → La mosca",result)
 if __name__=="__main__": unittest.main()

@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 22:55 CET:** Il CHANGELOG runtime ora registra distintamente i footer effettivamente da tradurre e quelli legacy già tradotti, separati dal testo editoriale senza una nuova chiamata al modello. Il report dell'executor espone gli stessi contatori sia in dry-run sia dopo lo staging; corretti anche i test del writer cronologico.
+
 - **24 dicembre 2026 alle ore 22:54 CET:** Allineati i report dell'executor e il CHANGELOG runtime: il report distingue le pagine riparate, i footer da tradurre e i footer legacy già tradotti che vengono soltanto ricollocati. Corretto un test del CHANGELOG che conteneva un escape fuori da una stringa e aggiornate le aspettative del mock issue 3; la ROADMAP ora descrive i tre checkpoint da integrare. Nessuna chiamata AI o scrittura di traduzioni reali.
 
 - **24 dicembre 2026 alle ore 22:53 CET:** Aggiornati i test dell'executor per riflettere la struttura reale dei checkpoint dell'issue 3: pagina 52 è un prefisso parziale autorizzato, mentre le pagine 41 e 56 contengono footer tradotti in coda al testo storico da separare senza nuova traduzione. Corrette anche le asserzioni sul report di riparazione; la suite resta interamente mock/read-only.
