@@ -34,7 +34,7 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
         # to certify issue 11 complete and must never be silently overwritten.
         raise ValueError("Issue 11 page 5 is a preserved partial checkpoint; manual reconciliation is required before issue 11 can be completed")
     import re
-    normalize_heading=lambda value:" ".join(re.sub(r"\\s+"," ",str(value).replace("—"," ")).casefold().split())
+    normalize_heading=lambda value:" ".join(re.sub(r"\s+"," ",str(value).replace("—"," ")).casefold().split())
     if record.get("source_file")!=source_file or normalize_heading(record.get("source_heading",""))!=normalize_heading(source_page.get("source_heading","")):
         raise ValueError(f"Issue {issue} page {ref}: existing checkpoint source mapping mismatch")
     translation=record.get("translation","")
@@ -44,14 +44,12 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
     captions=record.get("captions",[])
     if not isinstance(captions,list):
         raise ValueError(f"Issue {issue} page {ref}: existing caption checkpoint is invalid")
-    visible_source=[value for value in source_captions if value.strip()]
-    if visible_source:
-        if len(captions)!=len(source_captions) or any(
-            not isinstance(value,str) or (source.strip() and not value.strip()) or
-            (not source.strip() and value.strip())
-            for source,value in zip(source_captions,captions,strict=True)
-        ):
-            raise ValueError(f"Issue {issue} page {ref}: existing caption checkpoint is incomplete")
+    if len(captions)!=len(source_captions) or any(
+        not isinstance(value,str) or (source.strip() and not value.strip()) or
+        (not source.strip() and value.strip())
+        for source,value in zip(source_captions,captions,strict=True)
+    ):
+        raise ValueError(f"Issue {issue} page {ref}: existing caption checkpoint is incomplete")
     types=source_page.get("paragraph_types")
     if types is not None and "h2" in types:
         blocks=record.get("blocks")

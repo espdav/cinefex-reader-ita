@@ -104,6 +104,12 @@ jobs:
           print(json.dumps({k:v for k,v in report.items() if k not in ("new_page_ids",)},ensure_ascii=False))
           PY
 
+      - name: Synchronize manifest from committed page records
+        if: steps.translate.outputs.has_work == 'true'
+        run: |
+          python scripts/sync_translation_status.py --write
+          python scripts/sync_translation_status.py --check
+
       - name: Update CHANGELOG with NTP-verified Europe/Rome time
         if: steps.translate.outputs.has_work == 'true'
         run: python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"

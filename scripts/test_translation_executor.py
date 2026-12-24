@@ -55,6 +55,16 @@ class ExecutorTests(unittest.TestCase):
   with self.assertRaises(RuntimeError): execute_issue(self.root,fail,apply=True)
   after={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
   self.assertEqual(before,after)
+ def test_existing_checkpoint_validates_empty_caption_slots_and_normalizes_heading(self):
+  from translation_executor import _validate_existing_record
+  source={"page":"9","source_heading":"Title Here","paragraphs":["Body"],"captions":["","Visible caption"]}
+  record={"issue":3,"page":"9","source_file":"source.html","source_heading":"Title   Here",
+          "translation":"Corpo","captions":["","Didascalia"]}
+  _validate_existing_record(record,3,"source.html",source)
+  record["captions"]=["Didascalia"]
+  with self.assertRaisesRegex(ValueError,"caption checkpoint is incomplete"):
+   _validate_existing_record(record,3,"source.html",source)
+
  def test_existing_issue3_checkpoints_match_and_issue11_partial_is_preserved(self):
   from translation_executor import _validate_existing_record
   from translation_source import extract_issue_native_sources

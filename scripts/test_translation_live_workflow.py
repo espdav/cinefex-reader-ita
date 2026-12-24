@@ -32,6 +32,8 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("python scripts/translation_agent.py --dry-run", self.text)
         self.assertIn("python scripts/translation_executor.py --execute", self.text)
         self.assertIn("id: translate", self.text)
+        self.assertIn("python scripts/sync_translation_status.py --write", self.text)
+        self.assertIn("python scripts/sync_translation_status.py --check", self.text)
         self.assertIn("python scripts/translation_changelog.py --report", self.text)
         self.assertIn("git push origin HEAD:refs/heads/main", self.text)
         self.assertNotIn("git push --force", self.text)
