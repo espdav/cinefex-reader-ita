@@ -19,10 +19,15 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("vars.WORKERS_AI_ZERO_COST_CONFIRMED == 'true'", self.text)
         self.assertIn("vars.WORKERS_AI_PRIVACY_CONFIRMED == 'true'", self.text)
         self.assertIn("vars.CLOUDFLARE_ACCOUNT_ID != ''", self.text)
+        self.assertIn("inputs.mode == 'probe'", self.text)
+        self.assertIn("vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'", self.text)
 
     def test_manual_confirmations_default_to_false(self):
         self.assertIn("confirm_zero_cost:", self.text)
         self.assertIn("confirm_workers_ai_privacy:", self.text)
+        self.assertIn("mode:", self.text)
+        self.assertIn("options: [probe, translate]", self.text)
+        self.assertIn("default: probe", self.text)
         self.assertGreaterEqual(self.text.count("default: false"), 2)
         self.assertIn("I_CONFIRM_WORKERS_FREE_ONLY", self.text)
         self.assertIn("I_CONFIRM_WORKERS_AI_PRIVACY", self.text)
@@ -36,6 +41,9 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("python scripts/verify-reader-view.py", self.text)
         self.assertIn("python scripts/translation_pipeline.py --dry-run", self.text)
         self.assertIn("python scripts/translation_executor.py --execute", self.text)
+        self.assertIn("python scripts/workers_ai_translation.py --probe", self.text)
+        self.assertIn("if: env.CINEFEX_AGENT_MODE == 'probe'", self.text)
+        self.assertIn("if: env.CINEFEX_AGENT_MODE == 'translate'", self.text)
         self.assertIn('git add "content/it/issues/$ISSUE/pages"', self.text)
         self.assertNotIn("git add -A", self.text)
         self.assertIn("id: translate", self.text)
@@ -57,6 +65,7 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
         self.assertNotIn("npm install --global @github/copilot", self.text)
         self.assertIn("CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}", self.text)
         self.assertIn("CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}", self.text)
+        self.assertIn("CINEFEX_AGENT_MODE:", self.text)
 
 if __name__ == "__main__":
     unittest.main()
