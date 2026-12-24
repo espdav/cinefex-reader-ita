@@ -226,13 +226,15 @@
     heading.querySelector('.controls-button').hidden = active;
     for (const button of views.children) { button.hidden = button.dataset.readingView === 'fit' && !activeArticle?.crop; button.setAttribute('aria-pressed', String(button.dataset.readingView === currentLayout)); }
     if (!active) return;
-    const article = activeArticle; panel.setAttribute('aria-label', article.title); reader.pause();
+    const article = activeArticle;
+    const localizedTitle = (() => { try { return localStorage.getItem('cinefex-language') === 'it' && article.title_it ? article.title_it : article.title; } catch { return article.title; } })();
+    panel.setAttribute('aria-label', localizedTitle); reader.pause();
     tools.hidden = currentLayout !== 'text'; gallery.hidden = article.gallery === undefined; prose.hidden = currentLayout !== 'text'; crop.hidden = currentLayout !== 'fit'; status.hidden = true; retry.hidden = true;
     if (currentLayout === 'fit') {
       const ref = issue.pages[index].ref;
       if (imageRef !== ref) {
         imageRef = ref; const [x, y, w, h] = ref === article.startRef ? article.firstCrop : article.crop;
-        crop.style.aspectRatio = w + '/' + h; cropImage.style.width = 1024 / w * 100 + '%'; cropImage.style.height = 768 / h * 100 + '%'; cropImage.style.left = -x / w * 100 + '%'; cropImage.style.top = -y / h * 100 + '%'; cropImage.alt = article.title;
+        crop.style.aspectRatio = w + '/' + h; cropImage.style.width = 1024 / w * 100 + '%'; cropImage.style.height = 768 / h * 100 + '%'; cropImage.style.left = -x / w * 100 + '%'; cropImage.style.top = -y / h * 100 + '%'; cropImage.alt = localizedTitle;
         status.textContent = 'Loading page…'; status.hidden = false;
         cropImage.onload = () => { if (layout(reader.current) === 'fit' && imageRef === ref) { position = capturePosition(); status.hidden = true; applyPosition(); } };
         cropImage.onerror = () => { if (layout(reader.current) !== 'fit' || imageRef !== ref) return; status.textContent = 'This page could not load.'; status.hidden = false; retry.hidden = false; imageRef = ''; };

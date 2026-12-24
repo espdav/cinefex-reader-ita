@@ -11,7 +11,8 @@
     const header = document.createElement('header'); header.className = 'article-title';
     const headerRef = article.format === 'native' ? (doc.querySelector('articleTitle')?.closest('page')?.getAttribute('page-num') || firstRef) : firstRef;
     const translatedHeader = extra.translations?.[String(headerRef)];
-    const h = document.createElement('h1'); h.textContent = translatedHeader?.heading || article.title; header.append(h);
+    const localizedTitle = (() => { try { return localStorage.getItem('cinefex-language') === 'it' && article.title_it ? article.title_it : article.title; } catch { return article.title; } })();
+    const h = document.createElement('h1'); h.textContent = article.format === 'indexed' ? localizedTitle : (translatedHeader?.heading || localizedTitle); header.append(h);
     let sourceTitle = null, byline = null;
     if (article.format === 'native') {
       sourceTitle = doc.querySelector('articleTitle');
