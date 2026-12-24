@@ -95,6 +95,13 @@ class NativeSourceExtractionTests(unittest.TestCase):
                             for article in articles for page in article["pages"]))
 
 
+    def test_native_extractor_covers_direct_and_archived_readingview_samples(self):
+        for issue in (1,4,41,126):
+            with self.subTest(issue=issue):
+                articles=extract_issue_native_sources(ROOT,issue)
+                self.assertTrue(articles)
+                self.assertTrue(all(article["pages"] for article in articles),f"issue {issue} contains an empty extracted article")
+
     def test_interactive_issue127_uses_verified_flow_and_search_recipe(self):
         articles=extract_issue_native_sources(ROOT,127)
         self.assertEqual(len(articles),4)
