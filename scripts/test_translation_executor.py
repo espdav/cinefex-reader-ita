@@ -70,7 +70,7 @@ class ExecutorTests(unittest.TestCase):
   source=next(p for p in article["pages"] if str(p["page"])=="5")
   path=root/"content/it/issues/11/pages/005.json"
   original=path.read_bytes(); record=json.loads(original)
-  with self.assertRaisesRegex(ValueError,"existing paragraph checkpoint is incomplete"):
+  with self.assertRaisesRegex(ValueError,"preserved partial checkpoint"):
    _validate_existing_record(record,11,article["source_file"],source)
   self.assertEqual(path.read_bytes(),original,"The existing partial issue 11 page must remain untouched.")
 

@@ -1,104 +1,75 @@
 #!/usr/bin/env python3
-"""Build and validate constrained English-to-Italian editorial translation prompts."""
+"""Prepare one sequential issue for the cloud translation agent without side effects."""
 from __future__ import annotations
-import json
+import argparse,json
+from pathlib import Path
+from translation_agent import audit
+from translation_prompt import build_story_titles_prompt,build_translation_prompt,chunk_translation_pages
+from translation_source import extract_issue_native_sources
+from indexed_translation_source import extract_issue_indexed_sources
+from translation_executor import _validate_existing_record
+from translation_agent import load_json
 
-def build_translation_prompt(issue: int, article: dict, pages: list[dict]) -> str:
-    if not pages: raise ValueError("A translation request must contain at least one source page")
-    payload_pages=[]
-    for page in pages:
-        if not isinstance(page,dict): raise ValueError("Source page must be an object")
-        paragraphs,captions=page.get("paragraphs"),page.get("captions")
-        if not isinstance(paragraphs,list) or not isinstance(captions,list): raise ValueError(f"Issue {issue} page {page.get('page')}: invalid source blocks")
-        payload={"page":str(page.get("page","")),"source_heading":str(page.get("source_heading","")),"paragraphs":paragraphs,"captions":captions}
-        if "paragraph_types" in page:
-            types=page["paragraph_types"]
-            if not isinstance(types,list) or len(types)!=len(paragraphs) or any(t not in ("p","h2") for t in types):
-                raise ValueError(f"Issue {issue} page {page.get('page')}: invalid paragraph type mapping")
-            payload["paragraph_types"]=types
-        payload_pages.append(payload)
-    if any(not p["page"] for p in payload_pages): raise ValueError("Every source page must have a page reference")
-    source={"issue":issue,"article_id":str(article.get("id","")),"article_title":str(article.get("title","")),"author":str(article.get("author","")),"pages":payload_pages}
-    return (
-      "Sei un traduttore editoriale professionista dall'inglese all'italiano per Cinefex. Traduci esclusivamente il materiale fornito.\n\n"
-      "REQUISITI OBBLIGATORI\n"
-      "1. Traduci integralmente ogni paragrafo e didascalia: non riassumere, omettere o aggiungere fatti.\n"
-      "2. Restituisci esattamente lo stesso numero di pagine, paragrafi e didascalie nello stesso ordine. Ogni elemento paragraphs corrisponde a un singolo blocco testuale; ogni elemento captions a una figura, anche se la didascalia sorgente è vuota. Non unire né dividere elementi.\n"
-      "3. Le didascalie restano distinte dal testo editoriale.\n"
-      "4. Se paragraph_types è presente, conserva la corrispondenza p/h2.\n"
-      "5. Conserva nomi propri. Star Wars deve restare sempre Star Wars. Usa titoli italiani ufficiali solo se certi; altrimenti conserva l'originale.\n"
-      "6. Mantieni significato, fatti, citazioni, tono, numeri, date e misure. Italiano idiomatico, senza calchi o interpretazioni.\n"
-      "7. Se source_heading è vuoto, heading deve essere vuoto; se presente, traducilo. Non modificare l'autore.\n"
-      "8. Controllo bilingue per omissioni/aggiunte e revisione monolingue dell'italiano.\n\n"
-      "Restituisci soltanto JSON valido nella forma "
-      '{"pages":[{"page":"numero","heading":"titolo o stringa vuota","paragraphs":["paragrafo"],"captions":["didascalia"]}]} . '
-      "Nessun altro campo.\n\nMATERIALE SORGENTE JSON:\n"+json.dumps(source,ensure_ascii=False,separators=(",",":"))
-    )
+def _assignment(path:Path,variable:str)->dict:
+    source=path.read_text(encoding="utf-8"); marker=f"window.{variable}="
+    if not source.startswith(marker): raise ValueError(f"{path}: expected {marker} assignment")
+    try: return json.loads(source[len(marker):].strip().removesuffix(";"))
+    except json.JSONDecodeError as exc: raise ValueError(f"{path}: invalid {variable} JSON") from exc
 
-def parse_translation_response(response: str, source_pages: list[dict]) -> list[dict]:
-    raw=response.strip()
-    if raw.startswith("```") and raw.endswith("```"):
-        lines=raw.splitlines()
-        if len(lines)<3: raise ValueError("Copilot returned an incomplete code fence")
-        raw="\n".join(lines[1:-1]).strip()
-    try: payload=json.loads(raw)
-    except json.JSONDecodeError as exc: raise ValueError(f"Copilot response is not strict JSON: {exc}") from exc
-    if not isinstance(payload,dict) or set(payload)!={"pages"} or not isinstance(payload["pages"],list): raise ValueError("Copilot response must contain only a pages array")
-    if len(payload["pages"])!=len(source_pages): raise ValueError("Copilot changed the number of source pages")
-    validated=[]
-    for source,translated in zip(source_pages,payload["pages"],strict=True):
-        if not isinstance(translated,dict) or set(translated)!={"page","heading","paragraphs","captions"}: raise ValueError("Translated page has an invalid or unexpected schema")
-        ref=str(source.get("page",""))
-        if translated["page"]!=ref: raise ValueError(f"Copilot changed page order or identity at {ref}")
-        heading=translated["heading"]
-        if not isinstance(heading,str) or (bool(source.get("source_heading"))!=bool(heading.strip())): raise ValueError(f"Issue page {ref}: translated heading is missing or unexpected")
-        paragraphs,original=translated["paragraphs"],source.get("paragraphs")
-        if not isinstance(paragraphs,list) or len(paragraphs)!=len(original): raise ValueError(f"Issue page {ref}: paragraph count does not match the source")
-        if any(not isinstance(v,str) or (src.strip() and not v.strip()) or (not src.strip() and v.strip()) for v,src in zip(paragraphs,original,strict=True)): raise ValueError(f"Issue page {ref}: paragraph translation is empty, unexpected, or invalid")
-        captions,original_captions=translated["captions"],source.get("captions")
-        if not isinstance(captions,list) or len(captions)!=len(original_captions): raise ValueError(f"Issue page {ref}: caption count does not match the source")
-        if any(not isinstance(v,str) or (src.strip() and not v.strip()) or (not src.strip() and v.strip()) for v,src in zip(captions,original_captions,strict=True)):
-            raise ValueError(f"Issue page {ref}: caption translation is empty, unexpected, or invalid")
-        validated.append({"page":ref,"heading":heading,"paragraphs":paragraphs,"captions":captions})
-    return validated
+def prepare_issue(root:Path)->dict:
+    report=audit(root); issue=report.get("candidate_issue")
+    if issue is None: return {"mode":"prepare-dry-run","candidate_issue":None,"pending_page_count":0,"model_invoked":False,"writes_performed":False}
+    existing_dir=root/"content/it/issues"/str(issue)/"pages"
+    existing={str(int(p.stem)) for p in existing_dir.glob("*.json") if p.is_file() and p.stem.isdigit()} if existing_dir.exists() else set()
+    config=_assignment(root/"issues"/str(issue)/"reading.js","CINEFEX_READING")
+    if 11<=issue<=40: extracted=extract_issue_indexed_sources(root,issue)
+    else: extracted=extract_issue_native_sources(root,issue)
+    metadata={str(a.get("id")):a for a in config.get("articles",[])}
+    pending_by_article=[]; seen=set()
+    for item in extracted:
+        article_id=str(item["article_id"]); source_meta=metadata.get(article_id)
+        if source_meta is None: raise ValueError(f"Issue {issue}: extracted article {article_id} is absent from reading.js")
+        pages=[]
+        for page in item["pages"]:
+            ref=str(page["page"])
+            if ref in seen: raise ValueError(f"Issue {issue}: duplicate source page {ref} across articles")
+            seen.add(ref)
+            if ref in existing:
+                checkpoint=root/"content/it/issues"/str(issue)/"pages"/f"{int(ref):03d}.json"
+                _validate_existing_record(load_json(checkpoint),issue,item["source_file"],page)
+            else:
+                pages.append(page)
+        if pages: pending_by_article.append({"article":{"id":article_id,"title":source_meta.get("title",""),"author":source_meta.get("author","")},"source_file":item["source_file"],"pages":pages})
+    if existing-seen:
+        raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=int)}")
+    pending_count=sum(len(x["pages"]) for x in pending_by_article)
+    if not pending_count: raise ValueError(f"Issue {issue}: no missing translatable source pages remain but translation_complete is false; manual reconciliation is required")
+    work_units=[]
+    for item in pending_by_article:
+        chunks=chunk_translation_pages(issue,item["article"],item["pages"])
+        for index,chunk in enumerate(chunks,1):
+            prompt=build_translation_prompt(issue,item["article"],chunk)
+            work_units.append({"article_id":item["article"]["id"],"chunk":index,
+                               "pages":[p["page"] for p in chunk],"prompt_characters":len(prompt)})
+    issue_data=_assignment(root/"issues"/str(issue)/"data.js","ISSUE"); stories=issue_data.get("stories")
+    if not isinstance(stories,list) or any(not isinstance(s,dict) or not isinstance(s.get("title"),str) for s in stories):
+        raise ValueError(f"Issue {issue}: invalid sidebar story metadata")
+    story_titles=[s["title"] for s in stories]
+    catalog=_assignment(root/"assets/data/catalog.js","CATALOG")
+    matches=[x for x in catalog if isinstance(x,dict) and x.get("issue")==issue]
+    if len(matches)!=1 or matches[0].get("stories")!=story_titles: raise ValueError(f"Issue {issue}: home and sidebar source story inventories differ")
+    titles_prompt=build_story_titles_prompt(issue,story_titles)
+    return {"mode":"prepare-dry-run","candidate_issue":issue,"article_count":len(extracted),"source_page_count":len(seen),
+      "existing_page_count":len(existing),"pending_page_count":pending_count,
+      "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
+      "work_units":work_units,"story_count":len(story_titles),"story_prompt_characters":len(titles_prompt),
+      "model_invoked":False,"writes_performed":False,
+      "next_step":"Translate only pending pages and story titles after the verified zero-cost gate; validate the entire issue before one atomic commit."}
 
-def build_story_titles_prompt(issue:int,stories:list[str])->str:
-    if not stories or any(not isinstance(t,str) or not t.strip() for t in stories): raise ValueError("Story source titles must be a non-empty list of strings")
-    return ("Traduci in italiano i titoli delle storie Cinefex. Mantieni ordine e cardinalità. Restituisci soltanto JSON "
-      'nella forma {"titles":[...]}. Usa il titolo italiano ufficiale solo se lo conosci con certezza, altrimenti conserva l’originale. '
-      "Star Wars deve restare esattamente Star Wars. Non usare il trattino lungo –; usa - se necessario. "
-      "Mantieni invariati nomi di persone, aziende, studi e marchi.\n"+
-      json.dumps({"issue":issue,"source_titles":stories},ensure_ascii=False))
-
-def parse_story_titles_response(response:str,stories:list[str])->list[str]:
-    try: payload=json.loads(response.strip())
-    except json.JSONDecodeError as exc: raise ValueError(f"Story title response is not strict JSON: {exc}") from exc
-    if not isinstance(payload,dict) or set(payload)!={"titles"}: raise ValueError("Story title response must contain only a titles array")
-    titles=payload["titles"]
-    if not isinstance(titles,list) or len(titles)!=len(stories): raise ValueError("Story title count does not match source")
-    for source,title in zip(stories,titles,strict=True):
-        if not isinstance(title,str) or not title.strip(): raise ValueError("Story title translation is empty or invalid")
-        if source=="Star Wars" and title!="Star Wars": raise ValueError("Star Wars title must remain unchanged")
-        if "–" in title: raise ValueError("Long dash is forbidden in translated story titles")
-    return titles
-
-MAX_TRANSLATION_PROMPT_CHARACTERS = 22000
-
-def chunk_translation_pages(issue:int,article:dict,pages:list[dict],max_characters:int=MAX_TRANSLATION_PROMPT_CHARACTERS)->list[list[dict]]:
-    """Split only at page boundaries so every source paragraph/caption stays intact."""
-    if not pages: raise ValueError("Cannot chunk an empty page list")
-    if not isinstance(max_characters,int) or max_characters<1000:
-        raise ValueError("Prompt chunk limit must be at least 1000 characters")
-    chunks=[]; current=[]
-    for page in pages:
-        candidate=current+[page]
-        if len(build_translation_prompt(issue,article,candidate))<=max_characters:
-            current=candidate
-            continue
-        if not current:
-            raise ValueError(f"Issue {issue} page {page.get('page')}: one complete page exceeds the prompt safety limit")
-        chunks.append(current); current=[page]
-        if len(build_translation_prompt(issue,article,current))>max_characters:
-            raise ValueError(f"Issue {issue} page {page.get('page')}: one complete page exceeds the prompt safety limit")
-    if current: chunks.append(current)
-    return chunks
+def main()->int:
+    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("--dry-run",action="store_true",required=True); parser.parse_args()
+    try: result=prepare_issue(Path(__file__).resolve().parents[1])
+    except (OSError,ValueError) as exc:
+        print(json.dumps({"mode":"prepare-dry-run","blocked":True,"error":str(exc)},ensure_ascii=False,indent=2)); return 2
+    print(json.dumps(result,ensure_ascii=False,indent=2)); return 0
+if __name__=="__main__": raise SystemExit(main())

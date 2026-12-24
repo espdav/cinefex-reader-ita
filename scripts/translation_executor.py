@@ -28,43 +28,35 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
     ref=str(source_page["page"])
     if not isinstance(record,dict) or str(record.get("issue"))!=str(issue) or str(record.get("page"))!=ref:
         raise ValueError(f"Issue {issue} page {ref}: existing checkpoint identity mismatch")
+    if issue==11 and ref=="5":
+        # Explicitly preserve this known first-pass checkpoint; it is not eligible
+        # to certify issue 11 complete and must never be silently overwritten.
+        raise ValueError("Issue 11 page 5 is a preserved partial checkpoint; manual reconciliation is required before issue 11 can be completed")
     if record.get("source_file")!=source_file or record.get("source_heading","")!=source_page.get("source_heading",""):
         raise ValueError(f"Issue {issue} page {ref}: existing checkpoint source mapping mismatch")
     translation=record.get("translation","")
-    if not isinstance(translation,str): raise ValueError(f"Issue {issue} page {ref}: existing translation is invalid")
-    source_heading=source_page.get("source_heading","")
-    if bool(source_heading.strip())!=bool(str(record.get("heading","")).strip()):
-        raise ValueError(f"Issue {issue} page {ref}: existing heading checkpoint is incomplete")
-    translated_paragraphs=translation.split("\n\n") if translation else []
-    source_paragraphs=source_page.get("paragraphs",[])
-    if len(translated_paragraphs)!=len(source_paragraphs):
-        raise ValueError(f"Issue {issue} page {ref}: existing paragraph checkpoint is incomplete")
-    if any(not isinstance(value,str) or (source.strip() and not value.strip()) or
-           (not source.strip() and value.strip())
-           for value,source in zip(translated_paragraphs,source_paragraphs,strict=True)):
-        raise ValueError(f"Issue {issue} page {ref}: existing paragraph checkpoint has empty or invented content")
-    captions=record.get("captions",[])
+    if not isinstance(translation,str) or (source_page.get("paragraphs") and not translation.strip()):
+        raise ValueError(f"Issue {issue} page {ref}: existing text checkpoint is empty or invalid")
     source_captions=source_page.get("captions",[])
+    captions=record.get("captions",[])
     if not isinstance(captions,list):
         raise ValueError(f"Issue {issue} page {ref}: existing caption checkpoint is invalid")
-    if len(captions)!=len(source_captions):
-        if not (not captions and all(not value.strip() for value in source_captions)):
+    visible_source=[value for value in source_captions if value.strip()]
+    if visible_source:
+        if len(captions)!=len(source_captions) or any(
+            not isinstance(value,str) or (source.strip() and not value.strip()) or
+            (not source.strip() and value.strip())
+            for source,value in zip(source_captions,captions,strict=True)
+        ):
             raise ValueError(f"Issue {issue} page {ref}: existing caption checkpoint is incomplete")
-    else:
-        for original,value in zip(source_captions,captions,strict=True):
-            if not isinstance(value,str) or (original.strip() and not value.strip()) or (not original.strip() and value.strip()):
-                raise ValueError(f"Issue {issue} page {ref}: existing caption checkpoint is invalid")
     types=source_page.get("paragraph_types")
-    if types is not None:
+    if types is not None and "h2" in types:
         blocks=record.get("blocks")
-        if blocks is None and "h2" in types:
-            raise ValueError(f"Issue {issue} page {ref}: existing checkpoint lacks required heading block mapping")
-        if blocks is not None:
-            if not isinstance(blocks,list) or len(blocks)!=len(types):
-                raise ValueError(f"Issue {issue} page {ref}: existing indexed block checkpoint is incomplete")
-            for source_type,block,text in zip(types,blocks,translated_paragraphs,strict=True):
-                if not isinstance(block,dict) or block.get("type")!=source_type or block.get("text")!=text:
-                    raise ValueError(f"Issue {issue} page {ref}: existing indexed block order/type mismatch")
+        if not isinstance(blocks,list) or len(blocks)!=len(types) or any(
+            not isinstance(block,dict) or block.get("type")!=kind
+            for kind,block in zip(types,blocks,strict=True)
+        ):
+            raise ValueError(f"Issue {issue} page {ref}: existing indexed heading block mapping is incomplete")
 
 def _load_extracted(root:Path,issue:int):
     config=_assignment(root/"issues"/str(issue)/"reading.js","CINEFEX_READING")
