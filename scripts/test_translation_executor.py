@@ -1,0 +1,54 @@
+import json,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from translation_executor import execute_issue
+
+class ExecutorTests(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name)
+  (self.root/"issues/3").mkdir(parents=True); (self.root/"assets/data").mkdir(parents=True)
+  (self.root/"content/it").mkdir(parents=True)
+  (self.root/"issues/3/reading.js").write_text('window.CINEFEX_READING={"articles":[{"id":"a","title":"Article","author":"Writer"}]};',encoding="utf-8")
+  (self.root/"issues/3/data.js").write_text('window.ISSUE={"issue":3,"stories":[{"title":"Story"}]};',encoding="utf-8")
+  (self.root/"assets/data/catalog.js").write_text('window.CATALOG=[{"issue":3,"stories":["Story"]}];',encoding="utf-8")
+  (self.root/"content/it/manifest.json").write_text(json.dumps({"completed_issues":0,"issues":{"3":{"status":"not_started","translated_pages":[],"verified":False,"translation_complete":False}}}),encoding="utf-8")
+  self.articles=[{"article_id":"a","source_file":"issues/3/assets/source.html","pages":[
+   {"page":"4","source_heading":"TITLE","paragraphs":["First paragraph.","Second paragraph."],"captions":["A caption"]}]}]
+ def tearDown(self): self.tmp.cleanup()
+ def fake_translator(self,prompt):
+  if '"source_titles"' in prompt: return json.dumps({"titles":["Titolo italiano"]})
+  source=json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])
+  return json.dumps({"pages":[{"page":p["page"],"heading":"Titolo" if p["source_heading"] else "",
+    "paragraphs":["IT "+v if v else "" for v in p["paragraphs"]],
+    "captions":["IT "+v if v else "" for v in p["captions"]]} for p in source["pages"]]},ensure_ascii=False)
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def test_mock_translation_stages_complete_issue_without_writing(self,audit,extract):
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
+  result=execute_issue(self.root,self.fake_translator,apply=False)
+  self.assertEqual(result["new_page_count"],1); self.assertEqual(result["translator_calls"],2)
+  self.assertFalse(result["writes_performed"])
+  self.assertFalse((self.root/"content/it/issues/3/pages/004.json").exists())
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def test_atomic_apply_updates_pages_metadata_and_manifest(self,audit,extract):
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
+  result=execute_issue(self.root,self.fake_translator,apply=True)
+  self.assertTrue(result["writes_performed"])
+  page=json.loads((self.root/"content/it/issues/3/pages/004.json").read_text())
+  manifest=json.loads((self.root/"content/it/manifest.json").read_text())
+  issue=(self.root/"issues/3/data.js").read_text(); catalog=(self.root/"assets/data/catalog.js").read_text()
+  self.assertEqual(page["translation"],"IT First paragraph.\n\nIT Second paragraph.")
+  self.assertTrue(manifest["issues"]["3"]["translation_complete"])
+  self.assertFalse(manifest["issues"]["3"]["verified"])
+  self.assertIn("Titolo italiano",issue); self.assertIn("Titolo italiano",catalog)
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def test_translator_failure_leaves_repository_files_untouched(self,audit,extract):
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
+  before={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+  def fail(prompt): raise RuntimeError("model unavailable")
+  with self.assertRaises(RuntimeError): execute_issue(self.root,fail,apply=True)
+  after={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+  self.assertEqual(before,after)
+if __name__=="__main__": unittest.main()
