@@ -80,7 +80,7 @@ class ExecutorTests(unittest.TestCase):
  def test_related_titles_are_localized_without_changing_original_search_keys(self,audit,extract):
   audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
   (self.root/"assets/data/index-related.js").write_text(
-   '// Generated\\nwindow.CINEFEX_RELATED={"3":{"0":{"f":["Star Wars"],"c":["Industrial Light & Magic"]}}};',encoding="utf-8")
+   '// Generated\nwindow.CINEFEX_RELATED={"3":{"0":{"f":["Star Wars"],"c":["Industrial Light & Magic"]}}};',encoding="utf-8")
   (self.root/"scripts/indexing/data").mkdir(parents=True)
   result=execute_issue(self.root,self.fake_translator,apply=True)
   mapping=json.loads((self.root/"scripts/indexing/data/franchise-translations-it.json").read_text())
