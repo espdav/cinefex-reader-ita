@@ -1,7 +1,22 @@
 #!/usr/bin/env python3
 """Build and validate constrained English-to-Italian editorial translation prompts."""
 from __future__ import annotations
-import json
+import json,re
+
+VFX_TERMS=("motion capture","mocap","VFX","CGI","compositing","matte painting","matchmoving","rotoscoping","keying","chroma key","wire removal","motion control","photogrammetry","rendering","render pass","green screen")
+VFX_PRESERVATION_INSTRUCTION=(
+    "Conserva in inglese i termini tecnici VFX consolidati, senza tradurli o parafrasarli: "
+    + ", ".join(VFX_TERMS) + ". Mantieni la forma inglese anche quando il resto della frase è tradotto. "
+    "In particolare motion capture e mocap non diventano mai cattura movimento. "
+    "Applica la regola a paragrafi, titoli, didascalie, biografie, crediti e voci correlate."
+)
+
+def _validate_vfx_terms(source:str,translated:str,context:str)->None:
+    for term in VFX_TERMS:
+        count=len(re.findall(r"(?<!\\w)"+re.escape(term)+r"(?!\\w)",source,flags=re.IGNORECASE))
+        translated_count=len(re.findall(r"(?<!\\w)"+re.escape(term)+r"(?!\\w)",translated,flags=re.IGNORECASE))
+        if translated_count<count:
+            raise ValueError(f"{context}: technical VFX term must remain in English: {term}")
 
 def build_translation_prompt(issue: int, article: dict, pages: list[dict]) -> str:
     if not pages: raise ValueError("A translation request must contain at least one source page")
@@ -30,7 +45,8 @@ def build_translation_prompt(issue: int, article: dict, pages: list[dict]) -> st
       "5. Conserva nomi propri. Star Wars deve restare sempre Star Wars. Usa titoli italiani ufficiali solo se certi; altrimenti conserva l'originale.\n"
       "6. Mantieni significato, fatti, citazioni, tono, numeri, date e misure. Italiano idiomatico, senza calchi o interpretazioni.\n"
       "7. Se source_heading è vuoto, heading deve essere vuoto; se presente, traducilo. Non modificare l'autore.\n"
-      "8. Controllo bilingue per omissioni/aggiunte e revisione monolingue dell'italiano.\n\n"
+      "8. Controllo bilingue per omissioni/aggiunte e revisione monolingue dell'italiano.\n"
+      "9. "+VFX_PRESERVATION_INSTRUCTION+"\n\n"
       "Restituisci soltanto JSON valido nella forma "
       '{"pages":[{"page":"numero","heading":"titolo o stringa vuota","paragraphs":["paragrafo"],"captions":["didascalia"],"footers":["biografia o credito"]}]} . '
       "Nessun altro campo.\n\nMATERIALE SORGENTE JSON:\n"+json.dumps(source,ensure_ascii=False,separators=(",",":"))
@@ -65,6 +81,10 @@ def parse_translation_response(response: str, source_pages: list[dict]) -> list[
             raise ValueError(f"Issue page {ref}: footer count does not match the source")
         if any(not isinstance(v,str) or (src.strip() and not v.strip()) or (not src.strip() and v.strip()) for v,src in zip(footers,original_footers,strict=True)):
             raise ValueError(f"Issue page {ref}: footer translation is empty, unexpected, or invalid")
+        _validate_vfx_terms(str(source.get("source_heading","")),heading,f"Issue page {ref} heading")
+        for field,originals,values in (("paragraph",original,paragraphs),("caption",original_captions,captions),("footer",original_footers,footers)):
+            for index,(source_text,translated_text) in enumerate(zip(originals,values,strict=True)):
+                _validate_vfx_terms(source_text,translated_text,f"Issue page {ref} {field} {index}")
         validated.append({"page":ref,"heading":heading,"paragraphs":paragraphs,"captions":captions,"footers":footers})
     return validated
 
@@ -73,7 +93,7 @@ def build_story_titles_prompt(issue:int,stories:list[str])->str:
     return ("Traduci in italiano i titoli delle storie Cinefex. Mantieni ordine e cardinalità. Restituisci soltanto JSON "
       'nella forma {"titles":[...]}. Usa il titolo italiano ufficiale solo se lo conosci con certezza, altrimenti conserva l’originale. '
       "Star Wars deve restare esattamente Star Wars. Non usare il trattino lungo –; usa - se necessario. "
-      "Mantieni invariati nomi di persone, aziende, studi e marchi.\n"+
+      "Mantieni invariati nomi di persone, aziende, studi e marchi. "+VFX_PRESERVATION_INSTRUCTION+"\n"+
       json.dumps({"issue":issue,"source_titles":stories},ensure_ascii=False))
 
 def parse_story_titles_response(response:str,stories:list[str])->list[str]:
@@ -86,6 +106,7 @@ def parse_story_titles_response(response:str,stories:list[str])->list[str]:
         if not isinstance(title,str) or not title.strip(): raise ValueError("Story title translation is empty or invalid")
         if source=="Star Wars" and title!="Star Wars": raise ValueError("Star Wars title must remain unchanged")
         if "–" in title: raise ValueError("Long dash is forbidden in translated story titles")
+        _validate_vfx_terms(source,title,"Story title")
     return titles
 
 MAX_TRANSLATION_PROMPT_CHARACTERS = 22000
@@ -137,7 +158,7 @@ def build_related_titles_prompt(issue:int,names:list[str])->str:
       "Traduci in italiano le voci correlate di Cinefex. Sono nomi di franchise, opere, categorie editoriali, persone o aziende. "
       "Usa il titolo italiano ufficiale soltanto quando è certo; altrimenti conserva l'originale. "
       "Non tradurre nomi di persone, aziende, studi o marchi. Star Wars deve restare esattamente Star Wars. "
-      "Non usare il trattino lungo –. Mantieni ordine e cardinalità e restituisci soltanto JSON "
+      "+VFX_PRESERVATION_INSTRUCTION+" Non usare il trattino lungo –. Mantieni ordine e cardinalità e restituisci soltanto JSON 
       'nella forma {"titles":[...]}.\n'+json.dumps({"issue":issue,"related_source_titles":names},ensure_ascii=False)
     )
 
@@ -155,6 +176,7 @@ def parse_related_titles_response(response:str,names:list[str])->list[str]:
         if source in ("Industrial Light & Magic","Christopher Nolan","George Lucas","Dick Smith","James Cameron","Phil Tippett","Ray Harryhausen","Rick Baker","Robert Zemeckis","Willis O'Brien") and title!=source:
             raise ValueError(f"Proper name must remain unchanged: {source}")
         if "–" in title: raise ValueError("Long dash is forbidden in related titles")
+        _validate_vfx_terms(source,title,"Related title")
     return titles
 
 def build_article_titles_prompt(issue:int,titles:list[str])->str:
@@ -163,7 +185,7 @@ def build_article_titles_prompt(issue:int,titles:list[str])->str:
     return (
       "Traduci in italiano i titoli e sottotitoli editoriali degli articoli Cinefex. "
       "Usa il titolo ufficiale italiano di film, serie, libri e opere quando esiste e lo conosci con certezza; "
-      "altrimenti conserva il titolo originale. Conserva nomi di persone, aziende, studi, marchi e termini tecnici. "
+      "altrimenti conserva il titolo originale. Conserva nomi di persone, aziende, studi, marchi e termini tecnici. "+VFX_PRESERVATION_INSTRUCTION+" "
       "Star Wars deve restare sempre esattamente Star Wars. Non usare il trattino lungo –; se necessario usa il trattino breve -. "
       "Mantieni ordine e cardinalità, senza aggiungere spiegazioni. Restituisci soltanto JSON nella forma "
       '{"titles":[...]}.\n'+json.dumps({"issue":issue,"source_article_titles":titles},ensure_ascii=False)
@@ -180,4 +202,5 @@ def parse_article_titles_response(response:str,titles:list[str])->list[str]:
         if not isinstance(title,str) or not title.strip(): raise ValueError("Article-title translation is empty or invalid")
         if source=="Star Wars" and title!="Star Wars": raise ValueError("Star Wars article title must remain unchanged")
         if "–" in title: raise ValueError("Long dash is forbidden in article titles")
+        _validate_vfx_terms(source,title,"Article title")
     return translated
