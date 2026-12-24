@@ -2,7 +2,7 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
-- **24 dicembre 2026 alle ore 23:44 CET:** Rafforzati i test del glossario VFX per verificare la conservazione dei termini anche nei titoli delle storie, degli articoli e nelle voci correlate; corretta la formulazione della regola RL-10. Il dry-run read-only è in esecuzione sul commit della pull request. La verifica della localizzazione sidebar resta confermata: `issue-localization.js` viene caricato tra `data.js` e `reader.js` e applica `title_it` in modalità italiana. Nessuna traduzione AI avviata.
+- **24 dicembre 2026 alle ore 23:45 CET:** Il primo dry-run della pull request ha rilevato un test di sicurezza non più aggiornato, che vietava ogni trigger `push` del workflow. Adeguato il test per richiedere il trigger esclusivamente su `main`, subordinato ai tre gate di costo/privacy, e verificare rebase, retry e recovery branch. Il nuovo dry-run sul commit aggiornato è in coda; nessuna traduzione AI avviata.
 
 - **24 dicembre 2026 alle ore 23:30 CET:** Verificata anche la pubblicazione delle scelte sui titoli: dry-run `51678488728` superato con 89 test automatici, incluso `translation_summary.py`; deploy Pages `51678488752` riuscito. Il riepilogo delle coppie originale/italiano viene generato solo dopo una traduzione valida e resta parte del report Actions. Nessuna chiamata al modello o scrittura editoriale durante il dry-run.
 
