@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 19:06 CET · Collegati i test dei badge alle modifiche della home
+
+Estesi i filtri del workflow dry-run per eseguire i test Node dei badge quando cambiano il modulo di stato, la home, l'indice HTML, il test stesso o il workflow. La modifica del filtro attiva anche la verifica sul commit che lo introduce.
+
 ## 24 dicembre 2026 alle ore 19:05 CET · Corretto lo stato dei badge di traduzione nella home
 
 La home considera ora `translation_complete: true` sufficiente per nascondere il badge, indipendentemente da `verified` e `status`; gli issue con pagine tradotte ma non completi mostrano «Traduzione in corso», gli altri «Non Tradotto». Il modulo ricarica il manifest ogni 60 secondi solo quando la scheda è visibile e al ritorno in primo piano, notificando la home per ridisegnare le etichette senza reload. Aggiunti test Node per i tre stati, la separazione dalla verifica Reader e l'aggiornamento dinamico.
