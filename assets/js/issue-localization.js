@@ -1,1 +1,1 @@
-(()=>{let language='en';try{language=localStorage.getItem('cinefex-language')||'en'}catch{}if(language!=='it')return;for(const story of window.ISSUE?.stories||[])if(story.title_it)story.title=story.title_it})();
+(()=>{let language='en';try{language=localStorage.getItem('cinefex-language')||'en'}catch{}if(language!=='it')return;for(const story of window.ISSUE?.stories||[])if(story.title_it){story.title_en??=story.title;story.title=story.title_it}})();
