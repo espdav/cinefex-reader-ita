@@ -4,8 +4,12 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-OLD="../../assets/js/reader.js?v=inline2"
-NEW="../../assets/js/reader.js?v=inline3"
+READER_CURRENT="../../assets/js/reader.js?v=inline3"
+OLD_CONTENT="../../assets/js/reader-content.js?v=readerfix4"
+NEW_CONTENT="../../assets/js/reader-content.js?v=readerfix5"
+OLD_VIEW="../../assets/js/reading-view.js?v=complete4"
+OLD_VIEW_EARLY="../../assets/js/reading-view.js?v=complete5"
+NEW_VIEW="../../assets/js/reading-view.js?v=complete6"
 
 def bump_reader_cache(root:Path)->list[Path]:
     issues=root/"issues"
@@ -14,13 +18,20 @@ def bump_reader_cache(root:Path)->list[Path]:
         path=directory/"index.html"
         if not path.is_file(): raise ValueError(f"Issue {directory.name}: index.html is missing")
         source=path.read_text(encoding="utf-8")
-        old_count=source.count(OLD); new_count=source.count(NEW)
-        if old_count>1 or new_count>1: raise ValueError(f"Issue {directory.name}: duplicate reader.js cache reference")
-        if old_count==1:
-            path.write_text(source.replace(OLD,NEW),encoding="utf-8")
+        if source.count(READER_CURRENT)!=1:
+            raise ValueError(f"Issue {directory.name}: reader.js cache key is not current")
+        if source.count(OLD_CONTENT)>1 or source.count(NEW_CONTENT)>1:
+            raise ValueError(f"Issue {directory.name}: duplicate reader-content.js cache reference")
+        if source.count(OLD_VIEW)>1 or source.count(OLD_VIEW_EARLY)>1 or source.count(NEW_VIEW)>1:
+            raise ValueError(f"Issue {directory.name}: duplicate reading-view.js cache reference")
+        if source.count(NEW_CONTENT)==0 and source.count(OLD_CONTENT)!=1:
+            raise ValueError(f"Issue {directory.name}: reader-content.js cache key is unknown")
+        if source.count(NEW_VIEW)==0 and source.count(OLD_VIEW)+source.count(OLD_VIEW_EARLY)!=1:
+            raise ValueError(f"Issue {directory.name}: reading-view.js cache key is unknown")
+        updated=source.replace(OLD_CONTENT,NEW_CONTENT).replace(OLD_VIEW,NEW_VIEW).replace(OLD_VIEW_EARLY,NEW_VIEW)
+        if updated!=source:
+            path.write_text(updated,encoding="utf-8")
             changed.append(path)
-        elif new_count!=1:
-            raise ValueError(f"Issue {directory.name}: expected exactly one known reader.js cache reference")
     if len(list(p for p in issues.iterdir() if p.is_dir() and p.name.isdigit()))!=172:
         raise ValueError("Expected exactly 172 issue directories; refusing a partial cache migration")
     return changed
@@ -31,6 +42,6 @@ def main()->int:
     try: changed=bump_reader_cache(args.root)
     except (OSError,ValueError) as exc:
         print(f"Reader cache migration blocked: {exc}"); return 2
-    print(f"Updated reader.js cache reference in {len(changed)} issue pages.")
+    print(f"Updated Reader content/runtime cache references in {len(changed)} issue pages.")
     return 0
 if __name__=="__main__": raise SystemExit(main())

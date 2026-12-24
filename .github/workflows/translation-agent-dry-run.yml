@@ -17,6 +17,8 @@ on:
       - 'scripts/test_story_title_prompt.py'
       - 'assets/js/indexed-content.js'
       - 'assets/js/reader.js'
+      - 'assets/js/reader-content.js'
+      - 'assets/js/reading-view.js'
       - 'assets/data/index-related.js'
       - 'scripts/translation_related.py'
       - 'scripts/test_translation_related.py'
