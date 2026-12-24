@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 18:07 CET · Primo scaffold read-only RD-14
+
+Avviata RD-14 e aggiunto un planner Python deterministico che opera esclusivamente in dry-run: verifica i documenti normativi e di pianificazione, il manifest da 172 fascicoli, la corrispondenza tra record già presenti e checkpoint dell'issue 3, il catalogo e l'integrità byte/CRC32 delle fonti ReadingView native dichiarate. Aggiunti test unitari e workflow manuale con soli permessi `contents: read`, senza trigger pianificato, credenziali AI, scritture o deploy. Il planner non traduce e non può aggiornare manifest, CHANGELOG o commit. Il motore gratuito, le quote e la configurazione anti-addebito restano gate aperti; nessuna traduzione automatica è stata avviata.
+
 ## 24 dicembre 2026 alle ore 18:03 CET · Traduzioni indipendenti da RD-13
 
 Su decisione esplicita dell'utente, eliminato il completamento di RD-13 come prerequisito per avviare e proseguire le traduzioni: la traduzione dei 172 fascicoli è la priorità e RD-13 può avanzare in parallelo. L'ispezione tecnica ha rilevato che RD-13 lavora principalmente in `diagnostics/rd13/` e negli entry point del Reader, mentre i record editoriali sono in `content/it/`, nei dati catalogo e nei dati dei singoli issue; non emerge una dipendenza funzionale che imponga di serializzare le due attività. Restano necessari commit atomici su `main` e separazione dei file toccati.

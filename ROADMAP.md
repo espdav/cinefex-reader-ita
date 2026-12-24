@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-14 | Creare un agente gratuito e progressivo per tradurre i 172 fascicoli, con checkpoint e supervisione GitHub | DA FARE | 🟣 MASSIMA | avvio immediato; infrastruttura e gate tecnici, poi traduzioni progressive senza dipendere da RD-13 | Repository e fascicoli 3–172 | Motore gratuito, autenticazione, quote e sicurezza verificati; RL-20 fail-closed |
+| RD-14 | Creare un agente gratuito e progressivo per tradurre i 172 fascicoli, con checkpoint e supervisione GitHub | IN CORSO | 🟣 MASSIMA | avvio immediato; infrastruttura e gate tecnici, poi traduzioni progressive senza dipendere da RD-13 | Repository e fascicoli 3–172 | Motore gratuito, autenticazione, quote e sicurezza verificati; RL-20 fail-closed |
 | **PROSSIMO** | | | | | | |
 | RD-13 | Download globale manuale e cache locale di immagini/font con priorità dinamica della pagina letta e rollout progressivo | IN CORSO | 🔴 ALTA | sviluppo in parallelo a RD-14 e alle traduzioni; non costituisce un blocco editoriale | Reader/PWA, issue 1–172; pilota issue 1/12/132 e 172 copertine | Prototipo multi-fascicolo pubblicato; inventario e test preliminari disponibili |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | RIMANDATO | 🔴 ALTA | dopo i gate tecnici RD-14; indipendente da RD-13 | 3 | RD-14; fascicolo 2 completato e verificato |
@@ -32,7 +32,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ### RD-14 · Creare un agente gratuito per la traduzione progressiva dei 172 fascicoli
 
-**Stato:** DA FARE · **Priorità:** 🟣 MASSIMA · **Quando:** avvio immediato; prima realizzare e verificare l'infrastruttura, poi attivare le traduzioni soltanto al superamento dei gate · **Ambito:** orchestrazione GitHub, traduzioni italiane e metadati dei fascicoli 3–172 · **Dipendenze:** compatibilità e quote gratuite verificate; applicazione della procedura timestamp RL-20 e test del controllo di sincronizzazione del runner. RD-13 è indipendente e può proseguire in parallelo, senza bloccare la sequenza editoriale.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** avvio immediato; prima realizzare e verificare l'infrastruttura, poi attivare le traduzioni soltanto al superamento dei gate · **Ambito:** orchestrazione GitHub, traduzioni italiane e metadati dei fascicoli 3–172 · **Dipendenze:** compatibilità e quote gratuite verificate; applicazione della procedura timestamp RL-20 e test del controllo di sincronizzazione del runner. RD-13 è indipendente e può proseguire in parallelo, senza bloccare la sequenza editoriale.
 
 **Obiettivo:** realizzare un agente che lavori sul repository canonico senza richiedere file di progetto sul PC locale, possa operare tramite GitHub Actions anche a PC spento e proceda un fascicolo alla volta, riprendendo esattamente dai record già presenti. L'architettura candidata è un orchestratore deterministico (Node o Python) eseguito su runner GitHub Actions gratuiti per repository pubbliche, con un solo motore AI gratuito effettivamente disponibile e verificato (Copilot CLI Free è un candidato, non una disponibilità o una quota garantita) e ChatGPT Free con connettore GitHub come supervisore per controllo e approvazioni. Non introdurre due agenti concorrenti, Codespaces, Codex Cloud o servizi a pagamento.
 
@@ -45,6 +45,8 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 **Qualità editoriale e gate umani:** tradurre tutto il testo editoriale, le didascalie e i titoli/metadati visibili richiesti da RL-10 e RL-11, preservando immagini, associazioni e ordine. Eseguire i controlli statici e programmatici previsti. L'agente non può assegnare `completed` o `verified:true`, né dichiarare concluso un fascicolo: la verifica Reader View umana consolidata resta obbligatoria secondo RL-12 e RL-13. Dopo ogni fascicolo l'agente deve fermarsi in attesa dell'esito esplicito dell'utente; soltanto dopo la conferma aggiorna lo stato e può procedere al successivo. ChatGPT con connettore GitHub resta il supervisore, non un secondo writer concorrente.
 
 **Vincolo timestamp:** l'utente ha autorizzato la modifica permanente di RL-20: GitHub Actions può usare l'orologio UTC del runner soltanto dopo aver verificato la sincronizzazione di sistema; se il controllo manca o fallisce, il job si arresta senza scrivere il CHANGELOG. Prima dell'autonomia completa, implementare e testare questo fail-closed e convertire ogni timestamp in `Europe/Rome`.
+
+**Avanzamento iniziale:** aggiunto un planner Python read-only, eseguibile soltanto con `--dry-run`, e un workflow `workflow_dispatch` con permessi `contents: read`. Il planner controlla le regole, la sequenza, il manifest, i record già presenti e byte/CRC32 delle fonti native dell'issue 3. Non invoca modelli, non scrive file e non crea commit. Questo è uno scaffold tecnico, non un agente di traduzione attivo.
 
 **Fatto quando**
 - [ ] Verificati ufficialmente disponibilità, autenticazione, quote e limiti del motore AI gratuito in GitHub Actions per l'account effettivo; dimostrato che nessuna configurazione può generare addebiti.
