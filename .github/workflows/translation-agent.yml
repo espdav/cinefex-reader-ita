@@ -1,6 +1,8 @@
 name: Cinefex translation agent
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       confirm_zero_cost:
@@ -27,8 +29,8 @@ concurrency:
 jobs:
   translate:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'schedule' &&
+      (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_privacy_opt_out) ||
+      ((github.event_name == 'schedule' || github.event_name == 'push') &&
        vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' &&
        vars.COPILOT_ZERO_COST_CONFIRMED == 'true' &&
        vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true')
@@ -36,9 +38,9 @@ jobs:
     timeout-minutes: 60
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_privacy_opt_out) || (github.event_name == 'schedule' && vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true') }}
-      COPILOT_ZERO_COST_CONFIRMED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && 'I_CONFIRM_ZERO_COST_ONLY') || (github.event_name == 'schedule' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && 'I_CONFIRM_ZERO_COST_ONLY') || '' }}
-      COPILOT_PRIVACY_OPT_OUT_CONFIRMED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_privacy_opt_out && 'I_CONFIRM_TRAINING_OPT_OUT') || (github.event_name == 'schedule' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' && 'I_CONFIRM_TRAINING_OPT_OUT') || '' }}
+      CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_privacy_opt_out) || ((github.event_name == 'schedule' || github.event_name == 'push') && vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true') }}
+      COPILOT_ZERO_COST_CONFIRMED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && 'I_CONFIRM_ZERO_COST_ONLY') || ((github.event_name == 'schedule' || github.event_name == 'push') && vars.COPILOT_ZERO_COST_CONFIRMED == 'true' && 'I_CONFIRM_ZERO_COST_ONLY') || '' }}
+      COPILOT_PRIVACY_OPT_OUT_CONFIRMED: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_privacy_opt_out && 'I_CONFIRM_TRAINING_OPT_OUT') || ((github.event_name == 'schedule' || github.event_name == 'push') && vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true' && 'I_CONFIRM_TRAINING_OPT_OUT') || '' }}
     steps:
       - name: Checkout current main
         uses: actions/checkout@v4
@@ -143,4 +145,24 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Translate Cinefex issue ${{ steps.translate.outputs.issue }} into Italian"
-          git push origin HEAD:refs/heads/main
+          # Reconcile against every external main update before publishing. Push rejection
+          # is retried from the latest main; a true content conflict is preserved on a
+          # recovery branch rather than discarded or force-pushed.
+          recovery="agent-recovery/translation-${GITHUB_RUN_ID}"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              git push origin "HEAD:refs/heads/${recovery}"
+              echo "::error::Conflitto non risolvibile automaticamente; commit conservato su ${recovery}."
+              exit 1
+            fi
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+            echo "main è avanzato durante il push (tentativo ${attempt}/5); riconcilio e riprovo."
+            sleep 2
+          done
+          git push origin "HEAD:refs/heads/${recovery}"
+          echo "::error::Push non riuscito dopo cinque riconciliazioni; commit conservato su ${recovery}."
+          exit 1
