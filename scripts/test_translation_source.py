@@ -49,7 +49,7 @@ class NativeSourceExtractionTests(unittest.TestCase):
         self.assertEqual(result["pages"][0]["source_heading"], "Native Article Title")
         self.assertEqual(result["pages"][0]["paragraphs"], ["First paragraph.", "Subtitle\nsecond line"])
         self.assertEqual(result["pages"][0]["captions"], [])
-        self.assertEqual(result["pages"][1]["paragraphs"], ["Following paragraph."])
+        self.assertEqual(result["pages"][1]["paragraphs"], ["Following paragraph.", "Not a figure: no image."])
         self.assertEqual(result["pages"][1]["captions"], ["A useful image caption."])
 
     def test_rejects_source_integrity_mismatch(self):

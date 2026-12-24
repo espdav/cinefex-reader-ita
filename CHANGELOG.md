@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 19:02 CET · Corretto il test dei contenitori senza immagini
+
+Il primo dry-run con l'estrattore ha evidenziato un'aspettativa errata nel test sintetico: un `div.img-group` privo di immagini non è una figura e il Reader conserva il suo testo come contenuto ordinario. Corretto il test per riflettere il comportamento effettivo del renderer; nessun contenuto del repository è stato modificato.
+
 ## 24 dicembre 2026 alle ore 19:01 CET · Aggiunto estrattore deterministico per ReadingView nativi
 
 Aggiunto `scripts/translation_source.py`, estrattore read-only per articoli `native`: verifica prima byte length e CRC32 della fonte locale dichiarata in `reading.js`, poi separa per pagina intestazione, paragrafi e didascalie dei gruppi immagine. L'estrattore rifiuta formati non nativi, riferimenti pagina mancanti e fonti non conformi; non scarica fonti, non usa OCR e non scrive traduzioni. Aggiunti test con HTML sintetico e integrità CRC, collegati al workflow dry-run. Il motore AI e la scrittura dei record restano non implementati.
