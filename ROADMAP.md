@@ -16,7 +16,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-14 | Creare un agente gratuito e progressivo per tradurre i 172 fascicoli, con checkpoint e supervisione GitHub | IN CORSO | 🟣 MASSIMA | avvio immediato; infrastruttura e gate tecnici, poi traduzioni progressive senza dipendere da RD-13 | Repository e fascicoli 3–172 | Cloudflare Workers AI Free, autenticazione, quote e privacy verificati; gate fail-closed |
 | **PROSSIMO** | | | | | | |
 | RD-13 | Download globale manuale e cache locale di immagini/font con priorità dinamica della pagina letta e rollout progressivo | IN CORSO | 🔴 ALTA | sviluppo in parallelo a RD-14 e alle traduzioni; non costituisce un blocco editoriale | Reader/PWA, issue 1–172; pilota issue 1/12/132 e 172 copertine | Prototipo multi-fascicolo pubblicato; inventario e test preliminari disponibili |
-| RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | RIMANDATO | 🔴 ALTA | dopo i gate tecnici RD-14; indipendente da RD-13 | 3 | RD-14; fascicolo 2 completato e verificato |
+| RD-03 | Formalizzare e calibrare il metodo editoriale con autovalutazione iterativa sul fascicolo 3 | IN CORSO | 🔴 ALTA | prima della sequenza editoriale; nessuna attesa della verifica umana | 3, metodo comune 3–172 | RD-14 per l'esecuzione automatica; fonti autorizzate |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
 | RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
@@ -218,43 +218,26 @@ La sezione File locali possiede già le proprie condizioni: permesso negato o da
 - [ ] PC: chiusura durante trasferimento globale e ripristino in pausa con checkpoint verificati.
 - [ ] Gate Android RL-30 completato una sola volta su Lenovo TB-8705F e Pixel 10a; nessun bulk globale prima dell'esito positivo.
 - [ ] Rollback/flag prototipo e percorso legacy confermati prima della promozione; nessun cambiamento a File locali, video, mapping o URL Archive.org.
-### RD-03 · Tradurre il fascicolo 3 con revisione editoriale per autore
+### RD-03 · Formalizzare e calibrare il metodo editoriale con autovalutazione iterativa
 
-**Stato:** RIMANDATO · **Priorità:** 🔴 ALTA · **Quando:** dopo il superamento dei gate tecnici RD-14; può svolgersi mentre RD-13 prosegue · **Fascicolo:** 3 · **Dipende da:** RD-14; fascicolo 2 completato e verificato.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** prima della sequenza editoriale automatica; la verifica umana/browser non è prerequisito · **Ambito:** fascicolo 3 come banco di calibrazione e metodo comune per i fascicoli 3–172 · **Dipendenze:** RD-14 per l'esecuzione automatica; fonti autorizzate disponibili.
 
-Questa attività è una sperimentazione editoriale. Il metodo descritto sotto si applica al solo fascicolo 3 durante la prova: non è ancora una procedura generale obbligatoria. La valutazione congiunta dell'utente sul risultato è non bloccante e può avvenire mentre l'agente traduce i fascicoli successivi oppure dopo il fascicolo 172. Appena il fascicolo 3 raggiunge `translation_complete` e supera i controlli automatici, l'agente passa immediatamente al fascicolo 4 senza attendere tale valutazione. Per i fascicoli successivi si applicano le regole permanenti RL-10 e RL-11; l'eventuale estensione del metodo editoriale sperimentale resta una decisione separata e non può interrompere o ritardare la sequenza.
+Il metodo avviato sul fascicolo 3 diventa lo standard per tutti i fascicoli 3–172. Comprende traduzione integrale, confronto bilingue semantico e fattuale, revisione monolingue italiana, coerenza terminologica/stilistica e controllo strutturale. Ogni unità passa inoltre per un revisore distinto dalla generazione iniziale. Il revisore assegna punteggi 1–5 a completezza, fedeltà, naturalezza/correttezza, tono/registro, terminologia/nomi, coerenza, precisione fattuale e struttura/didascalie. Il gate passa solo con almeno 4/5 in ogni dimensione e zero errori critici. Se fallisce, corregge e rivaluta; il ciclo continua fino al superamento. Errori di servizio o quota sospendono il lavoro senza abbassare la soglia né certificare l'unità.
 
-Le fonti native del fascicolo 3 risultano già presenti e validate. Prima di tradurre, ricontrollare nel repository che i file attesi e le impronte dichiarate in `reading.js` siano ancora coerenti. I fascicoli 1 e 2 restano completati e verificati: non riaprire, modificare o usare come bersaglio di revisione le loro traduzioni e i relativi Reader View.
-
-La priorità di questa attività non è soltanto la copertura: ogni articolo deve diventare un testo italiano naturale e fedele alla voce del suo autore. Non applicare uno stile Cinefex uniforme. Il profilo stilistico va ricavato dalla fonte di ciascun articolo e usato come guida flessibile, senza trasformarlo in una formula o riscrivere l'autore. Nelle interviste e nelle citazioni preservare anche la voce distinta degli intervistati e delle persone citate.
-
-**Metodo editoriale, da applicare a ogni articolo**
-1. **Inventario e comprensione integrale:** identificare autore, titolo, struttura, pagine, paragrafi, citazioni, interviste, crediti e didascalie; leggere l'articolo originale nel suo insieme prima di tradurre i singoli blocchi.
-2. **Profilo stilistico specifico:** annotare in modo sintetico tono, registro, ritmo dei periodi, livello tecnico, lessico, uso di ironia o narrazione e rapporto con il lettore. Distinguere la voce del giornalista da quella di intervistati e citazioni. Non dedurre caratteristiche non supportate dal testo.
-3. **Traduzione editoriale:** tradurre il significato e l'intenzione, non la sintassi inglese; riformulare liberamente quando necessario per ottenere italiano idiomatico, mantenendo fatti, sfumature, enfasi, ambiguità intenzionali e personalità della voce originale. Non aggiungere spiegazioni, abbellimenti o interpretazioni assenti dalla fonte.
-4. **Confronto bilingue semantico:** verificare ogni blocco rispetto alla fonte per omissioni, aggiunte, errori di interpretazione, relazioni logiche, tempi, soggetti, dati, nomi, riferimenti tecnici e tono. Il confronto non si limita al numero dei paragrafi o alla corrispondenza uno-a-uno: deve accertare che il contenuto e l'intenzione siano preservati anche quando la frase italiana è stata ristrutturata.
-5. **Revisione monolingue italiana:** rileggere l'articolo senza appoggiarsi all'inglese; eliminare calchi, rigidità, ripetizioni, transizioni innaturali e uniformità artificiale. Conservare il ritmo e il registro specifici dell'autore, senza rendere tutti gli articoli ugualmente colloquiali o letterari.
-6. **Coerenza terminologica contestuale:** registrare le scelte tecniche e ricorrenti in un glossario progressivo, come appunto di lavoro temporaneo; distinguere termini da tradurre, termini da mantenere in inglese ed equivalenti italiani consolidati. La coerenza non deve prevalere sul significato specifico del contesto.
-7. **Verifica strutturale e tecnica:** controllare copertura di tutti i testi e didascalie, associazione delle didascalie alle figure, ordine, confini dei blocchi, JSON e manifest; preservare immagini e asset originali.
-8. **Gate editoriale:** non sottoporre l'articolo alla verifica umana del Reader View finché non sono conclusi sia il confronto bilingue sia la revisione monolingue. La verifica umana/browser consolidata dell'intero fascicolo resta l'ultimo passaggio secondo RL-12.
+L'adozione del metodo non richiede verifica umana/browser. Questa rimane distinta e non blocca l'avanzamento; soltanto `verified` e `completed` continuano a richiedere verifica Reader e conferma esplicita dell'utente. Il metodo e il gate automatico devono essere implementati e testati in RD-14 prima di abilitare le traduzioni live.
 
 **Fatto quando**
-- [ ] Inventariati tutti gli articoli, le pagine, i blocchi editoriali e le didascalie; verificate le fonti native e le impronte dichiarate.
-- [ ] Definito un profilo stilistico di lavoro per ogni articolo, conservato in appunti temporanei, basato sulla lettura integrale della fonte e distinto per autore, intervistati e citazioni.
-- [ ] Tradotti integralmente tutti i testi editoriali e tutte le didascalie, senza alterare immagini, ordine o associazioni alle figure.
-- [ ] Completato per ogni articolo il confronto bilingue semantico e fattuale, con correzione di omissioni, aggiunte e interpretazioni errate.
-- [ ] Completata la revisione monolingue italiana: prosa idiomatica, ritmo e tono coerenti con la voce specifica, senza calchi o abbellimenti infedeli.
-- [ ] Registrate in appunti temporanei e applicate coerentemente le scelte terminologiche, rispettando le differenze contestuali.
-- [ ] Creati e validati i record italiani e aggiornato il manifest soltanto per i contenuti effettivamente tradotti.
-- [ ] Superati i controlli tecnici e il gate editoriale prima della verifica umana; completata infine la verifica browser consolidata dell'intero fascicolo secondo RL-12.
-- [ ] Completata la valutazione congiunta della prova editoriale con l'utente e registrate eventuali correzioni; attività non bloccante, eseguibile anche dopo il fascicolo 172.
-- [ ] Se la valutazione è positiva, formalizzata la procedura approvata in `AGENTS.md`; se negativa, rivisto il metodo. Questa decisione non è un prerequisito per tradurre i fascicoli successivi.
+- [ ] Il metodo e la soglia di autovalutazione sono formalizzati in AGENTS e applicati a tutti i fascicoli 3–172.
+- [ ] Il flusso automatico separa generazione, revisione, correzione e nuova valutazione; non certifica unità sotto soglia.
+- [ ] Test deterministici verificano superamento, mancato superamento, correzione iterativa, risposta malformata e interruzione per quota/provider.
+- [ ] Il fascicolo 3 è usato per calibrare e migliorare il metodo, senza attendere la verifica umana/browser.
+- [ ] Le verifiche umane restano indipendenti e non bloccano la sequenza editoriale.
 
 ### RD-05 · Tradurre i fascicoli 4–10
 
 **Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo il fascicolo 3, in sequenza e un fascicolo alla volta · **Fascicoli:** 4–10.
 
-Tradurre i fascicoli 4–10 utilizzando i ReadingView HTML nativi dichiarati nei rispettivi `issues/<n>/reading.js` e catalogati in `READINGVIEW_SOURCES.md`. Le fonti locali sono già state caricate e sottoposte ai controlli byte/CRC32; prima della traduzione di ciascun articolo verificare che il file locale corrisponda ai metadati e che la fonte sia quella effettivamente dichiarata. Non sostituire le fonti con estrazioni, OCR o trascrizioni da immagini. Applicare la procedura editoriale standard formalizzata in `AGENTS.md`.
+Tradurre i fascicoli 4–10 utilizzando i ReadingView HTML nativi dichiarati nei rispettivi `issues/<n>/reading.js` e catalogati in `READINGVIEW_SOURCES.md`. Le fonti locali sono già state caricate e sottoposte ai controlli byte/CRC32; prima della traduzione di ciascun articolo verificare che il file locale corrisponda ai metadati e che la fonte sia quella effettivamente dichiarata. Non sostituire le fonti con estrazioni, OCR o trascrizioni da immagini. Applicare il metodo editoriale standard con autovalutazione iterativa formalizzato in `AGENTS.md`; la verifica browser non è un prerequisito per proseguire.
 
 **Fatto quando**
 - [ ] Inventariati, per ciascun fascicolo 4–10, tutti gli articoli, i contenuti editoriali e le didascalie presenti nei ReadingView nativi.
@@ -284,7 +267,7 @@ Applicare a tutti i fascicoli la procedura editoriale standard formalizzata in `
 - [ ] Tradotti integralmente i contenuti editoriali e tutte le didascalie della fonte autorizzata, senza omissioni.
 - [ ] Applicati mapping e patch necessari, mantenendo ordine, paragrafi e associazioni alle figure.
 - [ ] Superati i controlli statici e programmatici.
-- [ ] Eseguita la verifica browser finale per ogni fascicolo prima di dichiararlo completato.
+- [ ] Superata l'autovalutazione editoriale iterativa e i controlli statici/programmatici per ogni fascicolo; la verifica browser resta separata e non blocca l'avanzamento.
 - [ ] Aggiornato il manifest esclusivamente per i record effettivamente presenti.
 
 ### RD-12 · Progettare e realizzare un MCP remoto multipiattaforma su fonti editoriali ufficiali
