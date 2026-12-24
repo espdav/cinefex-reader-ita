@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 18:40 CET · Sequenza numerica vincolante per le traduzioni
+
+Recepita la decisione esplicita dell'utente: dopo il fascicolo 3 l'agente deve procedere con 4, 5, 6 e tutti i successivi in ordine numerico stretto, senza salti, fino al 172. Il passaggio al fascicolo successivo è subordinato alla verifica Reader e alla conferma esplicita dell'utente sul fascicolo corrente. Eventuali traduzioni parziali già presenti in fascicoli successivi vanno preservate, ma non anticipano la sequenza. Il planner esistente resta per ora uno scaffold read-only limitato all'audit iniziale del fascicolo 3; la selezione automatica progressiva dovrà essere implementata e testata prima di qualsiasi attivazione AI o scrittura editoriale.
+
+
 ## 24 dicembre 2026 alle ore 18:07 CET · Primo scaffold read-only RD-14
 
 Avviata RD-14 e aggiunto un planner Python deterministico che opera esclusivamente in dry-run: verifica i documenti normativi e di pianificazione, il manifest da 172 fascicoli, la corrispondenza tra record già presenti e checkpoint dell'issue 3, il catalogo e l'integrità byte/CRC32 delle fonti ReadingView native dichiarate. Aggiunti test unitari e workflow manuale con soli permessi `contents: read`, senza trigger pianificato, credenziali AI, scritture o deploy. Il planner non traduce e non può aggiornare manifest, CHANGELOG o commit. Il motore gratuito, le quote e la configurazione anti-addebito restano gate aperti; nessuna traduzione automatica è stata avviata.
