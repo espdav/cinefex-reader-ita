@@ -98,7 +98,7 @@ class ExecutorTests(unittest.TestCase):
   def fake(prompt):
    if '"related_source_titles"' in prompt: return json.dumps({"titles":["Star Wars"]})
    if '"source_titles"' in prompt: return json.dumps({"titles":["Titolo IT 1","Titolo IT 2","Titolo IT 3"]})
-   source=json.loads(prompt.split("MATERIALE SORGENTE JSON:\\n",1)[1])
+   source=json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])
    return json.dumps({"pages":[{"page":page["page"],
     "heading":("IT "+page["source_heading"]) if page["source_heading"] else "",
     "paragraphs":[("IT "+value) if value else "" for value in page["paragraphs"]],
