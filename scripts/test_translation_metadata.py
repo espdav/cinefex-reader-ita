@@ -1,0 +1,80 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from translation_metadata import apply_story_title_translations
+
+
+class StoryMetadataTranslationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.issue_path = self.root / "data.js"
+        self.catalog_path = self.root / "catalog.js"
+        self.issue_path.write_text(
+            'window.ISSUE=' + json.dumps({
+                "issue": 3,
+                "stories": [
+                    {"title": "The Empire Strikes Back", "article": 3},
+                    {"title": "Walter Murch", "article": 41},
+                ],
+            }, separators=(",", ":")) + ';',
+            encoding="utf-8",
+        )
+        self.catalog_path.write_text(
+            'window.CATALOG=' + json.dumps([
+                {"issue": 3, "stories": ["The Empire Strikes Back", "Walter Murch"]},
+                {"issue": 4, "stories": ["Outland"]},
+            ], separators=(",", ":")) + ';',
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_updates_home_and_sidebar_titles_in_order(self):
+        changed = apply_story_title_translations(
+            self.issue_path, self.catalog_path, 3,
+            ["L'Impero colpisce ancora", "Walter Murch"],
+        )
+        self.assertTrue(changed)
+        issue = json.loads(self.issue_path.read_text(encoding="utf-8")[len("window.ISSUE="):-1])
+        catalog = json.loads(self.catalog_path.read_text(encoding="utf-8")[len("window.CATALOG="):-1])
+        self.assertEqual([x["title_it"] for x in issue["stories"]],
+                         ["L'Impero colpisce ancora", "Walter Murch"])
+        self.assertEqual(catalog[0]["stories_it"], ["L'Impero colpisce ancora", "Walter Murch"])
+        self.assertNotIn("stories_it", catalog[1])
+
+    def test_identical_existing_translations_are_idempotent(self):
+        titles = ["L'Impero colpisce ancora", "Walter Murch"]
+        apply_story_title_translations(self.issue_path, self.catalog_path, 3, titles)
+        self.assertFalse(apply_story_title_translations(self.issue_path, self.catalog_path, 3, titles))
+
+    def test_refuses_to_overwrite_existing_translations(self):
+        apply_story_title_translations(
+            self.issue_path, self.catalog_path, 3,
+            ["L'Impero colpisce ancora", "Walter Murch"],
+        )
+        before_issue = self.issue_path.read_text(encoding="utf-8")
+        before_catalog = self.catalog_path.read_text(encoding="utf-8")
+        with self.assertRaises(ValueError):
+            apply_story_title_translations(
+                self.issue_path, self.catalog_path, 3,
+                ["Un titolo diverso", "Walter Murch"],
+            )
+        self.assertEqual(self.issue_path.read_text(encoding="utf-8"), before_issue)
+        self.assertEqual(self.catalog_path.read_text(encoding="utf-8"), before_catalog)
+
+    def test_rejects_mismatched_home_and_sidebar_source_titles(self):
+        raw = self.catalog_path.read_text(encoding="utf-8").replace("Walter Murch", "Different title")
+        self.catalog_path.write_text(raw, encoding="utf-8")
+        with self.assertRaises(ValueError):
+            apply_story_title_translations(
+                self.issue_path, self.catalog_path, 3,
+                ["L'Impero colpisce ancora", "Walter Murch"],
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

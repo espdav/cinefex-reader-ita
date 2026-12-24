@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 19:12 CET · Aggiunta la localizzazione coerente dei titoli delle storie
+
+Aggiunto `scripts/translation_metadata.py` per applicare le forme italiane dei titoli alle storie della sidebar (`title_it` in `issues/<n>/data.js`) e alla home (`stories_it` in `assets/data/catalog.js`). Prima di scrivere confronta numero, ordine e titoli sorgente dei due inventari; rifiuta output incompleti o la sostituzione di traduzioni già presenti, e supporta riesecuzione idempotente. Le due scritture sono atomiche singolarmente con ripristino del primo file se fallisce la seconda. Aggiunti test sintetici e collegati al dry-run; nessun titolo editoriale è stato tradotto o modificato.
+
 ## 24 dicembre 2026 alle ore 19:12 CET · Aggiunta la verifica CLI senza richieste al modello
 
 Aggiunto un workflow manuale che installa Copilot CLI e verifica la sintassi dell'allow-list strumenti vuota insieme alla presenza dei flag di isolamento. Il job non esegue checkout, non riceve token o contenuti editoriali, non invoca prompt e non concede permessi GitHub. Serve a collaudare la riga di comando usata dal client prima di qualsiasi richiesta AI.
