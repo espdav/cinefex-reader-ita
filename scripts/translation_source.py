@@ -181,7 +181,7 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
             node for node in groups
             if not any(is_image_group(parent) for parent in ancestors(node, page))
         ]
-        captions = [text_content(group) for group in outer_groups]
+        captions = [value for group in outer_groups if (value := text_content(group)).strip()]
 
         paragraphs = []
         for paragraph in descendants(page, "p"):
