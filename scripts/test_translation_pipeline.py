@@ -38,7 +38,7 @@ class PipelineTests(unittest.TestCase):
   extract.assert_called_once_with(self.root,11)
  @patch("translation_pipeline.extract_issue_native_sources")
  @patch("translation_pipeline.audit")
- def test_duplicate_page_is_rejected(audit,extract):
+ def test_duplicate_page_is_rejected(self,audit,extract):
   audit.return_value={"candidate_issue":3}
   extract.return_value=[{"article_id":"a","source_file":"a.html","pages":[{"page":"5","paragraphs":["x"],"captions":[]}]},
                         {"article_id":"b","source_file":"b.html","pages":[{"page":"5","paragraphs":["x"],"captions":[]}]}]
