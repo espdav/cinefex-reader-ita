@@ -1,6 +1,8 @@
 import json
 import unittest
-from translation_prompt import build_translation_prompt,parse_translation_response,chunk_translation_pages
+from translation_prompt import (build_translation_prompt,parse_translation_response,chunk_translation_pages,
+ build_story_titles_prompt,parse_story_titles_response,build_article_titles_prompt,parse_article_titles_response,
+ build_related_titles_prompt,parse_related_titles_response)
 
 class TranslationPromptTests(unittest.TestCase):
  def setUp(self):
@@ -38,6 +40,15 @@ class TranslationPromptTests(unittest.TestCase):
   prompt=build_translation_prompt(3,{"id":"1","title":"Article","author":"Author"},source)
   self.assertIn("motion capture",prompt)
   self.assertIn("mocap",prompt)
+ def test_vfx_terms_are_preserved_in_all_title_metadata_prompts_and_parsers(self):
+  for build,parse in ((build_story_titles_prompt,parse_story_titles_response),
+                      (build_article_titles_prompt,parse_article_titles_response),
+                      (build_related_titles_prompt,parse_related_titles_response)):
+   prompt=build(3,["motion capture"])
+   self.assertIn("motion capture",prompt)
+   self.assertEqual(parse(json.dumps({"titles":["motion capture"]}),["motion capture"]),["motion capture"])
+   with self.assertRaisesRegex(ValueError,"motion capture"):
+    parse(json.dumps({"titles":["cattura movimento"]}),["motion capture"])
  def test_page_chunking_never_splits_pages_and_respects_character_limit(self):
   pages=[{"page":str(i),"source_heading":"","paragraphs":["x"*7000],"captions":[]} for i in range(1,5)]
   article={"id":"a","title":"A","author":"B"}
