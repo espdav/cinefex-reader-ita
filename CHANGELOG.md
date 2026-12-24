@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 23:17 CET:** Aggiunta una verifica di copertura completa per i formati `interactive` e `mank`: il test estrae tutti gli articoli dei fascicoli 127–172, controllando fonti locali, CRC, ricette indicizzate, pagine e didascalie. L'obiettivo è impedire che il supporto validato su issue 127/172 lasci varianti intermedie non gestite.
+
 - **24 dicembre 2026 alle ore 23:11 CET:** Esteso l'intero ciclo dei checkpoint ai riferimenti Reader decimali (`17.1`, `15.27`): normalizzazione condivisa, ordinamento naturale e nomi file compatibili con `String(page).padStart(3, '0')`. Aggiornati writer, executor, planner, pipeline e sincronizzazione manifest; aggiunti test su creazione, scansione, identità e ordinamento dei record. La ROADMAP registra anche il supporto ai formati `interactive`/`mank` e alle pagine decimali.
 
 - **24 dicembre 2026 alle ore 23:09 CET:** Corretto un errore sintattico nel nuovo test del dispatcher ReadingView: aggiunto il delimitatore del contesto `assertRaisesRegex`. Il controllo CI aveva bloccato l'import del modulo di test prima di eseguire i nuovi estrattori; nessun contenuto è stato modificato.

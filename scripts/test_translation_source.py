@@ -105,6 +105,13 @@ class NativeSourceExtractionTests(unittest.TestCase):
         feature2=next(article for article in articles if article["article_id"]=="feature-2")
         self.assertTrue(any("feedback loop" in paragraph.lower() for page in feature2["pages"] for paragraph in page["paragraphs"]))
 
+    def test_all_interactive_and_mank_issues_extract_from_authorized_sources(self):
+        for issue in range(127,173):
+            with self.subTest(issue=issue):
+                articles=extract_issue_native_sources(ROOT,issue)
+                self.assertTrue(articles)
+                self.assertTrue(all(article["pages"] for article in articles),f"issue {issue} contains an empty extracted article")
+
     def test_mank_issue172_preserves_paragraphs_credits_and_gallery_captions(self):
         articles=extract_issue_native_sources(ROOT,172)
         mank=next(article for article in articles if article["article_id"]=="mank")
