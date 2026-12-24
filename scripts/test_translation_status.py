@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from page_refs import canonical_page_ref,page_filename
 
 SCRIPT = Path(__file__).with_name("sync_translation_status.py")
 SPEC = importlib.util.spec_from_file_location("sync_translation_status", SCRIPT)
@@ -23,8 +24,9 @@ class TranslationStatusSyncTests(unittest.TestCase):
     def add_page(self, issue, page):
         directory = self.content / "issues" / str(issue) / "pages"
         directory.mkdir(parents=True, exist_ok=True)
-        (directory / f"{int(page):03}.json").write_text(
-            json.dumps({"issue": issue, "page": str(page), "translation": "Testo"}),
+        page_ref=canonical_page_ref(page)
+        (directory / f"{page_filename(page_ref)}.json").write_text(
+            json.dumps({"issue": issue, "page": page_ref, "translation": "Testo"}),
             encoding="utf-8",
         )
 
@@ -84,6 +86,12 @@ class TranslationStatusSyncTests(unittest.TestCase):
         self.assertEqual(manifest["issues"]["2"]["status"], "in_progress")
         self.assertFalse(manifest["issues"]["2"]["verified"])
         self.assertEqual(manifest["completed_issues"], 1)
+
+    def test_synchronizes_dotted_reader_page_references(self):
+        self.add_page(2,"17.1")
+        manifest=self.manifest()
+        MODULE.synchronize(manifest,self.content)
+        self.assertEqual(manifest["issues"]["2"]["translated_pages"],["17.1"])
 
     def test_rejects_mismatched_page_identity(self):
         directory = self.content / "issues" / "2" / "pages"

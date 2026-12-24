@@ -15,6 +15,7 @@ from indexed_translation_source import extract_issue_indexed_sources
 from translation_writer import build_page_record
 from translation_metadata import apply_story_title_translations,apply_article_title_translations
 from translation_related import plan_related_translations,build_related_changes
+from page_refs import canonical_page_ref,page_filename,page_from_filename,page_sort_key
 
 # This one pre-existing issue 3 checkpoint was manually verified as a complete
 # prefix of the source; only its missing trailing paragraphs may be appended.
@@ -27,7 +28,7 @@ def _assignment(path:Path,variable:str):
     except json.JSONDecodeError as exc: raise ValueError(f"{path}: invalid {variable} JSON") from exc
 
 def _record_path(root:Path,issue:int,page:str)->Path:
-    return root/"content/it/issues"/str(issue)/"pages"/f"{int(page):03d}.json"
+    return root/"content/it/issues"/str(issue)/"pages"/f"{page_filename(page)}.json"
 
 def _legacy_footer_split(record:dict,source_page:dict):
     """Recognize legacy records that stored footer translations after body paragraphs."""
@@ -130,7 +131,7 @@ def _load_extracted(root:Path,issue:int):
         if source_meta is None: raise ValueError(f"Issue {issue}: extracted article {article_id} is absent from reading.js")
         pages=item["pages"]
         for page in pages:
-            ref=str(page["page"])
+            ref=canonical_page_ref(page["page"])
             if ref in seen: raise ValueError(f"Issue {issue}: duplicate source page {ref} across articles")
             seen.add(ref)
         articles.append({"article":{"id":article_id,"title":source_meta.get("title",""),"title_it":source_meta.get("title_it"),"author":source_meta.get("author","")},
@@ -169,30 +170,30 @@ def _metadata_changes(root:Path,issue:int,titles:list[str],article_titles:list[s
                 f"issues/{issue}/reading.js":reading_copy.read_bytes()}
 
 def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None)->dict[str,bytes]:
-    expected={str(page["page"]) for item in articles for page in item["pages"]}
+    expected={canonical_page_ref(page["page"]) for item in articles for page in item["pages"]}
     if not expected: raise ValueError(f"Issue {issue}: no translatable source pages")
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
     existing_ids=set()
     if existing_dir.exists():
         for path in existing_dir.glob("*.json"):
-            if path.is_file() and path.stem.isdigit(): existing_ids.add(str(int(path.stem)))
+            if path.is_file(): existing_ids.add(page_from_filename(path.stem))
     if not existing_ids<=expected:
-        raise ValueError(f"Issue {issue}: existing page records outside authorized source coverage: {sorted(existing_ids-expected,key=int)}")
-    new_ids=[str(record["page"]) for record in new_records]
+        raise ValueError(f"Issue {issue}: existing page records outside authorized source coverage: {sorted(existing_ids-expected,key=page_sort_key)}")
+    new_ids=[canonical_page_ref(record["page"]) for record in new_records]
     if len(new_ids)!=len(set(new_ids)) or set(new_ids)&existing_ids:
         raise ValueError(f"Issue {issue}: new page records collide with existing checkpoints")
     if existing_ids|set(new_ids)!=expected:
-        missing=sorted(expected-(existing_ids|set(new_ids)),key=int)
+        missing=sorted(expected-(existing_ids|set(new_ids)),key=page_sort_key)
         raise ValueError(f"Issue {issue}: incomplete page coverage: {missing}")
     changes={}
     page_updates=page_updates or {}
     if not set(page_updates)<=existing_ids:
         raise ValueError(f"Issue {issue}: page repairs must target existing checkpoints only")
     for page_id,record in page_updates.items():
-        page_path=f"content/it/issues/{issue}/pages/{int(page_id):03d}.json"
+        page_path=f"content/it/issues/{issue}/pages/{page_filename(page_id)}.json"
         changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     for record in new_records:
-        page_path=f"content/it/issues/{issue}/pages/{int(record['page']):03d}.json"
+        page_path=f"content/it/issues/{issue}/pages/{page_filename(record['page'])}.json"
         changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     changes.update(_metadata_changes(root,issue,titles,article_titles))
     changes.update(build_related_changes(root,related_titles or {}))
@@ -200,7 +201,7 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     entry=manifest.get("issues",{}).get(str(issue))
     if not isinstance(entry,dict) or entry.get("verified") is not False:
         raise ValueError(f"Issue {issue}: manifest is not eligible for translation production")
-    entry["translated_pages"]=sorted(existing_ids|set(new_ids),key=int)
+    entry["translated_pages"]=sorted(existing_ids|set(new_ids),key=page_sort_key)
     entry["translation_complete"]=True
     entry["verified"]=False
     entry["status"]="in_progress"
@@ -209,13 +210,13 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     return changes
 
 def apply_issue_changes(root:Path,changes:dict[str,bytes],*,allow_existing_page_updates:set[str]|None=None)->list[str]:
-    created=[]; backups={}; allowed={str(int(value)) for value in (allow_existing_page_updates or set())}
+    created=[]; backups={}; allowed={canonical_page_ref(value) for value in (allow_existing_page_updates or set())}
     try:
         for relative,payload in changes.items():
             path=root/relative
             if path.exists():
                 if relative.startswith("content/it/issues/") and relative.endswith(".json"):
-                    page_id=str(int(Path(relative).stem))
+                    page_id=page_from_filename(Path(relative).stem)
                     if page_id not in allowed:
                         raise FileExistsError(f"Refusing to overwrite existing page checkpoint: {relative}")
                 backups[relative]=path.read_bytes()
@@ -340,12 +341,12 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
         [{"type":"correlata","original":source,"italiano":related_all[source]} for source in related_plan["names"]]
     )
     source_page_count=sum(len(item["pages"]) for item in articles)
-    new_page_ids=sorted((str(record["page"]) for record in new_records),key=int)
-    footer_repair_ids=sorted((str(task["page"]["page"]) for task in footer_repair_tasks),key=int)
+    new_page_ids=sorted((canonical_page_ref(record["page"]) for record in new_records),key=page_sort_key)
+    footer_repair_ids=sorted((canonical_page_ref(task["page"]["page"]) for task in footer_repair_tasks),key=page_sort_key)
     if not apply:
         return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
                 "existing_page_count":len(existing),"new_page_ids":new_page_ids,
-                "new_page_count":len(new_records),"updated_page_count":len(page_updates),"updated_page_ids":sorted(page_updates,key=int),"footer_repair_count":len(footer_repair_tasks),"footer_repair_ids":footer_repair_ids,"legacy_footer_migration_count":len(legacy_footer_migration_ids),"story_count":len(source_titles),"article_title_count":len(article_titles_source),
+                "new_page_count":len(new_records),"updated_page_count":len(page_updates),"updated_page_ids":sorted(page_updates,key=page_sort_key),"footer_repair_count":len(footer_repair_tasks),"footer_repair_ids":footer_repair_ids,"legacy_footer_migration_count":len(legacy_footer_migration_ids),"story_count":len(source_titles),"article_title_count":len(article_titles_source),
                 "article_title_new_count":sum(value is None for value in existing_article_titles),
                 "related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),
                 "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=int),

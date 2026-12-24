@@ -4,6 +4,7 @@ import tempfile
 import unittest
 import zlib
 from pathlib import Path
+from page_refs import canonical_page_ref,page_filename
 
 SCRIPT = Path(__file__).with_name("translation_agent.py")
 SPEC = importlib.util.spec_from_file_location("translation_agent", SCRIPT)
@@ -61,7 +62,10 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         directory = self.root / "content/it/issues" / str(issue) / "pages"
         directory.mkdir(parents=True, exist_ok=True)
         record = {"issue": issue, "page": str(page), "translation": "existing"}
-        (directory / f"{page:03}.json").write_text(json.dumps(record), encoding="utf-8")
+        page_ref=canonical_page_ref(page)
+        (directory / f"{page_filename(page_ref)}.json").write_text(
+            json.dumps({"issue":issue,"page":page_ref,"translation":"existing"}),encoding="utf-8"
+        )
 
     def test_dry_run_reports_existing_records_without_writing(self):
         before = sorted(str(path.relative_to(self.root)) for path in self.root.rglob("*") if path.is_file())
@@ -97,6 +101,14 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         self.assertEqual(report["candidate_issue"], 3)
         self.assertEqual(report["checkpoint_issues_audited"], 170)
         self.assertTrue(report["later_partial_work_is_not_skipped"])
+
+    def test_accepts_dotted_reader_page_references(self):
+        manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
+        self.add_page("17.1")
+        manifest["issues"]["3"]["translated_pages"]=["4","17.1"]
+        (self.root/"content/it/manifest.json").write_text(json.dumps(manifest),encoding="utf-8")
+        report=MODULE.audit(self.root)
+        self.assertEqual(report["existing_pages"],["4","17.1"])
 
     def test_rejects_manifest_checkpoint_mismatch(self):
         path = self.root / "content/it/manifest.json"

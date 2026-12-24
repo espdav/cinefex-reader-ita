@@ -30,6 +30,13 @@ class WriterTests(unittest.TestCase):
   with self.assertRaises(ValueError): build_page_record(3,self.article,self.source_file,source,translated)
   source["captions"]=[""]; translated["captions"]=["invented"]
   with self.assertRaises(ValueError): build_page_record(3,self.article,self.source_file,source,translated)
+ def test_decimal_reader_page_reference_uses_reader_filename(self):
+  source=[{"page":"17.1","source_heading":"","paragraphs":["source"],"captions":[],"footers":[]}]
+  translated=[{"page":"17.1","heading":"","paragraphs":["traduzione"],"captions":[],"footers":[]}]
+  paths=write_translation_records(self.root,127,self.article,"issues/127/assets/readingView1.html",source,translated)
+  self.assertEqual(paths[0].name,"17.1.json")
+  self.assertEqual(json.loads(paths[0].read_text())["page"],"17.1")
+
  def test_non_overwriting_write(self):
   source=[{"page":"42","source_heading":"","paragraphs":["text"],"captions":[]}]
   translated=[{"page":"42","heading":"","paragraphs":["testo"],"captions":[]}]

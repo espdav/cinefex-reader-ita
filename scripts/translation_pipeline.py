@@ -12,6 +12,7 @@ from translation_executor import (
     PREFIX_REPAIR_ALLOWLIST,
 )
 from translation_related import plan_related_translations
+from page_refs import canonical_page_ref,page_filename,page_from_filename,page_sort_key
 
 def _assignment(path:Path,variable:str)->dict:
     source=path.read_text(encoding="utf-8"); marker=f"window.{variable}="
@@ -25,7 +26,7 @@ def prepare_issue(root:Path)->dict:
         return {"mode":"prepare-dry-run","candidate_issue":None,"pending_page_count":0,
                 "model_invoked":False,"writes_performed":False}
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
-    existing={str(int(p.stem)) for p in existing_dir.glob("*.json") if p.is_file() and p.stem.isdigit()} if existing_dir.exists() else set()
+    existing={page_from_filename(p.stem) for p in existing_dir.glob("*.json") if p.is_file()} if existing_dir.exists() else set()
     config=_assignment(root/"issues"/str(issue)/"reading.js","CINEFEX_READING")
     extracted=extract_issue_indexed_sources(root,issue) if 11<=issue<=40 else extract_issue_native_sources(root,issue)
     metadata={str(a.get("id")):a for a in config.get("articles",[])}
@@ -37,11 +38,11 @@ def prepare_issue(root:Path)->dict:
         pages=[]; repair_pages=[]; footer_pages=[]
         article={"id":article_id,"title":source_meta.get("title",""),"author":source_meta.get("author","")}
         for page in item["pages"]:
-            ref=str(page["page"])
+            ref=canonical_page_ref(page["page"])
             if ref in seen: raise ValueError(f"Issue {issue}: duplicate source page {ref} across articles")
             seen.add(ref)
             if ref in existing:
-                checkpoint=root/"content/it/issues"/str(issue)/"pages"/f"{int(ref):03d}.json"
+                checkpoint=root/"content/it/issues"/str(issue)/"pages"/f"{page_filename(ref)}.json"
                 record=load_json(checkpoint)
                 translated_count=_validate_existing_record(
                     record,issue,item["source_file"],page,
@@ -64,7 +65,7 @@ def prepare_issue(root:Path)->dict:
         if repair_pages: paragraph_repairs_by_article.append({"article":article,"source_file":item["source_file"],"pages":repair_pages})
         if footer_pages: footer_pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":footer_pages})
     if existing-seen:
-        raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=int)}")
+        raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=page_sort_key)}")
     pending_count=sum(len(x["pages"]) for x in pending_by_article)
     paragraph_repair_count=sum(len(x["pages"]) for x in paragraph_repairs_by_article)
     paragraph_repair_block_count=sum(len(page.get("paragraphs",[])) for item in paragraph_repairs_by_article for page in item["pages"])
