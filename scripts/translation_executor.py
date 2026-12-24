@@ -54,9 +54,13 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
             for kind,block in zip(paragraph_types,blocks,strict=True)
         ):
             raise ValueError(f"Issue {issue} page {ref}: existing indexed paragraph checkpoint is incomplete")
+        translated_count=len(blocks)
     else:
         translated_paragraphs=[part for part in translation.split("\n\n") if part.strip()]
-        if len(translated_paragraphs)!=len(source_paragraphs):
+        translated_count=len(translated_paragraphs)
+        if translated_count!=len(source_paragraphs) and not (
+            allow_prefix_repair and 0<translated_count<len(source_paragraphs)
+        ):
             raise ValueError(f"Issue {issue} page {ref}: existing paragraph checkpoint count mismatch")
     source_captions=source_page.get("captions",[])
     captions=record.get("captions",[])
@@ -148,7 +152,7 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
         raise ValueError(f"Issue {issue}: page repairs must target existing checkpoints only")
     for page_id,record in page_updates.items():
         page_path=f"content/it/issues/{issue}/pages/{int(page_id):03d}.json"
-        changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\\n").encode("utf-8")
+        changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     for record in new_records:
         page_path=f"content/it/issues/{issue}/pages/{int(record['page']):03d}.json"
         changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
@@ -241,8 +245,8 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
         translated=parse_translation_response(response,[task["page"]])[0]
         updated=dict(task["record"])
         original=updated.get("translation","")
-        addition="\\n\\n".join(translated["paragraphs"])
-        updated["translation"]=original+("\\n\\n" if original else "")+addition
+        addition="\n\n".join(translated["paragraphs"])
+        updated["translation"]=original+("\n\n" if original else "")+addition
         page_updates[str(task["page"]["page"])]=updated
     source_titles,existing_titles=_story_sources(root,issue)
     if existing_titles is None and source_titles:
