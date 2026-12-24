@@ -239,9 +239,9 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
             ) or has_ancestor_in(block, captured_blocks, page):
                 continue
             if block.tag == "div":
-                direct_text = "".join(child for child in block.children if isinstance(child, str))
-                if not direct_text.strip() or any(
-                    child.tag in {"p", "articletitle"} or is_image_group(child)
+                if any(
+                    child.tag in {"p", "articletitle", "div", "section", "h1", "h2", "h3", "h4", "h5", "h6"}
+                    or is_image_group(child)
                     for child in descendants(block)
                 ):
                     continue
