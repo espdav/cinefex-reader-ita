@@ -72,14 +72,17 @@ class ExecutorTests(unittest.TestCase):
   root=Path(__file__).resolve().parents[1]
   articles=extract_issue_native_sources(root,3)
   checked=0
+  mismatches=[]
   for article in articles:
    for source in article["pages"]:
     path=root/f"content/it/issues/3/pages/{int(source['page']):03d}.json"
     if path.is_file():
      record=json.loads(path.read_text(encoding="utf-8"))
-     _validate_existing_record(record,3,article["source_file"],source)
+     try: _validate_existing_record(record,3,article["source_file"],source)
+     except ValueError as exc: mismatches.append(f"page {source['page']}: {exc}")
      checked+=1
   self.assertEqual(checked,30)
+  self.assertEqual(mismatches,[])
   page4=json.loads((root/"content/it/issues/3/pages/004.json").read_text(encoding="utf-8"))
   self.assertIn("Articolo di Paul Mandell",page4["translation"])
   self.assertEqual(page4["captions"],[])
