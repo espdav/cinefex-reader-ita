@@ -5,12 +5,6 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      mode:
-        description: "Probe non distruttivo (predefinito) oppure avvio di una traduzione singola."
-        required: true
-        type: choice
-        options: [probe, translate]
-        default: probe
       confirm_zero_cost:
         description: "Confermo account Workers Free, senza Workers Paid né crediti prepaid AI Gateway."
         required: true
@@ -34,28 +28,21 @@ concurrency:
 jobs:
   translate:
     if: >-
+      vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' &&
       vars.WORKERS_AI_ZERO_COST_CONFIRMED == 'true' &&
       vars.WORKERS_AI_PRIVACY_CONFIRMED == 'true' &&
       vars.CLOUDFLARE_ACCOUNT_ID != '' &&
       (
-        (
-          github.event_name == 'workflow_dispatch' &&
-          inputs.confirm_zero_cost &&
-          inputs.confirm_workers_ai_privacy &&
-          (inputs.mode == 'probe' || vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true')
-        ) ||
-        (
-          (github.event_name == 'push' || github.event_name == 'schedule') &&
-          vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'
-        )
+        github.event_name == 'push' ||
+        github.event_name == 'schedule' ||
+        (github.event_name == 'workflow_dispatch' && inputs.confirm_zero_cost && inputs.confirm_workers_ai_privacy)
       )
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' }}
-      CINEFEX_AGENT_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'translate' }}
-      WORKERS_AI_ZERO_COST_CONFIRMED: ${{ vars.WORKERS_AI_ZERO_COST_CONFIRMED == 'true' && 'I_CONFIRM_WORKERS_FREE_ONLY' || '' }}
-      WORKERS_AI_PRIVACY_CONFIRMED: ${{ vars.WORKERS_AI_PRIVACY_CONFIRMED == 'true' && 'I_CONFIRM_WORKERS_AI_PRIVACY' || '' }}
+      CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.WORKERS_AI_ZERO_COST_CONFIRMED == 'true' && vars.WORKERS_AI_PRIVACY_CONFIRMED == 'true' }}
+      WORKERS_AI_ZERO_COST_CONFIRMED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.WORKERS_AI_ZERO_COST_CONFIRMED == 'true' && 'I_CONFIRM_WORKERS_FREE_ONLY' || '' }}
+      WORKERS_AI_PRIVACY_CONFIRMED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.WORKERS_AI_PRIVACY_CONFIRMED == 'true' && 'I_CONFIRM_WORKERS_AI_PRIVACY' || '' }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
     steps:
@@ -69,13 +56,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$WORKERS_AI_ZERO_COST_CONFIRMED" != "I_CONFIRM_WORKERS_FREE_ONLY" ||
+          if [[ "$CINEFEX_TRANSLATION_LIVE_ENABLED" != "true" ||
+                "$WORKERS_AI_ZERO_COST_CONFIRMED" != "I_CONFIRM_WORKERS_FREE_ONLY" ||
                 "$WORKERS_AI_PRIVACY_CONFIRMED" != "I_CONFIRM_WORKERS_AI_PRIVACY" ]]; then
-            echo "::error::Esecuzione bloccata: confermare piano Workers Free e condizioni privacy."
-            exit 2
-          fi
-          if [[ "$CINEFEX_AGENT_MODE" != "probe" && "$CINEFEX_TRANSLATION_LIVE_ENABLED" != "true" ]]; then
-            echo "::error::Traduzione bloccata: abilitare il gate live solo dopo il probe riuscito."
+            echo "::error::Traduzione bloccata: confermare piano Workers Free e condizioni privacy."
             exit 2
           fi
           if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
@@ -109,12 +93,7 @@ jobs:
           python scripts/translation_agent.py --dry-run
           python scripts/translation_pipeline.py --dry-run
 
-      - name: Probe Workers AI without editing repository files
-        if: env.CINEFEX_AGENT_MODE == 'probe'
-        run: python scripts/workers_ai_translation.py --probe
-
       - name: Translate exactly one issue and stage its complete changes
-        if: env.CINEFEX_AGENT_MODE == 'translate'
         id: translate
         shell: bash
         run: |
