@@ -13,8 +13,8 @@ VFX_PRESERVATION_INSTRUCTION=(
 
 def _validate_vfx_terms(source:str,translated:str,context:str)->None:
     for term in VFX_TERMS:
-        count=len(re.findall(r"(?<!\\w)"+re.escape(term)+r"(?!\\w)",source,flags=re.IGNORECASE))
-        translated_count=len(re.findall(r"(?<!\\w)"+re.escape(term)+r"(?!\\w)",translated,flags=re.IGNORECASE))
+        count=len(re.findall(r"(?<!\w)"+re.escape(term)+r"(?!\w)",source,flags=re.IGNORECASE))
+        translated_count=len(re.findall(r"(?<!\w)"+re.escape(term)+r"(?!\w)",translated,flags=re.IGNORECASE))
         if translated_count<count:
             raise ValueError(f"{context}: technical VFX term must remain in English: {term}")
 
@@ -158,7 +158,7 @@ def build_related_titles_prompt(issue:int,names:list[str])->str:
       "Traduci in italiano le voci correlate di Cinefex. Sono nomi di franchise, opere, categorie editoriali, persone o aziende. "
       "Usa il titolo italiano ufficiale soltanto quando è certo; altrimenti conserva l'originale. "
       "Non tradurre nomi di persone, aziende, studi o marchi. Star Wars deve restare esattamente Star Wars. "
-      "+VFX_PRESERVATION_INSTRUCTION+" Non usare il trattino lungo –. Mantieni ordine e cardinalità e restituisci soltanto JSON 
+      VFX_PRESERVATION_INSTRUCTION+" Non usare il trattino lungo –. Mantieni ordine e cardinalità e restituisci soltanto JSON "
       'nella forma {"titles":[...]}.\n'+json.dumps({"issue":issue,"related_source_titles":names},ensure_ascii=False)
     )
 
