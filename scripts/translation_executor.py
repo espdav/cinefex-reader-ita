@@ -32,7 +32,9 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
         # Explicitly preserve this known first-pass checkpoint; it is not eligible
         # to certify issue 11 complete and must never be silently overwritten.
         raise ValueError("Issue 11 page 5 is a preserved partial checkpoint; manual reconciliation is required before issue 11 can be completed")
-    if record.get("source_file")!=source_file or record.get("source_heading","")!=source_page.get("source_heading",""):
+    import re
+    normalize_heading=lambda value:" ".join(re.sub(r"\\s+"," ",str(value).replace("—"," ")).casefold().split())
+    if record.get("source_file")!=source_file or normalize_heading(record.get("source_heading",""))!=normalize_heading(source_page.get("source_heading","")):
         raise ValueError(f"Issue {issue} page {ref}: existing checkpoint source mapping mismatch")
     translation=record.get("translation","")
     if not isinstance(translation,str) or (source_page.get("paragraphs") and not translation.strip()):
