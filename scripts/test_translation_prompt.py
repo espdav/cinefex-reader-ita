@@ -7,7 +7,7 @@ class TranslationPromptTests(unittest.TestCase):
   self.source=[{"page":"4","source_heading":"TITLE","paragraphs":["First.","Second."],"captions":["Caption."],"footers":["Footer."]},
                {"page":"5","source_heading":"","paragraphs":["Third."],"captions":[],"footers":[]} ]
   self.output={"pages":[{"page":"4","heading":"TITOLO","paragraphs":["Primo.","Secondo."],"captions":["Didascalia."],"footers":["Footer tradotto."]},
-                        {"page":"5","heading":"","paragraphs":["Terzo."],"captions":[]}]}
+                        {"page":"5","heading":"","paragraphs":["Terzo."],"captions":[],"footers":[]}]}
  def test_prompt_requires_exact_structural_coverage_and_keeps_captions_separate(self):
   prompt=build_translation_prompt(3,{"id":"1","title":"Article","author":"Author"},self.source)
   self.assertIn("Star Wars deve restare sempre Star Wars",prompt)

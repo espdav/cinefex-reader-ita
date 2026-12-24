@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 22:57 CET:** Completato l'aggiornamento del fixture del parser: anche la seconda pagina di test dichiara esplicitamente `footers: []`, richiesto dallo schema rigoroso. Il precedente errore CI dipendeva da questo campo mancante; nessuna modifica al parser o chiamata AI.
+
 - **24 dicembre 2026 alle ore 22:56 CET:** Aggiornata l'aspettativa del test dell'estrattore nativo: il testo visibile «article by …» è una firma editoriale e va incluso nel testo sorgente da tradurre, in coerenza con RL-10; il nome dell'autore resta invariato. Nessuna modifica al comportamento dell'estrattore o ai contenuti editoriali.
 
 - **24 dicembre 2026 alle ore 22:55 CET:** Il CHANGELOG runtime ora registra distintamente i footer effettivamente da tradurre e quelli legacy già tradotti, separati dal testo editoriale senza una nuova chiamata al modello. Il report dell'executor espone gli stessi contatori sia in dry-run sia dopo lo staging; corretti anche i test del writer cronologico.
