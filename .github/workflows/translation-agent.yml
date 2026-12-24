@@ -113,6 +113,10 @@ jobs:
           print(json.dumps({k:v for k,v in report.items() if k not in ("new_page_ids",)},ensure_ascii=False))
           PY
 
+      - name: Publish title choices in Actions run summary
+        if: steps.translate.outputs.has_work == 'true'
+        run: python scripts/translation_summary.py --report "$RUNNER_TEMP/translation-report.json" --output "$GITHUB_STEP_SUMMARY"
+
       - name: Synchronize manifest from committed page records
         if: steps.translate.outputs.has_work == 'true'
         run: |

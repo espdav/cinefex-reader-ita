@@ -10,6 +10,7 @@ on:
       - 'scripts/page_refs.py'
       - 'scripts/test_page_refs.py'
       - 'scripts/translation_pipeline.py'
+      - 'scripts/translation_summary.py'
       - 'scripts/test_translation_pipeline.py'
       - 'scripts/indexed_translation_source.py'
       - 'scripts/translation_executor.py'
@@ -139,7 +140,9 @@ jobs:
           node --check assets/js/reader.js
           node --check assets/js/reader-content.js
       - name: Test issue preparation pipeline
-        run: python -m unittest discover -s scripts -p 'test_translation_pipeline.py'
+        run: |
+          python -m unittest discover -s scripts -p 'test_translation_pipeline.py'
+          python -m unittest discover -s scripts -p 'test_translation_summary.py'
       - name: Audit translation state (read-only)
         run: |
           python scripts/translation_agent.py --dry-run

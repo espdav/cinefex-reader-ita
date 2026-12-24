@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 23:28 CET:** Aggiunto un riepilogo leggibile delle coppie titolo originale/italiano (storie, articoli e voci correlate) nel GitHub Actions run summary, per rendere consultabili le scelte sui titoli richieste da RL-10. Il renderer valida il report e neutralizza i separatori Markdown; test dedicati inclusi nel dry-run.
+
 - **24 dicembre 2026 alle ore 23:27 CET:** Superata la suite integrata `51678114853` con 86 test, inclusa la preparazione read-only di issue 3, issue 127 `interactive` e issue 172 `mank`; superato anche il deploy Pages `51678114849`. I test dei due formati decimali verificano prompt e pianificazione senza chiamare Copilot né scrivere traduzioni.
 
 - **24 dicembre 2026 alle ore 23:25 CET:** Aggiunti test end-to-end read-only della preparazione pipeline per un fascicolo `interactive` (127) e uno `mank` (172), oltre al caso nativo issue 3. Verificano la produzione dei prompt e dei riferimenti decimali senza invocare il modello né scrivere file, così la compatibilità è controllata anche oltre il solo estrattore.
