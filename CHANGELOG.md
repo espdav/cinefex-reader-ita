@@ -1,6 +1,10 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+
+## 24 dicembre 2026 alle ore 19:05 CET · Corretto lo stato dei badge di traduzione nella home
+
+La home considera ora `translation_complete: true` sufficiente per nascondere il badge, indipendentemente da `verified` e `status`; gli issue con pagine tradotte ma non completi mostrano «Traduzione in corso», gli altri «Non Tradotto». Il modulo ricarica il manifest ogni 60 secondi solo quando la scheda è visibile e al ritorno in primo piano, notificando la home per ridisegnare le etichette senza reload. Aggiunti test Node per i tre stati, la separazione dalla verifica Reader e l'aggiornamento dinamico.
 ## 24 dicembre 2026 alle ore 19:03 CET · Aggiunti prompt strutturati e client Copilot isolato
 
 Aggiunti `scripts/translation_prompt.py` e `scripts/copilot_translation.py` con test sintetici: il primo costruisce richieste JSON che mantengono separati paragrafi e didascalie e rifiuta output con pagine/blocchi mancanti o riordinati; il secondo invoca Copilot CLI senza strumenti disponibili, MCP integrati, telemetria client, configurazioni/estensioni del repository o accesso alla checkout, in una directory temporanea vuota. Timeout, token assente, errore CLI e output vuoto falliscono senza checkpoint. Il workflow dry-run esegue anche i nuovi test. Nessuna chiamata Copilot, traduzione o scrittura editoriale è stata effettuata.
