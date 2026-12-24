@@ -2,6 +2,13 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 18:55 CET · Smoke test Copilot Free riuscito e privacy editoriale
+
+Il workflow isolato `Copilot Free — authentication smoke test` è riuscito con `GITHUB_TOKEN`: Copilot CLI ha restituito la stringa attesa. Il job non ha eseguito checkout, non ha avuto permessi `contents`, non ha abilitato strumenti e non ha ricevuto contenuti del repository. Il test dimostra l'autenticazione e l'accesso a una richiesta Copilot Free nell'Actions runner, non quantifica l'allowance residua né garantisce una quota sufficiente per 172 fascicoli. La documentazione GitHub conferma che in un repository personale l'utilizzo è attribuito al Copilot seat del proprietario e che l'allowance inclusa è distinta dall'overage; additional usage resta disabilitato e il budget AI è impostato a zero.
+
+Prima di inviare testo editoriale, richiedere la disattivazione dell'impostazione personale GitHub Copilot `Allow GitHub to use my data for AI model training`, risultata attiva nell'ultima schermata condivisa. Copilot Free può altrimenti usare prompt, output, codice e contesto per training. Corretto inoltre RD-03: la valutazione congiunta del pilota issue 3 è non bloccante; al raggiungimento di `translation_complete` l'agente passa subito all'issue 4, senza attendere l'utente.
+
+
 ## 24 dicembre 2026 alle ore 18:53 CET · Preparazione smoke test Copilot CLI gratuito
 
 Aggiunto un workflow manuale/triggerato dal solo cambiamento del workflow per verificare l'autenticazione Copilot CLI tramite il token effimero di Actions. Il test invia soltanto un prompt neutro, senza checkout, contenuti del repository, strumenti o permessi di lettura/scrittura; concede esclusivamente `copilot-requests: write`. Serve a verificare la disponibilità effettiva del motore Copilot Free prima di implementare l'agente editoriale. Non abilita additional usage, non configura segreti e non avvia traduzioni.
