@@ -27,6 +27,7 @@ class NativeSourceExtractionTests(unittest.TestCase):
   <p>Following paragraph.</p>
   <div class="img-group"><p>Not a figure: no image.</p></div>
 </page>
+<page page-num="6"><div class="img-group"><img src="visual-only.jpg"/></div></page>
 </body></html>"""
         data = self.html.encode("utf-8")
         (self.root / "issues/3/assets/1.ReadingView.html").write_bytes(data)
@@ -52,6 +53,11 @@ class NativeSourceExtractionTests(unittest.TestCase):
         self.assertEqual(result["pages"][1]["paragraphs"], ["Following paragraph.", "Not a figure: no image."])
         self.assertEqual(result["pages"][1]["captions"], ["A useful image caption."])
 
+    def test_skips_image_only_page_without_visible_caption(self):
+        self.article["refs"] = ["6"]
+        result = extract_native_article(self.root, 3, self.article)
+        self.assertEqual(result["pages"], [])
+
     def test_rejects_source_integrity_mismatch(self):
         self.article["sourceCrc"] ^= 1
         with self.assertRaisesRegex(ValueError, "source integrity mismatch"):
@@ -65,7 +71,7 @@ class NativeSourceExtractionTests(unittest.TestCase):
     def test_issue3_all_native_articles_are_extractable_from_verified_local_sources(self):
         articles = extract_issue_native_sources(ROOT, 3)
         self.assertEqual([article["article_id"] for article in articles], ["1", "2", "3"])
-        self.assertEqual(sum(len(article["pages"]) for article in articles), 39)
+        self.assertEqual(sum(len(article["pages"]) for article in articles), 38)
         self.assertTrue(all(page["paragraphs"] or page["captions"] or page["source_heading"]
                             for article in articles for page in article["pages"]))
 

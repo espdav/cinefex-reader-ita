@@ -191,8 +191,10 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
             if value:
                 paragraphs.append(value)
 
-        if not heading and not paragraphs and not captions:
-            raise ValueError(f"Issue {issue} page {ref}: no supported editorial text was extracted")
+        # Image-only pages with no visible caption contain nothing to translate.
+        # Keep the original page/images in Reader, but do not require an empty record.
+        if not heading and not paragraphs and not any(value.strip() for value in captions):
+            continue
         output_pages.append({
             "page": ref,
             "source_heading": heading,
@@ -225,4 +227,7 @@ def extract_issue_native_sources(root: Path, issue: int) -> list[dict]:
         raise ValueError(f"Issue {issue}: mixed/non-native formats require a format-specific extractor")
     if not articles:
         raise ValueError(f"Issue {issue}: no native articles")
-    return [extract_native_article(root, issue, article) for article in articles]
+    extracted=[extract_native_article(root, issue, article) for article in articles]
+    if not any(article["pages"] for article in extracted):
+        raise ValueError(f"Issue {issue}: no translatable editorial text found in authorized native sources")
+    return extracted
