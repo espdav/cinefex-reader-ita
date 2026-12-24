@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 22:50 CET:** Corretto il recupero dei checkpoint storici dell'issue 3: le traduzioni di footer già presenti in coda al testo vengono separate e conservate nei campi dedicati, mentre il checkpoint pagina 52 resta riconosciuto come prefisso parziale autorizzato. Corretto anche il confronto degli ID pagina nell'allowlist degli aggiornamenti, che impediva il salvataggio atomico dei record esistenti. Aggiunti controlli mirati; nessuna chiamata AI o modifica ai contenuti editoriali reali.
+
 - **24 dicembre 2026 alle ore 20:50 CET:** Corretto il fixture del test caption-only: l'esempio non deve contenere footer, altrimenti il writer classifica correttamente la pagina come traduzione integrale. Aggiunto un test distinto per pagina composta esclusivamente da biografia/footer.
 
 - **24 dicembre 2026 alle ore 20:47 CET:** Corretto il controllo statico Reader per aspettarsi `reader-content.js?v=readerfix6`, coerente con la cache key aggiornata su tutti i 172 fascicoli; aggiunto il writer e il workflow stesso ai trigger del dry-run, così le modifiche a questi componenti avviano i controlli pertinenti.

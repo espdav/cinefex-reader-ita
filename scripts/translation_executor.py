@@ -29,6 +29,26 @@ def _assignment(path:Path,variable:str):
 def _record_path(root:Path,issue:int,page:str)->Path:
     return root/"content/it/issues"/str(issue)/"pages"/f"{int(page):03d}.json"
 
+def _legacy_footer_split(record:dict,source_page:dict):
+    """Recognize legacy records that stored footer translations after body paragraphs."""
+    source_footers=source_page.get("footers",[])
+    existing_footers=record.get("footers")
+    if not isinstance(source_footers,list) or not source_footers or existing_footers not in (None,[]):
+        return None
+    translation=record.get("translation")
+    if not isinstance(translation,str):
+        return None
+    parts=translation.split("\\n\\n") if translation else []
+    body_count=len(source_page.get("paragraphs",[]))
+    if len(parts)!=body_count+len(source_footers):
+        return None
+    if any(not isinstance(value,str) or (original.strip() and not value.strip()) or
+           (not original.strip() and value.strip())
+           for original,value in zip(source_footers,parts[body_count:],strict=True)):
+        return None
+    return parts[:body_count],parts[body_count:]
+
+
 def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:dict,*,allow_prefix_repair:bool=False)->int:
     ref=str(source_page["page"])
     if not isinstance(record,dict) or str(record.get("issue"))!=str(issue) or str(record.get("page"))!=ref:
@@ -56,9 +76,10 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
             raise ValueError(f"Issue {issue} page {ref}: existing indexed paragraph checkpoint is incomplete")
         translated_count=len(blocks)
     else:
-        translated_paragraphs=[part for part in translation.split("\n\n") if part.strip()]
-        translated_count=len(translated_paragraphs)
-        if translated_count!=len(source_paragraphs) and not (
+        legacy_footer_split=_legacy_footer_split(record,source_page)
+        translated_paragraphs=[part for part in translation.split("\\n\\n") if part.strip()]
+        translated_count=len(source_paragraphs) if legacy_footer_split is not None else len(translated_paragraphs)
+        if legacy_footer_split is None and translated_count!=len(source_paragraphs) and not (
             allow_prefix_repair and 0<translated_count<len(source_paragraphs)
         ):
             raise ValueError(f"Issue {issue} page {ref}: existing paragraph checkpoint count mismatch")
@@ -194,7 +215,7 @@ def apply_issue_changes(root:Path,changes:dict[str,bytes],*,allow_existing_page_
             path=root/relative
             if path.exists():
                 if relative.startswith("content/it/issues/") and relative.endswith(".json"):
-                    page_id=Path(relative).stem
+                    page_id=str(int(Path(relative).stem))
                     if page_id not in allowed:
                         raise FileExistsError(f"Refusing to overwrite existing page checkpoint: {relative}")
                 backups[relative]=path.read_bytes()
@@ -228,7 +249,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     if issue is None: return {"candidate_issue":None,"model_invoked":False,"writes_performed":False,"sequence_complete":True}
     articles=_load_extracted(root,issue)
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
-    existing={}; repair_tasks=[]; footer_repair_tasks=[]
+    existing={}; repair_tasks=[]; footer_repair_tasks=[]; page_updates={}
     for item in articles:
         for page in item["pages"]:
             path=_record_path(root,issue,str(page["page"]))
@@ -240,10 +261,18 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
                     allow_prefix_repair=(issue,page_id) in PREFIX_REPAIR_ALLOWLIST
                 )
                 existing[page_id]=record
-                if not _footer_translations_complete(record,page):
+                legacy_footer_split=_legacy_footer_split(record,page)
+                current_record=record
+                if legacy_footer_split is not None:
+                    body_translations,footer_translations=legacy_footer_split
+                    current_record=dict(record)
+                    current_record["translation"]="\\n\\n".join(body_translations)
+                    current_record["footers"]=footer_translations
+                    page_updates[page_id]=current_record
+                if not _footer_translations_complete(current_record,page):
                     footer_repair_tasks.append({"article":item["article"],"page":{
                         **page,"source_heading":"","paragraphs":[],"captions":[]
-                    },"record":record})
+                    },"record":current_record})
                 if translated_count<len(page.get("paragraphs",[])):
                     missing_page={**page,"paragraphs":page["paragraphs"][translated_count:],
                                   "source_heading":"","captions":[]}
@@ -259,12 +288,11 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
             translated=parse_translation_response(response,chunk)
             for source_page,translated_page in zip(chunk,translated,strict=True):
                 new_records.append(build_page_record(issue,item["article"],item["source_file"],source_page,translated_page))
-    page_updates={}
     for task in repair_tasks:
         prompt=build_translation_prompt(issue,task["article"],[task["page"]])
         response=translator(prompt); calls+=1
         translated=parse_translation_response(response,[task["page"]])[0]
-        updated=dict(task["record"])
+        updated=dict(page_updates.get(str(task["page"]["page"])) or task["record"])
         original=updated.get("translation","")
         addition="\n\n".join(translated["paragraphs"])
         updated["translation"]=original+("\n\n" if original else "")+addition
