@@ -116,7 +116,7 @@ class NativeSourceExtractionTests(unittest.TestCase):
 
     def test_rejects_non_native_article(self):
         self.article["format"] = "indexed"
-        with self.assertRaisesRegex(ValueError, "native extractor requires")
+        with self.assertRaisesRegex(ValueError, "native extractor requires"):
             extract_native_article(self.root, 3, self.article)
 
 

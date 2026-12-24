@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 23:09 CET:** Corretto un errore sintattico nel nuovo test del dispatcher ReadingView: aggiunto il delimitatore del contesto `assertRaisesRegex`. Il controllo CI aveva bloccato l'import del modulo di test prima di eseguire i nuovi estrattori; nessun contenuto è stato modificato.
+
 - **24 dicembre 2026 alle ore 23:08 CET:** Esteso l'estrattore ReadingView ai formati `interactive` e `mank`, oltre al formato `native`: ricostruzione delle pagine/paragrafi tramite i metadati `flow`, uso controllato dell'indice testuale locale per le ricette con CRC, separazione dei crediti e recupero delle didascalie delle gallery. Le fonti restano esclusivamente gli HTML locali dichiarati in `reading.js`, verificati con byte e CRC32; nessun OCR, download remoto o modifica editoriale. Aggiunti test reali sui fascicoli 127 e 172.
 
 - **24 dicembre 2026 alle ore 23:01 CET:** Distinti nel report di preparazione il numero di pagine da riparare dal numero effettivo di paragrafi mancanti: per il checkpoint issue 3 pagina 52 è una pagina con cinque paragrafi da completare. Il test ora verifica entrambi i conteggi, evitando di confondere unità di pagina e blocchi editoriali.
