@@ -222,6 +222,14 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     else:
         related_titles={}
     changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles)
+    related_all={**related_plan["mapping"],**related_titles}
+    if any(name not in related_all for name in related_plan["names"]):
+        raise ValueError(f"Issue {issue}: related-title translations are incomplete")
+    title_translations=(
+        [{"type":"storia","original":source,"italiano":translated} for source,translated in zip(source_titles,titles,strict=True)] +
+        [{"type":"articolo","original":source,"italiano":translated} for source,translated in zip(article_titles_source,article_titles,strict=True)] +
+        [{"type":"correlata","original":source,"italiano":related_all[source]} for source in related_plan["names"]]
+    )
     source_page_count=sum(len(item["pages"]) for item in articles)
     new_page_ids=sorted((str(record["page"]) for record in new_records),key=int)
     if not apply:
@@ -229,7 +237,8 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
                 "existing_page_count":len(existing),"new_page_ids":new_page_ids,
                 "new_page_count":len(new_records),"story_count":len(source_titles),"article_title_count":len(article_titles_source),
                 "article_title_new_count":sum(value is None for value in existing_article_titles),
-                "related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),"translator_calls":calls,
+                "related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),
+                "title_translations":title_translations,"translator_calls":calls,
                 "model_invoked":calls>0,"writes_performed":False,"staged_file_count":len(changes),
                 "translation_complete_after_commit":True}
     written=apply_issue_changes(root,changes)
@@ -238,7 +247,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
             "new_page_count":len(new_records),"story_count":len(source_titles),"article_title_count":len(article_titles_source),
             "article_title_new_count":sum(value is None for value in existing_article_titles),
             "related_title_count":len(related_plan["names"]),"related_new_count":len(related_titles),
-            "translator_calls":calls,"model_invoked":calls>0,"writes_performed":True,"written_files":written,
+            "title_translations":title_translations,"translator_calls":calls,"model_invoked":calls>0,"writes_performed":True,"written_files":written,
             "translation_complete_after_commit":True}
 
 ROOT = Path(__file__).resolve().parents[1]

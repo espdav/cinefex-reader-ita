@@ -75,11 +75,20 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Run full preflight tests and authorized-source audits
+        run: |
+          python -m unittest discover -s scripts -p 'test_*.py'
+          node --check assets/js/indexed-content.js
+          node --check assets/js/reader.js
+          node --check assets/js/reader-content.js
+          node --check assets/js/reading-view.js
+          python scripts/verify-reader-view.py
+          python scripts/sync_translation_status.py --check
+          python scripts/translation_agent.py --dry-run
+          python scripts/translation_pipeline.py --dry-run
+
       - name: Install GitHub Copilot CLI
         run: npm install --global @github/copilot
-
-      - name: Audit governance, sequence, checkpoints and authorized sources
-        run: python scripts/translation_agent.py --dry-run
 
       - name: Translate exactly one issue and stage its complete changes
         id: translate
@@ -109,6 +118,7 @@ jobs:
         run: |
           python scripts/sync_translation_status.py --write
           python scripts/sync_translation_status.py --check
+          python scripts/translation_agent.py --dry-run
 
       - name: Update CHANGELOG with NTP-verified Europe/Rome time
         if: steps.translate.outputs.has_work == 'true'
@@ -120,7 +130,8 @@ jobs:
         run: |
           set -euo pipefail
           git diff --check
-          git add -A
+          ISSUE="${{ steps.translate.outputs.issue }}"
+          git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/data.js" "issues/$ISSUE/reading.js" assets/data/catalog.js assets/data/index-related.js scripts/indexing/data/franchise-translations-it.json CHANGELOG.md
           if git diff --cached --quiet; then
             echo "::error::Nessuna modifica da pubblicare dopo una traduzione dichiarata completa."
             exit 2

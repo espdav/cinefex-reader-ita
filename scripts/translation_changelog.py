@@ -43,10 +43,16 @@ def prepend_entry(content:str,report:dict,when:datetime)->str:
         if when<=previous: raise ValueError("Verified runner timestamp is not newer than the latest CHANGELOG entry")
     issue=int(report["candidate_issue"]); pages=int(report.get("new_page_count",0)); stories=int(report.get("story_count",0)); articles=int(report.get("article_title_new_count",0)); related=int(report.get("related_new_count",0))
     stamp=f"{when.day} {MONTHS[when.month]} {when.year} alle ore {when:%H:%M} {when.tzname()}"
+    pairs=report.get("title_translations",[])
+    if not isinstance(pairs,list): raise ValueError("Invalid title translation report")
+    if any(not isinstance(item,dict) or not isinstance(item.get("original"),str) or not isinstance(item.get("italiano"),str)
+           for item in pairs): raise ValueError("Invalid title translation pair")
+    detail="; ".join(f"{item['original']} → {item['italiano']}" for item in pairs)
     entry=(f"- **{stamp}:** Produzione traduttiva dell'issue {issue} registrata: {pages} nuove pagine e "
            f"{stories} titoli storia, {articles} titoli articolo e {related} voci correlate verificati strutturalmente; manifest aggiornato con "
            "`translation_complete: true` e `verified: false`. La verifica Reader resta umana e non blocca "
            "l'avanzamento al fascicolo successivo.")
+    if detail: entry += " Titoli (originale → italiano): " + detail + "."
     return INTRO+"\n\n"+entry+("\n\n"+rest if rest else "\n")
 
 def update_changelog(path:Path,report_path:Path)->str:
