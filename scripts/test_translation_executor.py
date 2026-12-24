@@ -84,7 +84,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertIn("Articolo di Paul Mandell",page4["translation"])
   self.assertEqual(page4["captions"],[])
   page43=json.loads((root/"content/it/issues/3/pages/043.json").read_text(encoding="utf-8"))
-  self.assertTrue(page43["translation"].startswith("Articolo di Jordan Fox\\n\\n"))
+  self.assertTrue(page43["translation"].startswith("Articolo di Jordan Fox\n\n"))
   self.assertEqual(page43["captions"],[])
   article=next(item for item in extract_issue_indexed_sources(root,11) if any(str(p["page"])=="5" for p in item["pages"]))
   source=next(p for p in article["pages"] if str(p["page"])=="5")
