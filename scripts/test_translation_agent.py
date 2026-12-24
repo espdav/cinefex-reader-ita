@@ -27,10 +27,14 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         )
         (self.root / "CHANGELOG.md").write_text(intro, encoding="utf-8")
         self.add_page(4)
-        manifest = {
-            "total_issues": 172,
-            "issues": {"3": {"status": "in_progress", "verified": False, "translated_pages": ["4"]}},
+        issues = {
+            str(number): {"status": "not_started", "verified": False, "translated_pages": []}
+            for number in range(1, 173)
         }
+        issues["1"] = {"status": "completed", "verified": True, "translated_pages": ["1"]}
+        issues["2"] = {"status": "completed", "verified": True, "translated_pages": ["1"]}
+        issues["3"] = {"status": "in_progress", "verified": False, "translated_pages": ["4"]}
+        manifest = {"total_issues": 172, "issues": issues}
         (self.root / "content/it/manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         source = b"<html>authorized source</html>"
         (self.root / "issues/3/assets/1.ReadingView.html").write_bytes(source)
@@ -53,11 +57,11 @@ class TranslationAgentDryRunTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def add_page(self, page):
-        record = {"issue": 3, "page": str(page), "translation": "existing"}
-        (self.root / "content/it/issues/3/pages" / f"{page:03}.json").write_text(
-            json.dumps(record), encoding="utf-8"
-        )
+    def add_page(self, page, issue=3):
+        directory = self.root / "content/it/issues" / str(issue) / "pages"
+        directory.mkdir(parents=True, exist_ok=True)
+        record = {"issue": issue, "page": str(page), "translation": "existing"}
+        (directory / f"{page:03}.json").write_text(json.dumps(record), encoding="utf-8")
 
     def test_dry_run_reports_existing_records_without_writing(self):
         before = sorted(str(path.relative_to(self.root)) for path in self.root.rglob("*") if path.is_file())
@@ -68,6 +72,30 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         self.assertFalse(report["writes_performed"])
         self.assertFalse(report["model_invoked"])
         self.assertEqual(before, after)
+
+    def test_selector_advances_only_after_explicit_verification(self):
+        manifest = json.loads((self.root / "content/it/manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(MODULE.select_next_issue(manifest), 3)
+        manifest["issues"]["3"]["status"] = "completed"
+        manifest["issues"]["3"]["verified"] = True
+        self.assertEqual(MODULE.select_next_issue(manifest), 4)
+
+    def test_later_verified_issue_cannot_be_skipped_to(self):
+        manifest = json.loads((self.root / "content/it/manifest.json").read_text(encoding="utf-8"))
+        manifest["issues"]["11"]["status"] = "completed"
+        manifest["issues"]["11"]["verified"] = True
+        with self.assertRaisesRegex(ValueError, "ahead of unfinished issue 3"):
+            MODULE.select_next_issue(manifest)
+
+    def test_later_partial_work_is_preserved_but_does_not_change_candidate(self):
+        manifest = json.loads((self.root / "content/it/manifest.json").read_text(encoding="utf-8"))
+        manifest["issues"]["11"]["status"] = "in_progress"
+        manifest["issues"]["11"]["translated_pages"] = ["5"]
+        self.add_page(5, issue=11)
+        report = MODULE.audit(self.root)
+        self.assertEqual(report["candidate_issue"], 3)
+        self.assertEqual(report["checkpoint_issues_audited"], 170)
+        self.assertTrue(report["later_partial_work_is_not_skipped"])
 
     def test_rejects_manifest_checkpoint_mismatch(self):
         path = self.root / "content/it/manifest.json"

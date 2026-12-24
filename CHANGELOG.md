@@ -2,7 +2,12 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
-## 24 dicembre 2026 alle ore 18:40 CET · Sequenza numerica vincolante per le traduzioni
+## 24 dicembre 2026 alle ore 18:41 CET · Planner sequenziale in sola lettura
+
+Esteso il planner read-only per individuare il primo fascicolo non verificato nella sequenza 3–172. Il controllo riconcilia i checkpoint dei 170 fascicoli con i JSON effettivamente presenti, preserva il lavoro parziale successivo senza anticiparlo e rifiuta stati completati/verificati fuori sequenza. Per il fascicolo candidato, gli issue 11–40 controllano esclusivamente la presenza e la struttura delle fonti indicizzate già ricostruite nel fork; gli altri fascicoli verificano gli HTML ReadingView nativi dichiarati e le impronte byte/CRC32. Il planner non invoca modelli, non modifica file e non può assegnare la verifica umana: il passaggio al fascicolo successivo richiede lo stato esplicito del manifest dopo conferma dell'utente. L'automazione editoriale resta disabilitata.
+
+
+## 24 dicembre 2026 alle ore 18:41 CET · Sequenza numerica vincolante per le traduzioni
 
 Recepita la decisione esplicita dell'utente: dopo il fascicolo 3 l'agente deve procedere con 4, 5, 6 e tutti i successivi in ordine numerico stretto, senza salti, fino al 172. Il passaggio al fascicolo successivo è subordinato alla verifica Reader e alla conferma esplicita dell'utente sul fascicolo corrente. Eventuali traduzioni parziali già presenti in fascicoli successivi vanno preservate, ma non anticipano la sequenza. Il planner esistente resta per ora uno scaffold read-only limitato all'audit iniziale del fascicolo 3; la selezione automatica progressiva dovrà essere implementata e testata prima di qualsiasi attivazione AI o scrittura editoriale.
 

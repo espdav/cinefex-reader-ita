@@ -2,6 +2,14 @@ name: Translation agent — read-only dry run
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/translation_agent.py'
+      - 'scripts/test_translation_agent.py'
+      - 'content/it/manifest.json'
+      - 'ROADMAP.md'
+      - 'AGENTS.md'
 
 permissions:
   contents: read

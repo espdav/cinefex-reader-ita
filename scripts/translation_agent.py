@@ -92,6 +92,56 @@ def verify_native_sources(root: Path, issue: int) -> list[str]:
     return verified
 
 
+
+def select_next_issue(manifest: dict) -> int | None:
+    """Select the first issue not explicitly verified by the user, in order 3..172."""
+    issues = manifest.get("issues")
+    if not isinstance(issues, dict):
+        raise ValueError("Translation manifest issues must be an object")
+    missing = [str(n) for n in range(1, TOTAL_ISSUES + 1) if str(n) not in issues]
+    if missing:
+        raise ValueError("Translation manifest is missing issue entries: " + ", ".join(missing[:10]))
+    candidate = None
+    for number in range(FIRST_ISSUE, TOTAL_ISSUES + 1):
+        entry = issues[str(number)]
+        if not isinstance(entry, dict):
+            raise ValueError(f"Issue {number}: manifest entry must be an object")
+        status, verified = entry.get("status"), entry.get("verified")
+        if status not in ("not_started", "in_progress", "completed"):
+            raise ValueError(f"Issue {number}: unsupported manifest status {status!r}")
+        if not isinstance(verified, bool) or ((status == "completed") != verified):
+            raise ValueError(
+                f"Issue {number}: completed and verified must be set together; "
+                "only explicit user confirmation may open the next issue"
+            )
+        if candidate is None and not verified:
+            candidate = number
+        elif candidate is not None and verified:
+            raise ValueError(
+                f"Issue {number} is verified ahead of unfinished issue {candidate}; "
+                "strict numeric progression cannot skip an issue"
+            )
+    return candidate
+
+
+def indexed_source_files(root: Path, issue: int) -> list[str]:
+    """Check only the already reconstructed, explicitly authorized 11..40 sources."""
+    text_path = root / "assets/data/search/text" / f"{issue}.js"
+    reading_path = root / "issues" / str(issue) / "reading.js"
+    for path in (text_path, reading_path):
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"Issue {issue}: authorized indexed source is unavailable: {path}")
+    text = text_path.read_text(encoding="utf-8")
+    if f'CinefexSearchData.register("text/{issue}"' not in text:
+        raise ValueError(f"{text_path}: unexpected indexed-text registration")
+    reading = load_assignment(reading_path, "CINEFEX_READING")
+    articles = reading.get("articles")
+    if reading.get("issue") != issue or not isinstance(articles, list):
+        raise ValueError(f"{reading_path}: invalid indexed issue/article structure")
+    if not any(article.get("format") == "indexed" for article in articles):
+        raise ValueError(f"{reading_path}: no authorized indexed article records")
+    return [text_path.relative_to(root).as_posix(), reading_path.relative_to(root).as_posix()]
+
 def audit(root: Path) -> dict:
     required = ["AGENTS.md", "ROADMAP.md", "CHANGELOG.md", "content/it/manifest.json"]
     missing = [name for name in required if not (root / name).is_file()]
@@ -117,37 +167,75 @@ def audit(root: Path) -> dict:
     manifest = load_json(root / "content/it/manifest.json")
     if manifest.get("total_issues") != TOTAL_ISSUES or not isinstance(manifest.get("issues"), dict):
         raise ValueError("Translation manifest does not describe exactly 172 issues")
-    if str(FIRST_ISSUE) not in manifest["issues"]:
-        raise ValueError("Issue 3 is missing from the translation manifest")
+    if "senza salti" not in roadmap or "ordine numerico" not in roadmap:
+        raise ValueError("ROADMAP.md does not declare strict sequential translation order")
 
-    issue = manifest["issues"][str(FIRST_ISSUE)]
-    records = page_records(root, FIRST_ISSUE)
-    declared = sorted(issue.get("translated_pages", []), key=lambda value: int(value))
-    if records != declared:
-        raise ValueError(
-            f"Issue 3 checkpoint mismatch: files contain {len(records)} pages, "
-            f"manifest declares {len(declared)}"
-        )
-    if issue.get("verified") is True or issue.get("status") == "completed":
-        raise ValueError("Issue 3 is already marked complete; human workflow must resolve this state")
+    candidate_issue = select_next_issue(manifest)
+    checkpoint_summary = {}
+    for number in range(FIRST_ISSUE, TOTAL_ISSUES + 1):
+        entry = manifest["issues"][str(number)]
+        records = page_records(root, number)
+        declared_pages = entry.get("translated_pages", [])
+        if not isinstance(declared_pages, list):
+            raise ValueError(f"Issue {number}: translated_pages must be an array")
+        try:
+            declared = [str(int(value)) for value in declared_pages]
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Issue {number}: invalid translated_pages entry") from exc
+        if len(declared) != len(set(declared)):
+            raise ValueError(f"Issue {number}: duplicate page IDs in manifest")
+        declared.sort(key=int)
+        if records != declared:
+            raise ValueError(
+                f"Issue {number} checkpoint mismatch: files contain {len(records)} pages, "
+                f"manifest declares {len(declared)}"
+            )
+        if entry["verified"]:
+            if not records:
+                raise ValueError(f"Issue {number}: verified issue has no page records")
+        else:
+            expected_status = "in_progress" if records else "not_started"
+            if entry["status"] != expected_status:
+                raise ValueError(
+                    f"Issue {number}: status {entry['status']!r} does not match "
+                    f"the {expected_status!r} state derived from page records"
+                )
+        checkpoint_summary[str(number)] = len(records)
 
-    native_sources = verify_native_sources(root, FIRST_ISSUE)
+    if candidate_issue is None:
+        return {
+            "mode": "dry-run", "writes_performed": False, "model_invoked": False,
+            "candidate_issue": None, "sequence_complete": True,
+            "checkpoint_issues_audited": len(checkpoint_summary),
+            "blocked_from_translation": True,
+            "next_step": "All issues 3..172 are explicitly verified; no further issue is eligible.",
+        }
+
+    issue = manifest["issues"][str(candidate_issue)]
+    records = page_records(root, candidate_issue)
+    if 11 <= candidate_issue <= 40:
+        authorized_sources = indexed_source_files(root, candidate_issue)
+    else:
+        authorized_sources = verify_native_sources(root, candidate_issue)
+
     catalog = load_assignment(root / "assets/data/catalog.js", "CATALOG")
-    catalog_issue = next((item for item in catalog if item.get("issue") == FIRST_ISSUE), None)
+    catalog_issue = next((item for item in catalog if item.get("issue") == candidate_issue), None)
     if catalog_issue is None:
-        raise ValueError("Issue 3 is missing from the home catalog")
+        raise ValueError(f"Issue {candidate_issue} is missing from the home catalog")
 
     return {
-        "mode": "dry-run",
-        "writes_performed": False,
-        "model_invoked": False,
-        "candidate_issue": FIRST_ISSUE,
-        "issue_status": issue.get("status"),
-        "existing_page_count": len(records),
-        "existing_pages": records,
-        "native_sources_verified": native_sources,
+        "mode": "dry-run", "writes_performed": False, "model_invoked": False,
+        "candidate_issue": candidate_issue, "issue_status": issue.get("status"),
+        "existing_page_count": len(records), "existing_pages": records,
+        "authorized_sources_checked": authorized_sources,
         "catalog_titles_present": bool(catalog_issue.get("stories")),
-        "next_step": "RD-14 technical gates and RD-03 editorial experiment; no translation is authorized by this dry-run",
+        "checkpoint_issues_audited": len(checkpoint_summary),
+        "later_partial_work_is_not_skipped": True,
+        "human_confirmation_required_before_next_issue": True,
+        "next_step": (
+            f"Work only on issue {candidate_issue}; stop after its completion until "
+            "the user confirms the final Reader verification."
+        ),
         "blocked_from_translation": True,
     }
 
