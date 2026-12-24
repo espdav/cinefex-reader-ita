@@ -2,6 +2,11 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+## 24 dicembre 2026 alle ore 17:58 CET · Priorità agente traduzioni e RD-13
+
+Su decisione esplicita dell'utente, aggiunta RD-14 come attività a priorità MASSIMA per creare un agente gratuito e progressivo per le traduzioni dei fascicoli 3–172. La nuova attività prevede orchestrazione deterministica su GitHub Actions, un solo motore AI gratuito da verificare, checkpoint, ripresa senza sovrascritture, sequenza RD-03 → RD-05 → RD-07, controlli automatici e conferma umana Reader dopo ogni fascicolo. L'esecuzione autonoma resta bloccata finché non sono superati i gate indicati nella ROADMAP; in particolare RL-20 non è stato derogato e il runner non può inventare o sostituire la sorgente temporale richiesta. RD-13 è stata declassata da MASSIMA ad ALTA e resta in corso, dopo la predisposizione dell'infrastruttura RD-14. Nessuna traduzione o modifica al runtime è stata avviata.
+
+
 ## 23 dicembre 2026 alle ore 10:05 CET · Allineamento dei test alla nuova UI RD-13
 
 Il run 1553 ha intercettato due difetti nei test introdotti con la griglia stabile: una regex con escape doppio per `</label>` e quattro riferimenti residui alla cache key `rd13-pilot-37`. Corretti la regex e i riferimenti a `rd13-pilot-38`; nessuna ulteriore modifica al runtime.

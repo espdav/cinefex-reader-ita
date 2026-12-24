@@ -13,8 +13,9 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-13 | Download globale manuale e cache locale di immagini/font con priorità dinamica della pagina letta e rollout progressivo | IN CORSO | 🟣 MASSIMA | completare una sessione PC consolidata e poi i due gate Android | Reader/PWA, issue 1–172; pilota issue 1/12/132 e 172 copertine | Prototipo multi-fascicolo pubblicato; inventario e test preliminari disponibili |
+| RD-14 | Creare un agente gratuito e progressivo per tradurre i 172 fascicoli, con checkpoint e supervisione GitHub | DA FARE | 🟣 MASSIMA | avvio immediato; prima infrastruttura e pilota tecnico, senza avviare traduzioni finché non sono superati i gate | Repository e fascicoli 3–172 | Architettura gratuita verificata; deroga RL-20 da approvare prima dell'autonomia sul CHANGELOG |
 | **PROSSIMO** | | | | | | |
+| RD-13 | Download globale manuale e cache locale di immagini/font con priorità dinamica della pagina letta e rollout progressivo | IN CORSO | 🔴 ALTA | dopo la predisposizione dell'infrastruttura RD-14; completare sessione PC consolidata e poi i due gate Android | Reader/PWA, issue 1–172; pilota issue 1/12/132 e 172 copertine | Prototipo multi-fascicolo pubblicato; inventario e test preliminari disponibili |
 | RD-03 | Sperimentare la revisione editoriale per autore sul fascicolo 3 e valutarne l'adozione | RIMANDATO | 🔴 ALTA | Dopo completamento e verifica di RD-13 | 3 | RD-13; fascicolo 2 completato e verificato |
 | RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
 | RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
@@ -29,11 +30,41 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 
 
+### RD-14 · Creare un agente gratuito per la traduzione progressiva dei 172 fascicoli
+
+**Stato:** DA FARE · **Priorità:** 🟣 MASSIMA · **Quando:** avvio immediato; prima realizzare e verificare l'infrastruttura, poi attivare le traduzioni soltanto al superamento dei gate · **Ambito:** orchestrazione GitHub, traduzioni italiane e metadati dei fascicoli 3–172 · **Dipendenze:** compatibilità e quote gratuite verificate; approvazione esplicita dell'eventuale deroga a RL-20 prima che l'agente possa aggiornare autonomamente il CHANGELOG.
+
+**Obiettivo:** realizzare un agente che lavori sul repository canonico senza richiedere file di progetto sul PC locale, possa operare tramite GitHub Actions anche a PC spento e proceda un fascicolo alla volta, riprendendo esattamente dai record già presenti. L'architettura candidata è un orchestratore deterministico (Node o Python) eseguito su runner GitHub Actions gratuiti per repository pubbliche, con un solo motore AI gratuito effettivamente disponibile e verificato (Copilot CLI Free è un candidato, non una disponibilità o una quota garantita) e ChatGPT Free con connettore GitHub come supervisore per controllo e approvazioni. Non introdurre due agenti concorrenti, Codespaces, Codex Cloud o servizi a pagamento.
+
+**Vincoli economici e di sicurezza:** costo massimo assoluto 0 €. Non abilitare billing, overage, crediti aggiuntivi o API a pagamento; impostare a zero ogni budget di spesa aggiuntiva disponibile. Prima dell'attivazione verificare con fonti ufficiali piano, autenticazione in Actions, quota realmente disponibile, limiti, condizioni e comportamento all'esaurimento. Le quote AI gratuite possono essere limitate o variabili: non promettere un volume mensile o il completamento dei 172 fascicoli. Se la quota è esaurita o il servizio non è disponibile, fermare il job senza fallback a pagamento e riprendere da checkpoint in un'esecuzione successiva. Workflow limitati a `workflow_dispatch` e, solo se sicuro, `schedule` sul branch `main`; mai esecuzione su `pull_request`. Permessi minimi, concorrenza singola, input e output delimitati, nessun segreto stampato nei log e nessun comando arbitrario fornito dal modello.
+
+**Orchestrazione e memoria del lavoro:** prima di ogni fascicolo rileggere `AGENTS.md`, `ROADMAP.md`, `CHANGELOG.md`, `content/it/manifest.json` e i record effettivamente presenti. La decisione su cosa fare deve essere deterministica e subordinata ad AGENTS e ROADMAP, non affidata alla sola memoria del modello. Ricavare pagine e contenuti già presenti dai file reali; non sovrascrivere record esistenti senza confronto e motivazione verificabile. Salvare checkpoint per fascicolo e articolo, produrre un riepilogo di copertura, riprendere dal primo elemento mancante e impedire duplicazioni o salti di sequenza. Un'esecuzione tratta un solo fascicolo e crea un commit atomico su `main`, senza force push, dopo i controlli pertinenti. Evitare commit intermedi per singola pagina e deploy ripetuti non necessari.
+
+**Sequenza obbligatoria:** non avviare traduzioni mentre RD-13 resta incompleto. Dopo RD-13, riprendere RD-03 sul fascicolo 3 dai record già esistenti (incluse le 30 pagine già registrate, senza rifarle); poi RD-05 sui fascicoli 4–10; infine RD-07 sui fascicoli 11–172. Non anticipare un fascicolo parzialmente iniziato fuori sequenza (per esempio issue 11). Per ogni issue 11–40 usare soltanto le fonti e i mapping previsti da RL-09; per gli altri usare esclusivamente le fonti native autorizzate e verificate. Nessun OCR, scansione, immagine, trascrizione automatica, repository terzo o fonte non dichiarata.
+
+**Qualità editoriale e gate umani:** tradurre tutto il testo editoriale, le didascalie e i titoli/metadati visibili richiesti da RL-10 e RL-11, preservando immagini, associazioni e ordine. Eseguire i controlli statici e programmatici previsti. L'agente non può assegnare `completed` o `verified:true`, né dichiarare concluso un fascicolo: la verifica Reader View umana consolidata resta obbligatoria secondo RL-12 e RL-13. Dopo ogni fascicolo l'agente deve fermarsi in attesa dell'esito esplicito dell'utente; soltanto dopo la conferma aggiorna lo stato e può procedere al successivo. ChatGPT con connettore GitHub resta il supervisore, non un secondo writer concorrente.
+
+**Blocco normativo noto:** RL-20 richiede attualmente la sorgente `time` disponibile in ChatGPT per ogni nuova voce CHANGELOG; un runner Actions non può invocarla. Non aggirare la regola usando implicitamente l'orologio del runner. Prima di abilitare l'autonomia completa, chiedere e ottenere una decisione esplicita dell'utente e, se approvata, aggiornare AGENTS. Fino ad allora l'agente può essere progettato e provato in modalità dry-run senza scrivere il CHANGELOG né avviare traduzioni autonome.
+
+**Fatto quando**
+- [ ] Verificati ufficialmente disponibilità, autenticazione, quote e limiti del motore AI gratuito in GitHub Actions per l'account effettivo; dimostrato che nessuna configurazione può generare addebiti.
+- [ ] Definito un solo motore AI e un orchestratore deterministico con permessi minimi, trigger sicuri, concorrenza singola, arresto su quota/errore e ripresa da checkpoint.
+- [ ] Implementato il controllo preventivo di AGENTS, ROADMAP, CHANGELOG, manifest, fonti ammesse e record già tradotti; dry-run dimostra che non sovrascrive né salta contenuti.
+- [ ] Verificata la ripresa del fascicolo 3 dai record esistenti senza rigenerare le 30 pagine già registrate.
+- [ ] Implementati test automatici per selezione del fascicolo, sequenza, idempotenza, checkpoint, fonti ammesse, completezza strutturale, arresto su quota e commit atomico.
+- [ ] Risolta esplicitamente la compatibilità RL-20 e verificato il flusso di aggiornamento del CHANGELOG senza timestamp inventati.
+- [ ] Superato un pilota controllato sul fascicolo 3 dopo il completamento di RD-13; nessun avvio globale o passaggio al fascicolo successivo senza la verifica e la conferma utente richieste.
+- [ ] Documentati limiti reali, procedure di avvio/arresto, ripresa e supervisione tramite ChatGPT Free e connettore GitHub.
+
+---
+
+## PROSSIMO
+
 ### RD-13 · Download globale manuale e cache locale di immagini e font Archive.org
 
 **Vincolo di integrazione:** non modificare `assets/js/local-source.js`, il database/indice locale o le API di scelta, scansione, riconnessione, lettura e rimozione; collegare RD-13 con moduli separati che osservano soltanto lo stato esposto dal sistema esistente.
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** prima della ripresa di RD-03; completare la validazione automatica e funzionale del prototipo reale sugli issue 1, 12 e 132 (indicizzato e interactive), quindi la verifica Android prevista da RL-30 e il gate di rollout · **Ambito:** immagini e font remoti degli issue 1–172; pilota funzionale issue 1, 12 e 132 · **Dipendenze:** inventario e manifest candidato completati; campione CORS e persistenza IndexedDB già verificati su desktop e due dispositivi Android.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** dopo la predisposizione dell'infrastruttura RD-14 e prima della ripresa di RD-03; completare la validazione automatica e funzionale del prototipo reale sugli issue 1, 12 e 132 (indicizzato e interactive), quindi la verifica Android prevista da RL-30 e il gate di rollout · **Ambito:** immagini e font remoti degli issue 1–172; pilota funzionale issue 1, 12 e 132 · **Dipendenze:** inventario e manifest candidato completati; campione CORS e persistenza IndexedDB già verificati su desktop e due dispositivi Android.
 
 **Obiettivo:** offrire all'utente il controllo esplicito del download globale di immagini e font, senza interferire con la cartella locale. Se una cartella locale è stata scelta/configurata, anche quando richiede riconnessione dei permessi, il resolver locale ha precedenza assoluta: RD-13 non legge la propria cache, non avvia download globali né on-demand e non esegue eviction. Le risorse mancanti nella cartella locale seguono direttamente il fallback remoto Archive.org. Solo quando non è configurata una cartella locale, la cache della pagina corrente è attiva se **Prefetch è ON** oppure se **Download globale è ON e la sessione è `running`**. I due percorsi sono indipendenti: Prefetch da solo basta anche con Globale OFF o in pausa; Globale da solo basta anche con Prefetch OFF, purché il toggle globale sia ON e la sessione sia `running`. Il globale non abilita la cache se è disattivato, non avviato, in pausa o interrotto. Quando entrambi i percorsi sono inattivi, RD-13 non consulta né alimenta la cache e il Reader usa Archive.org. Le risorse già verificate restano conservate ma non vengono servite finché non ricorre almeno una condizione di attivazione. Il download globale parte automaticamente quando il relativo toggle passa da OFF a ON; non parte alla prima visita, all'apertura del Reader, al ritorno online o dopo l'aumento del budget. Un solo pulsante alterna «Pausa» e «Riprendi» senza interrompere la sessione; disattivare il toggle arresta il globale. Un solo scheduler, registro URL e storage coordinano le priorità RD-13 quando il sistema è attivo. Video, poster `local-media` e percorso video legacy sono esclusi.
 
@@ -378,3 +409,4 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-11 | ATTIVO |
 | RD-12 | ATTIVO |
 | RD-13 | ATTIVO |
+| RD-14 | ATTIVO |
