@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/test_*.py'
       - 'scripts/translation_agent.py'
       - 'scripts/translation_pipeline.py'
       - 'scripts/test_translation_pipeline.py'
