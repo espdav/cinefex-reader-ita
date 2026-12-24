@@ -64,5 +64,9 @@ jobs:
           python -m unittest discover -s scripts -p 'test_translation_source.py'
           python -m unittest discover -s scripts -p 'test_translation_prompt.py'
           python -m unittest discover -s scripts -p 'test_copilot_translation.py'
+      - name: Test issue preparation pipeline
+        run: python -m unittest discover -s scripts -p 'test_translation_pipeline.py'
       - name: Audit translation state (read-only)
-        run: python scripts/translation_agent.py --dry-run
+        run: |
+          python scripts/translation_agent.py --dry-run
+          python scripts/translation_pipeline.py --dry-run
