@@ -7,6 +7,8 @@ from translation_agent import audit
 from translation_prompt import build_story_titles_prompt,build_translation_prompt
 from translation_source import extract_issue_native_sources
 from indexed_translation_source import extract_issue_indexed_sources
+from translation_executor import _validate_existing_record
+from translation_agent import load_json
 
 def _assignment(path:Path,variable:str)->dict:
     source=path.read_text(encoding="utf-8"); marker=f"window.{variable}="
@@ -32,8 +34,14 @@ def prepare_issue(root:Path)->dict:
             ref=str(page["page"])
             if ref in seen: raise ValueError(f"Issue {issue}: duplicate source page {ref} across articles")
             seen.add(ref)
-            if ref not in existing: pages.append(page)
+            if ref in existing:
+                checkpoint=root/"content/it/issues"/str(issue)/"pages"/f"{int(ref):03d}.json"
+                _validate_existing_record(load_json(checkpoint),issue,item["source_file"],page)
+            else:
+                pages.append(page)
         if pages: pending_by_article.append({"article":{"id":article_id,"title":source_meta.get("title",""),"author":source_meta.get("author","")},"source_file":item["source_file"],"pages":pages})
+    if existing-seen:
+        raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=int)}")
     pending_count=sum(len(x["pages"]) for x in pending_by_article)
     if not pending_count: raise ValueError(f"Issue {issue}: no missing translatable source pages remain but translation_complete is false; manual reconciliation is required")
     work_units=[]

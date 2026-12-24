@@ -51,14 +51,27 @@ class ExecutorTests(unittest.TestCase):
   with self.assertRaises(RuntimeError): execute_issue(self.root,fail,apply=True)
   after={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
   self.assertEqual(before,after)
- def test_existing_repository_checkpoints_match_authorized_sources(self):
+ def test_existing_issue3_checkpoints_match_and_issue11_partial_is_preserved(self):
   from translation_executor import _validate_existing_record
   from translation_source import extract_issue_native_sources
   from indexed_translation_source import extract_issue_indexed_sources
   root=Path(__file__).resolve().parents[1]
-  for issue,extractor,page_ref in [(3,extract_issue_native_sources,"4"),(11,extract_issue_indexed_sources,"5")]:
-   article=next(item for item in extractor(root,issue) if any(str(p["page"])==page_ref for p in item["pages"]))
-   source=next(p for p in article["pages"] if str(p["page"])==page_ref)
-   record=json.loads((root/f"content/it/issues/{issue}/pages/{int(page_ref):03d}.json").read_text(encoding="utf-8"))
-   _validate_existing_record(record,issue,article["source_file"],source)
+  articles=extract_issue_native_sources(root,3)
+  checked=0
+  for article in articles:
+   for source in article["pages"]:
+    path=root/f"content/it/issues/3/pages/{int(source['page']):03d}.json"
+    if path.is_file():
+     record=json.loads(path.read_text(encoding="utf-8"))
+     _validate_existing_record(record,3,article["source_file"],source)
+     checked+=1
+  self.assertEqual(checked,30)
+  article=next(item for item in extract_issue_indexed_sources(root,11) if any(str(p["page"])=="5" for p in item["pages"]))
+  source=next(p for p in article["pages"] if str(p["page"])=="5")
+  path=root/"content/it/issues/11/pages/005.json"
+  original=path.read_bytes(); record=json.loads(original)
+  with self.assertRaisesRegex(ValueError,"existing paragraph checkpoint is incomplete"):
+   _validate_existing_record(record,11,article["source_file"],source)
+  self.assertEqual(path.read_bytes(),original,"The existing partial issue 11 page must remain untouched.")
+
 if __name__=="__main__": unittest.main()
