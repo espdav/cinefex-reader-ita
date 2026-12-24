@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-14 | Creare un agente gratuito e progressivo per tradurre i 172 fascicoli, con checkpoint e supervisione GitHub | IN CORSO | 🟣 MASSIMA | avvio immediato; infrastruttura e gate tecnici, poi traduzioni progressive senza dipendere da RD-13 | Repository e fascicoli 3–172 | Cloudflare Workers AI Free, autenticazione, quote e privacy verificati; gate fail-closed |
+| RD-14 | Creare un agente gratuito e progressivo per tradurre i 172 fascicoli, con checkpoint e supervisione GitHub | IN CORSO | 🟣 MASSIMA | avvio immediato; infrastruttura e gate tecnici, poi traduzioni progressive senza dipendere da RD-13 | Repository e fascicoli 1–172 | Cloudflare Workers AI Free, autenticazione, quote e privacy verificati; gate fail-closed |
 | **PROSSIMO** | | | | | | |
 | RD-13 | Download globale manuale e cache locale di immagini/font con priorità dinamica della pagina letta e rollout progressivo | IN CORSO | 🔴 ALTA | sviluppo in parallelo a RD-14 e alle traduzioni; non costituisce un blocco editoriale | Reader/PWA, issue 1–172; pilota issue 1/12/132 e 172 copertine | Prototipo multi-fascicolo pubblicato; inventario e test preliminari disponibili |
 | RD-03 | Formalizzare e calibrare il metodo editoriale con autovalutazione iterativa sul fascicolo 3 | IN CORSO | 🔴 ALTA | prima della sequenza editoriale; nessuna attesa della verifica umana | 3, metodo comune 3–172 | RD-14 per l'esecuzione automatica; fonti autorizzate |
@@ -32,7 +32,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ### RD-14 · Creare un agente gratuito per la traduzione progressiva dei 172 fascicoli
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** infrastruttura pronta ma attivazione subordinata alla configurazione account/credenziali e ai gate di costo/privacy · **Ambito:** orchestrazione GitHub, traduzioni italiane e metadati dei fascicoli 3–172 · **Dipendenze:** Cloudflare Workers AI Free, quota giornaliera, token API minimo, account ID e gate espliciti verificati. RD-13 è indipendente.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** infrastruttura pronta ma attivazione subordinata alla configurazione account/credenziali e ai gate di costo/privacy · **Ambito:** orchestrazione GitHub, traduzioni italiane e metadati dei fascicoli 1–172 · **Dipendenze:** Cloudflare Workers AI Free, quota giornaliera, token API minimo, account ID e gate espliciti verificati. RD-13 è indipendente.
 
 **Obiettivo:** agente automatico tramite GitHub Actions, senza file del progetto sul PC locale, un fascicolo per esecuzione e checkpoint persistenti, in ordine numerico e senza salti. Il motore selezionato è Cloudflare Workers AI con modello @cf/google/gemma-4-26b-a4b-it. Il piano Workers Free include una quota giornaliera limitata; oltre la quota le richieste devono fallire senza passare a servizi a pagamento. Nessun fallback a Copilot o altri provider.
 
@@ -220,17 +220,18 @@ La sezione File locali possiede già le proprie condizioni: permesso negato o da
 - [ ] Rollback/flag prototipo e percorso legacy confermati prima della promozione; nessun cambiamento a File locali, video, mapping o URL Archive.org.
 ### RD-03 · Formalizzare e calibrare il metodo editoriale con autovalutazione iterativa
 
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** prima della sequenza editoriale automatica; la verifica umana/browser non è prerequisito · **Ambito:** fascicolo 3 come banco di calibrazione e metodo comune per i fascicoli 3–172 · **Dipendenze:** RD-14 per l'esecuzione automatica; fonti autorizzate disponibili.
+**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** prima della sequenza editoriale automatica; la verifica umana/browser non è prerequisito · **Ambito:** fascicolo 3 come banco di calibrazione e metodo comune per i fascicoli 1–172 · **Dipendenze:** RD-14 per l'esecuzione automatica; fonti autorizzate disponibili.
 
-Il metodo avviato sul fascicolo 3 diventa lo standard per tutti i fascicoli 3–172. Comprende traduzione integrale, confronto bilingue semantico e fattuale, revisione monolingue italiana, coerenza terminologica/stilistica e controllo strutturale. Ogni unità passa inoltre per un revisore distinto dalla generazione iniziale. Il revisore assegna punteggi 1–5 a completezza, fedeltà, naturalezza/correttezza, tono/registro, terminologia/nomi, coerenza, precisione fattuale e struttura/didascalie. Il gate passa solo con almeno 4/5 in ogni dimensione e zero errori critici. Se fallisce, corregge e rivaluta; il ciclo continua fino al superamento. Errori di servizio o quota sospendono il lavoro senza abbassare la soglia né certificare l'unità.
+Il metodo avviato sul fascicolo 3 diventa lo standard per tutti i fascicoli 1–172. I fascicoli 1 e 2, già tradotti, devono essere sottoposti retroattivamente alla stessa autovalutazione; se una traduzione non supera il gate, va corretta e rivalutata. Una correzione a un fascicolo già verificato invalida la precedente verifica Reader e richiede una nuova conferma dell'utente prima di ripristinare verified/completed. Comprende traduzione integrale, confronto bilingue semantico e fattuale, revisione monolingue italiana, coerenza terminologica/stilistica e controllo strutturale. Ogni unità passa inoltre per un revisore distinto dalla generazione iniziale. Il revisore assegna punteggi 1–5 a completezza, fedeltà, naturalezza/correttezza, tono/registro, terminologia/nomi, coerenza, precisione fattuale e struttura/didascalie. Il gate passa solo con almeno 4/5 in ogni dimensione e zero errori critici. Se fallisce, corregge e rivaluta; il ciclo continua fino al superamento. Errori di servizio o quota sospendono il lavoro senza abbassare la soglia né certificare l'unità.
 
 L'adozione del metodo non richiede verifica umana/browser. Questa rimane distinta e non blocca l'avanzamento; soltanto `verified` e `completed` continuano a richiedere verifica Reader e conferma esplicita dell'utente. Il metodo e il gate automatico devono essere implementati e testati in RD-14 prima di abilitare le traduzioni live.
 
 **Fatto quando**
-- [ ] Il metodo e la soglia di autovalutazione sono formalizzati in AGENTS e applicati a tutti i fascicoli 3–172.
+- [ ] Il metodo e la soglia di autovalutazione sono formalizzati in AGENTS e applicati a tutti i fascicoli 1–172.
 - [ ] Il flusso automatico separa generazione, revisione, correzione e nuova valutazione; non certifica unità sotto soglia.
 - [ ] Test deterministici verificano superamento, mancato superamento, correzione iterativa, risposta malformata e interruzione per quota/provider.
 - [ ] Il fascicolo 3 è usato per calibrare e migliorare il metodo, senza attendere la verifica umana/browser.
+- [ ] I fascicoli 1 e 2 già tradotti sono sottoposti retroattivamente al gate; eventuali correzioni invalidano la verifica precedente e richiedono nuova conferma Reader.
 - [ ] Le verifiche umane restano indipendenti e non bloccano la sequenza editoriale.
 
 ### RD-05 · Tradurre i fascicoli 4–10
