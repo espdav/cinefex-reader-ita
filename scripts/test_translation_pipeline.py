@@ -1,60 +1,48 @@
-import tempfile
-import unittest
+import tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-
 import translation_pipeline
 
+class PipelineTests(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name)
+  pages=self.root/"content/it/issues/3/pages"; pages.mkdir(parents=True)
+  (pages/"004.json").write_text('{"page":"4"}',encoding="utf-8")
+  (self.root/"issues/3").mkdir(parents=True)
+  (self.root/"issues/3/reading.js").write_text('window.CINEFEX_READING={"articles":[{"id":"a","title":"Article","author":"Writer"}]};',encoding="utf-8")
+  (self.root/"issues/3/data.js").write_text('window.ISSUE={"stories":[{"title":"Story"}]};',encoding="utf-8")
+  (self.root/"assets/data").mkdir(parents=True)
+  (self.root/"assets/data/catalog.js").write_text('window.CATALOG=[{"issue":3,"stories":["Story"]}];',encoding="utf-8")
+ def tearDown(self): self.tmp.cleanup()
+ @patch("translation_pipeline.build_story_titles_prompt",return_value="titles")
+ @patch("translation_pipeline.build_translation_prompt",return_value="prompt")
+ @patch("translation_pipeline.extract_issue_native_sources")
+ @patch("translation_pipeline.audit")
+ def test_skips_existing_and_reports_pending(self,audit,extract,build_prompt,build_titles):
+  audit.return_value={"candidate_issue":3}
+  extract.return_value=[{"article_id":"a","source_file":"issues/3/assets/a.html","pages":[
+   {"page":"4","paragraphs":["old"],"captions":[]},{"page":"5","paragraphs":["new"],"captions":[]}]}]
+  result=translation_pipeline.prepare_issue(self.root)
+  self.assertEqual(result["pending_page_count"],1); self.assertEqual(result["pending_pages"],[{"article_id":"a","page":"5"}])
+  self.assertEqual(result["work_units"][0]["prompt_characters"],6); self.assertEqual(result["story_count"],1)
+  self.assertFalse(result["model_invoked"]); self.assertFalse(result["writes_performed"])
+ @patch("translation_pipeline.extract_issue_indexed_sources")
+ @patch("translation_pipeline.audit")
+ def test_indexed_issues_call_dedicated_adapter(self,audit,extract):
+  audit.return_value={"candidate_issue":11}
+  (self.root/"issues/11").mkdir(parents=True)
+  (self.root/"issues/11/reading.js").write_text('window.CINEFEX_READING={"articles":[{"id":"a"}]};',encoding="utf-8")
+  (self.root/"issues/11/data.js").write_text('window.ISSUE={"stories":[{"title":"Story"}]};',encoding="utf-8")
+  extract.return_value=[]
+  with self.assertRaisesRegex(ValueError,"no missing translatable"): translation_pipeline.prepare_issue(self.root)
+  extract.assert_called_once_with(self.root,11)
+ @patch("translation_pipeline.extract_issue_native_sources")
+ @patch("translation_pipeline.audit")
+ def test_duplicate_page_is_rejected(audit,extract):
+  audit.return_value={"candidate_issue":3}
+  extract.return_value=[{"article_id":"a","source_file":"a.html","pages":[{"page":"5","paragraphs":["x"],"captions":[]}]},
+                        {"article_id":"b","source_file":"b.html","pages":[{"page":"5","paragraphs":["x"],"captions":[]}]}]
+  (self.root/"issues/3/reading.js").write_text('window.CINEFEX_READING={"articles":[{"id":"a"},{"id":"b"}]};',encoding="utf-8")
+  with self.assertRaisesRegex(ValueError,"duplicate source page"): translation_pipeline.prepare_issue(self.root)
 
-class TranslationPipelinePreparationTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.root = Path(self.temp.name)
-        pages = self.root / "content/it/issues/3/pages"
-        pages.mkdir(parents=True)
-        (pages / "004.json").write_text('{"page":"4"}', encoding="utf-8")
-
-    def tearDown(self):
-        self.temp.cleanup()
-
-    @patch("translation_pipeline.extract_issue_native_sources")
-    @patch("translation_pipeline.audit")
-    def test_existing_pages_are_skipped_and_pending_pages_preserve_source_groups(
-        self, audit, extract
-    ):
-        audit.return_value = {"candidate_issue": 3}
-        extract.return_value = [{
-            "article_id": "a",
-            "source_file": "issues/3/assets/a.ReadingView.html",
-            "pages": [
-                {"page": "4", "paragraphs": ["already translated"], "captions": []},
-                {"page": "5", "paragraphs": ["new source"], "captions": ["caption"]},
-            ],
-        }]
-        result = translation_pipeline.prepare_issue(self.root)
-        self.assertEqual(result["existing_page_count"], 1)
-        self.assertEqual(result["source_page_count"], 2)
-        self.assertEqual(result["pending_pages"], [{"article_id": "a", "page": "5"}])
-        self.assertFalse(result["model_invoked"])
-        self.assertFalse(result["writes_performed"])
-
-    @patch("translation_pipeline.audit")
-    def test_indexed_issues_fail_closed_without_native_fallback(self, audit):
-        audit.return_value = {"candidate_issue": 11}
-        with self.assertRaisesRegex(ValueError, "dedicated structured adapter"):
-            translation_pipeline.prepare_issue(self.root)
-
-    @patch("translation_pipeline.extract_issue_native_sources")
-    @patch("translation_pipeline.audit")
-    def test_duplicate_source_page_across_articles_is_rejected(self, audit, extract):
-        audit.return_value = {"candidate_issue": 3}
-        extract.return_value = [
-            {"article_id": "a", "source_file": "a.html", "pages": [{"page": "5"}]},
-            {"article_id": "b", "source_file": "b.html", "pages": [{"page": "5"}]},
-        ]
-        with self.assertRaisesRegex(ValueError, "duplicate source page"):
-            translation_pipeline.prepare_issue(self.root)
-
-
-if __name__ == "__main__":
-    unittest.main()
+if __name__=="__main__": unittest.main()
