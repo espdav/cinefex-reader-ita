@@ -55,7 +55,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - [ ] Verificata la ripresa del fascicolo 3 dai record esistenti senza rigenerare le 30 pagine già registrate.
 - [ ] Implementati test automatici per selezione del fascicolo, sequenza, idempotenza, checkpoint, fonti ammesse, completezza strutturale, arresto su quota e commit atomico.
 - [ ] Risolta esplicitamente la compatibilità RL-20 e verificato il flusso di aggiornamento del CHANGELOG senza timestamp inventati.
-- [ ] Superato un pilota controllato sul fascicolo 3 dopo i gate tecnici RD-14 e la sperimentazione editoriale RD-03; RD-13 non è un prerequisito. Nessun avvio globale o passaggio al fascicolo successivo senza la verifica e la conferma utente richieste.
+- [ ] Superato un pilota controllato sul fascicolo 3 dopo i gate tecnici RD-14 e la sperimentazione editoriale RD-03; RD-13 non è un prerequisito. Nessun avvio AI prima del superamento dei gate gratuiti e di sicurezza. Il passaggio al fascicolo successivo richiede soltanto `translation_complete` e i controlli automatici; la verifica Reader e la conferma utente non sono bloccanti.
 - [ ] Documentati limiti reali, procedure di avvio/arresto, ripresa e supervisione tramite ChatGPT Free e connettore GitHub.
 
 ---
