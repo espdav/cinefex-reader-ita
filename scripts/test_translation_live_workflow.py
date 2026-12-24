@@ -9,11 +9,13 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
     def setUp(self):
         self.text = WORKFLOW.read_text(encoding="utf-8")
 
-    def test_only_manual_and_gated_schedule_triggers_exist(self):
+    def test_external_main_pushes_are_gated_and_other_automatic_triggers_are_absent(self):
         self.assertIn("workflow_dispatch:", self.text)
         self.assertIn("schedule:", self.text)
         self.assertNotIn("pull_request:", self.text)
-        self.assertNotIn("push:", self.text)
+        self.assertIn("push:", self.text)
+        self.assertIn("branches: [main]", self.text)
+        self.assertIn("github.event_name == 'push'", self.text)
         self.assertIn("vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'", self.text)
         self.assertIn("vars.COPILOT_ZERO_COST_CONFIRMED == 'true'", self.text)
         self.assertIn("vars.COPILOT_PRIVACY_OPT_OUT_CONFIRMED == 'true'", self.text)
@@ -40,7 +42,11 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("python scripts/sync_translation_status.py --write", self.text)
         self.assertIn("python scripts/sync_translation_status.py --check", self.text)
         self.assertIn("python scripts/translation_changelog.py --report", self.text)
+        self.assertIn("git fetch origin main", self.text)
+        self.assertIn("git rebase origin/main", self.text)
         self.assertIn("git push origin HEAD:refs/heads/main", self.text)
+        self.assertIn("agent-recovery/translation-", self.text)
+        self.assertIn("git commit --amend --no-edit", self.text)
         self.assertNotIn("git push --force", self.text)
         self.assertNotIn("git push -f", self.text)
 
