@@ -41,10 +41,10 @@ def plan_related_translations(root:Path,issue:int)->dict:
             "prompt":build_related_titles_prompt(issue,missing) if missing else ""}
 
 def build_related_changes(root:Path,translated:dict[str,str])->dict[str,bytes]:
-    if not translated: return {}
     mapping_path=root/MAPPING_PATH
     mapping=json.loads(mapping_path.read_text(encoding="utf-8")) if mapping_path.exists() else {}
     if not isinstance(mapping,dict): raise ValueError("Related-title translation mapping is invalid")
+    if not translated and not mapping_path.exists(): return {}
     for source,value in translated.items():
         if source in mapping and mapping[source]!=value:
             raise ValueError(f"Refusing to overwrite an existing related-title translation: {source}")

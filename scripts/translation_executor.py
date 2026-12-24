@@ -219,8 +219,9 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
                 "translation_complete_after_commit":True}
     written=apply_issue_changes(root,changes)
     return {"candidate_issue":issue,"article_count":len(articles),"existing_page_count":len(existing),
-            "new_page_count":len(new_records),"story_count":len(source_titles),"translator_calls":calls,
-            "model_invoked":calls>0,"writes_performed":True,"written_files":written,
+            "new_page_count":len(new_records),"story_count":len(source_titles),
+            "related_title_count":len(related_plan["names"]),"related_new_count":len(related_titles),
+            "translator_calls":calls,"model_invoked":calls>0,"writes_performed":True,"written_files":written,
             "translation_complete_after_commit":True}
 
 ROOT = Path(__file__).resolve().parents[1]

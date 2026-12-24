@@ -16,6 +16,7 @@ class ExecutorTests(unittest.TestCase):
    {"page":"4","source_heading":"TITLE","paragraphs":["First paragraph.","Second paragraph."],"captions":["A caption"]}]}]
  def tearDown(self): self.tmp.cleanup()
  def fake_translator(self,prompt):
+  if '"related_source_titles"' in prompt: return json.dumps({"titles":["Star Wars"]})
   if '"source_titles"' in prompt: return json.dumps({"titles":["Titolo italiano"]})
   source=json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])
   return json.dumps({"pages":[{"page":p["page"],"heading":"Titolo" if p["source_heading"] else "",
@@ -74,4 +75,18 @@ class ExecutorTests(unittest.TestCase):
    _validate_existing_record(record,11,article["source_file"],source)
   self.assertEqual(path.read_bytes(),original,"The existing partial issue 11 page must remain untouched.")
 
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def test_related_titles_are_localized_without_changing_original_search_keys(self,audit,extract):
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
+  (self.root/"assets/data/index-related.js").write_text(
+   '// Generated\\nwindow.CINEFEX_RELATED={"3":{"0":{"f":["Star Wars"],"c":["Industrial Light & Magic"]}}};',encoding="utf-8")
+  (self.root/"scripts/indexing/data").mkdir(parents=True)
+  result=execute_issue(self.root,self.fake_translator,apply=True)
+  mapping=json.loads((self.root/"scripts/indexing/data/franchise-translations-it.json").read_text())
+  related=json.loads((self.root/"assets/data/index-related.js").read_text().split("=",1)[1].strip().removesuffix(";"))
+  self.assertEqual(result["related_new_count"],1)
+  self.assertEqual(mapping["Star Wars"],"Star Wars")
+  self.assertEqual(related["3"]["0"]["f"],["Star Wars"])
+  self.assertEqual(related["3"]["0"]["f_it"],["Star Wars"])
 if __name__=="__main__": unittest.main()

@@ -41,10 +41,10 @@ def prepend_entry(content:str,report:dict,when:datetime)->str:
     if first.startswith("- **"):
         previous=_parse_entry_time(first)
         if when<=previous: raise ValueError("Verified runner timestamp is not newer than the latest CHANGELOG entry")
-    issue=int(report["candidate_issue"]); pages=int(report.get("new_page_count",0)); stories=int(report.get("story_count",0))
+    issue=int(report["candidate_issue"]); pages=int(report.get("new_page_count",0)); stories=int(report.get("story_count",0)); related=int(report.get("related_new_count",0))
     stamp=f"{when.day} {MONTHS[when.month]} {when.year} alle ore {when:%H:%M} {when.tzname()}"
     entry=(f"- **{stamp}:** Produzione traduttiva dell'issue {issue} registrata: {pages} nuove pagine e "
-           f"{stories} titoli storia verificati strutturalmente; manifest aggiornato con "
+           f"{stories} titoli storia e {related} voci correlate verificati strutturalmente; manifest aggiornato con "
            "`translation_complete: true` e `verified: false`. La verifica Reader resta umana e non blocca "
            "l'avanzamento al fascicolo successivo.")
     return INTRO+"\n\n"+entry+("\n\n"+rest if rest else "\n")
