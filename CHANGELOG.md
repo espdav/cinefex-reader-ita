@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 19:26 CET:** Corretto il workflow dry-run: rimosso il riferimento a `test_story_title_prompt.py`, file mai presente nel repository. La suite del prompt esistente copre soltanto la traduzione delle pagine; i test dei titoli delle storie non sono ancora implementati e non vengono più dichiarati o invocati. Nessun modello o contenuto editoriale è stato eseguito.
+
 - **24 dicembre 2026 alle ore 19:19 CET:** Corretto il filtro `paths` del workflow read-only affinché le modifiche al nuovo orchestratore di preparazione attivino sempre i test, anche quando cambia soltanto `translation_pipeline.py`.
 
 
