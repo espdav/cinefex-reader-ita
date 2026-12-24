@@ -212,13 +212,17 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     else:
         related_titles={}
     changes=build_issue_changes(root,issue,articles,new_records,titles,related_titles)
+    source_page_count=sum(len(item["pages"]) for item in articles)
+    new_page_ids=sorted((str(record["page"]) for record in new_records),key=int)
     if not apply:
-        return {"candidate_issue":issue,"article_count":len(articles),"existing_page_count":len(existing),
+        return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
+                "existing_page_count":len(existing),"new_page_ids":new_page_ids,
                 "new_page_count":len(new_records),"story_count":len(source_titles),"related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),"translator_calls":calls,
                 "model_invoked":calls>0,"writes_performed":False,"staged_file_count":len(changes),
                 "translation_complete_after_commit":True}
     written=apply_issue_changes(root,changes)
-    return {"candidate_issue":issue,"article_count":len(articles),"existing_page_count":len(existing),
+    return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
+            "existing_page_count":len(existing),"new_page_ids":new_page_ids,
             "new_page_count":len(new_records),"story_count":len(source_titles),
             "related_title_count":len(related_plan["names"]),"related_new_count":len(related_titles),
             "translator_calls":calls,"model_invoked":calls>0,"writes_performed":True,"written_files":written,

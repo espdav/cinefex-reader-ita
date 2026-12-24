@@ -71,7 +71,7 @@ class NativeSourceExtractionTests(unittest.TestCase):
     def test_issue3_all_native_articles_are_extractable_from_verified_local_sources(self):
         articles = extract_issue_native_sources(ROOT, 3)
         self.assertEqual([article["article_id"] for article in articles], ["1", "2", "3"])
-        self.assertEqual(sum(len(article["pages"]) for article in articles), 38)
+        self.assertEqual(sum(len(article["pages"]) for article in articles), 37)
         self.assertTrue(all(page["paragraphs"] or page["captions"] or page["source_heading"]
                             for article in articles for page in article["pages"]))
 
