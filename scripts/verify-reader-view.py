@@ -230,7 +230,7 @@ def main() -> int:
             expected_reading_key = "reading-view.js?v=complete3" if issue <= 3 else "reading-view.js?v=complete4"
             if not any(expected_reading_key in src for src in sources):
                 fail(f"Issue {issue}: Reader View must reference {expected_reading_key}")
-            if not any("reader.js?v=inline2" in src for src in sources):
+            if not any("reader.js?v=inline3" in src for src in sources):
                 fail(f"Issue {issue}: reader router still references a stale reader.js cache key")
             for required in ("indexed-content.js", "search-data.js"):
                 if required not in names:
