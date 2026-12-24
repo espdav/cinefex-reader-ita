@@ -47,7 +47,7 @@ def prepend_entry(content:str,report:dict,when:datetime)->str:
     if not isinstance(pairs,list): raise ValueError("Invalid title translation report")
     if any(not isinstance(item,dict) or not isinstance(item.get("original"),str) or not isinstance(item.get("italiano"),str)
            for item in pairs): raise ValueError("Invalid title translation pair")
-    detail="; ".join(f"{item['original']} → {item['italiano']}" for item in pairs)
+    detail="; ".join(f"{item['type']}: {item['original']} → {item['italiano']}" for item in pairs)
     entry=(f"- **{stamp}:** Produzione traduttiva dell'issue {issue} registrata: {pages} nuove pagine e "
            f"{stories} titoli storia, {articles} titoli articolo e {related} voci correlate verificati strutturalmente; manifest aggiornato con "
            "`translation_complete: true` e `verified: false`. La verifica Reader resta umana e non blocca "
