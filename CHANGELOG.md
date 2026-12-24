@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 23:25 CET:** Aggiunti test end-to-end read-only della preparazione pipeline per un fascicolo `interactive` (127) e uno `mank` (172), oltre al caso nativo issue 3. Verificano la produzione dei prompt e dei riferimenti decimali senza invocare il modello né scrivere file, così la compatibilità è controllata anche oltre il solo estrattore.
+
 - **24 dicembre 2026 alle ore 23:22 CET:** Verifica integrata conclusa: workflow dry-run `51677522611` superato con 84 test automatici, audit di tutti gli issue 127–172 `interactive`/`mank`, campioni nativi 1/4/41/126, controlli Reader e sintassi JavaScript; deploy Pages `51677522689` riuscito. Il dry-run ha mantenuto `model_invoked=false` e `writes_performed=false`; nessun contenuto editoriale è stato tradotto o modificato.
 
 - **24 dicembre 2026 alle ore 23:21 CET:** Corretto il mapping dei nomi file delle fonti archiviate con slash e spazi URL-encoded: il percorso dichiarato viene decodificato prima di ricavare il basename locale. Applicato sia al planner sia all'estrattore, così i ReadingView ZIP degli issue 41–126 vengono risolti sul file locale corretto e poi verificati con byte/CRC32.

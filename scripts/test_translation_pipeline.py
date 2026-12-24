@@ -67,6 +67,30 @@ class PipelineTests(unittest.TestCase):
   (self.root/"issues/3/reading.js").write_text('window.CINEFEX_READING={"articles":[{"id":"a"},{"id":"b"}]};',encoding="utf-8")
   with self.assertRaisesRegex(ValueError,"duplicate source page"): translation_pipeline.prepare_issue(self.root)
 
+ @patch("translation_pipeline.audit")
+ def test_prepares_real_interactive_issue127_without_side_effects(self,audit):
+  audit.return_value={"candidate_issue":127}
+  root=Path(__file__).resolve().parents[1]
+  result=translation_pipeline.prepare_issue(root)
+  self.assertEqual(result["candidate_issue"],127)
+  self.assertGreater(result["pending_page_count"],0)
+  self.assertTrue(any("." in page["page"] for page in result["pending_pages"]))
+  self.assertGreater(result["article_title_count"],0)
+  self.assertFalse(result["model_invoked"])
+  self.assertFalse(result["writes_performed"])
+
+ @patch("translation_pipeline.audit")
+ def test_prepares_real_mank_issue172_without_side_effects(self,audit):
+  audit.return_value={"candidate_issue":172}
+  root=Path(__file__).resolve().parents[1]
+  result=translation_pipeline.prepare_issue(root)
+  self.assertEqual(result["candidate_issue"],172)
+  self.assertGreater(result["pending_page_count"],0)
+  self.assertTrue(any(page["page"].startswith("15.") for page in result["pending_pages"]))
+  self.assertGreater(result["article_title_count"],0)
+  self.assertFalse(result["model_invoked"])
+  self.assertFalse(result["writes_performed"])
+
  def test_real_issue3_dry_run_includes_prefix_repair_and_legacy_footer_migrations(self):
   root=Path(__file__).resolve().parents[1]
   result=translation_pipeline.prepare_issue(root)
