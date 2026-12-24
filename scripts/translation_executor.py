@@ -16,6 +16,10 @@ from translation_writer import build_page_record
 from translation_metadata import apply_story_title_translations,apply_article_title_translations
 from translation_related import plan_related_translations,build_related_changes
 
+# This one pre-existing issue 3 checkpoint was manually verified as a complete
+# prefix of the source; only its missing trailing paragraphs may be appended.
+PREFIX_REPAIR_ALLOWLIST = {(3, "52")}
+
 def _assignment(path:Path,variable:str):
     source=path.read_text(encoding="utf-8"); marker=f"window.{variable}="
     if not source.startswith(marker): raise ValueError(f"{path}: expected {marker} assignment")
@@ -25,7 +29,7 @@ def _assignment(path:Path,variable:str):
 def _record_path(root:Path,issue:int,page:str)->Path:
     return root/"content/it/issues"/str(issue)/"pages"/f"{int(page):03d}.json"
 
-def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:dict)->None:
+def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:dict,*,allow_prefix_repair:bool=False)->int:
     ref=str(source_page["page"])
     if not isinstance(record,dict) or str(record.get("issue"))!=str(issue) or str(record.get("page"))!=ref:
         raise ValueError(f"Issue {issue} page {ref}: existing checkpoint identity mismatch")
@@ -72,6 +76,7 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
             for kind,block in zip(types,blocks,strict=True)
         ):
             raise ValueError(f"Issue {issue} page {ref}: existing indexed heading block mapping is incomplete")
+    return translated_count
 
 def _load_extracted(root:Path,issue:int):
     config=_assignment(root/"issues"/str(issue)/"reading.js","CINEFEX_READING")
@@ -121,7 +126,7 @@ def _metadata_changes(root:Path,issue:int,titles:list[str],article_titles:list[s
                 "assets/data/catalog.js":catalog_copy.read_bytes(),
                 f"issues/{issue}/reading.js":reading_copy.read_bytes()}
 
-def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None)->dict[str,bytes]:
+def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None)->dict[str,bytes]:
     expected={str(page["page"]) for item in articles for page in item["pages"]}
     if not expected: raise ValueError(f"Issue {issue}: no translatable source pages")
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
@@ -138,6 +143,12 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
         missing=sorted(expected-(existing_ids|set(new_ids)),key=int)
         raise ValueError(f"Issue {issue}: incomplete page coverage: {missing}")
     changes={}
+    page_updates=page_updates or {}
+    if not set(page_updates)<=existing_ids:
+        raise ValueError(f"Issue {issue}: page repairs must target existing checkpoints only")
+    for page_id,record in page_updates.items():
+        page_path=f"content/it/issues/{issue}/pages/{int(page_id):03d}.json"
+        changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\\n").encode("utf-8")
     for record in new_records:
         page_path=f"content/it/issues/{issue}/pages/{int(record['page']):03d}.json"
         changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
@@ -155,14 +166,16 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     changes["content/it/manifest.json"]=(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     return changes
 
-def apply_issue_changes(root:Path,changes:dict[str,bytes])->list[str]:
-    created=[]; backups={}
+def apply_issue_changes(root:Path,changes:dict[str,bytes],*,allow_existing_page_updates:set[str]|None=None)->list[str]:
+    created=[]; backups={}; allowed={str(int(value)) for value in (allow_existing_page_updates or set())}
     try:
         for relative,payload in changes.items():
             path=root/relative
             if path.exists():
-                if relative.startswith(f"content/it/issues/") and relative.endswith(".json"):
-                    raise FileExistsError(f"Refusing to overwrite existing page checkpoint: {relative}")
+                if relative.startswith("content/it/issues/") and relative.endswith(".json"):
+                    page_id=Path(relative).stem
+                    if page_id not in allowed:
+                        raise FileExistsError(f"Refusing to overwrite existing page checkpoint: {relative}")
                 backups[relative]=path.read_bytes()
                 descriptor,temp_name=tempfile.mkstemp(prefix=f".{path.name}.",dir=path.parent)
                 try:
@@ -194,13 +207,23 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     if issue is None: return {"candidate_issue":None,"model_invoked":False,"writes_performed":False,"sequence_complete":True}
     articles=_load_extracted(root,issue)
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
-    existing={}
+    existing={}; repair_tasks=[]
     for item in articles:
         for page in item["pages"]:
             path=_record_path(root,issue,str(page["page"]))
             if path.is_file():
-                record=load_json(path); _validate_existing_record(record,issue,item["source_file"],page)
-                existing[str(page["page"])]=record
+                record=load_json(path)
+                page_id=str(page["page"])
+                translated_count=_validate_existing_record(
+                    record,issue,item["source_file"],page,
+                    allow_prefix_repair=(issue,page_id) in PREFIX_REPAIR_ALLOWLIST
+                )
+                existing[page_id]=record
+                if translated_count<len(page.get("paragraphs",[])):
+                    missing_page={**page,"paragraphs":page["paragraphs"][translated_count:],
+                                  "source_heading":"","captions":[]}
+                    repair_tasks.append({"article":item["article"],"page":missing_page,
+                                         "record":record,"existing_paragraph_count":translated_count})
     new_records=[]; calls=0
     for item in articles:
         pending=[page for page in item["pages"] if str(page["page"]) not in existing]
@@ -211,6 +234,16 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
             translated=parse_translation_response(response,chunk)
             for source_page,translated_page in zip(chunk,translated,strict=True):
                 new_records.append(build_page_record(issue,item["article"],item["source_file"],source_page,translated_page))
+    page_updates={}
+    for task in repair_tasks:
+        prompt=build_translation_prompt(issue,task["article"],[task["page"]])
+        response=translator(prompt); calls+=1
+        translated=parse_translation_response(response,[task["page"]])[0]
+        updated=dict(task["record"])
+        original=updated.get("translation","")
+        addition="\\n\\n".join(translated["paragraphs"])
+        updated["translation"]=original+("\\n\\n" if original else "")+addition
+        page_updates[str(task["page"]["page"])]=updated
     source_titles,existing_titles=_story_sources(root,issue)
     if existing_titles is None and source_titles:
         title_response=translator(build_story_titles_prompt(issue,source_titles)); calls+=1
@@ -235,7 +268,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
         related_titles=dict(zip(related_plan["missing"],parse_related_titles_response(related_response,related_plan["missing"]),strict=True))
     else:
         related_titles={}
-    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles)
+    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates)
     related_all={**related_plan["mapping"],**related_titles}
     if any(name not in related_all for name in related_plan["names"]):
         raise ValueError(f"Issue {issue}: related-title translations are incomplete")
@@ -252,15 +285,19 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
                 "new_page_count":len(new_records),"story_count":len(source_titles),"article_title_count":len(article_titles_source),
                 "article_title_new_count":sum(value is None for value in existing_article_titles),
                 "related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),
+                "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=int),
+                "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
                 "title_translations":title_translations,"translator_calls":calls,
                 "model_invoked":calls>0,"writes_performed":False,"staged_file_count":len(changes),
                 "translation_complete_after_commit":True}
-    written=apply_issue_changes(root,changes)
+    written=apply_issue_changes(root,changes,allow_existing_page_updates=set(page_updates))
     return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
             "existing_page_count":len(existing),"new_page_ids":new_page_ids,
             "new_page_count":len(new_records),"story_count":len(source_titles),"article_title_count":len(article_titles_source),
             "article_title_new_count":sum(value is None for value in existing_article_titles),
             "related_title_count":len(related_plan["names"]),"related_new_count":len(related_titles),
+            "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=int),
+            "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
             "title_translations":title_translations,"translator_calls":calls,"model_invoked":calls>0,"writes_performed":True,"written_files":written,
             "translation_complete_after_commit":True}
 
