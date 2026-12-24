@@ -2,8 +2,8 @@
 """Synchronize Italian translation status from the page records on disk.
 
 The manifest remains the published status source. Page coverage and in-progress
-state are derived from actual JSON records; completion is deliberately gated by
-an explicit human verification (status=completed and verified=true).
+state are derived from actual JSON records. Translation production completion
+is tracked separately from the later human Reader verification.
 """
 from __future__ import annotations
 
@@ -68,13 +68,23 @@ def synchronize(manifest: dict[str, Any], content_root: Path) -> bool:
             entry["translated_pages"] = pages
             changed = True
 
-        # A completed state is never inferred from file coverage. It survives
-        # only after the explicit final human/browser verification gate.
-        if entry.get("status") == "completed" and entry.get("verified") is True:
+        translation_complete = entry.get("translation_complete", False)
+        if not isinstance(translation_complete, bool):
+            raise ValueError(f"Issue {issue}: translation_complete must be a boolean")
+        if entry.get("verified") is True:
             if not pages:
-                raise ValueError(f"Issue {issue} is completed but has no page records")
+                raise ValueError(f"Issue {issue} is verified but has no page records")
+            if not translation_complete:
+                entry["translation_complete"] = True
+                translation_complete = True
+                changed = True
             completed += 1
             continue
+        if translation_complete and not pages:
+            raise ValueError(f"Issue {issue} is translation_complete but has no page records")
+        if "translation_complete" not in entry:
+            entry["translation_complete"] = False
+            changed = True
 
         new_status = "in_progress" if pages else "not_started"
         if entry.get("status") != new_status:

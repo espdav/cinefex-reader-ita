@@ -67,7 +67,8 @@
         "68",
         "71"
       ],
-      "verified": true
+      "verified": true,
+      "translation_complete": true
     },
     "2": {
       "status": "completed",
@@ -110,7 +111,8 @@
         "68",
         "71"
       ],
-      "verified": true
+      "verified": true,
+      "translation_complete": true
     },
     "3": {
       "status": "in_progress",
@@ -148,56 +150,64 @@
         "55",
         "56"
       ],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "4": {
       "status": "not_started",
       "source_file": "assets/data/search/text/4.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "5": {
       "status": "not_started",
       "source_file": "assets/data/search/text/5.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "6": {
       "status": "not_started",
       "source_file": "assets/data/search/text/6.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "7": {
       "status": "not_started",
       "source_file": "assets/data/search/text/7.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "8": {
       "status": "not_started",
       "source_file": "assets/data/search/text/8.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "9": {
       "status": "not_started",
       "source_file": "assets/data/search/text/9.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "10": {
       "status": "not_started",
       "source_file": "assets/data/search/text/10.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "11": {
       "status": "in_progress",
@@ -206,1134 +216,1296 @@
       "translated_pages": [
         "5"
       ],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "12": {
       "status": "not_started",
       "source_file": "assets/data/search/text/12.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "13": {
       "status": "not_started",
       "source_file": "assets/data/search/text/13.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "14": {
       "status": "not_started",
       "source_file": "assets/data/search/text/14.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "15": {
       "status": "not_started",
       "source_file": "assets/data/search/text/15.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "16": {
       "status": "not_started",
       "source_file": "assets/data/search/text/16.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "17": {
       "status": "not_started",
       "source_file": "assets/data/search/text/17.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "18": {
       "status": "not_started",
       "source_file": "assets/data/search/text/18.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "19": {
       "status": "not_started",
       "source_file": "assets/data/search/text/19.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "20": {
       "status": "not_started",
       "source_file": "assets/data/search/text/20.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "21": {
       "status": "not_started",
       "source_file": "assets/data/search/text/21.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "22": {
       "status": "not_started",
       "source_file": "assets/data/search/text/22.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "23": {
       "status": "not_started",
       "source_file": "assets/data/search/text/23.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "24": {
       "status": "not_started",
       "source_file": "assets/data/search/text/24.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "25": {
       "status": "not_started",
       "source_file": "assets/data/search/text/25.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "26": {
       "status": "not_started",
       "source_file": "assets/data/search/text/26.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "27": {
       "status": "not_started",
       "source_file": "assets/data/search/text/27.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "28": {
       "status": "not_started",
       "source_file": "assets/data/search/text/28.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "29": {
       "status": "not_started",
       "source_file": "assets/data/search/text/29.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "30": {
       "status": "not_started",
       "source_file": "assets/data/search/text/30.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "31": {
       "status": "not_started",
       "source_file": "assets/data/search/text/31.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "32": {
       "status": "not_started",
       "source_file": "assets/data/search/text/32.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "33": {
       "status": "not_started",
       "source_file": "assets/data/search/text/33.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "34": {
       "status": "not_started",
       "source_file": "assets/data/search/text/34.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "35": {
       "status": "not_started",
       "source_file": "assets/data/search/text/35.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "36": {
       "status": "not_started",
       "source_file": "assets/data/search/text/36.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "37": {
       "status": "not_started",
       "source_file": "assets/data/search/text/37.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "38": {
       "status": "not_started",
       "source_file": "assets/data/search/text/38.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "39": {
       "status": "not_started",
       "source_file": "assets/data/search/text/39.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "40": {
       "status": "not_started",
       "source_file": "assets/data/search/text/40.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "41": {
       "status": "not_started",
       "source_file": "assets/data/search/text/41.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "42": {
       "status": "not_started",
       "source_file": "assets/data/search/text/42.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "43": {
       "status": "not_started",
       "source_file": "assets/data/search/text/43.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "44": {
       "status": "not_started",
       "source_file": "assets/data/search/text/44.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "45": {
       "status": "not_started",
       "source_file": "assets/data/search/text/45.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "46": {
       "status": "not_started",
       "source_file": "assets/data/search/text/46.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "47": {
       "status": "not_started",
       "source_file": "assets/data/search/text/47.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "48": {
       "status": "not_started",
       "source_file": "assets/data/search/text/48.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "49": {
       "status": "not_started",
       "source_file": "assets/data/search/text/49.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "50": {
       "status": "not_started",
       "source_file": "assets/data/search/text/50.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "51": {
       "status": "not_started",
       "source_file": "assets/data/search/text/51.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "52": {
       "status": "not_started",
       "source_file": "assets/data/search/text/52.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "53": {
       "status": "not_started",
       "source_file": "assets/data/search/text/53.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "54": {
       "status": "not_started",
       "source_file": "assets/data/search/text/54.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "55": {
       "status": "not_started",
       "source_file": "assets/data/search/text/55.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "56": {
       "status": "not_started",
       "source_file": "assets/data/search/text/56.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "57": {
       "status": "not_started",
       "source_file": "assets/data/search/text/57.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "58": {
       "status": "not_started",
       "source_file": "assets/data/search/text/58.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "59": {
       "status": "not_started",
       "source_file": "assets/data/search/text/59.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "60": {
       "status": "not_started",
       "source_file": "assets/data/search/text/60.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "61": {
       "status": "not_started",
       "source_file": "assets/data/search/text/61.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "62": {
       "status": "not_started",
       "source_file": "assets/data/search/text/62.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "63": {
       "status": "not_started",
       "source_file": "assets/data/search/text/63.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "64": {
       "status": "not_started",
       "source_file": "assets/data/search/text/64.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "65": {
       "status": "not_started",
       "source_file": "assets/data/search/text/65.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "66": {
       "status": "not_started",
       "source_file": "assets/data/search/text/66.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "67": {
       "status": "not_started",
       "source_file": "assets/data/search/text/67.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "68": {
       "status": "not_started",
       "source_file": "assets/data/search/text/68.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "69": {
       "status": "not_started",
       "source_file": "assets/data/search/text/69.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "70": {
       "status": "not_started",
       "source_file": "assets/data/search/text/70.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "71": {
       "status": "not_started",
       "source_file": "assets/data/search/text/71.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "72": {
       "status": "not_started",
       "source_file": "assets/data/search/text/72.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "73": {
       "status": "not_started",
       "source_file": "assets/data/search/text/73.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "74": {
       "status": "not_started",
       "source_file": "assets/data/search/text/74.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "75": {
       "status": "not_started",
       "source_file": "assets/data/search/text/75.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "76": {
       "status": "not_started",
       "source_file": "assets/data/search/text/76.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "77": {
       "status": "not_started",
       "source_file": "assets/data/search/text/77.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "78": {
       "status": "not_started",
       "source_file": "assets/data/search/text/78.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "79": {
       "status": "not_started",
       "source_file": "assets/data/search/text/79.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "80": {
       "status": "not_started",
       "source_file": "assets/data/search/text/80.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "81": {
       "status": "not_started",
       "source_file": "assets/data/search/text/81.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "82": {
       "status": "not_started",
       "source_file": "assets/data/search/text/82.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "83": {
       "status": "not_started",
       "source_file": "assets/data/search/text/83.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "84": {
       "status": "not_started",
       "source_file": "assets/data/search/text/84.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "85": {
       "status": "not_started",
       "source_file": "assets/data/search/text/85.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "86": {
       "status": "not_started",
       "source_file": "assets/data/search/text/86.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "87": {
       "status": "not_started",
       "source_file": "assets/data/search/text/87.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "88": {
       "status": "not_started",
       "source_file": "assets/data/search/text/88.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "89": {
       "status": "not_started",
       "source_file": "assets/data/search/text/89.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "90": {
       "status": "not_started",
       "source_file": "assets/data/search/text/90.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "91": {
       "status": "not_started",
       "source_file": "assets/data/search/text/91.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "92": {
       "status": "not_started",
       "source_file": "assets/data/search/text/92.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "93": {
       "status": "not_started",
       "source_file": "assets/data/search/text/93.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "94": {
       "status": "not_started",
       "source_file": "assets/data/search/text/94.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "95": {
       "status": "not_started",
       "source_file": "assets/data/search/text/95.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "96": {
       "status": "not_started",
       "source_file": "assets/data/search/text/96.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "97": {
       "status": "not_started",
       "source_file": "assets/data/search/text/97.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "98": {
       "status": "not_started",
       "source_file": "assets/data/search/text/98.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "99": {
       "status": "not_started",
       "source_file": "assets/data/search/text/99.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "100": {
       "status": "not_started",
       "source_file": "assets/data/search/text/100.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "101": {
       "status": "not_started",
       "source_file": "assets/data/search/text/101.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "102": {
       "status": "not_started",
       "source_file": "assets/data/search/text/102.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "103": {
       "status": "not_started",
       "source_file": "assets/data/search/text/103.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "104": {
       "status": "not_started",
       "source_file": "assets/data/search/text/104.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "105": {
       "status": "not_started",
       "source_file": "assets/data/search/text/105.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "106": {
       "status": "not_started",
       "source_file": "assets/data/search/text/106.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "107": {
       "status": "not_started",
       "source_file": "assets/data/search/text/107.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "108": {
       "status": "not_started",
       "source_file": "assets/data/search/text/108.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "109": {
       "status": "not_started",
       "source_file": "assets/data/search/text/109.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "110": {
       "status": "not_started",
       "source_file": "assets/data/search/text/110.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "111": {
       "status": "not_started",
       "source_file": "assets/data/search/text/111.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "112": {
       "status": "not_started",
       "source_file": "assets/data/search/text/112.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "113": {
       "status": "not_started",
       "source_file": "assets/data/search/text/113.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "114": {
       "status": "not_started",
       "source_file": "assets/data/search/text/114.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "115": {
       "status": "not_started",
       "source_file": "assets/data/search/text/115.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "116": {
       "status": "not_started",
       "source_file": "assets/data/search/text/116.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "117": {
       "status": "not_started",
       "source_file": "assets/data/search/text/117.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "118": {
       "status": "not_started",
       "source_file": "assets/data/search/text/118.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "119": {
       "status": "not_started",
       "source_file": "assets/data/search/text/119.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "120": {
       "status": "not_started",
       "source_file": "assets/data/search/text/120.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "121": {
       "status": "not_started",
       "source_file": "assets/data/search/text/121.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "122": {
       "status": "not_started",
       "source_file": "assets/data/search/text/122.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "123": {
       "status": "not_started",
       "source_file": "assets/data/search/text/123.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "124": {
       "status": "not_started",
       "source_file": "assets/data/search/text/124.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "125": {
       "status": "not_started",
       "source_file": "assets/data/search/text/125.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "126": {
       "status": "not_started",
       "source_file": "assets/data/search/text/126.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "127": {
       "status": "not_started",
       "source_file": "assets/data/search/text/127.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "128": {
       "status": "not_started",
       "source_file": "assets/data/search/text/128.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "129": {
       "status": "not_started",
       "source_file": "assets/data/search/text/129.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "130": {
       "status": "not_started",
       "source_file": "assets/data/search/text/130.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "131": {
       "status": "not_started",
       "source_file": "assets/data/search/text/131.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "132": {
       "status": "not_started",
       "source_file": "assets/data/search/text/132.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "133": {
       "status": "not_started",
       "source_file": "assets/data/search/text/133.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "134": {
       "status": "not_started",
       "source_file": "assets/data/search/text/134.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "135": {
       "status": "not_started",
       "source_file": "assets/data/search/text/135.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "136": {
       "status": "not_started",
       "source_file": "assets/data/search/text/136.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "137": {
       "status": "not_started",
       "source_file": "assets/data/search/text/137.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "138": {
       "status": "not_started",
       "source_file": "assets/data/search/text/138.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "139": {
       "status": "not_started",
       "source_file": "assets/data/search/text/139.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "140": {
       "status": "not_started",
       "source_file": "assets/data/search/text/140.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "141": {
       "status": "not_started",
       "source_file": "assets/data/search/text/141.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "142": {
       "status": "not_started",
       "source_file": "assets/data/search/text/142.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "143": {
       "status": "not_started",
       "source_file": "assets/data/search/text/143.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "144": {
       "status": "not_started",
       "source_file": "assets/data/search/text/144.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "145": {
       "status": "not_started",
       "source_file": "assets/data/search/text/145.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "146": {
       "status": "not_started",
       "source_file": "assets/data/search/text/146.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "147": {
       "status": "not_started",
       "source_file": "assets/data/search/text/147.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "148": {
       "status": "not_started",
       "source_file": "assets/data/search/text/148.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "149": {
       "status": "not_started",
       "source_file": "assets/data/search/text/149.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "150": {
       "status": "not_started",
       "source_file": "assets/data/search/text/150.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "151": {
       "status": "not_started",
       "source_file": "assets/data/search/text/151.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "152": {
       "status": "not_started",
       "source_file": "assets/data/search/text/152.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "153": {
       "status": "not_started",
       "source_file": "assets/data/search/text/153.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "154": {
       "status": "not_started",
       "source_file": "assets/data/search/text/154.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "155": {
       "status": "not_started",
       "source_file": "assets/data/search/text/155.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "156": {
       "status": "not_started",
       "source_file": "assets/data/search/text/156.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "157": {
       "status": "not_started",
       "source_file": "assets/data/search/text/157.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "158": {
       "status": "not_started",
       "source_file": "assets/data/search/text/158.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "159": {
       "status": "not_started",
       "source_file": "assets/data/search/text/159.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "160": {
       "status": "not_started",
       "source_file": "assets/data/search/text/160.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "161": {
       "status": "not_started",
       "source_file": "assets/data/search/text/161.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "162": {
       "status": "not_started",
       "source_file": "assets/data/search/text/162.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "163": {
       "status": "not_started",
       "source_file": "assets/data/search/text/163.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "164": {
       "status": "not_started",
       "source_file": "assets/data/search/text/164.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "165": {
       "status": "not_started",
       "source_file": "assets/data/search/text/165.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "166": {
       "status": "not_started",
       "source_file": "assets/data/search/text/166.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "167": {
       "status": "not_started",
       "source_file": "assets/data/search/text/167.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "168": {
       "status": "not_started",
       "source_file": "assets/data/search/text/168.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "169": {
       "status": "not_started",
       "source_file": "assets/data/search/text/169.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "170": {
       "status": "not_started",
       "source_file": "assets/data/search/text/170.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "171": {
       "status": "not_started",
       "source_file": "assets/data/search/text/171.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     },
     "172": {
       "status": "not_started",
       "source_file": "assets/data/search/text/172.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],
-      "verified": false
+      "verified": false,
+      "translation_complete": false
     }
   }
 }

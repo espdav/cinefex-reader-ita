@@ -33,9 +33,9 @@ class TranslationStatusSyncTests(unittest.TestCase):
         return {
             "completed_issues": 1,
             "issues": {
-                "1": {"status": "completed", "verified": True, "translated_pages": ["1"]},
-                "2": {"status": "not_started", "verified": False, "translated_pages": []},
-                "3": {"status": "not_started", "verified": False, "translated_pages": []},
+                "1": {"status": "completed", "verified": True, "translation_complete": True, "translated_pages": ["1"]},
+                "2": {"status": "not_started", "verified": False, "translation_complete": False, "translated_pages": []},
+                "3": {"status": "not_started", "verified": False, "translation_complete": False, "translated_pages": []},
             },
         }
 
@@ -53,6 +53,18 @@ class TranslationStatusSyncTests(unittest.TestCase):
         self.assertEqual(manifest["issues"]["3"]["status"], "in_progress")
         self.assertEqual(manifest["issues"]["1"]["status"], "completed")
         self.assertTrue(manifest["issues"]["1"]["verified"])
+        self.assertEqual(manifest["completed_issues"], 1)
+
+    def test_preserves_translation_complete_without_reader_verification(self):
+        self.add_page(2, 5)
+        manifest = self.manifest()
+        manifest["issues"]["2"]["translation_complete"] = True
+
+        MODULE.synchronize(manifest, self.content)
+
+        self.assertTrue(manifest["issues"]["2"]["translation_complete"])
+        self.assertEqual(manifest["issues"]["2"]["status"], "in_progress")
+        self.assertFalse(manifest["issues"]["2"]["verified"])
         self.assertEqual(manifest["completed_issues"], 1)
 
     def test_empty_issue_is_not_started(self):
