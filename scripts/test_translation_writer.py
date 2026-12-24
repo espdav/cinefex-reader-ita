@@ -13,9 +13,16 @@ class WriterTests(unittest.TestCase):
   record=build_page_record(11,self.article,self.source_file,source,translated)
   self.assertEqual(record["blocks"],[{"type":"p","text":"primo"},{"type":"h2","text":"titolo","class":"question"}])
   self.assertEqual(record["captions"],["","didascalia"])
+ def test_footer_only_page_is_full_page_translation(self):
+  source={"page":"7","source_heading":"","paragraphs":[],"captions":[],"footers":["Author biography"]}
+  translated={"page":"7","heading":"","paragraphs":[],"captions":[],"footers":["Biografia dell'autore"]}
+  record=build_page_record(3,self.article,self.source_file,source,translated)
+  self.assertEqual(record["translation_status"],"full_page_translation")
+  self.assertEqual(record["footers"],["Biografia dell'autore"])
+
  def test_caption_only_page(self):
-  source={"page":"9","source_heading":"","paragraphs":[],"captions":["caption"],"footers":["footer"]}
-  translated={"page":"9","heading":"","paragraphs":[],"captions":["didascalia"],"footers":["piè di pagina"]}
+  source={"page":"9","source_heading":"","paragraphs":[],"captions":["caption"],"footers":[]}
+  translated={"page":"9","heading":"","paragraphs":[],"captions":["didascalia"],"footers":[]}
   self.assertEqual(build_page_record(3,self.article,self.source_file,source,translated)["translation_status"],"caption_translation")
  def test_rejects_empty_or_invented_caption(self):
   source={"page":"9","source_heading":"","paragraphs":[],"captions":["caption"]}

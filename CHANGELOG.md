@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 20:50 CET:** Corretto il fixture del test caption-only: l'esempio non deve contenere footer, altrimenti il writer classifica correttamente la pagina come traduzione integrale. Aggiunto un test distinto per pagina composta esclusivamente da biografia/footer.
+
 - **24 dicembre 2026 alle ore 20:47 CET:** Corretto il controllo statico Reader per aspettarsi `reader-content.js?v=readerfix6`, coerente con la cache key aggiornata su tutti i 172 fascicoli; aggiunto il writer e il workflow stesso ai trigger del dry-run, così le modifiche a questi componenti avviano i controlli pertinenti.
 
 - **24 dicembre 2026 alle ore 20:43 CET:** L'estrattore ReadingView separa i blocchi `.footer` dal testo editoriale; prompt/parser/writer mantengono biografie e crediti in un array distinto. L'executor integra i footer mancanti nei checkpoint esistenti tramite aggiornamento atomico e rollback, senza riscrivere traduzione o didascalie già presenti; il dry-run segnala le riparazioni separatamente. Il Reader ricolloca i footer nella posizione nativa e non consuma indici didascalia per gruppi immagine privi di testo. Il dry-run esegue `verify-reader-view.py` e il controllo sintattico del renderer; il cache-bump porta `reader-content.js` alla versione `readerfix6` su tutti i fascicoli. Nessuna chiamata AI o traduzione editoriale reale.
