@@ -5,8 +5,8 @@ import argparse
 from pathlib import Path
 
 READER_CURRENT="../../assets/js/reader.js?v=inline3"
-OLD_CONTENT="../../assets/js/reader-content.js?v=readerfix4"
-NEW_CONTENT="../../assets/js/reader-content.js?v=readerfix5"
+OLD_CONTENT="../../assets/js/reader-content.js?v=readerfix5"
+NEW_CONTENT="../../assets/js/reader-content.js?v=readerfix6"
 OLD_VIEW_OLDEST="../../assets/js/reading-view.js?v=complete3"
 OLD_VIEW="../../assets/js/reading-view.js?v=complete4"
 OLD_VIEW_EARLY="../../assets/js/reading-view.js?v=complete5"

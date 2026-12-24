@@ -26,25 +26,32 @@ def prepare_issue(root:Path)->dict:
     if 11<=issue<=40: extracted=extract_issue_indexed_sources(root,issue)
     else: extracted=extract_issue_native_sources(root,issue)
     metadata={str(a.get("id")):a for a in config.get("articles",[])}
-    pending_by_article=[]; seen=set()
+    pending_by_article=[]; footer_pending_by_article=[]; seen=set()
     for item in extracted:
         article_id=str(item["article_id"]); source_meta=metadata.get(article_id)
         if source_meta is None: raise ValueError(f"Issue {issue}: extracted article {article_id} is absent from reading.js")
-        pages=[]
+        pages=[]; footer_pages=[]
         for page in item["pages"]:
             ref=str(page["page"])
             if ref in seen: raise ValueError(f"Issue {issue}: duplicate source page {ref} across articles")
             seen.add(ref)
             if ref in existing:
                 checkpoint=root/"content/it/issues"/str(issue)/"pages"/f"{int(ref):03d}.json"
-                _validate_existing_record(load_json(checkpoint),issue,item["source_file"],page)
+                record=load_json(checkpoint)
+                _validate_existing_record(record,issue,item["source_file"],page)
+                from translation_executor import _footer_translations_complete
+                if not _footer_translations_complete(record,page):
+                    footer_pages.append({**page,"source_heading":"","paragraphs":[],"captions":[]})
             else:
                 pages.append(page)
-        if pages: pending_by_article.append({"article":{"id":article_id,"title":source_meta.get("title",""),"author":source_meta.get("author","")},"source_file":item["source_file"],"pages":pages})
+        article={"id":article_id,"title":source_meta.get("title",""),"author":source_meta.get("author","")}
+        if pages: pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":pages})
+        if footer_pages: footer_pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":footer_pages})
     if existing-seen:
         raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=int)}")
     pending_count=sum(len(x["pages"]) for x in pending_by_article)
-    if not pending_count: raise ValueError(f"Issue {issue}: no missing translatable source pages remain but translation_complete is false; manual reconciliation is required")
+    pending_footer_count=sum(len(x["pages"]) for x in footer_pending_by_article)
+    if not pending_count and not pending_footer_count: raise ValueError(f"Issue {issue}: no missing translatable source pages or footer blocks remain but translation_complete is false; manual reconciliation is required")
     work_units=[]
     for item in pending_by_article:
         chunks=chunk_translation_pages(issue,item["article"],item["pages"])
@@ -52,6 +59,12 @@ def prepare_issue(root:Path)->dict:
             prompt=build_translation_prompt(issue,item["article"],chunk)
             work_units.append({"article_id":item["article"]["id"],"chunk":index,
                                "pages":[p["page"] for p in chunk],"prompt_characters":len(prompt)})
+    footer_work_units=[]
+    for item in footer_pending_by_article:
+        for index,chunk in enumerate(chunk_translation_pages(issue,item["article"],item["pages"]),1):
+            prompt=build_translation_prompt(issue,item["article"],chunk)
+            footer_work_units.append({"article_id":item["article"]["id"],"chunk":index,
+                                      "pages":[p["page"] for p in chunk],"prompt_characters":len(prompt)})
     issue_data=_assignment(root/"issues"/str(issue)/"data.js","ISSUE"); stories=issue_data.get("stories")
     if not isinstance(stories,list) or any(not isinstance(s,dict) or not isinstance(s.get("title"),str) for s in stories):
         raise ValueError(f"Issue {issue}: invalid sidebar story metadata")
@@ -66,7 +79,7 @@ def prepare_issue(root:Path)->dict:
     return {"mode":"prepare-dry-run","candidate_issue":issue,"article_count":len(extracted),"source_page_count":len(seen),
       "existing_page_count":len(existing),"pending_page_count":pending_count,
       "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
-      "work_units":work_units,"story_count":len(story_titles),"story_prompt_characters":len(titles_prompt),
+      "work_units":work_units,"pending_footer_count":pending_footer_count,"footer_work_units":footer_work_units,"story_count":len(story_titles),"story_prompt_characters":len(titles_prompt),
       "article_title_count":len(article_titles),"article_title_prompt_characters":len(article_titles_prompt),
       "related_title_count":len(related_plan["names"]),"related_missing_count":len(related_plan["missing"]),
       "related_prompt_characters":len(related_plan["prompt"]),

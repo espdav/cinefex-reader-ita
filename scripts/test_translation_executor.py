@@ -13,7 +13,7 @@ class ExecutorTests(unittest.TestCase):
   (self.root/"assets/data/catalog.js").write_text('window.CATALOG=[{"issue":3,"stories":["Story"]}];',encoding="utf-8")
   (self.root/"content/it/manifest.json").write_text(json.dumps({"completed_issues":0,"issues":{"3":{"status":"not_started","translated_pages":[],"verified":False,"translation_complete":False}}}),encoding="utf-8")
   self.articles=[{"article_id":"a","source_file":"issues/3/assets/source.html","pages":[
-   {"page":"4","source_heading":"TITLE","paragraphs":["First paragraph.","Second paragraph."],"captions":["A caption"]}]}]
+   {"page":"4","source_heading":"TITLE","paragraphs":["First paragraph.","Second paragraph."],"captions":["A caption"],"footers":["Footer source"]}]}]
  def tearDown(self): self.tmp.cleanup()
  def fake_translator(self,prompt):
   if '"related_source_titles"' in prompt: return json.dumps({"titles":["Star Wars"]})
@@ -22,7 +22,7 @@ class ExecutorTests(unittest.TestCase):
   source=json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])
   return json.dumps({"pages":[{"page":p["page"],"heading":"Titolo" if p["source_heading"] else "",
     "paragraphs":["IT "+v if v else "" for v in p["paragraphs"]],
-    "captions":["IT "+v if v else "" for v in p["captions"]]} for p in source["pages"]]},ensure_ascii=False)
+    "captions":["IT "+v if v else "" for v in p["captions"]],"footers":["IT "+v if v else "" for v in p.get("footers",[])]} for p in source["pages"]]},ensure_ascii=False)
  @patch("translation_executor.extract_issue_native_sources")
  @patch("translation_executor.audit")
  def test_mock_translation_stages_complete_issue_without_writing(self,audit,extract):
@@ -125,18 +125,35 @@ class ExecutorTests(unittest.TestCase):
    return json.dumps({"pages":[{"page":page["page"],
     "heading":("IT "+page["source_heading"]) if page["source_heading"] else "",
     "paragraphs":[("IT "+value) if value else "" for value in page["paragraphs"]],
-    "captions":[("IT "+value) if value else "" for value in page["captions"]]}
+    "captions":[("IT "+value) if value else "" for value in page["captions"]],
+    "footers":[("IT "+value) if value else "" for value in page.get("footers",[])]}
     for page in source["pages"]]},ensure_ascii=False)
   result=execute_issue(root,fake,apply=False)
   self.assertEqual(result["candidate_issue"],3)
   self.assertEqual(result["existing_page_count"],30)
   self.assertEqual(result["source_page_count"],37,result)
   self.assertEqual(result["new_page_count"],7,result)
-  self.assertEqual(result["translator_calls"],6)
+  self.assertEqual(result["updated_page_count"],2,result)
+  self.assertEqual(result["footer_repair_count"],2,result)
+  self.assertEqual(result["translator_calls"],8)
   self.assertEqual(result["article_title_new_count"],3)
   self.assertEqual(len(result["title_translations"]),7)
   self.assertEqual(result["related_new_count"],1)
   self.assertFalse(result["writes_performed"])
   self.assertEqual(before,{name:(root/name).read_bytes() for name in paths})
   self.assertFalse((root/"content/it/issues/3/pages/042.json").exists())
+ def test_existing_footer_translation_is_additive(self):
+  pages=self.root/"content/it/issues/3/pages"; pages.mkdir(parents=True)
+  original={"issue":3,"page":"4","source_file":"issues/3/assets/source.html","source_heading":"TITLE",
+            "translation":"Testo già tradotto\n\nSecondo paragrafo già tradotto","captions":["A caption"]}
+  target=pages/"004.json"; target.write_text(json.dumps(original),encoding="utf-8")
+  with patch("translation_executor.extract_issue_native_sources",return_value=self.articles), patch("translation_executor.audit",return_value={"candidate_issue":3}):
+   result=execute_issue(self.root,self.fake_translator,apply=True)
+  updated=json.loads(target.read_text(encoding="utf-8"))
+  self.assertEqual(updated["translation"],original["translation"])
+  self.assertEqual(updated["captions"],["A caption"])
+  self.assertEqual(updated["footers"],["IT Footer source"])
+  self.assertEqual(result["new_page_count"],0)
+  self.assertEqual(result["updated_page_count"],1)
+
 if __name__=="__main__": unittest.main()

@@ -91,7 +91,7 @@ def has_ancestor_in(node: Node, roots: set[Node], stop: Node) -> bool:
 def assert_no_unclassified_text(page: Node, issue: int, ref: str, captured: set[Node]) -> None:
     """Fail closed if visible text is outside supported editorial blocks."""
     for node in [page, *descendants(page)]:
-        if node.tag in {"script", "style", "articletitle", "p"} or is_image_group(node):
+        if node in captured or node.tag in {"script", "style", "articletitle", "p"} or is_image_group(node):
             continue
         if node in captured or has_ancestor_in(node, captured, page):
             continue
@@ -221,10 +221,14 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
             if not any(is_image_group(parent) for parent in ancestors(node, page))
         ]
         captions = [value for group in outer_groups if (value := text_content(group)).strip()]
+        footer_nodes = [node for node in descendants(page, "div") if "footer" in node.attrs.get("class", "").split()]
+        footers = [text_content(node) for node in footer_nodes]
 
         paragraphs = []
-        captured_blocks: set[Node] = set()
+        captured_blocks: set[Node] = set(footer_nodes)
         for block in descendants(page):
+            if block in captured_blocks or has_ancestor_in(block, captured_blocks, page):
+                continue
             if block.tag == "p":
                 if any(is_image_group(parent) for parent in ancestors(block, page)):
                     continue
@@ -254,13 +258,14 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
 
         # Image-only pages with no visible caption contain nothing to translate.
         # Keep the original page/images in Reader, but do not require an empty record.
-        if not heading and not paragraphs and not any(value.strip() for value in captions):
+        if not heading and not paragraphs and not any(value.strip() for value in captions) and not any(value.strip() for value in footers):
             continue
         output_pages.append({
             "page": ref,
             "source_heading": heading,
             "paragraphs": paragraphs,
             "captions": captions,
+            "footers": footers,
         })
 
     return {

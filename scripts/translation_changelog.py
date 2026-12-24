@@ -41,7 +41,7 @@ def prepend_entry(content:str,report:dict,when:datetime)->str:
     if first.startswith("- **"):
         previous=_parse_entry_time(first)
         if when<=previous: raise ValueError("Verified runner timestamp is not newer than the latest CHANGELOG entry")
-    issue=int(report["candidate_issue"]); pages=int(report.get("new_page_count",0)); stories=int(report.get("story_count",0)); articles=int(report.get("article_title_new_count",0)); related=int(report.get("related_new_count",0))
+    issue=int(report["candidate_issue"]); pages=int(report.get("new_page_count",0)); updated=int(report.get("updated_page_count",0)); footer_repairs=int(report.get("footer_repair_count",0)); stories=int(report.get("story_count",0)); articles=int(report.get("article_title_new_count",0)); related=int(report.get("related_new_count",0))
     stamp=f"{when.day} {MONTHS[when.month]} {when.year} alle ore {when:%H:%M} {when.tzname()}"
     pairs=report.get("title_translations",[])
     if not isinstance(pairs,list): raise ValueError("Invalid title translation report")
@@ -49,6 +49,7 @@ def prepend_entry(content:str,report:dict,when:datetime)->str:
            for item in pairs): raise ValueError("Invalid title translation pair")
     detail="; ".join(f"{item['type']}: {item['original']} → {item['italiano']}" for item in pairs)
     entry=(f"- **{stamp}:** Produzione traduttiva dell'issue {issue} registrata: {pages} nuove pagine e "
+           f"{updated} record preesistenti integrati ({footer_repairs} footer); "
            f"{stories} titoli storia, {articles} titoli articolo e {related} voci correlate verificati strutturalmente; manifest aggiornato con "
            "`translation_complete: true` e `verified: false`. La verifica Reader resta umana e non blocca "
            "l'avanzamento al fascicolo successivo.")

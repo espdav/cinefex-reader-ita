@@ -14,8 +14,8 @@ class WriterTests(unittest.TestCase):
   self.assertEqual(record["blocks"],[{"type":"p","text":"primo"},{"type":"h2","text":"titolo","class":"question"}])
   self.assertEqual(record["captions"],["","didascalia"])
  def test_caption_only_page(self):
-  source={"page":"9","source_heading":"","paragraphs":[],"captions":["caption"]}
-  translated={"page":"9","heading":"","paragraphs":[],"captions":["didascalia"]}
+  source={"page":"9","source_heading":"","paragraphs":[],"captions":["caption"],"footers":["footer"]}
+  translated={"page":"9","heading":"","paragraphs":[],"captions":["didascalia"],"footers":["piè di pagina"]}
   self.assertEqual(build_page_record(3,self.article,self.source_file,source,translated)["translation_status"],"caption_translation")
  def test_rejects_empty_or_invented_caption(self):
   source={"page":"9","source_heading":"","paragraphs":[],"captions":["caption"]}

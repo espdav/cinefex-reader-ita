@@ -8,11 +8,11 @@ from translation_changelog import INTRO,prepend_entry,synchronized_now
 class ChangelogTests(unittest.TestCase):
  def test_prepend_preserves_intro_and_orders_newest_first(self):
   old=INTRO+"\n\n- **24 dicembre 2026 alle ore 19:33 CET:** Evento precedente.\n"
-  report={"candidate_issue":3,"new_page_count":9,"story_count":3,"writes_performed":True}
+  report={"candidate_issue":3,"new_page_count":9,"updated_page_count":2,"footer_repair_count":2,"story_count":3,"writes_performed":True}
   when=datetime(2026,12,24,20,0,tzinfo=__import__("zoneinfo").ZoneInfo("Europe/Rome"))
   result=prepend_entry(old,report,when)
   self.assertTrue(result.startswith(INTRO+"\n\n- **24 dicembre 2026 alle ore 20:00 CET:**"))
-  self.assertIn("translation_complete: true",result)
+  self.assertIn("translation_complete: true",result)\n  self.assertIn("2 record preesistenti integrati (2 footer)",result)
   self.assertIn("Evento precedente",result)
  def test_refuses_uncommitted_or_out_of_order_event(self):
   when=datetime(2026,12,24,19,0,tzinfo=__import__("zoneinfo").ZoneInfo("Europe/Rome"))

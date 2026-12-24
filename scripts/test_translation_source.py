@@ -20,7 +20,7 @@ class NativeSourceExtractionTests(unittest.TestCase):
   <p>First <em>paragraph</em>.</p>
   <articleTitle>Native Article Title</articleTitle>
   <p>Subtitle<br/>second line</p>
-  <div>article by Example Author</div>
+  <div>article by Example Author</div>\n  <div class="footer">A <person>biography</person>.</div>
 </page>
 <page page-num="5">
   <div class="img-group"><img src="photo.jpg"/>A useful image caption.</div>
@@ -52,7 +52,7 @@ class NativeSourceExtractionTests(unittest.TestCase):
         self.assertEqual([page["page"] for page in result["pages"]], ["4", "5"])
         self.assertEqual(result["pages"][0]["source_heading"], "Native Article Title")
         self.assertEqual(result["pages"][0]["paragraphs"], ["First paragraph.", "Subtitle\nsecond line"])
-        self.assertEqual(result["pages"][0]["captions"], [])
+        self.assertEqual(result["pages"][0]["captions"], [])\n        self.assertEqual(result["pages"][0]["footers"], ["A biography."])
         self.assertEqual(result["pages"][1]["paragraphs"], ["Following paragraph.", "Not a figure: no image."])
         self.assertEqual(result["pages"][1]["captions"], ["A useful image caption."])
 

@@ -8,9 +8,10 @@ def build_translation_prompt(issue: int, article: dict, pages: list[dict]) -> st
     payload_pages=[]
     for page in pages:
         if not isinstance(page,dict): raise ValueError("Source page must be an object")
-        paragraphs,captions=page.get("paragraphs"),page.get("captions")
-        if not isinstance(paragraphs,list) or not isinstance(captions,list): raise ValueError(f"Issue {issue} page {page.get('page')}: invalid source blocks")
-        payload={"page":str(page.get("page","")),"source_heading":str(page.get("source_heading","")),"paragraphs":paragraphs,"captions":captions}
+        paragraphs,captions,footers=page.get("paragraphs"),page.get("captions"),page.get("footers",[])
+        if not isinstance(paragraphs,list) or not isinstance(captions,list) or not isinstance(footers,list) or any(not isinstance(v,str) for v in footers):
+            raise ValueError(f"Issue {issue} page {page.get('page')}: invalid source blocks")
+        payload={"page":str(page.get("page","")),"source_heading":str(page.get("source_heading","")),"paragraphs":paragraphs,"captions":captions,"footers":footers}
         if "paragraph_types" in page:
             types=page["paragraph_types"]
             if not isinstance(types,list) or len(types)!=len(paragraphs) or any(t not in ("p","h2") for t in types):
@@ -23,15 +24,15 @@ def build_translation_prompt(issue: int, article: dict, pages: list[dict]) -> st
       "Sei un traduttore editoriale professionista dall'inglese all'italiano per Cinefex. Traduci esclusivamente il materiale fornito.\n\n"
       "REQUISITI OBBLIGATORI\n"
       "1. Traduci integralmente ogni paragrafo e didascalia: non riassumere, omettere o aggiungere fatti.\n"
-      "2. Restituisci esattamente lo stesso numero di pagine, paragrafi e didascalie nello stesso ordine. Ogni elemento paragraphs corrisponde a un singolo blocco testuale; ogni elemento captions a una figura, anche se la didascalia sorgente è vuota. Non unire né dividere elementi.\n"
-      "3. Le didascalie restano distinte dal testo editoriale.\n"
+      "2. Restituisci esattamente lo stesso numero di pagine, paragrafi, didascalie e blocchi footer nello stesso ordine. Ogni elemento paragraphs corrisponde a un singolo blocco testuale; ogni elemento captions a una figura, anche se la didascalia sorgente è vuota. Non unire né dividere elementi.\n"
+      "3. Le didascalie restano distinte dal testo editoriale. Traduci anche biografie e crediti contenuti nei footer, mantenendoli separati e nello stesso ordine.\n"
       "4. Se paragraph_types è presente, conserva la corrispondenza p/h2.\n"
       "5. Conserva nomi propri. Star Wars deve restare sempre Star Wars. Usa titoli italiani ufficiali solo se certi; altrimenti conserva l'originale.\n"
       "6. Mantieni significato, fatti, citazioni, tono, numeri, date e misure. Italiano idiomatico, senza calchi o interpretazioni.\n"
       "7. Se source_heading è vuoto, heading deve essere vuoto; se presente, traducilo. Non modificare l'autore.\n"
       "8. Controllo bilingue per omissioni/aggiunte e revisione monolingue dell'italiano.\n\n"
       "Restituisci soltanto JSON valido nella forma "
-      '{"pages":[{"page":"numero","heading":"titolo o stringa vuota","paragraphs":["paragrafo"],"captions":["didascalia"]}]} . '
+      '{"pages":[{"page":"numero","heading":"titolo o stringa vuota","paragraphs":["paragrafo"],"captions":["didascalia"],"footers":["biografia o credito"]}]} . '
       "Nessun altro campo.\n\nMATERIALE SORGENTE JSON:\n"+json.dumps(source,ensure_ascii=False,separators=(",",":"))
     )
 
@@ -47,7 +48,7 @@ def parse_translation_response(response: str, source_pages: list[dict]) -> list[
     if len(payload["pages"])!=len(source_pages): raise ValueError("Copilot changed the number of source pages")
     validated=[]
     for source,translated in zip(source_pages,payload["pages"],strict=True):
-        if not isinstance(translated,dict) or set(translated)!={"page","heading","paragraphs","captions"}: raise ValueError("Translated page has an invalid or unexpected schema")
+        if not isinstance(translated,dict) or set(translated)!={"page","heading","paragraphs","captions","footers"}: raise ValueError("Translated page has an invalid or unexpected schema")
         ref=str(source.get("page",""))
         if translated["page"]!=ref: raise ValueError(f"Copilot changed page order or identity at {ref}")
         heading=translated["heading"]
@@ -59,7 +60,12 @@ def parse_translation_response(response: str, source_pages: list[dict]) -> list[
         if not isinstance(captions,list) or len(captions)!=len(original_captions): raise ValueError(f"Issue page {ref}: caption count does not match the source")
         if any(not isinstance(v,str) or (src.strip() and not v.strip()) or (not src.strip() and v.strip()) for v,src in zip(captions,original_captions,strict=True)):
             raise ValueError(f"Issue page {ref}: caption translation is empty, unexpected, or invalid")
-        validated.append({"page":ref,"heading":heading,"paragraphs":paragraphs,"captions":captions})
+        footers,original_footers=translated["footers"],source.get("footers",[])
+        if not isinstance(footers,list) or len(footers)!=len(original_footers):
+            raise ValueError(f"Issue page {ref}: footer count does not match the source")
+        if any(not isinstance(v,str) or (src.strip() and not v.strip()) or (not src.strip() and v.strip()) for v,src in zip(footers,original_footers,strict=True)):
+            raise ValueError(f"Issue page {ref}: footer translation is empty, unexpected, or invalid")
+        validated.append({"page":ref,"heading":heading,"paragraphs":paragraphs,"captions":captions,"footers":footers})
     return validated
 
 def build_story_titles_prompt(issue:int,stories:list[str])->str:

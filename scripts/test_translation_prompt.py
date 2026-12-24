@@ -4,14 +4,14 @@ from translation_prompt import build_translation_prompt,parse_translation_respon
 
 class TranslationPromptTests(unittest.TestCase):
  def setUp(self):
-  self.source=[{"page":"4","source_heading":"TITLE","paragraphs":["First.","Second."],"captions":["Caption."]},
-               {"page":"5","source_heading":"","paragraphs":["Third."],"captions":[]}]
-  self.output={"pages":[{"page":"4","heading":"TITOLO","paragraphs":["Primo.","Secondo."],"captions":["Didascalia."]},
+  self.source=[{"page":"4","source_heading":"TITLE","paragraphs":["First.","Second."],"captions":["Caption."],"footers":["Footer."]},
+               {"page":"5","source_heading":"","paragraphs":["Third."],"captions":[],"footers":[]} ]
+  self.output={"pages":[{"page":"4","heading":"TITOLO","paragraphs":["Primo.","Secondo."],"captions":["Didascalia."],"footers":["Footer tradotto."]},
                         {"page":"5","heading":"","paragraphs":["Terzo."],"captions":[]}]}
  def test_prompt_requires_exact_structural_coverage_and_keeps_captions_separate(self):
   prompt=build_translation_prompt(3,{"id":"1","title":"Article","author":"Author"},self.source)
   self.assertIn("Star Wars deve restare sempre Star Wars",prompt)
-  self.assertIn('"captions"',prompt); self.assertIn('"paragraphs"',prompt)
+  self.assertIn('"captions"',prompt); self.assertIn('"paragraphs"',prompt); self.assertIn('"footers"',prompt)
   self.assertIn("Non unire né dividere elementi",prompt)
  def test_validates_structural_translation_payload(self):
   result=parse_translation_response(json.dumps(self.output,ensure_ascii=False),self.source)

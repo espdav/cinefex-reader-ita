@@ -82,6 +82,23 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
             raise ValueError(f"Issue {issue} page {ref}: existing indexed heading block mapping is incomplete")
     return translated_count
 
+def _footer_translations_complete(record:dict,source_page:dict)->bool:
+    source=source_page.get("footers",[])
+    if not isinstance(source,list): raise ValueError("Source footer blocks must be an array")
+    existing=record.get("footers")
+    if not source:
+        if existing not in (None,[]): raise ValueError("Unexpected footer translations in existing checkpoint")
+        return True
+    if existing is None or existing==[]: return False
+    if not isinstance(existing,list) or len(existing)!=len(source):
+        raise ValueError(f"Issue page {source_page.get('page')}: existing footer checkpoint has an invalid structure")
+    if any(not isinstance(value,str) or (original.strip() and not value.strip()) or
+           (not original.strip() and value.strip())
+           for original,value in zip(source,existing,strict=True)):
+        raise ValueError(f"Issue page {source_page.get('page')}: existing footer checkpoint is incomplete")
+    return True
+
+
 def _load_extracted(root:Path,issue:int):
     config=_assignment(root/"issues"/str(issue)/"reading.js","CINEFEX_READING")
     extracted=extract_issue_indexed_sources(root,issue) if 11<=issue<=40 else extract_issue_native_sources(root,issue)
@@ -211,7 +228,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     if issue is None: return {"candidate_issue":None,"model_invoked":False,"writes_performed":False,"sequence_complete":True}
     articles=_load_extracted(root,issue)
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
-    existing={}; repair_tasks=[]
+    existing={}; repair_tasks=[]; footer_repair_tasks=[]
     for item in articles:
         for page in item["pages"]:
             path=_record_path(root,issue,str(page["page"]))
@@ -223,6 +240,10 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
                     allow_prefix_repair=(issue,page_id) in PREFIX_REPAIR_ALLOWLIST
                 )
                 existing[page_id]=record
+                if not _footer_translations_complete(record,page):
+                    footer_repair_tasks.append({"article":item["article"],"page":{
+                        **page,"source_heading":"","paragraphs":[],"captions":[]
+                    },"record":record})
                 if translated_count<len(page.get("paragraphs",[])):
                     missing_page={**page,"paragraphs":page["paragraphs"][translated_count:],
                                   "source_heading":"","captions":[]}
@@ -248,6 +269,14 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
         addition="\n\n".join(translated["paragraphs"])
         updated["translation"]=original+("\n\n" if original else "")+addition
         page_updates[str(task["page"]["page"])]=updated
+    for task in footer_repair_tasks:
+        page_id=str(task["page"]["page"])
+        prompt=build_translation_prompt(issue,task["article"],[task["page"]])
+        response=translator(prompt); calls+=1
+        translated=parse_translation_response(response,[task["page"]])[0]
+        updated=dict(page_updates.get(page_id) or task["record"])
+        updated["footers"]=translated["footers"]
+        page_updates[page_id]=updated
     source_titles,existing_titles=_story_sources(root,issue)
     if existing_titles is None and source_titles:
         title_response=translator(build_story_titles_prompt(issue,source_titles)); calls+=1
@@ -283,10 +312,11 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     )
     source_page_count=sum(len(item["pages"]) for item in articles)
     new_page_ids=sorted((str(record["page"]) for record in new_records),key=int)
+    footer_repair_ids=sorted((str(task["page"]["page"]) for task in footer_repair_tasks),key=int)
     if not apply:
         return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
                 "existing_page_count":len(existing),"new_page_ids":new_page_ids,
-                "new_page_count":len(new_records),"story_count":len(source_titles),"article_title_count":len(article_titles_source),
+                "new_page_count":len(new_records),"updated_page_count":len(page_updates),"updated_page_ids":sorted(page_updates,key=int),"footer_repair_count":len(footer_repair_tasks),"footer_repair_ids":footer_repair_ids,"story_count":len(source_titles),"article_title_count":len(article_titles_source),
                 "article_title_new_count":sum(value is None for value in existing_article_titles),
                 "related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),
                 "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=int),

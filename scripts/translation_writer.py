@@ -16,6 +16,13 @@ def build_page_record(issue:int,article:dict,source_file:str,source_page:dict,tr
     if any(not isinstance(v,str) or (src.strip() and not v.strip()) or (not src.strip() and v.strip()) for v,src in zip(paragraphs,source_paragraphs,strict=True)): raise ValueError(f"Issue {issue} page {page}: empty, unexpected, or invalid paragraph")
     source_captions=source_page.get("captions",[])
     if len(captions)!=len(source_captions): raise ValueError(f"Issue {issue} page {page}: caption count mismatch")
+    source_footers=source_page.get("footers",[])
+    footers=translated_page.get("footers",[])
+    if not isinstance(source_footers,list) or not isinstance(footers,list) or len(footers)!=len(source_footers):
+        raise ValueError(f"Issue {issue} page {page}: footer count mismatch")
+    for original,value in zip(source_footers,footers,strict=True):
+        if not isinstance(value,str) or (original.strip() and not value.strip()) or (not original.strip() and value.strip()):
+            raise ValueError(f"Issue {issue} page {page}: empty, unexpected, or invalid footer")
     for original,value in zip(source_captions,captions,strict=True):
         if not isinstance(value,str) or (original.strip() and not value.strip()) or (not original.strip() and value.strip()):
             raise ValueError(f"Issue {issue} page {page}: empty, unexpected, or invalid caption")
@@ -28,7 +35,7 @@ def build_page_record(issue:int,article:dict,source_file:str,source_page:dict,tr
         if not isinstance(author,str): raise ValueError(f"Issue {issue} page {page}: invalid article author")
         record["heading"]=heading
         if author: record["byline"]=author
-    record["translation"]="\n\n".join(paragraphs); record["captions"]=captions
+    record["translation"]="\n\n".join(paragraphs); record["captions"]=captions\n    if source_footers: record["footers"]=footers
     types=source_page.get("paragraph_types")
     if types is not None:
         classes=source_page.get("paragraph_classes",[""]*len(paragraphs))
@@ -38,8 +45,8 @@ def build_page_record(issue:int,article:dict,source_file:str,source_page:dict,tr
             raise ValueError(f"Issue {issue} page {page}: invalid paragraph class mapping")
         record["blocks"]=[{"type":kind,"text":text,**({"class":cls} if cls else {})}
                           for kind,text,cls in zip(types,paragraphs,classes,strict=True)]
-    record["translation_status"]="full_page_translation" if paragraphs or heading.strip() else "caption_translation"
-    if not paragraphs and not any(c.strip() for c in captions) and not heading.strip():
+    record["translation_status"]="full_page_translation" if paragraphs or heading.strip() or any(v.strip() for v in footers) else "caption_translation"
+    if not paragraphs and not any(c.strip() for c in captions) and not heading.strip() and not any(v.strip() for v in footers):
         raise ValueError(f"Issue {issue} page {page}: no translatable content")
     return record
 

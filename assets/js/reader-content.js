@@ -32,13 +32,14 @@
         ref = alias(node.getAttribute('page-num')) || ref;
         const pageNumber = String(node.getAttribute('page-num') || ref);
         const translated = extra.translations?.[pageNumber];
-        if (translated && (translated.translation || Array.isArray(translated.captions))) {
+        if (translated && (translated.translation || Array.isArray(translated.captions) || Array.isArray(translated.footers))) {
           const section = mark(document.createElement('section'), ref);
           section.className = 'article-translated-page';
           const chunks = (translated.translation || '').replace(/\*\*/g, '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
           // Keep each translated paragraph and its figures in the same sequence
           // as the native Reading View source. Captions stay inside their figures.
-          const sourceParagraphs = [...node.querySelectorAll('p')];
+          const sourceParagraphs = [...node.querySelectorAll('p')].filter(paragraph => !paragraph.closest('.footer'));
+          let footerIndex = 0;
           const chunksByParagraph = new Map(sourceParagraphs.map(paragraph => [paragraph, []]));
           if (sourceParagraphs.length) {
             chunks.forEach((chunk, index) => {
@@ -57,11 +58,19 @@
                 }
               } else if (child.localName === 'img' || child.classList?.contains('img-group') && child.querySelector('img')) {
                 section.append(copy(child, ref, false, pageNumber));
+              } else if (child.classList?.contains('footer')) {
+                const footer = translated.footers?.[footerIndex++];
+                if (typeof footer === 'string') {
+                  const credit = mark(document.createElement('div'), ref);
+                  credit.className = 'article-credit';
+                  credit.textContent = footer;
+                  section.append(credit);
+                } else section.append(copy(child, ref, false, pageNumber));
               } else appendSourceContent(child);
             }
           };
-          if (sourceParagraphs.length) appendSourceContent(node);
-          else for (const chunk of chunks) {
+          appendSourceContent(node);
+          if (!sourceParagraphs.length) for (const chunk of chunks) {
             const paragraph = mark(document.createElement('p'), ref);
             paragraph.textContent = chunk;
             section.append(paragraph);
@@ -79,9 +88,10 @@
         }
         const caption = document.createDocumentFragment();
         const pageKey = String(translationPage || ref || firstRef), translated = extra.translations?.[pageKey];
+        const hasSourceCaption = normal(node.textContent).trim().length > 0;
         const captionIndex = captionIndexes.get(pageKey) || 0;
-        captionIndexes.set(pageKey, captionIndex + 1);
-        const translatedCaption = translated?.captions?.[captionIndex];
+        if (hasSourceCaption) captionIndexes.set(pageKey, captionIndex + 1);
+        const translatedCaption = hasSourceCaption ? translated?.captions?.[captionIndex] : undefined;
         if (typeof translatedCaption === 'string') caption.append(document.createTextNode(translatedCaption));
         else for (const source of node.querySelectorAll('.caption')) for (const child of source.childNodes) caption.append(copy(child, ref, true));
         return mark(figure(images, caption), ref);
