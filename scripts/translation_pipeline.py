@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
-"""Read-only issue preparation stage for the cloud translation agent.
-
-Combines the fail-closed planner with authorized source extraction and existing
-page checkpoints. It never invokes an AI model or writes repository files.
-"""
+"""Fail-closed preparation of one issue's authorized translation work units."""
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
 
-from translation_agent import audit
+from translation_agent import audit, load_assignment
+from translation_prompt import build_translation_prompt, build_story_titles_prompt
 from translation_source import extract_issue_native_sources
 
 
@@ -34,41 +31,76 @@ def prepare_issue(root: Path) -> dict:
     } if existing_dir.exists() else set()
 
     articles = extract_issue_native_sources(root, issue)
-    pending = []
+    reading = load_assignment(root / "issues" / str(issue) / "reading.js", "CINEFEX_READING")
+    article_metadata = {str(item.get("id")): item for item in reading["articles"]}
+    pending_by_article = {}
     seen = set()
     for article in articles:
+        article_id = article["article_id"]
+        metadata = article_metadata.get(article_id)
+        if metadata is None:
+            raise ValueError(f"Issue {issue}: missing metadata for article {article_id}")
+        pending = []
         for page in article["pages"]:
             page_id = str(page["page"])
             if page_id in seen:
                 raise ValueError(f"Issue {issue}: duplicate source page {page_id} across articles")
             seen.add(page_id)
             if page_id not in existing:
-                pending.append({
-                    "article_id": article["article_id"],
-                    "source_file": article["source_file"],
-                    "page": page,
-                })
+                pending.append(page)
+        if pending:
+            pending_by_article[article_id] = {
+                "article": {
+                    "id": article_id,
+                    "title": str(metadata.get("title", "")),
+                    "author": str(metadata.get("author", "")),
+                },
+                "source_file": article["source_file"],
+                "pages": pending,
+            }
 
-    if not pending:
+    all_source_pages = len(seen)
+    if not pending_by_article:
         raise ValueError(
             f"Issue {issue}: no missing source pages remain but translation_complete is false; "
             "manual reconciliation is required"
         )
 
+    issue_data = load_assignment(root / "issues" / str(issue) / "data.js", "ISSUE")
+    catalog = load_assignment(root / "assets/data/catalog.js", "CATALOG")
+    if issue_data.get("issue") != issue or not isinstance(issue_data.get("stories"), list):
+        raise ValueError(f"Issue {issue}: invalid sidebar story metadata")
+    matches = [item for item in catalog if isinstance(item, dict) and item.get("issue") == issue]
+    if len(matches) != 1 or matches[0].get("stories") != [s.get("title") for s in issue_data["stories"]]:
+        raise ValueError(f"Issue {issue}: home/sidebar story metadata mismatch")
+    stories = issue_data["stories"]
+    title_prompt = build_story_titles_prompt(issue, stories)
+
+    work_units = []
+    for article_id, item in pending_by_article.items():
+        prompt = build_translation_prompt(issue, item["article"], item["pages"])
+        work_units.append({
+            "article_id": article_id,
+            "page_count": len(item["pages"]),
+            "pages": [page["page"] for page in item["pages"]],
+            "source_file": item["source_file"],
+            "prompt_characters": len(prompt),
+        })
+
     return {
         "mode": "prepare-dry-run",
         "candidate_issue": issue,
         "article_count": len(articles),
-        "source_page_count": len(seen),
+        "source_page_count": all_source_pages,
         "existing_page_count": len(existing),
-        "pending_page_count": len(pending),
-        "pending_pages": [
-            {"article_id": item["article_id"], "page": item["page"]["page"]}
-            for item in pending
-        ],
+        "pending_page_count": sum(item["page_count"] for item in work_units),
+        "pending_pages": [page for item in work_units for page in item["pages"]],
+        "work_units": work_units,
+        "story_title_count": len(stories),
+        "story_title_prompt_characters": len(title_prompt),
         "model_invoked": False,
         "writes_performed": False,
-        "next_step": "Only pending pages may be sent to the constrained translator after the free-usage gate is verified.",
+        "next_step": "Prompts are structurally ready; AI invocation remains disabled until the zero-cost Copilot gate is proven.",
     }
 
 

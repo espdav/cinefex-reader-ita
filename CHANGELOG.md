@@ -2,6 +2,9 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **24 dicembre 2026 alle ore 19:18 CET:** Estesa la preparazione RD-14: i contenuti mancanti vengono raggruppati per articolo con prompt di traduzione strutturati; aggiunto un prompt separato per i titoli delle storie, con validazione di ordine, cardinalità, eccezione Star Wars e trattino breve. La preparazione verifica inoltre la corrispondenza dei titoli sorgente tra home e sidebar. Rimane esclusivamente read-only: nessuna invocazione AI, scrittura o modifica dei checkpoint, in attesa della prova del gate economico a costo zero.
+
+
 ## 24 dicembre 2026 alle ore 19:13 CET · Aggiunta la localizzazione coerente dei titoli delle storie
 
 Aggiunto `scripts/translation_metadata.py` per applicare le forme italiane dei titoli alle storie della sidebar (`title_it` in `issues/<n>/data.js`) e alla home (`stories_it` in `assets/data/catalog.js`). Prima di scrivere confronta numero, ordine e titoli sorgente dei due inventari; rifiuta output incompleti o la sostituzione di traduzioni già presenti, e supporta riesecuzione idempotente. Le due scritture sono atomiche singolarmente con ripristino del primo file se fallisce la seconda. Aggiunti test sintetici e collegati al dry-run; nessun titolo editoriale è stato tradotto o modificato.
