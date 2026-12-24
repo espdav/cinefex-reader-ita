@@ -13,7 +13,7 @@ def build_page_record(issue:int,article:dict,source_file:str,source_page:dict,tr
     if not isinstance(heading,str): raise ValueError(f"Issue {issue} page {page}: heading must be a string")
     source_paragraphs=source_page.get("paragraphs",[])
     if len(paragraphs)!=len(source_paragraphs): raise ValueError(f"Issue {issue} page {page}: paragraph count mismatch")
-    if any(not isinstance(v,str) or not v.strip() for v in paragraphs): raise ValueError(f"Issue {issue} page {page}: empty/invalid paragraph")
+    if any(not isinstance(v,str) or (src.strip() and not v.strip()) or (not src.strip() and v.strip()) for v,src in zip(paragraphs,source_paragraphs,strict=True)): raise ValueError(f"Issue {issue} page {page}: empty, unexpected, or invalid paragraph")
     source_captions=source_page.get("captions",[])
     if len(captions)!=len(source_captions): raise ValueError(f"Issue {issue} page {page}: caption count mismatch")
     for original,value in zip(source_captions,captions,strict=True):

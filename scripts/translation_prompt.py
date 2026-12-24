@@ -54,7 +54,7 @@ def parse_translation_response(response: str, source_pages: list[dict]) -> list[
         if not isinstance(heading,str) or (bool(source.get("source_heading"))!=bool(heading.strip())): raise ValueError(f"Issue page {ref}: translated heading is missing or unexpected")
         paragraphs,original=translated["paragraphs"],source.get("paragraphs")
         if not isinstance(paragraphs,list) or len(paragraphs)!=len(original): raise ValueError(f"Issue page {ref}: paragraph count does not match the source")
-        if any(not isinstance(v,str) or not v.strip() for v in paragraphs): raise ValueError(f"Issue page {ref}: paragraph translation is empty or invalid")
+        if any(not isinstance(v,str) or (src.strip() and not v.strip()) or (not src.strip() and v.strip()) for v,src in zip(paragraphs,original,strict=True)): raise ValueError(f"Issue page {ref}: paragraph translation is empty, unexpected, or invalid")
         captions,original_captions=translated["captions"],source.get("captions")
         if not isinstance(captions,list) or len(captions)!=len(original_captions): raise ValueError(f"Issue page {ref}: caption count does not match the source")
         if any(not isinstance(v,str) or (src.strip() and not v.strip()) or (not src.strip() and v.strip()) for v,src in zip(captions,original_captions,strict=True)):

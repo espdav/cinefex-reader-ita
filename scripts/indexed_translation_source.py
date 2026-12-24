@@ -39,8 +39,7 @@ def extract_issue_indexed_sources(root:Path,issue:int)->list[dict]:
             if ref not in by_page: raise ValueError(f"Issue {issue} article {article.get('id')}: block references unknown page {ref}")
             kind=block.get("type"); value=_join_parts(block,indexed_pages,part_text)
             if kind in ("p","h2"):
-                if value:
-                    page=by_page[ref]; page["paragraphs"].append(value); page["paragraph_types"].append(kind)
+                page=by_page[ref]; page["paragraphs"].append(value); page["paragraph_types"].append(kind)
                     classes=[name for name in ("credit","caption","question") if block.get(name)]
                     page["paragraph_classes"].append(classes[0] if classes else "")
             elif kind=="figure":
