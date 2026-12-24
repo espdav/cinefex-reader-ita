@@ -92,6 +92,7 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         manifest["issues"]["11"]["status"] = "in_progress"
         manifest["issues"]["11"]["translated_pages"] = ["5"]
         self.add_page(5, issue=11)
+        (self.root / "content/it/manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         report = MODULE.audit(self.root)
         self.assertEqual(report["candidate_issue"], 3)
         self.assertEqual(report["checkpoint_issues_audited"], 170)
