@@ -247,12 +247,18 @@ def main()->int:
         print(json.dumps({"blocked":True,"reason":"isolated Copilot Requests token is unavailable",
                           "model_invoked":False,"writes_performed":False}))
         return 2
+    calls=0
     try:
         from copilot_translation import run_copilot_prompt
-        result=execute_issue(ROOT,run_copilot_prompt,apply=True)
+        def counted_translator(prompt):
+            nonlocal calls
+            calls+=1
+            return run_copilot_prompt(prompt)
+        result=execute_issue(ROOT,counted_translator,apply=True)
     except (OSError,ValueError,RuntimeError) as exc:
-        print(json.dumps({"blocked":True,"error":str(exc),"model_invoked":False,"writes_performed":False},
-                         ensure_ascii=False))
+        import sys
+        print(json.dumps({"blocked":True,"error":str(exc),"model_invoked":calls>0,"translator_calls":calls,
+                          "writes_performed":False},ensure_ascii=False),file=sys.stderr)
         return 2
     print(json.dumps(result,ensure_ascii=False,indent=2))
     return 0

@@ -45,6 +45,16 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "Translation agent remains gated: no AI request, repository write, or commit will run."
           fi
+      - name: Run preflight tests and source audits
+        if: steps.gate.outputs.enabled == 'true'
+        run: |
+          python -m unittest discover -s scripts -p 'test_*.py'
+          node --check assets/js/indexed-content.js
+          node --check assets/js/reader.js
+          python scripts/verify-reader-view.py
+          python scripts/sync_translation_status.py --check
+          python scripts/translation_agent.py --dry-run
+          python scripts/translation_pipeline.py --dry-run
       - name: Install Copilot CLI
         if: steps.gate.outputs.enabled == 'true'
         run: npm install --global @github/copilot
@@ -68,7 +78,6 @@ jobs:
         run: |
           python scripts/sync_translation_status.py --check
           python scripts/translation_agent.py --dry-run
-          python scripts/translation_pipeline.py --dry-run
           git diff --check
       - name: Commit and push one issue atomically
         if: steps.gate.outputs.enabled == 'true' && steps.execute.outputs.issue != ''
