@@ -94,9 +94,29 @@ class NativeSourceExtractionTests(unittest.TestCase):
         self.assertTrue(all(page["paragraphs"] or page["captions"] or page["source_heading"]
                             for article in articles for page in article["pages"]))
 
+
+    def test_interactive_issue127_uses_verified_flow_and_search_recipe(self):
+        articles=extract_issue_native_sources(ROOT,127)
+        self.assertEqual(len(articles),4)
+        feature1=next(article for article in articles if article["article_id"]=="feature-1")
+        self.assertTrue(any("Jon Favreau" in paragraph for page in feature1["pages"] for paragraph in page["paragraphs"]))
+        self.assertTrue(any(page["captions"] for page in feature1["pages"]))
+        self.assertTrue(any(page["footers"] for page in feature1["pages"]))
+        feature2=next(article for article in articles if article["article_id"]=="feature-2")
+        self.assertTrue(any("feedback loop" in paragraph.lower() for page in feature2["pages"] for paragraph in page["paragraphs"]))
+
+    def test_mank_issue172_preserves_paragraphs_credits_and_gallery_captions(self):
+        articles=extract_issue_native_sources(ROOT,172)
+        mank=next(article for article in articles if article["article_id"]=="mank")
+        text_pages=[page for page in mank["pages"] if page["page"].startswith("15.")]
+        self.assertEqual(len(text_pages),27)
+        self.assertTrue(text_pages[0]["paragraphs"][0].startswith("First images fade"))
+        self.assertTrue(any(page["footers"] for page in text_pages))
+        self.assertTrue(any(page["captions"] for page in text_pages))
+
     def test_rejects_non_native_article(self):
         self.article["format"] = "indexed"
-        with self.assertRaisesRegex(ValueError, "only native"):
+        with self.assertRaisesRegex(ValueError, "native extractor requires")
             extract_native_article(self.root, 3, self.article)
 
 
