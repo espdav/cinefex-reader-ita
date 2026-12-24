@@ -51,6 +51,8 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - [ ] Prima attivazione limitata a un solo issue per run; nessuna traduzione parte prima del superamento dei gate.
 
 
+## PROSSIMO
+
 ### RD-13 · Download globale manuale e cache locale di immagini e font Archive.org
 
 **Esecuzione parallela:** RD-13 riguarda il percorso di immagini/font e lo scheduler/cache del Reader; la traduzione editoriale usa record, mapping e metadati distinti. Le attività possono quindi avanzare contemporaneamente. Mantenere separati i file modificati e non introdurre dipendenze tra il completamento della cache e i commit editoriali.
