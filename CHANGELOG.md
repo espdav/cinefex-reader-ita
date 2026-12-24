@@ -1,6 +1,9 @@
 # CHANGELOG — Registro operativo per agenti
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
+## 24 dicembre 2026 alle ore 19:03 CET · Aggiunti prompt strutturati e client Copilot isolato
+
+Aggiunti `scripts/translation_prompt.py` e `scripts/copilot_translation.py` con test sintetici: il primo costruisce richieste JSON che mantengono separati paragrafi e didascalie e rifiuta output con pagine/blocchi mancanti o riordinati; il secondo invoca Copilot CLI senza strumenti disponibili, MCP integrati, telemetria client, configurazioni/estensioni del repository o accesso alla checkout, in una directory temporanea vuota. Timeout, token assente, errore CLI e output vuoto falliscono senza checkpoint. Il workflow dry-run esegue anche i nuovi test. Nessuna chiamata Copilot, traduzione o scrittura editoriale è stata effettuata.
 
 ## 24 dicembre 2026 alle ore 19:02 CET · Corretto il test dei contenitori senza immagini
 
