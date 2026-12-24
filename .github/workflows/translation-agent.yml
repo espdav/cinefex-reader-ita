@@ -152,10 +152,22 @@ jobs:
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             if ! git rebase origin/main; then
-              git rebase --abort || true
-              git push origin "HEAD:refs/heads/${recovery}"
-              echo "::error::Conflitto non risolvibile automaticamente; commit conservato su ${recovery}."
-              exit 1
+              conflicts="$(git diff --name-only --diff-filter=U)"
+              if [[ "$conflicts" == "CHANGELOG.md" ]]; then
+                # CHANGELOG is an append-only event log: keep the newest main version,
+                # then regenerate this run's entry from its validated translation report.
+                git checkout --ours CHANGELOG.md
+                git add CHANGELOG.md
+                GIT_EDITOR=true git rebase --continue
+                python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"
+                git add CHANGELOG.md
+                git commit --amend --no-edit
+              else
+                git rebase --abort || true
+                git push origin "HEAD:refs/heads/${recovery}"
+                echo "::error::Conflitto su file non riconciliabili in sicurezza; commit conservato su ${recovery}."
+                exit 1
+              fi
             fi
             if git push origin HEAD:refs/heads/main; then
               exit 0
