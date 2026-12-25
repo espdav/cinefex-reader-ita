@@ -79,7 +79,7 @@ class EditorialSelfReviewTests(unittest.TestCase):
   self.assertEqual(iteratively_self_review(self.source,self.draft,model),self.fixed)
   self.assertEqual(responses,[])
   self.assertIn("CORREZIONE FORMATO OBBLIGATORIA",prompts[1])
-  self.assertIn("modificato la struttura JSON",prompts[1])
+  self.assertIn("Editorial correction changed the structured output schema",prompts[1])
 
  def test_invalid_json_correction_gets_one_format_repair_request(self):
   malformed=review(self.draft,3,["Omission"],corrected="not valid JSON")
