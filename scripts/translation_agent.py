@@ -95,7 +95,7 @@ def verify_native_sources(root: Path, issue: int) -> list[str]:
 
 
 def select_next_issue(manifest: dict) -> int | None:
-    """Select the first issue whose translation production is not complete, in order 3..172."""
+    """Review completed issues 1–2 retroactively, then select the first incomplete issue in 3..172."""
     issues = manifest.get("issues")
     if not isinstance(issues, dict):
         raise ValueError("Translation manifest issues must be an object")
