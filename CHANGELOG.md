@@ -2,6 +2,9 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 17:25 CET:** Il dry-run read-only `51812934764` è terminato con successo: suite completa, Reader View, sintassi JavaScript, pipeline e audit superati sul commit `677275955f09b316a3aa1542784852957e104cbc`. Rilevato il blocco residuo della continuità live: il repository è un fork pubblico, non compare alcun run `schedule` nella cronologia verificata e GitHub documenta che la pianificazione è disabilitata per default sui fork. L'API restituisce `state: active`, ma ciò non dimostra l'avvenuta attivazione del trigger pianificato. Registrata in ROADMAP la necessità di abilitare `schedule` dal pannello Actions prima della prova live post-cooldown.
+
+
 - **25 dicembre 2026 alle ore 17:14 CET:** Rafforzato il gate metadati RD-14: la normalizzazione dei tag Reader rimuove duplicati e riposiziona sempre `issue-localization.js` dopo `data.js`, prima di `reader.js`, e `i18n.js` dopo il bootstrap; il gate di pubblicazione rifiuta tag mancanti o fuori ordine. Aggiunto un test di regressione per tag duplicati/misordinati. Il dry-run read-only Actions `51811983121` ha superato suite completa, Reader View, sintassi JavaScript, pipeline e audit. La checklist RD-14 ora distingue i controlli automatici superati dalla prova live positiva post-cooldown ancora necessaria; la verifica browser manuale non è un gate per `translation_complete` secondo RL-10.
 
 
