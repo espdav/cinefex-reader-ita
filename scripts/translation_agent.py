@@ -105,22 +105,13 @@ def verify_native_sources(root: Path, issue: int) -> list[str]:
 
 
 def select_next_issue(manifest: dict) -> int | None:
-    """Review completed issues 1–2 retroactively, then select the first incomplete issue in 3..172."""
+    """Translate issues 3–172 in order, then retro-review already completed issues 1–2."""
     issues = manifest.get("issues")
     if not isinstance(issues, dict):
         raise ValueError("Translation manifest issues must be an object")
     missing = [str(n) for n in range(1, TOTAL_ISSUES + 1) if str(n) not in issues]
     if missing:
         raise ValueError("Translation manifest is missing issue entries: " + ", ".join(missing[:10]))
-    for number in RETRO_REVIEW_ISSUES:
-        entry=issues[str(number)]
-        if not isinstance(entry,dict):
-            raise ValueError(f"Issue {number}: manifest entry must be an object")
-        reviewed=entry.get("editorial_review_complete",False)
-        if not isinstance(reviewed,bool):
-            raise ValueError(f"Issue {number}: editorial_review_complete must be a boolean")
-        if not reviewed:
-            return number
     candidate = None
     for number in range(FIRST_ISSUE, TOTAL_ISSUES + 1):
         entry = issues[str(number)]
@@ -143,7 +134,18 @@ def select_next_issue(manifest: dict) -> int | None:
                 f"Issue {number} has translation_complete ahead of unfinished issue {candidate}; "
                 "strict numeric translation order cannot skip an issue"
             )
-    return candidate
+    if candidate is not None:
+        return candidate
+    for number in RETRO_REVIEW_ISSUES:
+        entry=issues[str(number)]
+        if not isinstance(entry,dict):
+            raise ValueError(f"Issue {number}: manifest entry must be an object")
+        reviewed=entry.get("editorial_review_complete",False)
+        if not isinstance(reviewed,bool):
+            raise ValueError(f"Issue {number}: editorial_review_complete must be a boolean")
+        if not reviewed:
+            return number
+    return None
 
 
 def indexed_source_files(root: Path, issue: int) -> list[str]:
@@ -239,7 +241,7 @@ def audit(root: Path) -> dict:
                 )
         checkpoint_summary[str(number)] = len(records)
 
-    if source_review_blockers:
+    if source_review_blockers and candidate_issue in RETRO_REVIEW_ISSUES:
         return {
             "mode":"dry-run","writes_performed":False,"model_invoked":False,
             "candidate_issue":candidate_issue,"blocked_from_translation":True,
@@ -272,6 +274,7 @@ def audit(root: Path) -> dict:
     return {
         "mode": "dry-run", "writes_performed": False, "model_invoked": False,
         "candidate_issue": candidate_issue, "issue_status": issue.get("status"),
+        "retro_review_blockers":source_review_blockers,
         "existing_page_count": len(records), "existing_pages": records,
         "authorized_sources_checked": authorized_sources,
         "catalog_titles_present": bool(catalog_issue.get("stories")),
