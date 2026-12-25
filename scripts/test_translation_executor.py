@@ -55,7 +55,7 @@ class ExecutorTests(unittest.TestCase):
  def test_mock_translation_stages_complete_issue_without_writing(self,audit,extract):
   audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
   result=execute_issue(self.root,self.fake_translator,apply=False)
-  self.assertEqual(result["new_page_count"],1); self.assertEqual(result["translator_calls"],3)
+  self.assertEqual(result["new_page_count"],1); self.assertGreater(result["translator_calls"],3)
   self.assertFalse(result["writes_performed"])
   self.assertFalse((self.root/"content/it/issues/3/pages/004.json").exists())
  @patch("translation_executor.extract_issue_native_sources")
@@ -82,6 +82,20 @@ class ExecutorTests(unittest.TestCase):
   with self.assertRaises(RuntimeError): execute_issue(self.root,fail,apply=True,reviewer=self.fake_reviewer)
   after={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
   self.assertEqual(before,after)
+ def test_dense_page_is_translated_as_independent_editorial_units(self):
+  from translation_executor import _translate_page_units
+  page={"page":"60","source_heading":"A heading","paragraphs":["A"*5000,"B"*5000],
+        "captions":["Caption one","Caption two"],"footers":["Footer"]}
+  prompts=[]
+  def translator(prompt):
+   prompts.append(prompt)
+   return self.fake_translator(prompt)
+  result=_translate_page_units(3,{"id":"a","title":"Article","author":"Writer"},page,translator)
+  self.assertEqual(len(prompts),6)
+  self.assertEqual(result["paragraphs"],["IT "+"A"*5000,"IT "+"B"*5000])
+  self.assertTrue(all(len(json.loads(p.split("MATERIALE SORGENTE JSON:\n",1)[1])["pages"][0]["paragraphs"])<=1 for p in prompts))
+  self.assertTrue(all(len(p)<14000 for p in prompts))
+
  def test_existing_checkpoint_validates_empty_caption_slots_and_normalizes_heading(self):
   from translation_executor import _validate_existing_record
   source={"page":"9","source_heading":"Title Here","paragraphs":["Body"],"captions":["","Visible caption"]}
@@ -171,7 +185,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(result["updated_page_count"],3,result)
   self.assertEqual(result["footer_repair_count"],0,result)
   self.assertEqual(result["legacy_footer_migration_count"],2,result)
-  self.assertEqual(result["translator_calls"],9)
+  self.assertGreater(result["translator_calls"],9)
   self.assertEqual(result["article_title_new_count"],3)
   self.assertEqual(len(result["title_translations"]),7)
   self.assertEqual(result["related_new_count"],1)

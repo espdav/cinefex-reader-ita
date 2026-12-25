@@ -9,7 +9,7 @@ import json,os,tempfile
 from pathlib import Path
 from typing import Callable
 from translation_agent import audit,load_json
-from translation_prompt import build_translation_prompt,parse_translation_response,build_story_titles_prompt,parse_story_titles_response,build_article_titles_prompt,parse_article_titles_response,chunk_translation_pages
+from translation_prompt import build_translation_prompt,parse_translation_response,build_story_titles_prompt,parse_story_titles_response,build_article_titles_prompt,parse_article_titles_response,chunk_translation_pages,MAX_TRANSLATION_PROMPT_CHARACTERS
 from translation_source import extract_issue_native_sources
 from indexed_translation_source import extract_issue_indexed_sources
 from translation_writer import build_page_record
@@ -251,6 +251,91 @@ def apply_issue_changes(root:Path,changes:dict[str,bytes],*,allow_existing_page_
         raise
     return list(changes)
 
+def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[str],str])->dict:
+    """Translate heading, paragraphs, captions and footers as separate bounded units."""
+    page_id=str(page["page"])
+    result={"page":page_id,"heading":"","paragraphs":[],"captions":[],"footers":[]}
+
+    def translate(unit:dict)->dict:
+        prompt=build_translation_prompt(issue,article,[unit])
+        if len(prompt)>MAX_TRANSLATION_PROMPT_CHARACTERS:
+            raise ValueError(f"Issue {issue} page {page_id}: one editorial block exceeds the prompt safety limit")
+        return parse_translation_response(translator(prompt),[unit])[0]
+
+    if page.get("source_heading","").strip():
+        unit={"page":page_id,"source_heading":page["source_heading"],"paragraphs":[],"captions":[],"footers":[]}
+        result["heading"]=translate(unit)["heading"]
+    source_types=page.get("paragraph_types")
+    for index,value in enumerate(page.get("paragraphs",[])):
+        if not value.strip():
+            result["paragraphs"].append("")
+            continue
+        unit={"page":page_id,"source_heading":"","paragraphs":[value],"captions":[],"footers":[]}
+        if source_types is not None:
+            unit["paragraph_types"]=[source_types[index]]
+        result["paragraphs"].append(translate(unit)["paragraphs"][0])
+    for field in ("captions","footers"):
+        for value in page.get(field,[]):
+            if not value.strip():
+                result[field].append("")
+                continue
+            unit={"page":page_id,"source_heading":"","paragraphs":[],"captions":[],"footers":[]}
+            unit[field]=[value]
+            result[field].append(translate(unit)[field][0])
+    return result
+
+
+def _review_page_units(article:dict,source_page:dict,record:dict,reviewer_call:Callable[[str],str])->dict:
+    """Review each source/Italian block independently to keep model outputs bounded."""
+    from translation_self_review import iteratively_self_review
+    updated=json.loads(json.dumps(record,ensure_ascii=False))
+
+    def review(source_text:str,translated_text:str,kind:str,index:int|None=None)->str:
+        if not source_text.strip():
+            if translated_text.strip():
+                raise ValueError(f"Issue page {source_page.get('page')}: unexpected translation in empty {kind}")
+            return translated_text
+        context=json.dumps({"article":article,"unit":kind,"index":index,"source":source_text},ensure_ascii=False)
+        candidate=json.dumps({"translation":translated_text},ensure_ascii=False)
+        reviewed=iteratively_self_review(context,candidate,reviewer_call)
+        value=json.loads(reviewed).get("translation")
+        if not isinstance(value,str) or not value.strip():
+            raise ValueError(f"Issue page {source_page.get('page')}: editorial review returned an empty {kind}")
+        return value
+
+    if source_page.get("source_heading","").strip():
+        updated["heading"]=review(source_page["source_heading"],updated.get("heading",""),"heading")
+    paragraphs=source_page.get("paragraphs",[])
+    if "blocks" in updated:
+        blocks=updated["blocks"]
+        if not isinstance(blocks,list) or len(blocks)!=len(paragraphs):
+            raise ValueError(f"Issue page {source_page.get('page')}: paragraph blocks cannot be reviewed independently")
+        reviewed_paragraphs=[]
+        for index,(source_text,block) in enumerate(zip(paragraphs,blocks,strict=True)):
+            key="translation" if "translation" in block else "text"
+            block[key]=review(source_text,block.get(key,""),"paragraph",index)
+            reviewed_paragraphs.append(block[key])
+        updated["translation"]="\n\n".join(reviewed_paragraphs)
+    elif paragraphs:
+        parts=updated.get("translation","").split("\n\n")
+        if len(parts)!=len(paragraphs):
+            raise ValueError(f"Issue page {source_page.get('page')}: paragraph structure cannot be reviewed independently")
+        updated["translation"]="\n\n".join(
+            review(source_text,value,"paragraph",index)
+            for index,(source_text,value) in enumerate(zip(paragraphs,parts,strict=True))
+        )
+    for field in ("captions","footers"):
+        sources=source_page.get(field,[])
+        values=updated.get(field,[])
+        if len(values)!=len(sources):
+            raise ValueError(f"Issue page {source_page.get('page')}: {field} structure cannot be reviewed independently")
+        updated[field]=[
+            review(source_text,value,field,index)
+            for index,(source_text,value) in enumerate(zip(sources,values,strict=True))
+        ]
+    return updated
+
+
 def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,reviewer:Callable[[str],str]|None=None)->dict:
     report=audit(root); issue=report.get("candidate_issue")
     if report.get("source_coverage_blocked"):
@@ -296,19 +381,17 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                     repair_tasks.append({"article":item["article"],"page":missing_page,
                                          "record":record,"existing_paragraph_count":translated_count})
     new_records=[]; calls=0; review_calls=0
+    def counted_translator(prompt):
+        nonlocal calls
+        calls+=1
+        return translator(prompt)
     for item in articles:
         pending=[page for page in item["pages"] if str(page["page"]) not in existing]
-        if not pending: continue
-        for chunk in chunk_translation_pages(issue,item["article"],pending):
-            prompt=build_translation_prompt(issue,item["article"],chunk)
-            response=translator(prompt); calls+=1
-            translated=parse_translation_response(response,chunk)
-            for source_page,translated_page in zip(chunk,translated,strict=True):
-                new_records.append(build_page_record(issue,item["article"],item["source_file"],source_page,translated_page))
+        for source_page in pending:
+            translated_page=_translate_page_units(issue,item["article"],source_page,counted_translator)
+            new_records.append(build_page_record(issue,item["article"],item["source_file"],source_page,translated_page))
     for task in repair_tasks:
-        prompt=build_translation_prompt(issue,task["article"],[task["page"]])
-        response=translator(prompt); calls+=1
-        translated=parse_translation_response(response,[task["page"]])[0]
+        translated=_translate_page_units(issue,task["article"],task["page"],counted_translator)
         updated=dict(page_updates.get(str(task["page"]["page"])) or task["record"])
         original=updated.get("translation","")
         addition="\n\n".join(translated["paragraphs"])
@@ -316,14 +399,11 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         page_updates[str(task["page"]["page"])]=updated
     for task in footer_repair_tasks:
         page_id=str(task["page"]["page"])
-        prompt=build_translation_prompt(issue,task["article"],[task["page"]])
-        response=translator(prompt); calls+=1
-        translated=parse_translation_response(response,[task["page"]])[0]
+        translated=_translate_page_units(issue,task["article"],task["page"],counted_translator)
         updated=dict(page_updates.get(page_id) or task["record"])
         updated["footers"]=translated["footers"]
         page_updates[page_id]=updated
     if reviewer is not None:
-        from translation_self_review import iteratively_self_review
         def counted_reviewer(prompt):
             nonlocal review_calls
             review_calls+=1
@@ -335,10 +415,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 current=new_by_id.get(page_id) or page_updates.get(page_id) or existing.get(page_id)
                 if current is None:
                     raise ValueError(f"Issue {issue} page {page_id}: missing record before editorial self-review")
-                source_context=json.dumps({"article":item["article"],"page":source_page},ensure_ascii=False)
-                candidate=json.dumps(current,ensure_ascii=False)
-                reviewed=iteratively_self_review(source_context,candidate,counted_reviewer)
-                updated_record=json.loads(reviewed)
+                updated_record=_review_page_units(item["article"],source_page,current,counted_reviewer)
                 _validate_existing_record(updated_record,issue,item["source_file"],source_page)
                 if not _footer_translations_complete(updated_record,source_page):
                     raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
