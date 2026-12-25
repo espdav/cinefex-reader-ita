@@ -21,7 +21,7 @@ function broadcast(message){try{channel?.postMessage(message)}catch{}}
 function scheduleRetry(delay=3000){if(retryTimer||localMode||local())return;retryTimer=setTimeout(()=>{retryTimer=null;if(trimPending){trimPending=false;trim().catch(e=>error('DB',e.message))}else pump()},delay)}
 function isTransientNetworkError(code,e){return code==='NETWORK'||(code==='HTTP'&&/\bHTTP (?:429|5\d\d)\b/.test(String(e?.message||'')))}
 function retryWhenNetworkReturns(){if(localMode||local())return;if(retryTimer){clearTimeout(retryTimer);retryTimer=null}retryAttempt=0;if(hasPending())pump()}
-addEventListener('online',retryWhenNetworkReturns);navigator.connection?.addEventListener?.('change',()=>{if(navigator.onLine!==false)retryWhenNetworkReturns()});}
+addEventListener('online',retryWhenNetworkReturns);navigator.connection?.addEventListener?.('change',()=>{if(navigator.onLine!==false)retryWhenNetworkReturns()});
 function hasPending(){const s=scheduler?.snapshot();return!!(s&&(s.readerPending||s.priorityPending||s.homeCoverPending||(scheduler.state==='running'&&s.globalPending)))}
 function waitPump(){return leasePending||pumping||trimRunning?new Promise(resolve=>{const timer=setInterval(()=>{if(!leasePending){clearInterval(timer);resolve()}},25)}):Promise.resolve()}
 async function acquireForClear(){const deadline=Date.now()+25000;for(;;){if(localMode||local())return null;const held=await coordinator.acquire();if(held)return true;if(Date.now()>=deadline)return false;await new Promise(resolve=>setTimeout(resolve,500))}}
