@@ -11,6 +11,8 @@ on:
       - scripts/translation_self_review.py
       - scripts/test_translation_self_review.py
       - scripts/test_translation_live_workflow.py
+      - scripts/translation_executor.py
+      - scripts/test_translation_executor.py
   workflow_dispatch:
   schedule:
     # Run after the Pacific-time daily Free Tier quota reset (00:00 PT).
@@ -30,12 +32,20 @@ jobs:
       GEMINI_ZERO_COST_CONFIRMED: ${{ vars.GEMINI_ZERO_COST_CONFIRMED }}
       GEMINI_PRIVACY_CONFIRMED: ${{ vars.GEMINI_PRIVACY_CONFIRMED }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CINEFEX_CHECKPOINT_DIR: ${{ runner.temp }}/cinefex-translation-checkpoints
     steps:
       - name: Checkout latest main
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 1
+      - name: Restore private translation checkpoints
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/cinefex-translation-checkpoints
+          key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-cinefex-rd14-
       - name: Require Gemini Free Tier secret without revealing it
         shell: bash
         run: |

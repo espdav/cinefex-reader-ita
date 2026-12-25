@@ -505,55 +505,98 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                     repair_tasks.append({"article":item["article"],"page":missing_page,
                                          "record":record,"existing_paragraph_count":translated_count})
     new_records=[]; calls=0; review_calls=0
+    checkpoint_root=Path(os.environ.get("CINEFEX_CHECKPOINT_DIR","")) if os.environ.get("CINEFEX_CHECKPOINT_DIR") else None
+    def checkpoint_path(page_id):
+        return checkpoint_root/f"issue-{issue}"/"pages"/f"{page_filename(page_id)}.json" if checkpoint_root else None
+    def read_checkpoint(page_id,source_page):
+        path=checkpoint_path(page_id)
+        if path is None or not path.is_file(): return None
+        payload=load_json(path)
+        import hashlib
+        fingerprint=hashlib.sha256(json.dumps(source_page,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
+        if (not isinstance(payload,dict) or payload.get("issue")!=issue or
+            str(payload.get("page"))!=str(page_id) or payload.get("source_fingerprint")!=fingerprint or
+            payload.get("stage") not in ("translated","reviewed") or not isinstance(payload.get("record"),dict)):
+            raise ValueError(f"Issue {issue} page {page_id}: persisted checkpoint identity or source fingerprint mismatch")
+        _validate_existing_record(payload["record"],issue,next(item["source_file"] for item in articles if any(str(p["page"])==str(page_id) for p in item["pages"])),source_page,
+                                  allow_prefix_repair=(issue,str(page_id)) in PREFIX_REPAIR_ALLOWLIST)
+        return payload
+    def write_checkpoint(page_id,source_page,record,stage):
+        path=checkpoint_path(page_id)
+        if path is None: return
+        import hashlib
+        fingerprint=hashlib.sha256(json.dumps(source_page,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
+        payload={"schema":1,"issue":issue,"page":str(page_id),"source_fingerprint":fingerprint,
+                 "stage":stage,"record":record}
+        path.parent.mkdir(parents=True,exist_ok=True)
+        descriptor,temp_name=tempfile.mkstemp(prefix=f".{path.name}.",dir=path.parent)
+        try:
+            with os.fdopen(descriptor,"w",encoding="utf-8") as stream:
+                json.dump(payload,stream,ensure_ascii=False,separators=(",",":")); stream.flush(); os.fsync(stream.fileno())
+            os.replace(temp_name,path)
+        except Exception:
+            try: os.unlink(temp_name)
+            except FileNotFoundError: pass
+            raise
     def counted_translator(prompt):
         nonlocal calls
         calls+=1
         return translator(prompt)
+    def counted_reviewer(prompt):
+        nonlocal review_calls
+        review_calls+=1
+        return reviewer(prompt) if reviewer is not None else ""
+    repair_by_id={str(task["page"]["page"]):task for task in repair_tasks}
+    footer_by_id={str(task["page"]["page"]):task for task in footer_repair_tasks}
     for item in articles:
-        pending=[page for page in item["pages"] if str(page["page"]) not in existing]
-        for source_page in pending:
-            translated_page=_translate_page_units(issue,item["article"],source_page,counted_translator)
-            new_records.append(build_page_record(issue,item["article"],item["source_file"],source_page,translated_page))
-    for task in repair_tasks:
-        translated=_translate_page_units(issue,task["article"],task["page"],counted_translator)
-        updated=dict(page_updates.get(str(task["page"]["page"])) or task["record"])
-        original=updated.get("translation","")
-        addition="\n\n".join(translated["paragraphs"])
-        updated["translation"]=original+("\n\n" if original else "")+addition
-        page_updates[str(task["page"]["page"])]=updated
-    for task in footer_repair_tasks:
-        page_id=str(task["page"]["page"])
-        translated=_translate_page_units(issue,task["article"],task["page"],counted_translator)
-        updated=dict(page_updates.get(page_id) or task["record"])
-        updated["footers"]=translated["footers"]
-        page_updates[page_id]=updated
-    if reviewer is not None:
-        def counted_reviewer(prompt):
-            nonlocal review_calls
-            review_calls+=1
-            return reviewer(prompt)
-        new_by_id={str(record["page"]):record for record in new_records}
-        for item in articles:
-            entries=[]
-            for source_page in item["pages"]:
-                page_id=str(source_page["page"])
-                current=new_by_id.get(page_id) or page_updates.get(page_id) or existing.get(page_id)
+        for source_page in item["pages"]:
+            page_id=str(source_page["page"])
+            prior=read_checkpoint(page_id,source_page)
+            if prior and prior["stage"]=="reviewed":
+                current=prior["record"]
+            else:
+                current=existing.get(page_id)
                 if current is None:
-                    raise ValueError(f"Issue {issue} page {page_id}: missing record before editorial self-review")
-                entries.append((source_page,current))
-            for batch in _chunk_review_entries(entries):
-                reviewed_records=_review_page_batch(item["article"],batch,counted_reviewer)
-                for (source_page,current),updated_record in zip(batch,reviewed_records,strict=True):
-                    page_id=str(source_page["page"])
-                    _validate_existing_record(updated_record,issue,item["source_file"],source_page)
-                    if not _footer_translations_complete(updated_record,source_page):
+                    if prior:
+                        current=prior["record"]
+                    else:
+                        translated_page=_translate_page_units(issue,item["article"],source_page,
+                            lambda prompt: counted_translator(prompt))
+                        current=build_page_record(issue,item["article"],item["source_file"],source_page,translated_page)
+                        write_checkpoint(page_id,source_page,current,"translated")
+                else:
+                    current=dict(page_updates.get(page_id) or current)
+                    if page_id in repair_by_id:
+                        task=repair_by_id[page_id]
+                        translated=_translate_page_units(issue,item["article"],task["page"],counted_translator)
+                        original=current.get("translation","")
+                        addition="\\n\\n".join(translated["paragraphs"])
+                        current["translation"]=original+("\\n\\n" if original else "")+addition
+                        if source_page.get("paragraph_types") is not None:
+                            current["blocks"]=list(current.get("blocks",[]))+[
+                                {"type":kind,"text":value} for kind,value in zip(
+                                    task["page"].get("paragraph_types",[]),translated["paragraphs"],strict=True)]
+                    if page_id in footer_by_id:
+                        task=footer_by_id[page_id]
+                        translated=_translate_page_units(issue,item["article"],task["page"],counted_translator)
+                        current["footers"]=translated["footers"]
+                    if page_id in legacy_footer_migration_ids:
+                        current=page_updates.get(page_id,current)
+                    write_checkpoint(page_id,source_page,current,"translated")
+                if reviewer is not None:
+                    reviewed=_review_page_batch(item["article"],[(source_page,current)],
+                        lambda prompt: counted_reviewer(prompt))[0]
+                    _validate_existing_record(reviewed,issue,item["source_file"],source_page,
+                        allow_prefix_repair=(issue,page_id) in PREFIX_REPAIR_ALLOWLIST)
+                    if not _footer_translations_complete(reviewed,source_page):
                         raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
-                    if updated_record != current:
-                        if page_id in new_by_id:
-                            new_by_id[page_id]=updated_record
-                        else:
-                            page_updates[page_id]=updated_record
-        new_records=[new_by_id[str(record["page"])] for record in new_records]
+                    current=reviewed
+                    write_checkpoint(page_id,source_page,current,"reviewed")
+            if page_id in existing:
+                if current != existing[page_id]:
+                    page_updates[page_id]=current
+            else:
+                new_records.append(current)
     source_titles,existing_titles=_story_sources(root,issue)
     if existing_titles is None and source_titles:
         title_response=translator(build_story_titles_prompt(issue,source_titles)); calls+=1
