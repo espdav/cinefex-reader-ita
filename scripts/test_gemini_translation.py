@@ -90,3 +90,47 @@ class GeminiTests(unittest.TestCase):
   with self.assertRaises(GeminiInvocationError) as caught:run_gemini_prompt("x",environ=self.env,opener=op,clock=lambda:1)
   self.assertNotIn("sensitive-secret",str(caught.exception))
 if __name__=="__main__":unittest.main()
+
+
+class QuotaCooldownTests(unittest.TestCase):
+ def test_429_rpd_uses_reported_pacific_reset_and_no_same_run_retry(self):
+  import io,tempfile
+  from email.message import Message
+  from datetime import datetime,timezone
+  from translation_cooldown import COOLDOWN_FILENAME,check_cooldown
+  body={"error":{"code":429,"details":[
+   {"@type":"type.googleapis.com/google.rpc.ErrorInfo","metadata":{
+    "quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+    "quotaMetric":"generativelanguage.googleapis.com/generate_content_free_tier_requests",
+    "quotaResetTimeStamp":"2026-12-26T08:00:00Z"}},
+   {"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"3600s"}]}}
+  with tempfile.TemporaryDirectory() as d:
+   calls=[];headers=Message()
+   def op(req,timeout):
+    calls.append(1)
+    raise urllib.error.HTTPError(req.full_url,429,"limited",headers,io.BytesIO(json.dumps(body).encode()))
+   env={**self.env,"CINEFEX_CHECKPOINT_DIR":d}
+   with self.assertRaisesRegex(GeminiInvocationError,"delayed resume"): run_gemini_prompt("x",environ=env,opener=op,clock=lambda:1)
+   self.assertEqual(len(calls),1)
+   data=json.load(open(f"{d}/{COOLDOWN_FILENAME}",encoding="utf-8"))
+   self.assertEqual(data["category"],"RPD")
+   self.assertGreaterEqual(datetime.fromisoformat(data["blocked_until_utc"].replace("Z","+00:00")),datetime(2026,12,26,8,5,tzinfo=timezone.utc))
+   self.assertFalse(check_cooldown(d,datetime(2026,12,26,8,4,tzinfo=timezone.utc))["ready"])
+   self.assertTrue(check_cooldown(d,datetime(2026,12,26,8,6,tzinfo=timezone.utc))["ready"])
+ def test_unknown_429_uses_one_hour_cooldown(self):
+  from datetime import datetime,timezone,timedelta
+  from translation_cooldown import calculate_cooldown
+  now=datetime(2026,12,25,12,0,tzinfo=timezone.utc)
+  data=calculate_cooldown(b'{"error":{"code":429,"message":"Resource exhausted"}}',{},now)
+  until=datetime.fromisoformat(data["blocked_until_utc"].replace("Z","+00:00"))
+  self.assertEqual(data["category"],"FALLBACK_1H")
+  self.assertEqual(until,now+timedelta(hours=1))
+ def test_retry_info_controls_non_daily_cooldown(self):
+  from datetime import datetime,timezone,timedelta
+  from translation_cooldown import calculate_cooldown
+  now=datetime(2026,12,25,12,0,tzinfo=timezone.utc)
+  body={"error":{"details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"4200s"}]}}
+  data=calculate_cooldown(json.dumps(body).encode(),{},now)
+  until=datetime.fromisoformat(data["blocked_until_utc"].replace("Z","+00:00"))
+  self.assertEqual(data["category"],"RETRY_DELAY")
+  self.assertEqual(until,now+timedelta(seconds=4230))

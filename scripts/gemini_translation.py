@@ -76,7 +76,13 @@ def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callab
             response=opener(request,timeout=timeout)
             with response: raw=response.read()
         except urllib.error.HTTPError as exc:
-            if exc.code==429: raise GeminiInvocationError("Gemini Free Tier quota/rate limit reached; no retry") from None
+            if exc.code==429:
+                try:
+                    from translation_cooldown import record_cooldown
+                    record_cooldown(exc.read(), exc.headers, env.get("CINEFEX_CHECKPOINT_DIR"))
+                except Exception:
+                    raise GeminiInvocationError("Gemini HTTP 429; cooldown checkpoint could not be persisted; no retry") from None
+                raise GeminiInvocationError("Gemini Free Tier quota/rate limit reached; stopped and checkpointed for delayed resume; no retry") from None
             if exc.code==403: raise GeminiInvocationError("Gemini access denied or Free Tier unavailable; no retry") from None
             if exc.code==503 and attempt<len(transports)-1:
                 last_503=True

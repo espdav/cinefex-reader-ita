@@ -19,10 +19,15 @@ on:
       - scripts/test_translation_pipeline.py
       - scripts/translation_agent.py
       - scripts/test_translation_agent.py
+      - scripts/gemini_translation.py
+      - scripts/translation_cooldown.py
+      - scripts/test_gemini_translation.py
+      - scripts/translation_changelog.py
+      - scripts/test_translation_changelog.py
   workflow_dispatch:
   schedule:
-    # Run after the Pacific-time daily Free Tier quota reset (00:00 PT).
-    - cron: "17 9 * * *"
+    # Hourly wake-up; persisted cooldown honors RetryInfo/Retry-After or Pacific midnight for RPD.
+    - cron: "0 * * * *"
 permissions:
   contents: write
 concurrency:
@@ -53,7 +58,13 @@ jobs:
             ${{ runner.os }}-cinefex-rd14-
       - name: Initialize checkpoint directory
         run: mkdir -p "$RUNNER_TEMP/cinefex-translation-checkpoints"
+      - name: Honor persisted Gemini 429 cooldown before any model call
+        id: cooldown
+        env:
+          CINEFEX_CHECKPOINT_DIR: ${{ runner.temp }}/cinefex-translation-checkpoints
+        run: python3 scripts/translation_cooldown.py --check >> "$GITHUB_OUTPUT"
       - name: Require Gemini Free Tier secret without revealing it
+        if: steps.cooldown.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -66,10 +77,12 @@ jobs:
             exit 2
           fi
       - name: Set up Python
+        if: steps.cooldown.outputs.ready == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Run complete preflight tests and authorized-source audits
+        if: steps.cooldown.outputs.ready == 'true'
         run: |
           python -m unittest discover -s scripts -p 'test_*.py'
           node --check assets/js/indexed-content.js
@@ -85,6 +98,7 @@ jobs:
       # it consumes scarce Free Tier requests without advancing the issue.
       - name: Translate and iteratively review exactly one issue, then stage complete changes
         id: translate
+        if: steps.cooldown.outputs.ready == 'true'
         shell: bash
         env:
           CINEFEX_CHECKPOINT_DIR: ${{ runner.temp }}/cinefex-translation-checkpoints
@@ -113,10 +127,12 @@ jobs:
         run: |
           python scripts/sync_translation_status.py --write
           python scripts/sync_translation_status.py --check
-          python scripts/translation_agent.py --dry-run
-      - name: Update CHANGELOG with NTP-verified Europe/Rome time
+      - name: Update ROADMAP milestones and CHANGELOG with NTP-verified Europe/Rome time
         if: steps.translate.outputs.has_work == 'true'
         run: python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"
+      - name: Validate the next roadmap phase after milestone synchronization
+        if: steps.translate.outputs.has_work == 'true'
+        run: python scripts/translation_agent.py --dry-run
       - name: Commit and publish one atomic issue update
         if: steps.translate.outputs.has_work == 'true'
         shell: bash
@@ -124,7 +140,7 @@ jobs:
           set -euo pipefail
           git diff --check
           ISSUE="${{ steps.translate.outputs.issue }}"
-          git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/data.js" "issues/$ISSUE/reading.js" "issues/$ISSUE/index.html" assets/data/catalog.js assets/data/index-related.js scripts/indexing/data/franchise-translations-it.json CHANGELOG.md
+          git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/data.js" "issues/$ISSUE/reading.js" "issues/$ISSUE/index.html" assets/data/catalog.js assets/data/index-related.js scripts/indexing/data/franchise-translations-it.json ROADMAP.md CHANGELOG.md
           if git diff --cached --quiet; then
             echo "::error::Nessuna modifica da pubblicare dopo una traduzione dichiarata completa."
             exit 2
@@ -137,12 +153,40 @@ jobs:
             git fetch origin main
             if ! git rebase origin/main; then
               conflicts="$(git diff --name-only --diff-filter=U)"
-              if [[ "$conflicts" == "CHANGELOG.md" ]]; then
-                git checkout --ours CHANGELOG.md
-                git add CHANGELOG.md
+              if [[ -n "$conflicts" ]] && ! grep -v -E '^(CHANGELOG.md|ROADMAP.md)
+                git commit --amend --no-edit
+              else
+                git rebase --abort || true
+                git push origin "HEAD:refs/heads/${recovery}"
+                echo "::error::Conflitto non riconciliabile; commit conservato su ${recovery}."
+                exit 1
+              fi
+            fi
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+            echo "main è avanzato durante il push (tentativo ${attempt}/5); riconcilio e riprovo."
+            sleep 2
+          done
+          git push origin "HEAD:refs/heads/${recovery}"
+          echo "::error::Push non riuscito dopo cinque riconciliazioni; commit conservato su ${recovery}."
+          exit 1
+      - name: Remove completed issue checkpoints from the cache
+        if: success() && steps.cooldown.outputs.ready == 'true'
+        run: rm -rf "${{ runner.temp }}/cinefex-translation-checkpoints" && mkdir -p "${{ runner.temp }}/cinefex-translation-checkpoints"
+      - name: Save resumable checkpoints even after quota or provider failure
+        if: always() && steps.cooldown.outputs.ready == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/cinefex-translation-checkpoints
+          key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}-${{ github.run_attempt }}
+ <<< "$conflicts" | grep -q .; then
+                while IFS= read -r conflict_path; do
+                  git checkout --ours "$conflict_path"
+                  git add "$conflict_path"
+                done <<< "$conflicts"
                 GIT_EDITOR=true git rebase --continue
                 python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"
-                git add CHANGELOG.md
+                python scripts/translation_agent.py --dry-run
+                git add ROADMAP.md CHANGELOG.md
                 git commit --amend --no-edit
               else
                 git rebase --abort || true
