@@ -156,20 +156,20 @@ def _story_sources(root:Path,issue:int):
         return titles,list(existing_sidebar)
     raise ValueError(f"Issue {issue}: partial or inconsistent existing story title translations")
 
-def _metadata_changes(root:Path,issue:int,titles:list[str],article_titles:list[str])->dict[str,bytes]:
+def _metadata_changes(root:Path,issue:int,titles:list[str],article_titles:list[str],*,allow_existing_overwrite:bool=False)->dict[str,bytes]:
     if not titles and not article_titles: return {}
     with tempfile.TemporaryDirectory(prefix="cinefex-metadata-") as directory:
         tmp=Path(directory); issue_copy=tmp/"data.js"; catalog_copy=tmp/"catalog.js"; reading_copy=tmp/"reading.js"
         issue_copy.write_bytes((root/"issues"/str(issue)/"data.js").read_bytes())
         catalog_copy.write_bytes((root/"assets/data/catalog.js").read_bytes())
         reading_copy.write_bytes((root/"issues"/str(issue)/"reading.js").read_bytes())
-        if titles: apply_story_title_translations(issue_copy,catalog_copy,issue,titles)
-        if article_titles: apply_article_title_translations(reading_copy,issue,article_titles)
+        if titles: apply_story_title_translations(issue_copy,catalog_copy,issue,titles,allow_existing_overwrite=allow_existing_overwrite)
+        if article_titles: apply_article_title_translations(reading_copy,issue,article_titles,allow_existing_overwrite=allow_existing_overwrite)
         return {f"issues/{issue}/data.js":issue_copy.read_bytes(),
                 "assets/data/catalog.js":catalog_copy.read_bytes(),
                 f"issues/{issue}/reading.js":reading_copy.read_bytes()}
 
-def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None)->dict[str,bytes]:
+def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None,*,allow_existing_overwrite:bool=False)->dict[str,bytes]:
     expected={canonical_page_ref(page["page"]) for item in articles for page in item["pages"]}
     if not expected: raise ValueError(f"Issue {issue}: no translatable source pages")
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
@@ -195,8 +195,8 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     for record in new_records:
         page_path=f"content/it/issues/{issue}/pages/{page_filename(record['page'])}.json"
         changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
-    changes.update(_metadata_changes(root,issue,titles,article_titles))
-    changes.update(build_related_changes(root,related_titles or {}))
+    changes.update(_metadata_changes(root,issue,titles,article_titles,allow_existing_overwrite=allow_existing_overwrite))
+    changes.update(build_related_changes(root,related_titles or {},allow_existing_overwrite=allow_existing_overwrite))
     manifest_path=root/"content/it/manifest.json"; manifest=load_json(manifest_path)
     entry=manifest.get("issues",{}).get(str(issue))
     if not isinstance(entry,dict) or entry.get("verified") is not False:
@@ -368,10 +368,10 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         titles=reviewed["story_titles"]
         article_titles=reviewed["article_titles"]
         related_all=reviewed["related_titles"]
-        related_titles={name:related_all[name] for name in related_plan["missing"]}
+        related_titles={name:related_all[name] for name in related_plan["names"]}
         if any(not isinstance(value,str) or not value.strip() for value in titles+article_titles+list(related_all.values())):
             raise ValueError(f"Issue {issue}: editorial self-review returned an empty metadata translation")
-    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates)
+    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates,allow_existing_overwrite=reviewer is not None)
     title_translations=(
         [{"type":"storia","original":source,"italiano":translated} for source,translated in zip(source_titles,titles,strict=True)] +
         [{"type":"articolo","original":source,"italiano":translated} for source,translated in zip(article_titles_source,article_titles,strict=True)] +
