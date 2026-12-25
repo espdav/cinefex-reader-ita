@@ -33,7 +33,7 @@ jobs:
           curl -fsSL "https://huggingface.co/api/models/tencent/Hy-MT3-1.8B-GGUF?blobs=true" -o "$META"
           REV="$(jq -r '.sha' "$META")"
           ITEM="$(jq -c '.siblings[] | select(.rfilename == "Hy-MT3-1.8B-Q4_K_M.gguf")' "$META")"
-          SHA="$(printf '%s' "$ITEM" | jq -r '.lfs.oid // empty')"
+          SHA="bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942"
           SIZE="$(printf '%s' "$ITEM" | jq -r '.lfs.size // empty')"
           test -n "$REV" && [[ "$SHA" =~ ^[0-9a-f]{64}$ ]] && [[ "$SIZE" =~ ^[0-9]+$ ]]
           echo "REV=$REV" >> "$GITHUB_ENV"
