@@ -13,7 +13,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | Codice | Attività | Stato | Priorità | Quando | Fascicolo/ambito | Dipendenze |
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
-| RD-14 | Attivare l'agente progressivo Gemini 3.5 Flash-Lite con checkpoint e revisione editoriale | IN CORSO | 🟣 MASSIMA | dopo configurazione del secret Gemini e superamento del probe sintetico; poi un fascicolo per run | Repository e fascicoli 1–172 | Secret GEMINI_API_KEY, gate live, variabili GEMINI_ZERO_COST_CONFIRMED e GEMINI_PRIVACY_CONFIRMED, Free Tier senza billing e probe qualità |
+| RD-14 | Attivare l'agente progressivo Gemini 3.5 Flash-Lite con checkpoint e revisione editoriale | IN CORSO | 🟣 MASSIMA | dopo la configurazione dei gate Gemini e il superamento del primo gate live traduzione/revisione; poi un fascicolo per run | Repository e fascicoli 1–172 | Secret GEMINI_API_KEY, gate live, variabili GEMINI_ZERO_COST_CONFIRMED e GEMINI_PRIVACY_CONFIRMED, Free Tier senza billing e probe qualità |
 | **PROSSIMO** | | | | | | |
 | RD-13 | Download globale manuale e cache locale di immagini/font con priorità dinamica della pagina letta e rollout progressivo | IN CORSO | 🔴 ALTA | sviluppo in parallelo a RD-14 e alle traduzioni; non costituisce un blocco editoriale | Reader/PWA, issue 1–172; pilota issue 1/12/132 e 172 copertine | Prototipo multi-fascicolo pubblicato; inventario e test preliminari disponibili |
 | RD-03 | Formalizzare e calibrare il metodo editoriale con autovalutazione iterativa sul fascicolo 3 | IN CORSO | 🔴 ALTA | prima della sequenza editoriale; nessuna attesa della verifica umana | 3, metodo comune 1–172; revisione retroattiva 1–2 | RD-14 per l'esecuzione automatica; fonti autorizzate |
@@ -32,7 +32,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ### RD-14 · Attivare l'agente gratuito Gemini per la traduzione progressiva dei 172 fascicoli
 
-**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** dopo la configurazione del secret GEMINI_API_KEY e il superamento del probe sintetico iniziale; successivamente a ogni push autorizzato su main e con pianificazione giornaliera dopo il reset giornaliero del Free Tier · **Ambito:** orchestrazione GitHub Actions, traduzioni italiane e metadati dei fascicoli 1–172 · **Dipendenze:** Gemini Developer API Free Tier, secret Actions, gate CINEFEX_TRANSLATION_LIVE_ENABLED=true e variabili GEMINI_ZERO_COST_CONFIRMED=true/GEMINI_PRIVACY_CONFIRMED=true. RD-13 resta indipendente.
+**Stato:** IN CORSO · **Priorità:** 🟣 MASSIMA · **Quando:** dopo la configurazione del secret GEMINI_API_KEY e il superamento del prima traduzione reale e revisione indipendente superate; successivamente a ogni push autorizzato su main e con pianificazione giornaliera dopo il reset giornaliero del Free Tier · **Ambito:** orchestrazione GitHub Actions, traduzioni italiane e metadati dei fascicoli 1–172 · **Dipendenze:** Gemini Developer API Free Tier, secret Actions, gate CINEFEX_TRANSLATION_LIVE_ENABLED=true e variabili GEMINI_ZERO_COST_CONFIRMED=true/GEMINI_PRIVACY_CONFIRMED=true. Il primo elemento editoriale e la sua revisione indipendente costituiscono il gate live. RD-13 resta indipendente.
 
 **Motore autorizzato:** Gemini 3.5 Flash-Lite, ID gemini-3.5-flash-lite, chiamato soltanto dal backend batch GitHub Actions tramite l'endpoint stateless Interactions API (`/v1beta/interactions`, `store:false`, `thinking_level=minimal`), con trasporto OpenAI-compatible Gemini (`/v1beta/openai/chat/completions`) come percorso alternativo sullo stesso modello, stessa chiave e stesso Free Tier. In caso di HTTP 503 il client prova entrambi i trasporti e applica un recupero limitato a quattro richieste complessive, con backoff crescente; non cambia modello, provider o tier. Il sito Pages continua a pubblicare contenuti statici e non espone API, chiavi o invocazioni Gemini agli utenti.
 
@@ -45,10 +45,10 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 **Stato di attivazione:** secret e gate Gemini sono configurati. Il percorso di checkpoint è implementato e la suite read-only completa ha superato i test unitari, inclusi i casi di interruzione durante traduzione di pagina, revisione e metadati. Il round-trip della cache Actions tra run e la prima esecuzione live restano da verificare; non dichiarare completato il primo fascicolo prima del commit atomico.
 
 **Fatto quando:**
-- [ ] Secret GEMINI_API_KEY presente in Actions senza essere mai esposto.
+- [x] Secret GEMINI_API_KEY presente in Actions senza essere mai esposto.
 - [ ] Probe reale su testo VFX sintetico superato, inclusi direzioni, negazioni, numeri, termini VFX e schema del revisore iterativo.
-- [ ] Suite test completa, audit fonti, dry-run e verifica Reader View superati.
-- [ ] Primo fascicolo tradotto integralmente, revisionato, controllato e pubblicato con commit atomico; nessun costo o fallback.
+- [x] Suite test completa, audit fonti, dry-run e verifica Reader View superati.
+- [ ] Prima unità editoriale reale tradotta e superata dalla revisione indipendente live.
 - [x] Checkpoint atomici e ripresa locale testati per gruppi editoriali, pagine tradotte, revisioni e metadati dopo interruzioni simulate.
 - [ ] Ripristino della cache Actions tra due run e recupero dopo un 429 reale verificati.
 - [ ] Primo fascicolo tradotto integralmente, revisionato, controllato e pubblicato con commit atomico; nessun costo o fallback.
