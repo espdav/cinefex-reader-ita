@@ -16,9 +16,9 @@ test('all pilot resources fit the explicit per-asset RAM transfer ceiling',()=>{
 for(const issue of [12,132]){
  test(`issue ${issue} manifest matches every remote image in localAssets and excludes non-image assets`,()=>{
   const dataSource=fs.readFileSync(path.join(root,`issues/${issue}/data.js`),'utf8');
-  const data=JSON.parse(dataSource.slice(dataSource.indexOf('=')+1).replace(/;\\s*$/,''));
+  const data=JSON.parse(dataSource.slice(dataSource.indexOf('=')+1).replace(/;\s*$/,''));
   const current=JSON.parse(fs.readFileSync(path.join(root,`diagnostics/rd13/issue-${issue}-manifest.json`),'utf8'));
-  const expected=Object.entries(data.localAssets||{}).filter(([url])=>/^https:\\/\\//.test(url)&&/\\.(?:jpe?g|png|gif|webp|avif)$/i.test(url));
+  const expected=Object.entries(data.localAssets||{}).filter(([url])=>/^https:\/\//.test(url)&&/\.(?:jpe?g|png|gif|webp|avif)$/i.test(url));
   const actual=new Map(current.assets.map(item=>[item.url,item]));
   assert.equal(current.issue,issue);
   assert.equal(current.count,current.assets.length);
