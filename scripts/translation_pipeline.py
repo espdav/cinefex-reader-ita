@@ -71,7 +71,8 @@ def prepare_issue(root:Path)->dict:
     paragraph_repair_block_count=sum(len(page.get("paragraphs",[])) for item in paragraph_repairs_by_article for page in item["pages"])
     pending_footer_count=sum(len(x["pages"]) for x in footer_pending_by_article)
     manifest=load_json(root/"content/it/manifest.json")
-    retro_review_only=issue in (1,2) and manifest.get("issues",{}).get(str(issue),{}).get("editorial_review_complete") is False
+    retroactive_review=issue in (1,2) and manifest.get("issues",{}).get(str(issue),{}).get("editorial_review_complete") is False
+    retro_review_only=retroactive_review and not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages
     if not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages and not retro_review_only:
         raise ValueError(f"Issue {issue}: no missing translatable source pages or checkpoint repairs remain but translation_complete is false; manual reconciliation is required")
     work_units=[]; paragraph_repair_work_units=[]; footer_work_units=[]
@@ -102,7 +103,7 @@ def prepare_issue(root:Path)->dict:
     article_titles_prompt=build_article_titles_prompt(issue,article_titles)
     related_plan=plan_related_translations(root,issue)
     return {
-      "mode":"prepare-dry-run","candidate_issue":issue,"retroactive_review_only":retro_review_only,"article_count":len(extracted),
+      "mode":"prepare-dry-run","candidate_issue":issue,"retroactive_review":retroactive_review,"retroactive_review_only":retro_review_only,"article_count":len(extracted),
       "source_page_count":len(seen),"existing_page_count":len(existing),
       "pending_page_count":pending_count,
       "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
