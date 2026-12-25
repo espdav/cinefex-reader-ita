@@ -82,6 +82,35 @@ class ExecutorTests(unittest.TestCase):
   with self.assertRaises(RuntimeError): execute_issue(self.root,fail,apply=True,reviewer=self.fake_reviewer)
   after={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
   self.assertEqual(before,after)
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def test_translated_checkpoint_survives_reviewer_failure_and_resumes_without_retranslation(self,audit,extract):
+  import os
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
+  checkpoint=self.root/"persistent-checkpoints"
+  env={"CINEFEX_CHECKPOINT_DIR":str(checkpoint)}
+  prompts=[]
+  def translator(prompt):
+   prompts.append(prompt)
+   return self.fake_translator(prompt)
+  def reviewer_fails(prompt): raise RuntimeError("simulated quota exhaustion during review")
+  with patch.dict(os.environ,env,clear=False):
+   with self.assertRaisesRegex(RuntimeError,"simulated quota exhaustion"):
+    execute_issue(self.root,translator,apply=True,reviewer=reviewer_fails)
+   saved=checkpoint/"issue-3/pages/004.json"
+   self.assertTrue(saved.is_file())
+   self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["stage"],"translated")
+   prompts.clear()
+   def must_not_retranslate(prompt):
+    prompts.append(prompt)
+    if "MATERIALE SORGENTE JSON:" in prompt:
+     raise AssertionError("A persisted page translation was generated again")
+    return self.fake_translator(prompt)
+   result=execute_issue(self.root,must_not_retranslate,apply=True,reviewer=self.fake_reviewer)
+  self.assertTrue(result["writes_performed"])
+  self.assertFalse(any("MATERIALE SORGENTE JSON:" in prompt for prompt in prompts))
+  self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["stage"],"reviewed")
+
  def test_dense_page_is_translated_in_bounded_paragraph_groups(self):
   from translation_executor import _translate_page_units
   page={"page":"60","source_heading":"A heading","paragraphs":["A"*1500,"B"*1500,"C"*1500,"D"*1500],

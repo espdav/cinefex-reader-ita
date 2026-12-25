@@ -149,3 +149,6 @@ jobs:
           git push origin "HEAD:refs/heads/${recovery}"
           echo "::error::Push non riuscito dopo cinque riconciliazioni; commit conservato su ${recovery}."
           exit 1
+      - name: Remove completed issue checkpoints from the cache
+        if: success()
+        run: rm -rf "${{ runner.temp }}/cinefex-translation-checkpoints"
