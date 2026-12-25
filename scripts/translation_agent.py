@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import zlib
 from pathlib import Path
 from urllib.parse import unquote,urlparse
@@ -166,6 +167,46 @@ def indexed_source_files(root: Path, issue: int) -> list[str]:
         raise ValueError(f"{reading_path}: no authorized indexed article records")
     return [text_path.relative_to(root).as_posix(), reading_path.relative_to(root).as_posix()]
 
+def _registry_status(roadmap: str, code: str) -> str | None:
+    registry = roadmap.split("## Registro permanente", 1)[-1]
+    match = re.search(rf"^\| {re.escape(code)} \| (ATTIVO|RITIRATO) \|$", registry, re.M)
+    return match.group(1) if match else None
+
+
+def _section_status(roadmap: str, code: str) -> str | None:
+    match = re.search(rf"^### {re.escape(code)} ·[^\n]*\n\n\*\*Stato:\*\* ([A-ZÀ-Ü ]+)", roadmap, re.M)
+    return match.group(1).strip() if match else None
+
+
+def validate_roadmap_phase(roadmap: str, candidate_issue: int | None) -> str | None:
+    """Enforce the roadmap sequence RD-03 → RD-05 → RD-07."""
+    if candidate_issue is None:
+        return None
+    if candidate_issue == 3:
+        if _registry_status(roadmap, "RD-03") != "ATTIVO" or _section_status(roadmap, "RD-03") != "IN CORSO":
+            raise ValueError("Issue 3 can run only while RD-03 is the active methodology task")
+        return "RD-03"
+    if candidate_issue in (1, 2):
+        if any(_registry_status(roadmap, f"RD-{n}") != "RITIRATO" for n in ("03", "05", "07")):
+            raise ValueError("Retro-review of issues 1–2 is allowed only after RD-03, RD-05 and RD-07")
+        return "RETRO-REVIEW"
+    if _registry_status(roadmap, "RD-03") != "RITIRATO" or "### RD-03 ·" in roadmap:
+        raise ValueError("RD-03 must be completed before RD-05 starts")
+    if 4 <= candidate_issue <= 10:
+        if _registry_status(roadmap, "RD-05") != "ATTIVO" or _section_status(roadmap, "RD-05") != "IN CORSO":
+            raise ValueError("Issues 4–10 require RD-05 to be the active roadmap task")
+        if _registry_status(roadmap, "RD-07") != "ATTIVO" or _section_status(roadmap, "RD-07") != "DA FARE":
+            raise ValueError("RD-07 must remain queued until RD-05 is complete")
+        return "RD-05"
+    if 11 <= candidate_issue <= 172:
+        if _registry_status(roadmap, "RD-05") != "RITIRATO":
+            raise ValueError("RD-07 cannot start before RD-05 is completed")
+        if _registry_status(roadmap, "RD-07") != "ATTIVO" or _section_status(roadmap, "RD-07") != "IN CORSO":
+            raise ValueError("Issues 11–172 require RD-07 to be the active roadmap task")
+        return "RD-07"
+    raise ValueError(f"Issue {candidate_issue} is outside the active RD-05/RD-07 sequence")
+
+
 def audit(root: Path) -> dict:
     required = ["AGENTS.md", "ROADMAP.md", "CHANGELOG.md", "content/it/manifest.json"]
     missing = [name for name in required if not (root / name).is_file()]
@@ -177,8 +218,8 @@ def audit(root: Path) -> dict:
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     if any(rule not in agents for rule in ("RL-08", "RL-09", "RL-10", "RL-12", "RL-13")):
         raise ValueError("AGENTS.md is missing one or more required translation rules")
-    if any(code not in roadmap for code in ("RD-14", "RD-03", "RD-05", "RD-07")):
-        raise ValueError("ROADMAP.md is missing the required translation sequence")
+    if any(code not in roadmap for code in ("RD-14", "RD-05", "RD-07")):
+        raise ValueError("ROADMAP.md is missing the required active translation sequence")
     intro = (
         "# CHANGELOG — Registro operativo per agenti\n\n"
         "Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: "
@@ -195,6 +236,7 @@ def audit(root: Path) -> dict:
         raise ValueError("ROADMAP.md does not declare strict sequential translation order")
 
     candidate_issue = select_next_issue(manifest)
+    active_roadmap_rd = validate_roadmap_phase(roadmap, candidate_issue)
     checkpoint_summary = {}
     source_review_blockers=[]
     for number in range(1, TOTAL_ISSUES + 1):
@@ -277,6 +319,7 @@ def audit(root: Path) -> dict:
     return {
         "mode": "dry-run", "writes_performed": False, "model_invoked": False,
         "candidate_issue": candidate_issue, "issue_status": issue.get("status"),
+        "active_roadmap_rd": active_roadmap_rd,
         "retro_review_blockers":source_review_blockers,"source_coverage_blocked":False,
         "retro_review_blockers":source_review_blockers,
         "existing_page_count": len(records), "existing_pages": records,
@@ -287,8 +330,8 @@ def audit(root: Path) -> dict:
         "reader_verification_is_non_blocking": True,
         "translation_complete_required_before_next_issue": True,
         "next_step": (
-            f"Work only on issue {candidate_issue}; after full translation and automated checks, "
-            "set translation_complete and continue immediately to the next numeric issue. "
+            f"Work only on issue {candidate_issue} within {active_roadmap_rd}; complete the entire "
+            "roadmap phase before advancing to the next RD. "
             "Reader verification may happen later and never blocks progression."
         ),
         "blocked_from_translation": True,

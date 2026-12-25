@@ -14,10 +14,9 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
 | RD-14 | Attivare l'agente progressivo Gemini 3.5 Flash-Lite con checkpoint e revisione editoriale | IN CORSO | 🟣 MASSIMA | dopo la configurazione dei gate Gemini e il superamento del primo gate live traduzione/revisione; poi un fascicolo per run | Repository e fascicoli 1–172 | Secret GEMINI_API_KEY, gate live, variabili GEMINI_ZERO_COST_CONFIRMED e GEMINI_PRIVACY_CONFIRMED, Free Tier senza billing e probe qualità |
+| RD-05 | Tradurre i fascicoli 4–10 | IN CORSO | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
 | **PROSSIMO** | | | | | | |
 | RD-13 | Download globale manuale e cache locale di immagini/font con priorità dinamica della pagina letta e rollout progressivo | IN CORSO | 🔴 ALTA | sviluppo in parallelo a RD-14 e alle traduzioni; non costituisce un blocco editoriale | Reader/PWA, issue 1–172; pilota issue 1/12/132 e 172 copertine | Prototipo multi-fascicolo pubblicato; inventario e test preliminari disponibili |
-| RD-03 | Formalizzare e calibrare il metodo editoriale con autovalutazione iterativa sul fascicolo 3 | IN CORSO | 🔴 ALTA | prima della sequenza editoriale; nessuna attesa della verifica umana | 3, metodo comune 1–172; revisione retroattiva 1–2 | RD-14 per l'esecuzione automatica; fonti autorizzate |
-| RD-05 | Tradurre i fascicoli 4–10 | DA FARE | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
 | RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
@@ -27,8 +26,6 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 ---
 
 ## ADESSO
-
-
 
 ### RD-14 · Attivare l'agente gratuito Gemini per la traduzione progressiva dei 172 fascicoli
 
@@ -54,6 +51,20 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - [x] Primo fascicolo tradotto integralmente, revisionato, controllato e pubblicato con commit atomico; nessun costo o fallback (issue 3, commit 8822f0e6).
 - [ ] Verifica nel Reader dei titoli sidebar italiani e gate automatico che impedisce `translation_complete`/rimozione badge finché tutti i titoli home/sidebar non sono tradotti e gli script di localizzazione non sono caricati.
 - [ ] Sequenza automatica 3–172 e retro-review 1–2 eseguite secondo RL-10–RL-13.
+
+### RD-05 · Tradurre i fascicoli 4–10
+
+**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** dopo il fascicolo 3, in sequenza e un fascicolo alla volta · **Fascicoli:** 4–10.
+
+Tradurre i fascicoli 4–10 utilizzando i ReadingView HTML nativi dichiarati nei rispettivi `issues/<n>/reading.js` e catalogati in `READINGVIEW_SOURCES.md`. Le fonti locali sono già state caricate e sottoposte ai controlli byte/CRC32; prima della traduzione di ciascun articolo verificare che il file locale corrisponda ai metadati e che la fonte sia quella effettivamente dichiarata. Non sostituire le fonti con estrazioni, OCR o trascrizioni da immagini. Applicare il metodo editoriale standard con autovalutazione iterativa formalizzato in `AGENTS.md`; la verifica browser non è un prerequisito per proseguire.
+
+**Fatto quando**
+- [ ] Inventariati, per ciascun fascicolo 4–10, tutti gli articoli, i contenuti editoriali e le didascalie presenti nei ReadingView nativi.
+- [ ] Verificati i file HTML locali rispetto a `sourceBytes` e `sourceCrc` e usati come fonti primarie.
+- [ ] Tradotti integralmente tutti i contenuti editoriali e tutte le didascalie, senza omissioni.
+- [ ] Verificati mapping, confini dei paragrafi e associazioni figure/didascalie.
+- [ ] Eseguiti i controlli tecnici e la verifica browser consolidata per ciascun fascicolo.
+- [ ] Aggiornato il manifest esclusivamente per i record effettivamente presenti.
 
 ## PROSSIMO
 
@@ -87,8 +98,6 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - Un trasferimento già in corso viene condiviso se il suo URL entra nella pagina Reader. Se invece è di priorità inferiore e la nuova pagina richiede altre risorse, viene preemptato con AbortController; il trasferimento incompleto torna in testa alla propria coda, senza commit e senza doppioni. Lo slot resta unico. Un abort causato da navigazione, disattivazione, cartella locale o cancellazione cache non va confuso con una preemption e segue la rispettiva regola di ripresa/annullamento.
 - La visualizzazione resta indipendente: il Reader carica le immagini attraverso il percorso esistente e non aspetta RD-13. Il prototipo esegue un fetch RD-13 separato per verificare byte/CRC32 e fare il commit; la cache non viene alimentata con dati non verificati del rendering.
 - L'integrazione è confinata a diagnostics/rd13/reader-priority-bridge.js, diagnostics/rd13/reader-cache.js, scheduler e caricamento del prototipo issue 1. assets/js/local-source.js, database/indice/API/controlli File locali, reader-info.js, remote-media.js, mapping, URL Archive.org e sistema video restano intoccati. Ogni ingresso alla coda passa dal gate locale esistente; con cartella collegata o permessi pendenti il bridge non può accodare né attivare RD-13.
-
-
 
 **Regole di arbitraggio e casi limite RD-13 (specifica aggiornata):**
 - Durante la lettura: Reader pagina corrente → Prefetch del solo fascicolo corrente → copertine abilitate e mancanti → Globale se toggle ON e sessione `running`. In home/Browse/Search/altre pagine non-reader: copertine → Globale; il Prefetch del fascicolo lasciato è rimosso dalla coda attiva. Le risorse già completate restano memorizzate.
@@ -143,8 +152,6 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 5. I comandi sono «Avvia», «Pausa» e «Riprendi»: «Avvia» compare nello stato non avviato o dopo una sessione terminata; durante l'esecuzione è disponibile «Pausa»; in pausa è disponibile «Riprendi». Pausa e Riprendi sono mutuamente esclusivi. Disattivare «Download globale» termina la sessione, abortisce il trasferimento globale attivo e svuota la coda pendente; gli asset già completati restano conservati. Riattivare il toggle non avvia il download: «Avvia» ricostruisce la coda incompleta. Dopo chiusura/crash/riapertura, lo stato viene ripristinato in pausa e richiede «Riprendi». A completamento non mostrare comandi di ripresa.
 6. Stato e progresso in una riga compatta; evitare spiegazioni tecniche, byte, CRC, quota browser o dettagli implementativi nel copy rivolto all'utente.
 7. «Cancella cache» resta separato, in fondo alla sezione Cache e con conferma. La sezione Cache si trova subito sotto «File locali». La sezione «File locali» è intoccabile: markup, descrizione dinamica, stato/progresso, pulsanti «Cambia cartella», «Controlla di nuovo la cartella» e «Usa Archive.org», handler e comportamento devono restare invariati e non vanno integrati nel prototipo. Subito dopo si aggiunge un box RD-13 autonomo, verde in stato regolare e rosso in caso di errore; messaggi e diagnostica riguardano esclusivamente RD-13. La cartella locale può disattivare RD-13 soltanto tramite il gate interno: nessun controllo locale viene spostato, sostituito o collegato al box.
-
-
 
 **Errori RD-13 e casi d'uso del box di stato**
 
@@ -222,36 +229,6 @@ La sezione File locali possiede già le proprie condizioni: permesso negato o da
 - [ ] PC: chiusura durante trasferimento globale e ripristino in pausa con checkpoint verificati.
 - [ ] Gate Android RL-30 completato una sola volta su Lenovo TB-8705F e Pixel 10a; nessun bulk globale prima dell'esito positivo.
 - [ ] Rollback/flag prototipo e percorso legacy confermati prima della promozione; nessun cambiamento a File locali, video, mapping o URL Archive.org.
-### RD-03 · Formalizzare e calibrare il metodo editoriale con autovalutazione iterativa
-
-**Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** prima della sequenza editoriale automatica; la verifica umana/browser non è prerequisito · **Ambito:** fascicolo 3 come banco di calibrazione e metodo comune per i fascicoli 1–172 · **Dipendenze:** RD-14 per l'esecuzione automatica; fonti autorizzate disponibili.
-
-Il metodo avviato sul fascicolo 3 diventa lo standard per tutti i fascicoli 1–172. I fascicoli 1 e 2, già tradotti, devono essere sottoposti retroattivamente alla stessa autovalutazione; se una traduzione non supera il gate, va corretta e rivalutata. Una correzione a un fascicolo già verificato invalida la precedente verifica Reader e richiede una nuova conferma dell'utente prima di ripristinare verified/completed. Comprende traduzione integrale, confronto bilingue semantico e fattuale, revisione monolingue italiana, coerenza terminologica/stilistica e controllo strutturale. Ogni unità passa inoltre per un revisore distinto dalla generazione iniziale. Il revisore assegna punteggi 1–5 a completezza, fedeltà, naturalezza/correttezza, tono/registro, terminologia/nomi, coerenza, precisione fattuale e struttura/didascalie. Il gate passa solo con almeno 4/5 in ogni dimensione e zero errori critici. Se fallisce, corregge e rivaluta; il ciclo continua fino al superamento. Errori di servizio o quota sospendono il lavoro senza abbassare la soglia né certificare l'unità.
-
-L'adozione del metodo non richiede verifica umana/browser. Questa rimane distinta e non blocca l'avanzamento; soltanto `verified` e `completed` continuano a richiedere verifica Reader e conferma esplicita dell'utente. Il metodo e il gate automatico devono essere implementati e testati in RD-14 prima di abilitare le traduzioni live.
-
-**Fatto quando**
-- [ ] Il metodo e la soglia di autovalutazione sono formalizzati in AGENTS e applicati a tutti i fascicoli 1–172.
-- [ ] Il flusso automatico separa generazione, revisione, correzione e nuova valutazione; non certifica unità sotto soglia.
-- [ ] Test deterministici verificano superamento, mancato superamento, correzione iterativa, risposta malformata e interruzione per quota/provider.
-- [ ] Il fascicolo 3 è usato per calibrare e migliorare il metodo, senza attendere la verifica umana/browser.
-- [ ] I fascicoli 1 e 2 già tradotti sono sottoposti retroattivamente al gate; eventuali correzioni invalidano la verifica precedente e richiedono nuova conferma Reader.
-- [ ] Le verifiche umane restano indipendenti e non bloccano la sequenza editoriale.
-
-### RD-05 · Tradurre i fascicoli 4–10
-
-**Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo il fascicolo 3, in sequenza e un fascicolo alla volta · **Fascicoli:** 4–10.
-
-Tradurre i fascicoli 4–10 utilizzando i ReadingView HTML nativi dichiarati nei rispettivi `issues/<n>/reading.js` e catalogati in `READINGVIEW_SOURCES.md`. Le fonti locali sono già state caricate e sottoposte ai controlli byte/CRC32; prima della traduzione di ciascun articolo verificare che il file locale corrisponda ai metadati e che la fonte sia quella effettivamente dichiarata. Non sostituire le fonti con estrazioni, OCR o trascrizioni da immagini. Applicare il metodo editoriale standard con autovalutazione iterativa formalizzato in `AGENTS.md`; la verifica browser non è un prerequisito per proseguire.
-
-**Fatto quando**
-- [ ] Inventariati, per ciascun fascicolo 4–10, tutti gli articoli, i contenuti editoriali e le didascalie presenti nei ReadingView nativi.
-- [ ] Verificati i file HTML locali rispetto a `sourceBytes` e `sourceCrc` e usati come fonti primarie.
-- [ ] Tradotti integralmente tutti i contenuti editoriali e tutte le didascalie, senza omissioni.
-- [ ] Verificati mapping, confini dei paragrafi e associazioni figure/didascalie.
-- [ ] Eseguiti i controlli tecnici e la verifica browser consolidata per ciascun fascicolo.
-- [ ] Aggiornato il manifest esclusivamente per i record effettivamente presenti.
-
 ### RD-07 · Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti
 
 **Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo RD-05, in sequenza e un fascicolo alla volta · **Fascicoli:** 11–172.
@@ -338,10 +315,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [ ] Gli otto scenari sono superati in italiano e inglese con riferimenti e link Reader verificabili.
 - [ ] Copertura, provenienza, aggiornamento, costi e manutenzione sono documentati e l'utente ha valutato positivamente il connettore.
 
-
-
 ## PIÙ AVANTI
-
 
 ### RD-11 · Valutare una ricerca conversazionale assistita da LLM integrata nel sito
 
@@ -381,7 +355,7 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 |---|---|
 | RD-01 | RITIRATO |
 | RD-02 | RITIRATO |
-| RD-03 | ATTIVO |
+| RD-03 | RITIRATO |
 | RD-04 | RITIRATO |
 | RD-05 | ATTIVO |
 | RD-06 | RITIRATO |

@@ -4,6 +4,7 @@ on:
     branches: [main]
     # Documentation and agent self-maintenance commits do not consume live model quota.
     paths-ignore:
+      - AGENTS.md
       - CHANGELOG.md
       - ROADMAP.md
       - README.md
@@ -16,6 +17,8 @@ on:
       - issues/**/index.html
       - .github/workflows/translation-agent.yml
       - scripts/test_translation_pipeline.py
+      - scripts/translation_agent.py
+      - scripts/test_translation_agent.py
   workflow_dispatch:
   schedule:
     # Run after the Pacific-time daily Free Tier quota reset (00:00 PT).

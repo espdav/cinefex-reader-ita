@@ -20,7 +20,21 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         for directory in ["content/it/issues/1/pages", "content/it/issues/2/pages", "content/it/issues/3/pages", "issues/3/assets", "assets/data"]:
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         (self.root / "AGENTS.md").write_text("RL-08 RL-09 RL-10 RL-12 RL-13", encoding="utf-8")
-        (self.root / "ROADMAP.md").write_text("RD-14 RD-03 RD-05 RD-07 ordine numerico senza salti", encoding="utf-8")
+        (self.root / "ROADMAP.md").write_text("""RD-14 RD-03 RD-05 RD-07 ordine numerico senza salti
+### RD-03 · Metodo
+
+**Stato:** IN CORSO
+### RD-05 · Issues 4–10
+
+**Stato:** DA FARE
+### RD-07 · Issues 11–172
+
+**Stato:** DA FARE
+## Registro permanente
+| RD-03 | ATTIVO |
+| RD-05 | ATTIVO |
+| RD-07 | ATTIVO |
+""", encoding="utf-8")
         intro = (
             "# CHANGELOG — Registro operativo per agenti\n\n"
             "Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: "
@@ -88,7 +102,7 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         (orphan_dir/"001.json").write_text(json.dumps({"issue":1,"page":"1","translation":"Existing"}),encoding="utf-8")
         (orphan_dir/"005.json").write_text("OCR-derived record body must not be read",encoding="utf-8")
         self.assertEqual(MODULE.page_record_ids(self.root,1),["1","5"])
-        with patch.object(MODULE,"select_next_issue",return_value=1):
+        with patch.object(MODULE,"select_next_issue",return_value=1), patch.object(MODULE,"validate_roadmap_phase",return_value="RETRO-REVIEW"):
             report=MODULE.audit(self.root)
         self.assertEqual(report["candidate_issue"],1)
         self.assertTrue(report["blocked_from_translation"])
