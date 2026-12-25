@@ -7,6 +7,7 @@ on:
       - CHANGELOG.md
       - ROADMAP.md
       - README.md
+      - .github/workflows/translation-agent.yml
       - scripts/translation_self_review.py
       - scripts/test_translation_self_review.py
       - scripts/test_translation_live_workflow.py
@@ -159,4 +160,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/cinefex-translation-checkpoints
-          key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}
+          key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}-${{ github.run_attempt }}

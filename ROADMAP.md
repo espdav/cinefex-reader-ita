@@ -47,11 +47,11 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 **Fatto quando:**
 - [x] Secret GEMINI_API_KEY presente in Actions senza essere mai esposto.
 - [x] Suite test completa, audit fonti, dry-run e verifica Reader View superati.
-- [ ] Prima unità editoriale reale tradotta e superata dalla revisione indipendente live.
+- [x] Prima unità editoriale reale tradotta e superata dalla revisione indipendente live (issue 3).
 - [x] Checkpoint atomici e ripresa locale testati per gruppi editoriali, pagine tradotte, revisioni e metadati dopo interruzioni simulate.
 - [x] Ripristino della cache Actions tra due tentativi verificato su 79.746 byte dopo un errore live; la ripresa ha richiesto una sola nuova chiamata e non ha rigenerato le 76 chiamate precedenti.
 - [ ] Ripresa dopo un 429 reale verificata end-to-end.
-- [ ] Primo fascicolo tradotto integralmente, revisionato, controllato e pubblicato con commit atomico; nessun costo o fallback.
+- [x] Primo fascicolo tradotto integralmente, revisionato, controllato e pubblicato con commit atomico; nessun costo o fallback (issue 3, commit 8822f0e6).
 - [ ] Sequenza automatica 3–172 e retro-review 1–2 eseguite secondo RL-10–RL-13.
 
 ## PROSSIMO
