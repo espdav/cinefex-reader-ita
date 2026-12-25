@@ -66,8 +66,6 @@ def prepare_issue(root:Path)->dict:
         if pages: pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":pages})
         if repair_pages: paragraph_repairs_by_article.append({"article":article,"source_file":item["source_file"],"pages":repair_pages})
         if footer_pages: footer_pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":footer_pages})
-    if existing-seen:
-        raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=page_sort_key)}")
     orphaned=sorted(existing-seen,key=page_sort_key)
     if orphaned:
         return {"mode":"prepare-dry-run","candidate_issue":issue,"blocked_from_translation":True,"source_coverage_blocked":True,
