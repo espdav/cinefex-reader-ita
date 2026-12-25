@@ -22,6 +22,8 @@ def _assignment(path:Path,variable:str)->dict:
 
 def prepare_issue(root:Path)->dict:
     report=audit(root); issue=report.get("candidate_issue")
+    if report.get("blocked_from_translation"):
+        return {**report,"mode":"prepare-dry-run","model_invoked":False,"writes_performed":False}
     if issue is None:
         return {"mode":"prepare-dry-run","candidate_issue":None,"pending_page_count":0,
                 "model_invoked":False,"writes_performed":False}
@@ -68,7 +70,11 @@ def prepare_issue(root:Path)->dict:
         raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=page_sort_key)}")
     orphaned=sorted(existing-seen,key=page_sort_key)
     if orphaned:
-        raise ValueError(f"Issue {issue}: existing page records lack authorized source coverage: {orphaned}")
+        return {"mode":"prepare-dry-run","candidate_issue":issue,"blocked_from_translation":True,
+                "source_review_blockers":[{"issue":issue,"orphaned_page_ids":orphaned,
+                "reason":"Existing page records lack authorized source coverage; OCR and non-authorized sources are prohibited."}],
+                "model_invoked":False,"writes_performed":False,
+                "next_step":"Do not invoke the model. Resolve the authorized source mapping before continuing."}
     pending_count=sum(len(x["pages"]) for x in pending_by_article)
     paragraph_repair_count=sum(len(x["pages"]) for x in paragraph_repairs_by_article)
     paragraph_repair_block_count=sum(len(page.get("paragraphs",[])) for item in paragraph_repairs_by_article for page in item["pages"])
