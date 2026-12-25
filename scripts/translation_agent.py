@@ -41,7 +41,7 @@ def load_assignment(path: Path, variable: str):
 
 
 def page_record_ids(root:Path,issue:int)->list[str]:
-    """Read only filenames; used while retro-review may contain unauthorized OCR-derived records."""
+    """Read only filenames; retro-review must not inspect unapproved legacy record bodies."""
     directory=root/"content/it/issues"/str(issue)/"pages"
     if not directory.exists():
         return []
@@ -215,7 +215,7 @@ def audit(root: Path) -> dict:
             if number in RETRO_REVIEW_ISSUES and entry.get("editorial_review_complete") is False and orphaned and not missing_records:
                 source_review_blockers.append({
                     "issue":number,"orphaned_page_ids":orphaned,
-                    "reason":"Existing page record has no declared checkpoint/source mapping; do not inspect OCR-derived content."
+                    "reason":"Existing page record has no declared checkpoint/source mapping; do not inspect its body or use unauthorized sources."
                 })
                 records=declared
             raise ValueError(
