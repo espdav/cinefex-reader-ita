@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 22:54:53 CET:** L'utente conferma che sul Lenovo TB-8705F il box di stato RD-13 viene visualizzato correttamente e con il colore previsto. Registrato come verifica visiva positiva del box sul dispositivo datato; non equivale al superamento della sessione Android RL-30, che resta aperta per navigazione, immagini/font, pilota limitato, pausa/ripresa, chiusura/riapertura, disponibilità offline e fallback Archive.org.
+
 - **25 dicembre 2026 alle ore 22:46:50 CET:** Completata l'invalidazione della cache RD-13: aggiornato il riferimento esterno al loader nelle quattro pagine di ingresso (home e issue pilota 1, 12, 132) alla versione 39. La prima esecuzione CI aveva correttamente rilevato che il loader aggiornato internamente non sarebbe stato caricato se la pagina avesse riutilizzato la versione 38 dalla cache.
 
 - **25 dicembre 2026 alle ore 22:44:59 CET:** Allineati anche i test d'integrazione e del precaricamento copertine alla nuova cache key RD-13 (`rd13-pilot-39`); i test precedenti richiamavano ancora la versione 38 e causavano falsi negativi dopo l'invalidazione della cache.
