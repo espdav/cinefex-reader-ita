@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 22:44:25 CET:** Rifinito il controllo statico RD-13 affinché verifichi l'ordine effettivo delle proprietà CSS (sfondo prima del colore del testo); nessuna modifica al runtime o alla palette.
+
 - **25 dicembre 2026 alle ore 22:42:47 CET:** Corretto il contrasto dei box di stato RD-13: il verde di cartella collegata e il rosso degli errori ora usano palette leggibili distinte per tema chiaro e scuro, evitando testo scuro su fondi scuri. La visualizzazione del box verde resta intenzionalmente subordinata a `CinefexSources.status().connected`; con cartella scollegata o in attesa di permessi non compare, salvo un errore RD-13 indipendente. Incrementata la cache key del runtime per distribuire subito gli stili aggiornati e aggiunto un test statico per palette e gate di visibilità.
 
 - **25 dicembre 2026 alle ore 21:31:38 CET:** Corretta la valutazione RD-13 del Lenovo TB-8705F: non è escluso dal bulk globale. Il piano manuale ora lo considera candidato al download globale progressivo con budget massimo dedicato di 6 GB, rispetto agli 8,41 GB liberi rilevati (margine teorico di circa 2,4 GB, non garanzia di spazio fisico). Il test verifica il rispetto del tetto e l'arresto sicuro su quota insufficiente, senza richiedere il download dell'intero catalogo o il consumo del budget. Allineata la sintesi tecnica in ROADMAP; nessun runtime modificato e nessun test dichiarato superato.
