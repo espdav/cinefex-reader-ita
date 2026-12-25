@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Two-pass iterative editorial self-review for structured translation responses."""
 from __future__ import annotations
+import hashlib
 import json
 from typing import Callable
 DIMENSIONS=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
@@ -41,6 +42,7 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
     try: json.loads(initial_output)
     except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Initial translation response is not valid JSON") from None
     candidate=initial_output
+    seen_candidates={hashlib.sha256(candidate.encode('utf-8')).digest()}
     while True:
         bilingual=("REVISIONE BILINGUE — Sei un revisore editoriale italiano. Confronta integralmente la fonte autorizzata "
         "e l'output candidato. Verifica omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, misure, citazioni, "
@@ -49,6 +51,10 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
         result,corrected=_parse_review(reviewer_call(bilingual),candidate)
         if not _passed(result) or corrected!=candidate:
             if corrected==candidate: raise EditorialReviewError("Bilingual editorial review failed without a usable correction; checkpoint not certified")
+            fingerprint=hashlib.sha256(corrected.encode("utf-8")).digest()
+            if fingerprint in seen_candidates:
+                raise EditorialReviewError("Bilingual editorial review correction cycle detected; checkpoint not certified")
+            seen_candidates.add(fingerprint)
             candidate=corrected
             continue
         monolingual=("REVISIONE MONOLINGUE ITALIANA — Esamina soltanto il testo italiano qui sotto, senza consultare o "
@@ -58,6 +64,10 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
         result,corrected=_parse_review(reviewer_call(monolingual),candidate)
         if not _passed(result) or corrected!=candidate:
             if corrected==candidate: raise EditorialReviewError("Monolingual Italian review failed without a usable correction; checkpoint not certified")
+            fingerprint=hashlib.sha256(corrected.encode("utf-8")).digest()
+            if fingerprint in seen_candidates:
+                raise EditorialReviewError("Monolingual Italian review correction cycle detected; checkpoint not certified")
+            seen_candidates.add(fingerprint)
             candidate=corrected
             continue
         return candidate
