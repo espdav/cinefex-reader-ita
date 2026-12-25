@@ -54,10 +54,16 @@ def _parse_review(raw,candidate):
     if corrected is None:
         return result,candidate
     if not isinstance(corrected,str) or not corrected.strip(): raise EditorialReviewError("Editorial reviewer correction must be a non-empty JSON string")
-    try: before,after=json.loads(candidate),json.loads(corrected)
-    except json.JSONDecodeError: raise EditorialReviewError("Translation or correction is not valid JSON") from None
+    try:
+        before=json.loads(candidate)
+    except json.JSONDecodeError:
+        raise EditorialReviewError("Translation candidate is not valid JSON") from None
+    try:
+        after=_decode_review_json(corrected)
+    except EditorialReviewError:
+        raise EditorialReviewError("Editorial correction is not valid JSON") from None
     if not _same_shape(before,after): raise EditorialReviewError("Editorial correction changed the structured output schema")
-    return result,corrected
+    return result,json.dumps(after,ensure_ascii=False)
 def _passed(result):
     return all(result["scores"][key]>=4 for key in DIMENSIONS) and not result["critical_errors"] and not result["issues"]
 def _schema_instruction():
