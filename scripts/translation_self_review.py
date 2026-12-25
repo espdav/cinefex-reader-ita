@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Strict iterative editorial self-review for structured translation responses."""
+"""Two-pass iterative editorial self-review for structured translation responses."""
 from __future__ import annotations
 import json
 from typing import Callable
@@ -27,24 +27,37 @@ def _parse_review(raw,candidate):
     except json.JSONDecodeError: raise EditorialReviewError("Translation or correction is not valid JSON") from None
     if not _same_shape(before,after): raise EditorialReviewError("Editorial correction changed the structured output schema")
     return result,corrected
+def _passed(result):
+    return all(result["scores"][key]>=4 for key in DIMENSIONS) and not result["critical_errors"] and not result["issues"]
+def _schema_instruction():
+    return ('Restituisci esclusivamente JSON valido con questa forma: '
+    '{"scores":{"completezza":1,"fedelta_semantica_fattuale":1,"italiano_naturale_corretto":1,"tono_registro":1,"terminologia_nomi_propri":1,"coerenza_interna":1,"precisione_numeri_misure_citazioni":1,"struttura_didascalie":1},"critical_errors":[],"issues":[],"corrected_output":"JSON completo corretto come stringa"}. '
+    "Ogni voto è un intero 1–5. issues deve essere vuoto solo se non restano omissioni, aggiunte, incertezze o difetti. "
+    "critical_errors elenca ogni errore critico. corrected_output mantiene esattamente struttura, chiavi, tipi, numero e ordine "
+    "delle unità dell'output candidato.")
 def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:Callable[[str],str])->str:
-    """Review, correct and re-review until all gates pass; no arbitrary attempt ceiling."""
+    """Run a bilingual pass and a separate Italian-only pass until both pass."""
     if not isinstance(source_prompt,str) or not source_prompt.strip(): raise EditorialReviewError("Editorial review requires the original source prompt")
     try: json.loads(initial_output)
     except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Initial translation response is not valid JSON") from None
     candidate=initial_output
     while True:
-        prompt=("Sei un revisore editoriale indipendente italiano. Confronta integralmente fonte e istruzioni nel prompt "
-        "originale con l'output candidato. Controlla omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, "
-        "citazioni, terminologia VFX, naturalezza italiana, tono, coerenza, titoli, didascalie e struttura. Non inventare "
-        "contenuti. Restituisci esclusivamente JSON valido con questa forma: "
-        '{"scores":{"completezza":1,"fedelta_semantica_fattuale":1,"italiano_naturale_corretto":1,"tono_registro":1,"terminologia_nomi_propri":1,"coerenza_interna":1,"precisione_numeri_misure_citazioni":1,"struttura_didascalie":1},"critical_errors":[],"issues":[],"corrected_output":"JSON completo corretto come stringa"}. '
-        "Ogni voto è un intero 1–5. issues deve essere vuoto solo se non restano omissioni, aggiunte, incertezze o difetti. "
-        "critical_errors elenca ogni errore critico. corrected_output mantiene esattamente struttura, chiavi, tipi, numero e ordine "
-        "delle unità dell'output candidato. Se non supera ogni criterio, correggilo.\n\nPROMPT ORIGINALE E FONTE AUTORIZZATA:\n"
-        +source_prompt+"\n\nOUTPUT CANDIDATO:\n"+candidate)
-        result,corrected=_parse_review(reviewer_call(prompt),candidate)
-        passed=all(result["scores"][key]>=4 for key in DIMENSIONS) and not result["critical_errors"] and not result["issues"]
-        if passed and corrected==candidate: return candidate
-        if corrected==candidate: raise EditorialReviewError("Editorial review failed and produced no new correction; checkpoint not certified")
-        candidate=corrected
+        bilingual=("REVISIONE BILINGUE — Sei un revisore editoriale italiano. Confronta integralmente la fonte autorizzata "
+        "e l'output candidato. Verifica omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, misure, citazioni, "
+        "terminologia VFX, titoli, didascalie, associazioni figura/testo e struttura. Non inventare contenuti. "
+        +_schema_instruction()+"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt+"\n\nOUTPUT CANDIDATO:\n"+candidate)
+        result,corrected=_parse_review(reviewer_call(bilingual),candidate)
+        if not _passed(result) or corrected!=candidate:
+            if corrected==candidate: raise EditorialReviewError("Bilingual editorial review failed without a usable correction; checkpoint not certified")
+            candidate=corrected
+            continue
+        monolingual=("REVISIONE MONOLINGUE ITALIANA — Esamina soltanto il testo italiano qui sotto, senza consultare o "
+        "ricostruire il testo sorgente. Controlla naturalezza, grammatica, sintassi, scorrevolezza, registro editoriale, "
+        "coerenza terminologica VFX e uniformità interna. Mantieni invariati fatti, nomi propri, numeri, misure e struttura; "
+        "non aggiungere informazioni. "+_schema_instruction()+"\n\nTESTO ITALIANO CANDIDATO:\n"+candidate)
+        result,corrected=_parse_review(reviewer_call(monolingual),candidate)
+        if not _passed(result) or corrected!=candidate:
+            if corrected==candidate: raise EditorialReviewError("Monolingual Italian review failed without a usable correction; checkpoint not certified")
+            candidate=corrected
+            continue
+        return candidate
