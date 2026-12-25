@@ -10,7 +10,7 @@ Questo documento traduce in una procedura unica i gate manuali già definiti nel
 - Non ripetere le verifiche già superate: Prefetch isolato, Globale isolato, pausa/ripresa isolata, stop, ricaricamento ordinario, lettura locale di immagini presenti, inattività RD-13 con cartella collegata, fallback Archive.org dopo scollegamento, localizzazione EN/IT, CORS 12/12 e sopravvivenza IndexedDB dopo riapertura.
 - Non ripetere inventari, misurazioni di quota/spazio, diagnostiche CORS o test IndexedDB già registrati nella ROADMAP.
 - Non provocare artificialmente errori di rete, quota, permessi o integrità; non creare o cancellare file nella cartella locale.
-- Non avviare download globale massivo su Android. Il Lenovo TB-8705F resta escluso dal bulk globale; il Pixel 10a è soltanto candidato e non è autorizzato al bulk prima del superamento di tutti i gate e dell'approvazione prevista.
+- Il bulk globale su Android è progressivo e subordinato ai gate di rollout; non scaricare l'intero catalogo durante il test. Per il Lenovo TB-8705F usare un budget massimo dedicato di 6 GB, lasciando margine rispetto agli 8,41 GB liberi rilevati; il limite è un tetto, non un obiettivo da raggiungere. Il Pixel 10a resta soggetto agli stessi controlli di integrità, quota e fallback.
 - La cartella locale configurata o in attesa di riconnessione dei permessi mantiene RD-13 completamente inattivo. Non modificare gli handler, i controlli, il database, l'indice o i file di «File locali».
 - Un test non eseguito o non riproducibile non equivale a un test superato.
 - Se si verifica un problema che potrebbe compromettere dati o impedire la lettura, interrompere quel test e annotare l'accaduto.
@@ -100,7 +100,7 @@ Eseguire una sola sessione consolidata per ciascun dispositivo, usando la PWA gi
 
 1. Aprire il Reader e navigare nell'issue 1.
 2. Verificare apertura e navigazione delle pagine, immagini e font.
-3. Attivare soltanto un pilota limitato; non avviare il download globale massivo.
+3. Eseguire prima un pilota limitato. Sul Lenovo verificare inoltre che il download globale progressivo sia configurato con tetto massimo di 6 GB; non occorre né si deve consumare tutto il budget durante la sessione. L'eventuale attivazione del bulk reale resta subordinata ai gate di rollout e all'approvazione prevista.
 4. Verificare che il Reader resti utilizzabile durante il trasferimento.
 5. Mettere in pausa e riprendere il pilota.
 6. Chiudere la PWA e riaprirla.
@@ -111,8 +111,8 @@ Eseguire una sola sessione consolidata per ciascun dispositivo, usando la PWA gi
 11. Controllare che non compaiano errori o blocchi del Reader.
 
 **Vincoli specifici:**
-- **Lenovo TB-8705F:** non è candidato al bulk globale; verificare soltanto il comportamento progressivo e prioritario del Reader.
-- **Pixel 10a:** è candidato al download globale manuale progressivo, ma il superamento di questa sessione non autorizza da solo il bulk. Restano necessari tutti i gate di rollout e l'approvazione esplicita.
+- **Lenovo TB-8705F:** è candidato al bulk globale progressivo con un budget massimo di 6 GB. Il limite è conservativo rispetto agli 8,41 GB liberi rilevati e lascia circa 2,4 GB di margine teorico; non è una garanzia di spazio fisico disponibile, che può variare. Verificare che il limite venga rispettato e che quota/errore arrestino il downloader senza compromettere il Reader.
+- **Pixel 10a:** resta candidato al download globale manuale progressivo. Per entrambi i dispositivi, il superamento della sessione non autorizza da solo il bulk: restano necessari tutti i gate di rollout e l'approvazione esplicita.
 - Se il dispositivo datato non supera la sessione, mantenere il Reader utilizzabile e disattivare il downloader su quel dispositivo; non ampliare la matrice di test.
 
 **Esito atteso:** per entrambi i dispositivi, sessione unica con navigazione, immagini/font, pilota limitato, pausa/ripresa, chiusura/riapertura, disponibilità offline delle risorse complete, fallback remoto e comportamento della cartella locale.
