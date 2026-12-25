@@ -253,7 +253,7 @@ def apply_issue_changes(root:Path,changes:dict[str,bytes],*,allow_existing_page_
 
 def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,reviewer:Callable[[str],str]|None=None)->dict:
     report=audit(root); issue=report.get("candidate_issue")
-    if report.get("blocked_from_translation"):
+    if report.get("source_coverage_blocked"):
         raise ValueError("Translation blocked: existing page records lack authorized source coverage")
     if apply and reviewer is None:
         raise ValueError("Live translation cannot certify an issue without iterative editorial self-review")
