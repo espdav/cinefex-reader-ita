@@ -27,6 +27,19 @@ class ExecutorTests(unittest.TestCase):
   return json.dumps({"pages":[{"page":p["page"],"heading":"Titolo" if p["source_heading"] else "",
     "paragraphs":["IT "+v if v else "" for v in p["paragraphs"]],
     "captions":["IT "+v if v else "" for v in p["captions"]],"footers":["IT "+v if v else "" for v in p.get("footers",[])]} for p in source["pages"]]},ensure_ascii=False)
+ @patch("translation_executor._load_extracted")
+ @patch("translation_executor.audit")
+ def test_orphan_page_without_authorized_source_blocks_before_model(self,audit,extracted):
+  audit.return_value={"candidate_issue":2}
+  extracted.return_value=[{"article":{"id":"a","title":"Article","author":""},"source_file":"native.html","pages":[{"page":"4","source_heading":"","paragraphs":["Source"],"captions":[],"footers":[]}]}]
+  orphan_dir=self.root/"content/it/issues/2/pages"; orphan_dir.mkdir(parents=True)
+  (orphan_dir/"003.json").write_text(json.dumps({"issue":2,"page":"3","translation":"Existing OCR-derived text"}),encoding="utf-8")
+  calls=[]
+  def translator(prompt): calls.append(prompt); return self.fake_translator(prompt)
+  with self.assertRaisesRegex(ValueError,"lack authorized source coverage"):
+   execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer)
+  self.assertEqual(calls,[])
+
  @patch("translation_executor.audit")
  def test_live_apply_requires_explicit_editorial_reviewer(self,audit):
   audit.return_value={"candidate_issue":3}
