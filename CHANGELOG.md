@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 14:10 CET:** Sostituito per RD-14 il trasporto Gemini `generateContent` con l'endpoint ufficiale stateless Interactions API (`/v1beta/interactions`, `store:false`, output JSON e thinking minimo), mantenendo Gemini 3.5 Flash-Lite e il solo Free Tier. Il client estrae ora il testo dagli step `model_output`; aggiornati i test del payload, dell'autenticazione, del rate limit e del probe traduzione/revisore. Motivazione: i run reali su `generateContent` si fermavano con HTTP 503; la documentazione ufficiale raccomanda Interactions API e conferma l'uso del Free Tier per questo modello. Nessun fallback, retry o contenuto editoriale pubblicato in questa modifica.
+
 - **25 dicembre 2026 alle ore 13:56 CET:** Rafforzati i gate live RD-14 secondo RL-06: il workflow e l'executor richiedono ora, oltre al gate generale, le conferme persistenti GEMINI_ZERO_COST_CONFIRMED=true e GEMINI_PRIVACY_CONFIRMED=true. Nessuna chiamata Gemini può partire se manca una delle conferme.
 
 - **25 dicembre 2026 alle ore 13:55 CET:** Corretto il workflow Gemini: eliminata una riga di comando residua del precedente riepilogo titoli che aveva lasciato una chiave YAML duplicata e impedito la creazione del job. Aggiunto un test che vieta la pubblicazione di riepiloghi contenenti titoli/traduzioni nei log Actions. Il probe e la traduzione restano bloccati finché manca il secret GEMINI_API_KEY.

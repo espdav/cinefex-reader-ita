@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Fail-closed Gemini Developer API client for Cinefex translation."""
+"""Fail-closed Gemini Developer API Interactions client for Cinefex translation."""
 from __future__ import annotations
 import json,os,time,urllib.error,urllib.request
 from typing import Callable
 MODEL="gemini-3.5-flash-lite"
-ENDPOINT=f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+ENDPOINT="https://generativelanguage.googleapis.com/v1beta/interactions"
 MAX_REQUESTS_PER_PROCESS = 300
 MIN_REQUEST_INTERVAL_SECONDS = 4.1
 MAX_OUTPUT_TOKENS = 8192
@@ -28,9 +28,14 @@ def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callab
     if _LAST_REQUEST_AT is not None:
         delay=MIN_REQUEST_INTERVAL_SECONDS-(now-_LAST_REQUEST_AT)
         if delay>0: sleep_fn(delay); now=clock()
-    body={"systemInstruction":{"parts":[{"text":"Segui rigorosamente le istruzioni dell'utente. Restituisci esclusivamente il contenuto richiesto. Non aggiungere commenti o Markdown."}]},
-          "contents":[{"role":"user","parts":[{"text":prompt}]}],
-          "generationConfig":{"temperature":0.2,"topP":0.8,"maxOutputTokens":MAX_OUTPUT_TOKENS,"responseMimeType":"application/json"}}
+    body={
+      "model":MODEL,
+      "input":prompt,
+      "system_instruction":"Segui rigorosamente le istruzioni dell'utente. Restituisci esclusivamente il contenuto richiesto. Non aggiungere commenti o Markdown.",
+      "store":False,
+      "response_format":[{"type":"text","mime_type":"application/json"}],
+      "generation_config":{"max_output_tokens":MAX_OUTPUT_TOKENS,"thinking_level":"minimal"}
+    }
     request=urllib.request.Request(ENDPOINT,data=json.dumps(body,ensure_ascii=False).encode("utf-8"),
        headers={"x-goog-api-key":key,"Content-Type":"application/json","Accept":"application/json"},method="POST")
     _REQUEST_COUNT+=1; _LAST_REQUEST_AT=now
@@ -45,15 +50,20 @@ def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callab
         raise GeminiInvocationError("Gemini network request failed or timed out; no retry") from None
     try: data=json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError,json.JSONDecodeError): raise GeminiInvocationError("Gemini returned invalid JSON; no retry") from None
-    if not isinstance(data,dict) or not isinstance(data.get("candidates"),list): raise GeminiInvocationError("Gemini response has no candidates; no retry")
-    candidates=data["candidates"]
-    if not candidates or not isinstance(candidates[0],dict): raise GeminiInvocationError("Gemini returned no usable candidate; no retry")
-    candidate=candidates[0]; finish=candidate.get("finishReason")
-    if finish=="MAX_TOKENS": raise GeminiInvocationError("Gemini completion reached maxOutputTokens; no retry")
-    if finish in {"SAFETY","RECITATION","BLOCKLIST","PROHIBITED_CONTENT","SPII"}: raise GeminiInvocationError("Gemini blocked the response; no retry")
-    content=candidate.get("content"); parts=content.get("parts") if isinstance(content,dict) else None
-    result="".join(p.get("text") for p in (parts or []) if isinstance(p,dict) and isinstance(p.get("text"),str)).strip()
-    if not result: raise GeminiInvocationError("Gemini response did not contain text; no retry")
+    if not isinstance(data,dict): raise GeminiInvocationError("Gemini returned an invalid interaction; no retry")
+    if data.get("status") not in (None,"completed"): raise GeminiInvocationError("Gemini interaction did not complete; no retry")
+    steps=data.get("steps")
+    if not isinstance(steps,list): raise GeminiInvocationError("Gemini interaction has no steps; no retry")
+    parts=[]
+    for step in steps:
+        if not isinstance(step,dict) or step.get("type")!="model_output": continue
+        content=step.get("content")
+        if not isinstance(content,list): continue
+        for part in content:
+            if isinstance(part,dict) and part.get("type")=="text" and isinstance(part.get("text"),str):
+                parts.append(part["text"])
+    result="".join(parts).strip()
+    if not result: raise GeminiInvocationError("Gemini interaction did not contain text; no retry")
     return result
 def _check_synthetic_translation(text:str):
     if any(x not in text for x in ("dal basso","mai","motion capture")): raise GeminiInvocationError("Gemini synthetic VFX quality gate failed; no translation was published")
@@ -78,4 +88,4 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--probe",action="store_true",required=True,help="synthetic VFX translation/review; no repository reads or writes")
     parser.parse_args(); probe_gemini()
-    print(json.dumps({"probe":"success","model":MODEL,"requests":_REQUEST_COUNT,"repository_writes":False}))
+    print(json.dumps({"probe":"success","model":MODEL,"api":"interactions","requests":_REQUEST_COUNT,"repository_writes":False}))

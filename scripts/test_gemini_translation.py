@@ -7,8 +7,8 @@ class Response:
  def __enter__(self): return self
  def __exit__(self,*args): return False
  def read(self): return self.data
-def resp(text,finish="STOP"):
- return Response(json.dumps({"candidates":[{"finishReason":finish,"content":{"parts":[{"text":text}]}}]}).encode())
+def resp(text,status="completed"):
+ return Response(json.dumps({"status":status,"steps":[{"type":"model_output","content":[{"type":"text","text":text}]}]}).encode())
 class GeminiTests(unittest.TestCase):
  env={"GEMINI_API_KEY":"fake"}
  def setUp(self): g._reset_rate_state_for_tests()
@@ -16,24 +16,27 @@ class GeminiTests(unittest.TestCase):
   with patch("gemini_translation.urllib.request.urlopen") as op:
    with self.assertRaisesRegex(GeminiInvocationError,"unavailable"): run_gemini_prompt("x",environ={})
    op.assert_not_called()
- def test_request_schema_and_auth(self):
+ def test_interactions_request_schema_and_auth(self):
   seen={}
   def op(req,timeout):
    seen["url"]=req.full_url;seen["key"]=req.get_header("X-goog-api-key");seen["body"]=json.loads(req.data);return resp('{"ok":true}')
   self.assertEqual(run_gemini_prompt("hello",environ=self.env,opener=op,clock=lambda:1),'{"ok":true}')
   self.assertEqual(seen["url"],g.ENDPOINT);self.assertEqual(seen["key"],"fake")
-  self.assertEqual(seen["body"]["generationConfig"]["responseMimeType"],"application/json")
-  self.assertEqual(seen["body"]["generationConfig"]["maxOutputTokens"],8192)
+  self.assertEqual(seen["body"]["model"],"gemini-3.5-flash-lite")
+  self.assertIs(seen["body"]["store"],False)
+  self.assertEqual(seen["body"]["generation_config"]["thinking_level"],"minimal")
+  self.assertEqual(seen["body"]["generation_config"]["max_output_tokens"],8192)
+  self.assertEqual(seen["body"]["response_format"][0]["mime_type"],"application/json")
  def test_429_no_retry(self):
   calls=[]
   def op(req,timeout): calls.append(1);raise urllib.error.HTTPError(req.full_url,429,"limited",{},None)
   with self.assertRaisesRegex(GeminiInvocationError,"no retry"): run_gemini_prompt("x",environ=self.env,opener=op,clock=lambda:1)
   self.assertEqual(len(calls),1)
- def test_403_and_max_tokens_fail_closed(self):
+ def test_403_and_incomplete_fail_closed(self):
   def op(req,timeout): raise urllib.error.HTTPError(req.full_url,403,"denied",{},None)
   with self.assertRaisesRegex(GeminiInvocationError,"Free Tier unavailable"):run_gemini_prompt("x",environ=self.env,opener=op,clock=lambda:1)
   g._reset_rate_state_for_tests()
-  with self.assertRaisesRegex(GeminiInvocationError,"maxOutputTokens"):run_gemini_prompt("x",environ=self.env,opener=lambda *a,**k:resp("{}", "MAX_TOKENS"),clock=lambda:1)
+  with self.assertRaisesRegex(GeminiInvocationError,"did not complete"):run_gemini_prompt("x",environ=self.env,opener=lambda *a,**k:resp("{}", "in_progress"),clock=lambda:1)
  def test_rate_limit_and_request_ceiling(self):
   sleeps=[];now=[1.0];clock=lambda:now[0]
   def sleep(seconds): sleeps.append(seconds);now[0]+=seconds
@@ -47,7 +50,7 @@ class GeminiTests(unittest.TestCase):
   keys=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
   review={"scores":{k:5 for k in keys},"critical_errors":[],"issues":[],"corrected_output":None}
   values=[json.dumps(tr,ensure_ascii=False),json.dumps(review),json.dumps(review)];seen=[]
-  def op(req,timeout): seen.append(json.loads(req.data)["contents"][0]["parts"][0]["text"]);return resp(values.pop(0))
+  def op(req,timeout): seen.append(json.loads(req.data)["input"]);return resp(values.pop(0))
   probe_gemini(environ=self.env,opener=op);self.assertEqual(len(seen),3);self.assertIn("illuminated from below",seen[0])
  def test_network_error_redacted(self):
   def op(*a,**k): raise TimeoutError("sensitive-secret")
