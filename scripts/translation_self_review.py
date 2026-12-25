@@ -21,8 +21,23 @@ def _parse_review(raw,candidate):
     if not isinstance(scores,dict) or set(scores)!=set(DIMENSIONS): raise EditorialReviewError("Editorial reviewer score dimensions are incomplete")
     if any(type(scores[k]) is not int or not 1<=scores[k]<=5 for k in DIMENSIONS): raise EditorialReviewError("Editorial reviewer scores must be integers from 1 to 5")
     critical,issues,corrected=result.get("critical_errors"),result.get("issues"),result.get("corrected_output")
-    if not isinstance(critical,list) or any(not isinstance(x,str) or not x.strip() for x in critical): raise EditorialReviewError("Editorial reviewer critical_errors must be a string array")
-    if not isinstance(issues,list) or any(not isinstance(x,str) or not x.strip() for x in issues): raise EditorialReviewError("Editorial reviewer issues must be a string array")
+    def normalise_findings(value,label):
+        if isinstance(value,str):
+            return [value] if value.strip() else []
+        if not isinstance(value,list):
+            raise EditorialReviewError(f"Editorial reviewer {label} must be an array or string")
+        normalised=[]
+        for item in value:
+            if isinstance(item,str) and item.strip():
+                normalised.append(item)
+            elif isinstance(item,(dict,list)) and item:
+                normalised.append(json.dumps(item,ensure_ascii=False,sort_keys=True))
+            else:
+                raise EditorialReviewError(f"Editorial reviewer {label} contains an empty or invalid finding")
+        return normalised
+    critical=normalise_findings(critical,"critical_errors")
+    issues=normalise_findings(issues,"issues")
+    result["critical_errors"],result["issues"]=critical,issues
     if "corrected_output" not in result: raise EditorialReviewError("Editorial reviewer omitted corrected_output")
     if corrected is None:
         return result,candidate

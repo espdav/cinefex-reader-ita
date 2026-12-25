@@ -44,6 +44,16 @@ class EditorialSelfReviewTests(unittest.TestCase):
   self.assertIn("CORREZIONE OBBLIGATORIA",prompts[1])
   self.assertIn("Omission",prompts[1])
   self.assertIn(self.source,prompts[1])
+ def test_structured_issue_objects_are_normalised_and_corrected(self):
+  first={ "scores":{k:3 for k in DIMENSIONS},"critical_errors":[],
+          "issues":[{"kind":"omission","detail":"missing detail"}],"corrected_output":None}
+  responses=[json.dumps(first),review(self.draft,3,["Omission"],corrected=self.fixed),
+             review(self.fixed),review(self.fixed)]
+  prompts=[]
+  def model(prompt): prompts.append(prompt); return responses.pop(0)
+  self.assertEqual(iteratively_self_review(self.source,self.draft,model),self.fixed)
+  self.assertIn("missing detail",prompts[1])
+  self.assertEqual(responses,[])
  def test_repeated_failure_without_progress_blocks_after_correction_request(self):
   response=review(self.draft,2,["Omission"])
   with self.assertRaisesRegex(EditorialReviewError,"failed after an explicit correction request"):
