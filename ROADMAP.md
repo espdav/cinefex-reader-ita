@@ -254,7 +254,7 @@ La sezione File locali possiede già le proprie condizioni: permesso negato o da
 - [ ] PC: precaricamento delle 172 copertine verificato nei quattro punti di presentazione, con toggle indipendente, contatori e ripresa delle sole mancanti.
 - [ ] PC: selezione/riconnessione cartella durante trasferimento, gate locale anche con permessi pendenti e «Cancella cache» senza effetti su File locali verificati.
 - [ ] PC: chiusura durante trasferimento globale e ripristino in pausa con checkpoint verificati.
-- [ ] Gate Android RL-30 completato una sola volta su Lenovo TB-8705F e Pixel 10a; nessun bulk globale prima dell'esito positivo.
+- [x] Gate Android RL-30 completato una sola volta su Lenovo TB-8705F e Pixel 10a; sessione consolidata superata su entrambi, senza errori o blocchi. Il bulk globale resta subordinato agli altri gate di rollout e all'approvazione esplicita.
 - [ ] Rollback/flag prototipo e percorso legacy confermati prima della promozione; nessun cambiamento a File locali, video, mapping o URL Archive.org.
 
 ### RD-15 · Implementazione modalità offline
