@@ -39,8 +39,8 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
-      - name: Restore private translation checkpoints
-        uses: actions/cache@v4
+      - name: Restore resumable translation checkpoints
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/cinefex-translation-checkpoints
           key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}
@@ -152,3 +152,9 @@ jobs:
       - name: Remove completed issue checkpoints from the cache
         if: success()
         run: rm -rf "${{ runner.temp }}/cinefex-translation-checkpoints"
+      - name: Save resumable checkpoints even after quota or provider failure
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/cinefex-translation-checkpoints
+          key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}
