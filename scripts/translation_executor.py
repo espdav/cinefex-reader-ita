@@ -5,7 +5,7 @@ The module never chooses an AI provider. Production callers must pass the
 isolated Workers AI client only after external zero-cost and privacy gates pass.
 """
 from __future__ import annotations
-import json,os,tempfile
+import json,os,tempfile,re
 from pathlib import Path
 from typing import Callable
 from translation_agent import audit,load_json
