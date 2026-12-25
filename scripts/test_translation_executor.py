@@ -171,7 +171,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(result["updated_page_count"],3,result)
   self.assertEqual(result["footer_repair_count"],0,result)
   self.assertEqual(result["legacy_footer_migration_count"],2,result)
-  self.assertEqual(result["translator_calls"],7)
+  self.assertEqual(result["translator_calls"],9)
   self.assertEqual(result["article_title_new_count"],3)
   self.assertEqual(len(result["title_translations"]),7)
   self.assertEqual(result["related_new_count"],1)
