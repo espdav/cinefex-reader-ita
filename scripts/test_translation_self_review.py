@@ -74,7 +74,7 @@ class EditorialSelfReviewTests(unittest.TestCase):
    iteratively_self_review(self.source,self.draft,model)
   self.assertEqual(len(calls),1)
  def test_markdown_fenced_corrected_json_is_accepted_and_revalidated(self):
-  fenced="\`\`\`json\\n"+self.fixed+"\\n\`\`\`"
+  fenced="```json\n"+self.fixed+"\n```"
   first=review(self.draft,3,["Omission"],corrected=fenced)
   responses=[first,review(self.fixed),review(self.fixed)]
   self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0)),self.fixed)

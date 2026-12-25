@@ -13,16 +13,19 @@ def _same_shape(original,corrected):
     if isinstance(original,list): return len(original)==len(corrected) and all(_same_shape(a,b) for a,b in zip(original,corrected,strict=True))
     if isinstance(original,str): return True
     return original==corrected
-def _decode_review_json(raw):
+def _strip_review_json_fence(raw):
     if not isinstance(raw,str):
         raise EditorialReviewError("Editorial reviewer returned malformed JSON")
-    text=raw.strip().lstrip("\ufeff")
+    text=raw.strip().lstrip("\\ufeff")
     if text.startswith("```") and text.endswith("```"):
         lines=text.splitlines()
         if len(lines)>=3 and lines[0].strip().lower() in ("```","```json") and lines[-1].strip()=="```":
-            text="\n".join(lines[1:-1]).strip()
+            text="\\n".join(lines[1:-1]).strip()
+    return text
+
+def _decode_review_json(raw):
     try:
-        return json.loads(text)
+        return json.loads(_strip_review_json_fence(raw))
     except (TypeError,json.JSONDecodeError):
         raise EditorialReviewError("Editorial reviewer returned malformed JSON") from None
 
@@ -59,11 +62,12 @@ def _parse_review(raw,candidate):
     except json.JSONDecodeError:
         raise EditorialReviewError("Translation candidate is not valid JSON") from None
     try:
-        after=_decode_review_json(corrected)
-    except EditorialReviewError:
+        corrected_text=_strip_review_json_fence(corrected)
+        after=json.loads(corrected_text)
+    except (TypeError,json.JSONDecodeError,EditorialReviewError):
         raise EditorialReviewError("Editorial correction is not valid JSON") from None
     if not _same_shape(before,after): raise EditorialReviewError("Editorial correction changed the structured output schema")
-    return result,json.dumps(after,ensure_ascii=False)
+    return result,corrected_text
 def _passed(result):
     return all(result["scores"][key]>=4 for key in DIMENSIONS) and not result["critical_errors"] and not result["issues"]
 def _schema_instruction():
