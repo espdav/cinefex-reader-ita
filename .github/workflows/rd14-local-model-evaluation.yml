@@ -1,0 +1,91 @@
+name: RD-14 local model evaluation (synthetic, read-only)
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/rd14-local-model-evaluation.yml", "scripts/hymt3_local_eval.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rd14-local-model-evaluation
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Runner diagnostics
+        run: |
+          nproc
+          free -h
+          df -h "$RUNNER_TEMP"
+          timedatectl show -p NTPSynchronized --value
+      - name: Build pinned llama.cpp
+        run: |
+          git clone --filter=blob:none https://github.com/ggml-org/llama.cpp.git "$RUNNER_TEMP/llama.cpp"
+          git -C "$RUNNER_TEMP/llama.cpp" checkout 5a09582d80600fb5b0a8966e870061bddc8a3732
+          cmake -S "$RUNNER_TEMP/llama.cpp" -B "$RUNNER_TEMP/llama.cpp/build" -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=ON
+          cmake --build "$RUNNER_TEMP/llama.cpp/build" --config Release -j 4 --target llama-server
+      - name: Resolve official Tencent 1.8B model and checksum
+        run: |
+          META="$RUNNER_TEMP/meta.json"
+          curl -fsSL "https://huggingface.co/api/models/tencent/Hy-MT3-1.8B-GGUF?blobs=true" -o "$META"
+          REV="$(jq -r '.sha' "$META")"
+          ITEM="$(jq -c '.siblings[] | select(.rfilename == "Hy-MT3-1.8B-Q4_K_M.gguf")' "$META")"
+          SHA="$(printf '%s' "$ITEM" | jq -r '.lfs.oid // empty')"
+          SIZE="$(printf '%s' "$ITEM" | jq -r '.lfs.size // empty')"
+          test -n "$REV" && [[ "$SHA" =~ ^[0-9a-f]{64}$ ]] && [[ "$SIZE" =~ ^[0-9]+$ ]]
+          echo "REV=$REV" >> "$GITHUB_ENV"
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+          echo "SIZE=$SIZE" >> "$GITHUB_ENV"
+          echo "Resolved official model revision $REV; size $SIZE bytes"
+      - name: Download and verify 1.8B weights
+        run: |
+          MODEL="$RUNNER_TEMP/hymt3-18.gguf"
+          curl --fail --location --retry 2 -o "$MODEL" "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/$REV/Hy-MT3-1.8B-Q4_K_M.gguf"
+          test "$(stat -c '%s' "$MODEL")" = "$SIZE"
+          echo "$SHA  $MODEL" | sha256sum --check -
+      - name: Run 1.8B
+        run: |
+          MODEL="$RUNNER_TEMP/hymt3-18.gguf"
+          "$RUNNER_TEMP/llama.cpp/build/bin/llama-server" --model "$MODEL" --host 127.0.0.1 --port 8080 --ctx-size 8192 --threads 4 --threads-batch 4 --n-gpu-layers 0 --jinja > "$RUNNER_TEMP/server18.log" 2>&1 &
+          PID=$!; trap 'kill "$PID" 2>/dev/null || true' EXIT
+          READY=0
+          for i in $(seq 1 90); do curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1 && READY=1 && break; sleep 2; done
+          test "$READY" = 1 || { tail -n 80 "$RUNNER_TEMP/server18.log"; exit 1; }
+          python scripts/hymt3_local_eval.py --model-label Hy-MT3-1.8B-Q4_K_M --server-pid "$PID" --output "$RUNNER_TEMP/result18.json"
+          kill "$PID" 2>/dev/null || true; wait "$PID" 2>/dev/null || true; trap - EXIT; rm -f "$MODEL"
+      - name: Download and verify 7B weights
+        run: |
+          MODEL="$RUNNER_TEMP/hymt3-7b.gguf"
+          curl --fail --location --retry 2 -o "$MODEL" "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/4447cb3/Hy-MT3-7B-Q4_K_M.gguf"
+          test "$(stat -c '%s' "$MODEL")" = "5145531232"
+          echo "e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9  $MODEL" | sha256sum --check -
+      - name: Run 7B
+        run: |
+          MODEL="$RUNNER_TEMP/hymt3-7b.gguf"
+          "$RUNNER_TEMP/llama.cpp/build/bin/llama-server" --model "$MODEL" --host 127.0.0.1 --port 8080 --ctx-size 8192 --threads 4 --threads-batch 4 --n-gpu-layers 0 --jinja > "$RUNNER_TEMP/server7.log" 2>&1 &
+          PID=$!; trap 'kill "$PID" 2>/dev/null || true' EXIT
+          READY=0
+          for i in $(seq 1 90); do curl -fsS http://127.0.0.1:8080/health >/dev/null 2>&1 && READY=1 && break; sleep 2; done
+          test "$READY" = 1 || { tail -n 80 "$RUNNER_TEMP/server7.log"; exit 1; }
+          python scripts/hymt3_local_eval.py --model-label Hy-MT3-7B-Q4_K_M --server-pid "$PID" --output "$RUNNER_TEMP/result7.json"
+          kill "$PID" 2>/dev/null || true; wait "$PID" 2>/dev/null || true; trap - EXIT
+      - name: Publish synthetic-only report
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as out:
+              for filename in ("result18.json", "result7.json"):
+                  path=Path(os.environ["RUNNER_TEMP"])/filename
+                  if not path.exists(): continue
+                  r=json.loads(path.read_text(encoding="utf-8"))
+                  out.write("## "+r["model"]+"\n\n")
+                  for key in ("seconds","tokens","tokens_per_second","max_rss_mb"): out.write("- "+key+": "+str(r[key])+"\n")
+                  out.write("- Critical automatic checks: "+("PASS" if r["checks"]["critical_checks_pass"] else "FAIL")+"\n\n")
+                  out.write("### Checks\n~~~json\n"+json.dumps(r["checks"],ensure_ascii=False,indent=2)+"\n~~~\n\n")
+                  out.write("### Synthetic translation\n\n"+r["synthetic_translation"]+"\n\n")
+          PY
