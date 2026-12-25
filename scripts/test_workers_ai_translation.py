@@ -46,6 +46,7 @@ class WorkersAITests(unittest.TestCase):
         )
         self.assertEqual(seen["auth"], "Bearer secret")
         self.assertEqual(seen["body"]["messages"][-1]["content"], "prompt")
+        self.assertEqual(seen["body"]["response_format"], {"type": "json_object"})
 
     def test_http_429_fails_without_retry(self):
         calls = []
