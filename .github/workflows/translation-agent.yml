@@ -41,7 +41,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/cinefex-translation-checkpoints
-          key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}
+          key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             ${{ runner.os }}-cinefex-rd14-
       - name: Initialize checkpoint directory
