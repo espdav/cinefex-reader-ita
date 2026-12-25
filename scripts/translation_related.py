@@ -40,7 +40,7 @@ def plan_related_translations(root:Path,issue:int)->dict:
     return {"names":names,"missing":missing,"mapping":mapping,
             "prompt":build_related_titles_prompt(issue,missing) if missing else ""}
 
-def build_related_changes(root:Path,translated:dict[str,str],*,allow_existing_overwrite:bool=False)->dict[str,bytes]:
+def build_related_changes(root:Path,translated:dict[str,str],*,issue:int|None=None,allow_existing_overwrite:bool=False)->dict[str,bytes]:
     mapping_path=root/MAPPING_PATH
     mapping=json.loads(mapping_path.read_text(encoding="utf-8")) if mapping_path.exists() else {}
     if not isinstance(mapping,dict): raise ValueError("Related-title translation mapping is invalid")
@@ -54,7 +54,8 @@ def build_related_changes(root:Path,translated:dict[str,str],*,allow_existing_ov
     related_path=root/RELATED_PATH
     related=_load_assignment(related_path,"CINEFEX_RELATED")
     original_related=json.loads(json.dumps(related))
-    for stories in related.values():
+    story_groups=related.values() if issue is None else [related.get(str(issue),{})]
+    for stories in story_groups:
         for story in stories.values():
             names=story.get("f",[])
             if names and all(name in mapping for name in names):
