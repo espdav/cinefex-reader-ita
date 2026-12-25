@@ -201,7 +201,7 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     entry=manifest.get("issues",{}).get(str(issue))
     if not isinstance(entry,dict) or (entry.get("verified") is not False and not (allow_verified_review and entry.get("verified") is True)):
         raise ValueError(f"Issue {issue}: manifest is not eligible for translation production/review")
-    content_changed=bool(new_ids) or any((root/path).read_bytes()!=payload for path,payload in changes.items() if (root/path).is_file())
+    content_changed=bool(new_ids) or any(not (root/path).is_file() or (root/path).read_bytes()!=payload for path,payload in changes.items())
     entry["translated_pages"]=sorted(existing_ids|set(new_ids),key=page_sort_key)
     entry["translation_complete"]=True
     entry["editorial_review_complete"]=True
@@ -288,7 +288,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                                   "source_heading":"","captions":[]}
                     repair_tasks.append({"article":item["article"],"page":missing_page,
                                          "record":record,"existing_paragraph_count":translated_count})
-    new_records=[]; calls=0
+    new_records=[]; calls=0; review_calls=0
     for item in articles:
         pending=[page for page in item["pages"] if str(page["page"]) not in existing]
         if not pending: continue
@@ -317,6 +317,10 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         page_updates[page_id]=updated
     if reviewer is not None:
         from translation_self_review import iteratively_self_review
+        def counted_reviewer(prompt):
+            nonlocal review_calls
+            review_calls+=1
+            return reviewer(prompt)
         new_by_id={str(record["page"]):record for record in new_records}
         for item in articles:
             for source_page in item["pages"]:
@@ -326,7 +330,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                     raise ValueError(f"Issue {issue} page {page_id}: missing record before editorial self-review")
                 source_context=json.dumps({"article":item["article"],"page":source_page},ensure_ascii=False)
                 candidate=json.dumps(current,ensure_ascii=False)
-                reviewed=iteratively_self_review(source_context,candidate,reviewer)
+                reviewed=iteratively_self_review(source_context,candidate,counted_reviewer)
                 updated_record=json.loads(reviewed)
                 _validate_existing_record(updated_record,issue,item["source_file"],source_page)
                 if not _footer_translations_complete(updated_record,source_page):
@@ -370,7 +374,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                                     "related_titles":dict(zip(related_plan["names"],related_plan["names"],strict=True))},ensure_ascii=False)
         metadata_candidate=json.dumps({"story_titles":titles,"article_titles":article_titles,
                                        "related_titles":{name:related_all[name] for name in related_plan["names"]}},ensure_ascii=False)
-        reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,reviewer)
+        reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer)
         reviewed=json.loads(reviewed_metadata)
         titles=reviewed["story_titles"]
         article_titles=reviewed["article_titles"]
@@ -409,7 +413,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             "related_title_count":len(related_plan["names"]),"related_new_count":len(related_titles),
             "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=page_sort_key),
             "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
-            "title_translations":title_translations,"translator_calls":calls,"model_invoked":calls>0,"writes_performed":True,"written_files":written,
+            "title_translations":title_translations,"translator_calls":calls+review_calls,"reviewer_calls":review_calls,"model_invoked":(calls+review_calls)>0,"writes_performed":True,"written_files":written,
             "translation_complete_after_commit":reviewer is not None,"verified_after_commit":load_json(root/"content/it/manifest.json")["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2)}
 
 ROOT = Path(__file__).resolve().parents[1]
