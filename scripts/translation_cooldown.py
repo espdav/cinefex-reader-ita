@@ -30,10 +30,10 @@ def _error_details(body):
             values=detail.get("violations",[])
             if isinstance(values,list): violations.extend(x for x in values if isinstance(x,dict))
         elif kind.endswith("RetryInfo"): retry_delay=_parse_duration(detail.get("retryDelay"))
-    if not metadata:
-        for violation in violations:
-            for key in ("quotaId","quotaMetric"):
-                if violation.get(key) and key not in metadata: metadata[key]=violation[key]
+    for violation in violations:
+        for source_key,target_key in (("quotaId","quotaId"),("quotaMetric","quotaMetric"),("description","quotaDescription")):
+            if violation.get(source_key) and target_key not in metadata:
+                metadata[target_key]=violation[source_key]
     return metadata,violations,retry_delay
 def calculate_cooldown(body=b"",headers=None,now=None):
     now=(now or datetime.now(timezone.utc)).astimezone(timezone.utc)
@@ -50,8 +50,10 @@ def calculate_cooldown(body=b"",headers=None,now=None):
                 retry_after=max(0.0,(parsed.astimezone(timezone.utc)-now).total_seconds())
             except (TypeError,ValueError,OverflowError): retry_after=None
     quota_id=str(metadata.get("quotaId",""));metric=str(metadata.get("quotaMetric",""))
+    quota_description=str(metadata.get("quotaDescription","")).casefold()
     daily=("perday" in quota_id.casefold() or "rpd" in quota_id.casefold()
-           or "requests_per_day" in metric.casefold() or "requests per day" in str(metadata).casefold())
+           or "requests_per_day" in metric.casefold() or "daily" in quota_description
+           or "per day" in quota_description)
     reset_at=None
     raw_reset=metadata.get("quotaResetTimeStamp") or metadata.get("quotaResetTimestamp")
     if isinstance(raw_reset,str):
