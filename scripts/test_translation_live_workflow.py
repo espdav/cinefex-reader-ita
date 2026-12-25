@@ -8,7 +8,7 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
   self.text=WORKFLOW.read_text(encoding="utf-8")
   self.client=CLIENT.read_text(encoding="utf-8")
  def test_main_push_schedule_manual_are_gated(self):
-  for value in ("workflow_dispatch:","schedule:","push:","branches: [main]","cron: \"0 * * * *\"","vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'"): self.assertIn(value,self.text)
+  for value in ("workflow_dispatch:","schedule:","push:","branches: [main]","cron: \"10 * * * *\"","vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'"): self.assertIn(value,self.text)
   self.assertNotIn("pull_request:",self.text)
   self.assertIn("Honor persisted Gemini 429 cooldown",self.text)
   self.assertIn("steps.cooldown.outputs.ready == 'true'",self.text)
