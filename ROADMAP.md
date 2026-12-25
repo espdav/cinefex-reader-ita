@@ -94,7 +94,7 @@ Tradurre i fascicoli 4–10 utilizzando i ReadingView HTML nativi dichiarati nei
 
 ### RD-13 · Download globale manuale e cache locale di immagini e font Archive.org
 
-**Piano operativo dei test manuali:** [diagnostics/rd13/MANUAL_TEST_PLAN.md](diagnostics/rd13/MANUAL_TEST_PLAN.md) — sei prove dettagliate (PC, copertine, cartella locale, riapertura, Lenovo TB-8705F e Pixel 10a) e raccolta dei risultati in un unico rapporto.
+**Piano operativo dei test manuali:** [diagnostics/rd13/MANUAL_TEST_PLAN.md](diagnostics/rd13/MANUAL_TEST_PLAN.md) — procedura consolidata in sei test, riallineata ai gate manuali già registrati il 23 dicembre e a RL-30: priorità/navigazione, copertine, File locali e cancellazione cache, chiusura durante trasferimento, errori/fallback e sessioni Android.
 
 **Esecuzione parallela:** RD-13 riguarda il percorso di immagini/font e lo scheduler/cache del Reader; la traduzione editoriale usa record, mapping e metadati distinti. Le attività possono quindi avanzare contemporaneamente. Mantenere separati i file modificati e non introdurre dipendenze tra il completamento della cache e i commit editoriali.
 

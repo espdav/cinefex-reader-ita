@@ -1,128 +1,133 @@
 # RD-13 — Piano delle verifiche manuali
 
-Questo documento contiene la sequenza operativa dei sei test manuali richiesti per la validazione del prototipo RD-13. Lo stato dei test e i criteri complessivi di completamento restano nella [ROADMAP](../../ROADMAP.md), sezione RD-13. Le regole vincolanti restano in [AGENTS.md](../../AGENTS.md), in particolare RL-14, RL-15 e RL-30.
+Questo documento traduce in una procedura unica i gate manuali già definiti nella sezione RD-13 della [ROADMAP](../../ROADMAP.md), negli aggiornamenti del 23 dicembre 2026 e nel requisito Android RL-30 di [AGENTS.md](../../AGENTS.md). Non introduce nuovi requisiti di prodotto e non sostituisce la ROADMAP.
 
 ## Regole comuni
 
-- Eseguire i test nell'ordine indicato. È possibile distribuirli su più sessioni.
-- Per ogni test registrare uno dei tre esiti: **Sì — nessun problema**, **Problemi**, **Non eseguito**.
-- Annotare in un unico rapporto errori, messaggi, contatori, passaggi non riusciti e riferimenti agli screenshot.
-- Non cancellare la cache durante questa sequenza e non modificare o spostare file locali.
-- Non provocare artificialmente errori di rete, quota, permessi o integrità.
-- Non avviare download globale massivo su Android. Il pilota deve restare limitato.
-- La cartella locale configurata o in attesa di permessi mantiene RD-13 completamente inattivo. Gli handler e i controlli esistenti di «File locali» non vanno modificati.
+- Eseguire i sei test nell'ordine indicato. È possibile distribuirli su più sessioni.
+- Per ciascun test registrare uno dei tre esiti: **Sì — nessun problema**, **Problemi**, **Non eseguito**.
+- Raccogliere in un unico rapporto errori, messaggi, contatori, passaggi non riusciti e riferimenti agli screenshot.
+- Non ripetere le verifiche già superate: Prefetch isolato, Globale isolato, pausa/ripresa isolata, stop, ricaricamento ordinario, lettura locale di immagini presenti, inattività RD-13 con cartella collegata, fallback Archive.org dopo scollegamento, localizzazione EN/IT, CORS 12/12 e sopravvivenza IndexedDB dopo riapertura.
+- Non ripetere inventari, misurazioni di quota/spazio, diagnostiche CORS o test IndexedDB già registrati nella ROADMAP.
+- Non provocare artificialmente errori di rete, quota, permessi o integrità; non creare o cancellare file nella cartella locale.
+- Non avviare download globale massivo su Android. Il Lenovo TB-8705F resta escluso dal bulk globale; il Pixel 10a è soltanto candidato e non è autorizzato al bulk prima del superamento di tutti i gate e dell'approvazione prevista.
+- La cartella locale configurata o in attesa di riconnessione dei permessi mantiene RD-13 completamente inattivo. Non modificare gli handler, i controlli, il database, l'indice o i file di «File locali».
 - Un test non eseguito o non riproducibile non equivale a un test superato.
 - Se si verifica un problema che potrebbe compromettere dati o impedire la lettura, interrompere quel test e annotare l'accaduto.
 
-## 1. PC — Priorità Reader e scheduler combinato
+## 1. PC — Priorità Reader e navigazione con scheduler condiviso
 
 **Preparazione**
 
-1. Sul PC aprire il [prototipo RD-13 sull'issue 1](https://espdav.github.io/cinefex-reader-ita/issues/1/index.html?rd13-prototype=1).
-2. Verificare che la cartella locale non sia collegata; non cancellare né modificare la cartella.
-3. Aprire «Informazioni su questo lettore» e individuare «Spazio di archiviazione».
-4. Attivare «Prefetch dei fascicoli visitati».
-5. Aprire «Diagnostica download». Prima di iniziare la prova di priorità, controllare che il Reader funzioni normalmente.
+1. Sul PC aprire la [home con prototipo RD-13](https://espdav.github.io/cinefex-reader-ita/?rd13-prototype=1) e aprire «Diagnostica download». Se necessario, usare anche l'[issue 1 con prototipo](https://espdav.github.io/cinefex-reader-ita/issues/1/index.html?rd13-prototype=1).
+2. Verificare che non sia configurata una cartella locale attiva.
+3. Attivare «Prefetch dei fascicoli visitati».
+4. Attivare il toggle «Download globale»: il passaggio a ON deve avviare automaticamente la sessione. Non deve esserci un pulsante separato «Avvia».
+5. Attivare «Precaricamento copertine» se necessario per osservare tutte le code concorrenti.
 
-**Verifica**
+**Priorità Reader**
 
-6. Aprire una pagina dell'articolo e osservare nella diagnostica l'attività relativa alla pagina corrente.
-7. Attivare il download globale: il toggle deve avviare automaticamente la sessione, senza un pulsante separato «Avvia».
-8. Mentre il globale è in corso, navigare tra più pagine dell'issue 1.
-9. Controllare che la pagina corrente abbia precedenza su Prefetch, copertine e Globale; le richieste inferiori devono essere sospese/riaccodate quando necessario, senza commit parziali.
-10. Ripetere il controllo essenziale in Modalità Pagina, Reading Mode e Fit.
-11. Ripetere la verifica di priorità sugli issue 12 (renderer indicizzato) e 132 (interactive), senza trasformare la prova in un download massivo.
-12. Verificare che URL identici siano deduplicati, che resti un solo trasferimento attivo e che la lettura non attenda il completamento della cache.
-13. Selezionare EN e IT e controllare che il comportamento resti coerente.
+6. Nell'issue 1 aprire una pagina e osservare nella diagnostica l'attività della pagina corrente.
+7. Mentre Prefetch, copertine e Globale hanno lavoro in coda o un trasferimento attivo, cambiare pagina rapidamente.
+8. Ripetere il controllo in Modalità Pagina, Reading Mode e Fit. In Reading Mode scorrere il testo e verificare che siano promosse soltanto le immagini associate alla pagina originale sotto il punto di lettura.
+9. Verificare che l'ordine sia strettamente Reader → Prefetch del fascicolo corrente → copertine → Globale; fuori dal Reader, copertine → Globale. Se l'URL attivo coincide con quello richiesto dal Reader, il trasferimento deve essere condiviso; se è diverso e di priorità inferiore, deve essere interrotto e riaccodato senza commit parziale.
+10. Verificare che il Reader visuale continui a caricare da Archive.org senza attendere la cache, che resti un solo trasferimento attivo e che URL identici non generino doppioni.
+11. Ripetere il controllo essenziale sugli issue 12 (renderer indicizzato) e 132 (interactive), nelle modalità pertinenti, senza trasformarlo in un download massivo.
+12. Ripetere i controlli funzionali essenziali in EN e IT.
 
-**Esito atteso:** priorità Reader rispettata in tutte le modalità e nei tre issue pilota; un solo trasferimento attivo, deduplicazione e nessun blocco della lettura.
+**Navigazione e stato condiviso**
+
+13. Con il Globale in esecuzione e la diagnostica aperta, seguire questa sequenza nella stessa scheda: home → issue 1 → home → issue 12 → home → issue 132.
+14. Verificare che lo stato globale resti `running` durante la navigazione same-tab, che la diagnostica resti aperta, che la coda venga ricostruita per il contesto corrente e che Prefetch del fascicolo lasciato non continui come coda attiva.
+15. Verificare che completati e checkpoint restino disponibili, che i trasferimenti interrotti vengano riaccodati secondo le preferenze ancora attive e che richieste obsolete non vengano completate o conteggiate.
+
+**Esito atteso:** priorità Reader rispettata nei tre issue pilota e nelle modalità previste; navigazione same-tab e stato globale coerenti; una sola risorsa attiva, deduplicazione e nessun blocco della lettura.
 
 ## 2. PC — Precaricamento delle 172 copertine
 
-1. Individuare il controllo «Precaricamento copertine», indipendente da Prefetch e download globale.
-2. Attivarlo.
-3. Verificare che il contatore dedicato usi il formato `x/172` e aumenti soltanto per risorse complete e verificate.
-4. Attendere che vengano elaborate alcune copertine; non è necessario attendere tutte le 172 se il comportamento di coda è già osservabile.
-5. Disattivare il precaricamento mentre è attivo: il trasferimento della copertina deve arrestarsi senza eliminare quelle già completate.
-6. Riattivarlo: il contatore deve ricostruirsi e la coda deve includere soltanto le copertine mancanti.
-7. Verificare che la coda copertine resti indipendente dal globale e subordinata alla pagina che si sta leggendo.
-8. Controllare la disponibilità delle copertine in home, Browse/Esplora, Search e sidepanel Contents.
+1. Dalla home individuare il toggle indipendente «Precaricamento copertine».
+2. Attivarlo e verificare che il contatore dedicato mostri l'avanzamento sul totale di 172, contando soltanto record completi e verificati.
+3. Non è necessario attendere tutte le 172 copertine se il comportamento della coda è già osservabile.
+4. Disattivare il toggle durante un trasferimento: deve arrestarsi soltanto la coda copertine, senza eliminare risorse già completate.
+5. Riattivarlo: il contatore deve essere ricalcolato e la coda deve contenere soltanto le copertine mancanti, senza duplicati.
+6. Verificare che la coda copertine resti subordinata al Reader e indipendente da Prefetch e Globale.
+7. Controllare che le copertine siano disponibili nei quattro punti previsti: home, Browse/Esplora, Search e sidepanel Contents.
+8. Verificare che le URL condivise con il manifest pilota siano conteggiate una sola volta nel totale generale.
 
-**Esito atteso:** contatore coerente, toggle indipendente, arresto e ripresa corretti, nessun download duplicato.
+**Esito atteso:** contatore coerente su 172, toggle indipendente, arresto/ripresa corretti, nessuna cancellazione dei completati o duplicazione.
 
-## 3. PC — Protezione della cartella locale
+## 3. PC — File locali, transizione durante trasferimento e cancellazione cache
 
-1. Selezionare una cartella tramite il controllo esistente «Cambia cartella».
-2. Se il browser richiede l'autorizzazione, concederla con la normale procedura.
-3. Verificare che la cartella risulti collegata e accessibile.
-4. Controllare che RD-13 diventi inattivo: nessun lookup della cache, enqueue, download on-demand/globale, scrittura o eviction.
-5. Aprire alcune pagine e verificare che il Reader continui a funzionare.
-6. Se una risorsa non è disponibile nella cartella locale, verificare il fallback diretto all'URL Archive.org originale, senza consultare o alimentare RD-13. Non creare artificialmente una risorsa mancante.
-7. Verificare che i controlli, i messaggi e lo stato della sezione «File locali» siano invariati.
-8. Verificare visivamente che «Cancella cache» sia presente, ma **non premerlo in questa sequenza**.
-9. Se durante una sessione successiva si presenta naturalmente lo stato «permessi da riconnettere», annotare il risultato; non revocare appositamente i permessi per provocarlo.
+1. Verificare che la sezione «File locali» conservi descrizione dinamica, stato e controlli esistenti: «Cambia cartella», «Controlla di nuovo la cartella» e «Usa Archive.org». Non spostarli, modificarli o usarli per funzioni RD-13.
+2. Avviare un trasferimento RD-13 e, mentre è effettivamente in corso, selezionare o riconnettere la cartella locale tramite il controllo esistente.
+3. Verificare che la selezione/riconnessione sospenda il Globale e abortisca il trasferimento RD-13 prima del commit; i record già completati restano conservati e il trasferimento interrotto non viene registrato come completo.
+4. Con cartella collegata, verificare che RD-13 resti completamente inattivo: nessun lookup, enqueue, fetch, scrittura o eviction. Il Reader deve continuare a funzionare.
+5. Se lo stato «permessi da riconnettere» è già disponibile, verificare lo stesso gate anche in tale stato. Non revocare appositamente i permessi per crearlo.
+6. Se si presenta naturalmente una pagina con risorse miste locali e remote, verificare che quelle mancanti usino direttamente il fallback Archive.org senza consultare o alimentare RD-13. Non creare artificialmente risorse mancanti: il fallback del resolver è già coperto da test deterministici.
+7. Verificare che il comando «Cancella cache» sia chiaramente quello RD-13. Dopo aver identificato il comando e letto l'eventuale conferma, eseguirlo una sola volta.
+8. Verificare che vengano eliminate esclusivamente le risorse e i metadati RD-13; cartella, file, handle, indice e permessi locali devono restare intatti. Verificare inoltre l'azzeramento dei dati diagnostici/contatori previsto e che le code non ripartano automaticamente dopo la cancellazione.
+9. Per riattivare una coda copertine eventualmente cancellata, usare il ciclo esplicito OFF → ON previsto dall'interfaccia. Non riavviare il Globale senza un comando esplicito.
 
-**Esito atteso:** cartella locale prioritaria, RD-13 completamente inattivo e nessuna modifica a file, handle, indice o permessi locali.
+**Esito atteso:** transizione locale sicura anche durante un trasferimento, gate assoluto sia per `connected` sia per `needsPermission`, cancellazione confinata al namespace RD-13 e nessun effetto collaterale su File locali.
 
-## 4. PC — Chiusura e riapertura durante il download
+## 4. PC — Chiusura della scheda durante un trasferimento globale
 
-1. Scollegare la modalità locale usando esclusivamente il normale controllo previsto, senza cancellare o alterare la cartella.
-2. Con il globale attivo, attendere che la diagnostica mostri una risorsa effettivamente in trasferimento.
-3. Annotare lo stato visibile e chiudere la scheda del Reader.
-4. Riaprire il prototipo dallo stesso indirizzo.
-5. Verificare che il Reader si apra normalmente.
-6. Riaprire «Diagnostica download».
-7. Verificare che il globale sia in pausa e richieda un'azione esplicita «Riprendi», senza riavviarsi automaticamente.
-8. Verificare che le risorse già completate e i checkpoint siano conservati e che la risorsa interrotta non sia registrata come completata.
-9. Riprendere soltanto se la diagnostica e il Reader sono regolari.
+1. Con cartella locale non configurata, Globale in esecuzione e diagnostica aperta, attendere che sia mostrata una risorsa effettivamente in trasferimento.
+2. Annotare lo stato e chiudere la scheda del Reader durante il trasferimento.
+3. Riaprire il prototipo e la diagnostica.
+4. Verificare che la sessione globale sia ripristinata in pausa e richieda «Riprendi», senza riavviarsi automaticamente.
+5. Verificare che risorse completate e checkpoint siano conservati e che la risorsa interrotta non sia registrata come completa.
+6. Riprendere soltanto dopo aver verificato che Reader e diagnostica siano regolari.
 
-**Esito atteso:** riapertura corretta, globale non riavviato automaticamente, completati/checkpoint conservati e nessun asset parziale considerato valido.
+**Esito atteso:** riapertura corretta, Globale in pausa, checkpoint conservati e nessun asset parziale considerato valido.
 
-## 5. Android — Lenovo TB-8705F
+## 5. PC — Errori RD-13 e fallback Archive.org
 
-Usare la PWA già installata; non reinstallarla. Questa è una sola sessione consolidata, non una nuova matrice di prove.
+1. Durante l'uso normale, osservare se si presenta spontaneamente un errore RD-13 (rete, CORS, HTTP, MIME, dimensione, CRC32, IndexedDB o quota).
+2. Non provocare errori artificiali, non modificare URL, permessi o quote e non cancellare dati per forzare un errore.
+3. Se un errore naturale si presenta, verificare che sia mostrato nel box rosso RD-13 sotto «Archiviazione utilizzata dal sito».
+4. Verificare che il Reader continui a visualizzare la risorsa tramite il percorso remoto Archive.org e che nessun dato incompleto venga committato o conteggiato.
+5. Verificare che gli errori appartenenti a «File locali» restino nei messaggi della loro sezione e non vengano duplicati nel box RD-13.
+6. Se durante la sessione non si presenta alcun errore naturale, registrare **Non eseguito** per questo test: l'assenza di errori non dimostra il comportamento del fallback in errore.
+
+**Esito atteso:** errore RD-13 isolato e visibile nel box rosso, Reader sempre utilizzabile via Archive.org, nessun commit incompleto. Nessun errore artificiale.
+
+## 6. Android — Sessione consolidata RL-30 su Lenovo TB-8705F e Pixel 10a
+
+Eseguire una sola sessione consolidata per ciascun dispositivo, usando la PWA già installata. Non reinstallare la PWA e non estendere il test ad altri dispositivi o browser.
+
+**Su ciascun dispositivo:**
 
 1. Aprire il Reader e navigare nell'issue 1.
-2. Verificare apertura delle pagine, immagini e font.
-3. Attivare un pilota limitato, non il download globale massivo.
+2. Verificare apertura e navigazione delle pagine, immagini e font.
+3. Attivare soltanto un pilota limitato; non avviare il download globale massivo.
 4. Verificare che il Reader resti utilizzabile durante il trasferimento.
-5. Mettere in pausa e riprendere.
+5. Mettere in pausa e riprendere il pilota.
 6. Chiudere la PWA e riaprirla.
-7. Verificare che le risorse completate siano conservate e che la risorsa interrotta non sia considerata completa.
-8. Se possibile, verificare offline soltanto le risorse già completate.
-9. Verificare il fallback remoto per una risorsa non disponibile localmente.
-10. Controllare che non compaiano errori che impediscano la lettura.
+7. Verificare che le risorse già completate siano conservate e che quelle interrotte non siano considerate complete.
+8. Disconnettere la rete soltanto per la verifica offline delle risorse già completate, quindi ripristinarla; non cancellare cache o dati.
+9. Verificare il fallback remoto Archive.org per le risorse non disponibili localmente dopo il ripristino della rete.
+10. Se una cartella locale è già configurata sul dispositivo, verificare che abbia precedenza e che RD-13 resti inattivo; non modificare o cancellare i dati locali.
+11. Controllare che non compaiano errori o blocchi del Reader.
 
-**Esito atteso:** lettura stabile, pilota limitato, pausa/ripresa, riapertura e fallback funzionanti. Se il Lenovo non supera la sessione, non abilitare il bulk su questo dispositivo.
+**Vincoli specifici:**
+- **Lenovo TB-8705F:** non è candidato al bulk globale; verificare soltanto il comportamento progressivo e prioritario del Reader.
+- **Pixel 10a:** è candidato al download globale manuale progressivo, ma il superamento di questa sessione non autorizza da solo il bulk. Restano necessari tutti i gate di rollout e l'approvazione esplicita.
+- Se il dispositivo datato non supera la sessione, mantenere il Reader utilizzabile e disattivare il downloader su quel dispositivo; non ampliare la matrice di test.
 
-## 6. Android — Pixel 10a
-
-Usare la PWA già installata; non reinstallarla. Eseguire una sola sessione consolidata.
-
-1. Aprire la PWA e navigare nell'issue 1.
-2. Verificare pagine, immagini e font.
-3. Attivare un pilota limitato.
-4. Controllare che il Reader resti utilizzabile durante il trasferimento.
-5. Verificare pausa e ripresa.
-6. Chiudere e riaprire la PWA.
-7. Verificare la conservazione delle risorse completate e il trattamento della risorsa interrotta.
-8. Se possibile, verificare offline le risorse già completate.
-9. Verificare il fallback remoto per le risorse mancanti.
-10. Controllare che non compaiano errori o blocchi del Reader.
-
-**Esito atteso:** funzionamento stabile e coerente con il PC e con il Lenovo. Il superamento di questo test non autorizza da solo il download massivo: valgono tutti i gate di rollout della ROADMAP e RL-30.
+**Esito atteso:** per entrambi i dispositivi, sessione unica con navigazione, immagini/font, pilota limitato, pausa/ripresa, chiusura/riapertura, disponibilità offline delle risorse complete, fallback remoto e comportamento della cartella locale.
 
 ## Rapporto unico
 
-Per ciascuno dei sei test registrare uno solo dei seguenti valori:
+Per ciascuno dei sei test registrare un solo esito:
 
 - **Sì:** test eseguito e nessun problema.
 - **Problemi:** test eseguito, ma è stata rilevata almeno un'anomalia.
-- **Non eseguito:** test non svolto o non completabile.
+- **Non eseguito:** test non svolto o non completabile; usare questo esito anche quando un evento naturale necessario (per esempio un errore) non si presenta.
 
 Aggiungere in fondo note libere con:
-- numero del test;
-- dispositivo e modalità;
+- numero del test e dispositivo;
+- modalità Reader o percorso verificato;
 - messaggio di errore esatto, se presente;
 - contatore/stato diagnostico osservato;
 - passaggio in cui si è verificato il problema;
@@ -132,4 +137,4 @@ Inviare tutti e sei gli esiti e le note in un unico messaggio. I risultati verra
 
 ## Limiti della prova
 
-Questa sequenza non richiede test inter-scheda per la preemption Reader, che non è una garanzia implementata. Non ripete CORS, IndexedDB, inventari o misurazioni già superati. Non include la cancellazione effettiva della cache né la promozione/rollback finale: restano soggetti ai criteri specifici della ROADMAP RD-13.
+Questa sequenza non richiede test inter-scheda per certificare una preemption Reader tra schede diverse: il lease impedisce writer concorrenti, ma non garantisce l'arbitraggio immediato della priorità Reader tra schede. Non ripete CORS, IndexedDB, inventari, misurazioni di quota/spazio o le verifiche PC isolate già superate. Il test di errore usa soltanto eventi naturali. La promozione/rollback finale resta un gate distinto della ROADMAP.
