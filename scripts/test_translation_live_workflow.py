@@ -10,7 +10,7 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
  def test_main_push_schedule_manual_are_gated(self):
   for value in ("workflow_dispatch:","schedule:","push:","branches: [main]","cron: \"17 9 * * *\"","vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'"): self.assertIn(value,self.text)
   self.assertNotIn("pull_request:",self.text)
-  for path in ("CHANGELOG.md","ROADMAP.md","README.md",".github/workflows/translation-agent.yml","scripts/translation_self_review.py","scripts/test_translation_self_review.py","scripts/test_translation_live_workflow.py"): self.assertIn(path,self.text)
+  for path in ("CHANGELOG.md","ROADMAP.md","README.md",".github/workflows/translation-agent.yml","scripts/translation_self_review.py","scripts/test_translation_self_review.py","scripts/test_translation_executor.py","scripts/test_translation_pipeline.py","scripts/test_translation_live_workflow.py"): self.assertIn(path,self.text)
   self.assertIn("vars.GEMINI_ZERO_COST_CONFIRMED == 'true'",self.text)
   self.assertIn("vars.GEMINI_PRIVACY_CONFIRMED == 'true'",self.text)
   self.assertIn("actions/cache/restore@v4",self.text)

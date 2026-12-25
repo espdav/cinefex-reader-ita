@@ -13,6 +13,7 @@ on:
       - scripts/test_translation_live_workflow.py
       - scripts/translation_executor.py
       - scripts/test_translation_executor.py
+      - scripts/test_translation_pipeline.py
   workflow_dispatch:
   schedule:
     # Run after the Pacific-time daily Free Tier quota reset (00:00 PT).
