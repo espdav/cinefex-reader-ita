@@ -141,17 +141,17 @@ def apply_reader_localization_scripts(index_path: Path) -> bool:
     # Remove every existing copy first: merely checking for presence allowed a
     # stale or manually misplaced tag to bypass the required execution order.
     updated = re.sub(
-        r'<script\\b(?=[^>]*\\bsrc=["\\'][^"\\']*(?:issue-localization\\.js|i18n\\.js)[^"\\']*["\\'])[^>]*></script>',
+        r'<script\b(?=[^>]*\bsrc=["\'][^"\']*(?:issue-localization\.js|i18n\.js)[^"\']*["\'])[^>]*></script>',
         "",
         source,
     )
-    data_tag = re.search(r'<script\\b(?=[^>]*\\bsrc=["\\']data\\.js(?:\\?[^"\\']*)?["\\'])[^>]*></script>', updated)
-    reader_tag = re.search(r'<script\\b(?=[^>]*\\bsrc=["\\'][^"\\']*reader\\.js(?:\\?[^"\\']*)?["\\'])[^>]*></script>', updated)
+    data_tag = re.search(r'<script\b(?=[^>]*\bsrc=["\']data\.js(?:\?[^"\']*)?["\'])[^>]*></script>', updated)
+    reader_tag = re.search(r'<script\b(?=[^>]*\bsrc=["\'][^"\']*reader\.js(?:\?[^"\']*)?["\'])[^>]*></script>', updated)
     if data_tag is None or reader_tag is None:
         raise ValueError(f"{index_path}: cannot locate data.js and reader.js script tags")
     localization = '<script src="../../assets/js/issue-localization.js?v=1"></script>'
     updated = updated[:data_tag.end()] + localization + updated[data_tag.end():]
-    reader_tag = re.search(r'<script\\b(?=[^>]*\\bsrc=["\\'][^"\\']*reader\\.js(?:\\?[^"\\']*)?["\\'])[^>]*></script>', updated)
+    reader_tag = re.search(r'<script\b(?=[^>]*\bsrc=["\'][^"\']*reader\.js(?:\?[^"\']*)?["\'])[^>]*></script>', updated)
     if reader_tag is None:
         raise ValueError(f"{index_path}: Reader bootstrap disappeared during localization")
     i18n = '<script src="../../assets/js/i18n.js?v=1"></script>'
