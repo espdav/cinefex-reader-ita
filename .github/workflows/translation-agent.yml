@@ -8,7 +8,6 @@ on:
       - ROADMAP.md
       - README.md
       - .github/workflows/translation-agent.yml
-      - scripts/translation_self_review.py
       - scripts/test_translation_self_review.py
       - scripts/test_translation_live_workflow.py
       - scripts/translation_executor.py
