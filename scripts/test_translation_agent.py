@@ -83,7 +83,8 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
         manifest["issues"]["1"]["editorial_review_complete"]=False
         (self.root/"content/it/manifest.json").write_text(json.dumps(manifest),encoding="utf-8")
-        self.add_page(5,issue=1)
+        orphan_dir=self.root/"content/it/issues/1/pages"
+        (orphan_dir/"005.json").write_text(json.dumps({"issue":1,"page":"5","translation":"Existing"}),encoding="utf-8")
         report=MODULE.audit(self.root)
         self.assertEqual(report["candidate_issue"],1)
         self.assertTrue(report["blocked_from_translation"])
