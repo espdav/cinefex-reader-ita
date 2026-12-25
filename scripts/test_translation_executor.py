@@ -143,7 +143,9 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(mapping["Star Wars"],"Star Wars")
   self.assertEqual(related["3"]["0"]["f"],["Star Wars"])
   self.assertEqual(related["3"]["0"]["f_it"],["Star Wars"])
- def test_mock_executor_runs_full_real_issue3_without_writing(self):
+ @patch("translation_executor.audit")
+ def test_mock_executor_runs_full_real_issue3_without_writing(self,audit):
+  audit.return_value={"candidate_issue":3}
   from translation_executor import execute_issue
   root=Path(__file__).resolve().parents[1]
   paths=["content/it/manifest.json","issues/3/data.js","assets/data/catalog.js",
