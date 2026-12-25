@@ -2,6 +2,15 @@ name: Cinefex translation agent — Gemini 3.5 Flash-Lite
 on:
   push:
     branches: [main]
+    # Documentation and agent self-maintenance commits do not consume live model quota.
+    paths-ignore:
+      - CHANGELOG.md
+      - ROADMAP.md
+      - README.md
+      - .github/workflows/translation-agent.yml
+      - scripts/translation_self_review.py
+      - scripts/test_translation_self_review.py
+      - scripts/test_translation_live_workflow.py
   workflow_dispatch:
   schedule:
     # Run after the Pacific-time daily Free Tier quota reset (00:00 PT).
