@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Strict iterative editorial self-review for structured translation responses."""
+from __future__ import annotations
+import json
+from typing import Callable
+DIMENSIONS=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
+class EditorialReviewError(RuntimeError):
+    """Fail-closed review error; messages never include source or translation text."""
+def _same_shape(original,corrected):
+    if type(original) is not type(corrected): return False
+    if isinstance(original,dict): return original.keys()==corrected.keys() and all(_same_shape(original[k],corrected[k]) for k in original)
+    if isinstance(original,list): return len(original)==len(corrected) and all(_same_shape(a,b) for a,b in zip(original,corrected,strict=True))
+    if isinstance(original,str): return True
+    return original==corrected
+def _parse_review(raw,candidate):
+    try: result=json.loads(raw)
+    except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Editorial reviewer returned malformed JSON") from None
+    if not isinstance(result,dict): raise EditorialReviewError("Editorial reviewer response must be a JSON object")
+    scores=result.get("scores")
+    if not isinstance(scores,dict) or set(scores)!=set(DIMENSIONS): raise EditorialReviewError("Editorial reviewer score dimensions are incomplete")
+    if any(type(scores[k]) is not int or not 1<=scores[k]<=5 for k in DIMENSIONS): raise EditorialReviewError("Editorial reviewer scores must be integers from 1 to 5")
+    critical,issues,corrected=result.get("critical_errors"),result.get("issues"),result.get("corrected_output")
+    if not isinstance(critical,list) or any(not isinstance(x,str) or not x.strip() for x in critical): raise EditorialReviewError("Editorial reviewer critical_errors must be a string array")
+    if not isinstance(issues,list) or any(not isinstance(x,str) or not x.strip() for x in issues): raise EditorialReviewError("Editorial reviewer issues must be a string array")
+    if not isinstance(corrected,str) or not corrected.strip(): raise EditorialReviewError("Editorial reviewer omitted corrected_output")
+    try: before,after=json.loads(candidate),json.loads(corrected)
+    except json.JSONDecodeError: raise EditorialReviewError("Translation or correction is not valid JSON") from None
+    if not _same_shape(before,after): raise EditorialReviewError("Editorial correction changed the structured output schema")
+    return result,corrected
+def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:Callable[[str],str])->str:
+    """Review, correct and re-review until all gates pass; no arbitrary attempt ceiling."""
+    if not isinstance(source_prompt,str) or not source_prompt.strip(): raise EditorialReviewError("Editorial review requires the original source prompt")
+    try: json.loads(initial_output)
+    except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Initial translation response is not valid JSON") from None
+    candidate=initial_output
+    while True:
+        prompt=("Sei un revisore editoriale indipendente italiano. Confronta integralmente fonte e istruzioni nel prompt "
+        "originale con l'output candidato. Controlla omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, "
+        "citazioni, terminologia VFX, naturalezza italiana, tono, coerenza, titoli, didascalie e struttura. Non inventare "
+        "contenuti. Restituisci esclusivamente JSON valido con questa forma: "
+        '{"scores":{"completezza":1,"fedelta_semantica_fattuale":1,"italiano_naturale_corretto":1,"tono_registro":1,"terminologia_nomi_propri":1,"coerenza_interna":1,"precisione_numeri_misure_citazioni":1,"struttura_didascalie":1},"critical_errors":[],"issues":[],"corrected_output":"JSON completo corretto come stringa"}. '
+        "Ogni voto è un intero 1–5. issues deve essere vuoto solo se non restano omissioni, aggiunte, incertezze o difetti. "
+        "critical_errors elenca ogni errore critico. corrected_output mantiene esattamente struttura, chiavi, tipi, numero e ordine "
+        "delle unità dell'output candidato. Se non supera ogni criterio, correggilo.\n\nPROMPT ORIGINALE E FONTE AUTORIZZATA:\n"
+        +source_prompt+"\n\nOUTPUT CANDIDATO:\n"+candidate)
+        result,corrected=_parse_review(reviewer_call(prompt),candidate)
+        passed=all(result["scores"][key]>=4 for key in DIMENSIONS) and not result["critical_errors"] and not result["issues"]
+        if passed and corrected==candidate: return candidate
+        if corrected==candidate: raise EditorialReviewError("Editorial review failed and produced no new correction; checkpoint not certified")
+        candidate=corrected
