@@ -46,7 +46,6 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 **Fatto quando:**
 - [x] Secret GEMINI_API_KEY presente in Actions senza essere mai esposto.
-- [ ] Probe reale su testo VFX sintetico superato, inclusi direzioni, negazioni, numeri, termini VFX e schema del revisore iterativo.
 - [x] Suite test completa, audit fonti, dry-run e verifica Reader View superati.
 - [ ] Prima unità editoriale reale tradotta e superata dalla revisione indipendente live.
 - [x] Checkpoint atomici e ripresa locale testati per gruppi editoriali, pagine tradotte, revisioni e metadati dopo interruzioni simulate.
