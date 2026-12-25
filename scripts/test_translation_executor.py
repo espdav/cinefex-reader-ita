@@ -8,6 +8,7 @@ class ExecutorTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory(); self.root=Path(self.tmp.name)
   (self.root/"issues/3").mkdir(parents=True); (self.root/"assets/data").mkdir(parents=True)
   (self.root/"content/it").mkdir(parents=True)
+  (self.root/"issues/3/index.html").write_text('<script src="data.js"></script><script src="../../assets/js/reader.js"></script>',encoding="utf-8")
   (self.root/"issues/3/reading.js").write_text('window.CINEFEX_READING={"articles":[{"id":"a","title":"Article","author":"Writer"}]};',encoding="utf-8")
   (self.root/"issues/3/data.js").write_text('window.ISSUE={"issue":3,"stories":[{"title":"Story"}]};',encoding="utf-8")
   (self.root/"assets/data/catalog.js").write_text('window.CATALOG=[{"issue":3,"stories":["Story"]}];',encoding="utf-8")
@@ -73,6 +74,9 @@ class ExecutorTests(unittest.TestCase):
   reading=(self.root/"issues/3/reading.js").read_text()
   self.assertIn("Titolo italiano",issue); self.assertIn("Titolo italiano",catalog)
   self.assertIn("Titolo articolo IT",reading)
+  index=(self.root/"issues/3/index.html").read_text(encoding="utf-8")
+  self.assertLess(index.index("issue-localization.js"),index.index("reader.js"))
+  self.assertLess(index.index("reader.js"),index.index("assets/js/i18n.js"))
  @patch("translation_executor.extract_issue_native_sources")
  @patch("translation_executor.audit")
  def test_translator_failure_leaves_repository_files_untouched(self,audit,extract):
