@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 22:44:59 CET:** Allineati anche i test d'integrazione e del precaricamento copertine alla nuova cache key RD-13 (`rd13-pilot-39`); i test precedenti richiamavano ancora la versione 38 e causavano falsi negativi dopo l'invalidazione della cache.
+
 - **25 dicembre 2026 alle ore 22:44:25 CET:** Rifinito il controllo statico RD-13 affinché verifichi l'ordine effettivo delle proprietà CSS (sfondo prima del colore del testo); nessuna modifica al runtime o alla palette.
 
 - **25 dicembre 2026 alle ore 22:42:47 CET:** Corretto il contrasto dei box di stato RD-13: il verde di cartella collegata e il rosso degli errori ora usano palette leggibili distinte per tema chiaro e scuro, evitando testo scuro su fondi scuri. La visualizzazione del box verde resta intenzionalmente subordinata a `CinefexSources.status().connected`; con cartella scollegata o in attesa di permessi non compare, salvo un errore RD-13 indipendente. Incrementata la cache key del runtime per distribuire subito gli stili aggiornati e aggiunto un test statico per palette e gate di visibilità.
