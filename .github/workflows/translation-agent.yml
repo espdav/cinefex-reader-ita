@@ -14,19 +14,19 @@ on:
       - scripts/test_translation_executor.py
       - scripts/translation_metadata.py
       - scripts/test_translation_metadata.py
-      - issues/**/index.html
-      - .github/workflows/translation-agent.yml
       - scripts/test_translation_pipeline.py
       - scripts/translation_agent.py
       - scripts/test_translation_agent.py
+      - scripts/translation_changelog.py
+      - scripts/test_translation_changelog.py
       - scripts/gemini_translation.py
       - scripts/translation_cooldown.py
       - scripts/test_gemini_translation.py
-      - scripts/translation_changelog.py
-      - scripts/test_translation_changelog.py
+      - issues/**/index.html
+      - .github/workflows/translation-agent.yml
   workflow_dispatch:
   schedule:
-    # Hourly wake-up; persisted cooldown honors RetryInfo/Retry-After or Pacific midnight for RPD.
+    # Hourly wake-up; the saved cooldown controls when a Gemini request is allowed.
     - cron: "0 * * * *"
 permissions:
   contents: write
@@ -180,43 +180,10 @@ jobs:
           echo "::error::Push non riuscito dopo cinque riconciliazioni; commit conservato su ${recovery}."
           exit 1
       - name: Remove completed issue checkpoints from the cache
-        if: success() && steps.cooldown.outputs.ready == 'true' && steps.cooldown.outputs.ready == 'true'
+        if: success() && steps.cooldown.outputs.ready == 'true'
         run: rm -rf "${{ runner.temp }}/cinefex-translation-checkpoints" && mkdir -p "${{ runner.temp }}/cinefex-translation-checkpoints"
       - name: Save resumable checkpoints even after quota or provider failure
-        if: always() && steps.cooldown.outputs.ready == 'true' && steps.cooldown.outputs.ready == 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/cinefex-translation-checkpoints
-          key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}-${{ github.run_attempt }}
- <<< "$conflicts" | grep -q .; then
-                while IFS= read -r conflict_path; do
-                  git checkout --ours "$conflict_path"
-                  git add "$conflict_path"
-                done <<< "$conflicts"
-                GIT_EDITOR=true git rebase --continue
-                python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"
-                python scripts/translation_agent.py --dry-run
-                git add ROADMAP.md CHANGELOG.md
-                git commit --amend --no-edit
-              else
-                git rebase --abort || true
-                git push origin "HEAD:refs/heads/${recovery}"
-                echo "::error::Conflitto non riconciliabile; commit conservato su ${recovery}."
-                exit 1
-              fi
-            fi
-            if git push origin HEAD:refs/heads/main; then exit 0; fi
-            echo "main è avanzato durante il push (tentativo ${attempt}/5); riconcilio e riprovo."
-            sleep 2
-          done
-          git push origin "HEAD:refs/heads/${recovery}"
-          echo "::error::Push non riuscito dopo cinque riconciliazioni; commit conservato su ${recovery}."
-          exit 1
-      - name: Remove completed issue checkpoints from the cache
-        if: success()
-        run: rm -rf "${{ runner.temp }}/cinefex-translation-checkpoints" && mkdir -p "${{ runner.temp }}/cinefex-translation-checkpoints"
-      - name: Save resumable checkpoints even after quota or provider failure
-        if: always()
+        if: always() && steps.cooldown.outputs.ready == 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/cinefex-translation-checkpoints
