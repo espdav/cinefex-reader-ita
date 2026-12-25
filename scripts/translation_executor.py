@@ -351,7 +351,6 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         related_titles=dict(zip(related_plan["missing"],parse_related_titles_response(related_response,related_plan["missing"]),strict=True))
     else:
         related_titles={}
-    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates)
     related_all={**related_plan["mapping"],**related_titles}
     if any(name not in related_all for name in related_plan["names"]):
         raise ValueError(f"Issue {issue}: related-title translations are incomplete")
@@ -367,6 +366,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         article_titles=reviewed["article_titles"]
         related_all=reviewed["related_titles"]
         related_titles={name:related_all[name] for name in related_plan["missing"]}
+    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates)
     title_translations=(
         [{"type":"storia","original":source,"italiano":translated} for source,translated in zip(source_titles,titles,strict=True)] +
         [{"type":"articolo","original":source,"italiano":translated} for source,translated in zip(article_titles_source,article_titles,strict=True)] +
