@@ -399,8 +399,8 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 "related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),
                 "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=page_sort_key),
                 "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
-                "title_translations":title_translations,"translator_calls":calls,
-                "model_invoked":calls>0,"writes_performed":False,"staged_file_count":len(changes),
+                "title_translations":title_translations,"translator_calls":calls+review_calls,"reviewer_calls":review_calls,
+                "model_invoked":(calls+review_calls)>0,"writes_performed":False,"staged_file_count":len(changes),
                 "translation_complete_after_commit":reviewer is not None,"verified_after_commit":json.loads(changes["content/it/manifest.json"].decode("utf-8"))["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2)}
     written=apply_issue_changes(root,changes,allow_existing_page_updates=set(page_updates))
     return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
