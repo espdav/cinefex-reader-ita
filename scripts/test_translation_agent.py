@@ -16,7 +16,7 @@ class TranslationAgentDryRunTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        for directory in ["content/it/issues/3/pages", "issues/3/assets", "assets/data"]:
+        for directory in ["content/it/issues/1/pages", "content/it/issues/2/pages", "content/it/issues/3/pages", "issues/3/assets", "assets/data"]:
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         (self.root / "AGENTS.md").write_text("RL-08 RL-09 RL-10 RL-12 RL-13", encoding="utf-8")
         (self.root / "ROADMAP.md").write_text("RD-14 RD-03 RD-05 RD-07 ordine numerico senza salti", encoding="utf-8")
@@ -27,13 +27,15 @@ class TranslationAgentDryRunTests(unittest.TestCase):
             "Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive."
         )
         (self.root / "CHANGELOG.md").write_text(intro, encoding="utf-8")
+        self.add_page(1, issue=1)
+        self.add_page(1, issue=2)
         self.add_page(4)
         issues = {
             str(number): {"status": "not_started", "verified": False, "translated_pages": []}
             for number in range(1, 173)
         }
-        issues["1"] = {"status": "completed", "verified": True, "translation_complete": True, "translated_pages": ["1"]}
-        issues["2"] = {"status": "completed", "verified": True, "translation_complete": True, "translated_pages": ["1"]}
+        issues["1"] = {"status": "completed", "verified": True, "translation_complete": True, "editorial_review_complete": True, "translated_pages": ["1"]}
+        issues["2"] = {"status": "completed", "verified": True, "translation_complete": True, "editorial_review_complete": True, "translated_pages": ["1"]}
         issues["3"] = {"status": "in_progress", "verified": False, "translation_complete": False, "translated_pages": ["4"]}
         manifest = {"total_issues": 172, "issues": issues}
         (self.root / "content/it/manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
@@ -77,6 +79,14 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         self.assertFalse(report["model_invoked"])
         self.assertEqual(before, after)
 
+    def test_retroactive_review_of_issue_one_precedes_issue_three(self):
+        manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
+        manifest["issues"]["1"]["editorial_review_complete"]=False
+        self.assertEqual(MODULE.select_next_issue(manifest),1)
+        manifest["issues"]["1"]["editorial_review_complete"]=True
+        manifest["issues"]["2"]["editorial_review_complete"]=False
+        self.assertEqual(MODULE.select_next_issue(manifest),2)
+
     def test_selector_advances_after_translation_without_reader_verification(self):
         manifest = json.loads((self.root / "content/it/manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(MODULE.select_next_issue(manifest), 3)
@@ -99,7 +109,7 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         (self.root / "content/it/manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         report = MODULE.audit(self.root)
         self.assertEqual(report["candidate_issue"], 3)
-        self.assertEqual(report["checkpoint_issues_audited"], 170)
+        self.assertEqual(report["checkpoint_issues_audited"], 172)
         self.assertTrue(report["later_partial_work_is_not_skipped"])
 
     def test_accepts_dotted_reader_page_references(self):
