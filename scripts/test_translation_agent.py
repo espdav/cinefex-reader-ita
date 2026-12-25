@@ -79,6 +79,18 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         self.assertFalse(report["model_invoked"])
         self.assertEqual(before, after)
 
+    def test_ocr_orphan_in_retro_review_blocks_without_reading_content(self):
+        manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
+        manifest["issues"]["1"]["editorial_review_complete"]=False
+        (self.root/"content/it/manifest.json").write_text(json.dumps(manifest),encoding="utf-8")
+        self.add_page(5,issue=1)
+        report=MODULE.audit(self.root)
+        self.assertEqual(report["candidate_issue"],1)
+        self.assertTrue(report["blocked_from_translation"])
+        self.assertEqual(report["source_review_blockers"][0]["orphaned_page_ids"],["5"])
+        self.assertFalse(report["model_invoked"])
+        self.assertFalse(report["writes_performed"])
+
     def test_retroactive_review_of_issue_one_precedes_issue_three(self):
         manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
         manifest["issues"]["1"]["editorial_review_complete"]=False
