@@ -400,7 +400,7 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
                 +str(first_error)+". Ripeti la traduzione dello stesso materiale. Restituisci esclusivamente un oggetto "
                 "JSON con la sola chiave pages e tutti i campi obbligatori; nessun campo aggiuntivo, commento o Markdown."
             )
-            source_marker="MATERIALE SORGENTE JSON:\\n"
+            source_marker="MATERIALE SORGENTE JSON:\n"
             repair_prompt=(prompt.replace(source_marker,repair_instruction+"\\n\\n"+source_marker,1)
                            if source_marker in prompt else prompt+"\\n\\n"+repair_instruction)
             try:
