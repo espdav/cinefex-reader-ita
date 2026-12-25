@@ -71,6 +71,22 @@ class StoryMetadataTranslationTests(unittest.TestCase):
         apply_story_title_translations(self.issue_path, self.catalog_path, 3, titles)
         self.assertFalse(apply_story_title_translations(self.issue_path, self.catalog_path, 3, titles))
 
+    def test_reviewed_corrections_can_replace_existing_story_and_article_titles(self):
+        old_stories=["L'Impero colpisce ancora","Walter Murch"]
+        new_stories=["L'Impero colpisce ancora - revisione","Walter Murch"]
+        old_articles=["L'Impero colpisce ancora","Creare spiagge con granelli di sabbia"]
+        new_articles=["L'Impero colpisce ancora - versione rivista",old_articles[1]]
+        apply_story_title_translations(self.issue_path,self.catalog_path,3,old_stories)
+        apply_article_title_translations(self.reading_path,3,old_articles)
+        apply_story_title_translations(self.issue_path,self.catalog_path,3,new_stories,allow_existing_overwrite=True)
+        apply_article_title_translations(self.reading_path,3,new_articles,allow_existing_overwrite=True)
+        issue=json.loads(self.issue_path.read_text(encoding="utf-8")[len("window.ISSUE="):-1])
+        catalog=json.loads(self.catalog_path.read_text(encoding="utf-8")[len("window.CATALOG="):-1])
+        reading=json.loads(self.reading_path.read_text(encoding="utf-8")[len("window.CINEFEX_READING="):-1])
+        self.assertEqual([x["title_it"] for x in issue["stories"]],new_stories)
+        self.assertEqual(catalog[0]["stories_it"],new_stories)
+        self.assertEqual([x["title_it"] for x in reading["articles"]],new_articles)
+
     def test_refuses_to_overwrite_existing_translations(self):
         apply_story_title_translations(
             self.issue_path, self.catalog_path, 3,
