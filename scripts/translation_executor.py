@@ -283,11 +283,14 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
         try:
             return parse_translation_response(response,[unit])[0]
         except ValueError as first_error:
-            repair_prompt=prompt+(
-                "\n\nLa risposta precedente è stata rifiutata perché non rispettava esattamente lo schema richiesto: "
+            repair_instruction=(
+                "La risposta precedente è stata rifiutata perché non rispettava esattamente lo schema richiesto: "
                 +str(first_error)+". Ripeti la traduzione dello stesso materiale. Restituisci esclusivamente un oggetto "
                 "JSON con la sola chiave pages e tutti i campi obbligatori; nessun campo aggiuntivo, commento o Markdown."
             )
+            source_marker="MATERIALE SORGENTE JSON:\n"
+            repair_prompt=(prompt.replace(source_marker,repair_instruction+"\n\n"+source_marker,1)
+                           if source_marker in prompt else prompt+"\n\n"+repair_instruction)
             repaired=translator(repair_prompt)
             try:
                 return parse_translation_response(repaired,[unit])[0]
