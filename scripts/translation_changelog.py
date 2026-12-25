@@ -51,8 +51,9 @@ def prepend_entry(content:str,report:dict,when:datetime)->str:
     entry=(f"- **{stamp}:** Produzione traduttiva dell'issue {issue} registrata: {pages} nuove pagine e "
            f"{updated} record preesistenti integrati ({footer_repairs} footer ripristinati; {footer_migrations} footer legacy separati); "
            f"{stories} titoli storia, {articles} titoli articolo e {related} voci correlate verificati strutturalmente; manifest aggiornato con "
-           "`translation_complete: true` e `verified: false`. La verifica Reader resta umana e non blocca "
-           "l'avanzamento al fascicolo successivo.")
+           "`translation_complete: true` e " +
+           ("`verified: true` conservato." if report.get("verified_after_commit") is True else "`verified: false`; se il contenuto verificato è cambiato serve una nuova verifica Reader.") +
+           " La verifica Reader resta separata e non blocca l'avanzamento al fascicolo successivo.")
     if detail: entry += " Titoli (originale → italiano): " + detail + "."
     return INTRO+"\n\n"+entry+("\n\n"+rest if rest else "\n")
 
