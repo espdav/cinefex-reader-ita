@@ -169,7 +169,7 @@ def _metadata_changes(root:Path,issue:int,titles:list[str],article_titles:list[s
                 "assets/data/catalog.js":catalog_copy.read_bytes(),
                 f"issues/{issue}/reading.js":reading_copy.read_bytes()}
 
-def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None,*,allow_existing_overwrite:bool=False)->dict[str,bytes]:
+def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None,*,allow_existing_overwrite:bool=False,allow_verified_review:bool=False)->dict[str,bytes]:
     expected={canonical_page_ref(page["page"]) for item in articles for page in item["pages"]}
     if not expected: raise ValueError(f"Issue {issue}: no translatable source pages")
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
@@ -199,12 +199,18 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     changes.update(build_related_changes(root,related_titles or {},allow_existing_overwrite=allow_existing_overwrite))
     manifest_path=root/"content/it/manifest.json"; manifest=load_json(manifest_path)
     entry=manifest.get("issues",{}).get(str(issue))
-    if not isinstance(entry,dict) or entry.get("verified") is not False:
-        raise ValueError(f"Issue {issue}: manifest is not eligible for translation production")
+    if not isinstance(entry,dict) or (entry.get("verified") is not False and not (allow_verified_review and entry.get("verified") is True)):
+        raise ValueError(f"Issue {issue}: manifest is not eligible for translation production/review")
+    content_changed=any((root/path).read_bytes()!=payload for path,payload in changes.items() if (root/path).is_file())
     entry["translated_pages"]=sorted(existing_ids|set(new_ids),key=page_sort_key)
     entry["translation_complete"]=True
-    entry["verified"]=False
-    entry["status"]="in_progress"
+    entry["editorial_review_complete"]=True
+    if entry.get("verified") is True and content_changed:
+        entry["verified"]=False
+        entry["status"]="in_progress"
+    elif entry.get("verified") is not True:
+        entry["verified"]=False
+        entry["status"]="in_progress"
     manifest["completed_issues"]=sum(1 for value in manifest["issues"].values() if value.get("verified") is True)
     changes["content/it/manifest.json"]=(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     return changes
@@ -325,10 +331,11 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 _validate_existing_record(updated_record,issue,item["source_file"],source_page)
                 if not _footer_translations_complete(updated_record,source_page):
                     raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
-                if page_id in new_by_id:
-                    new_by_id[page_id]=updated_record
-                else:
-                    page_updates[page_id]=updated_record
+                if updated_record != current:
+                    if page_id in new_by_id:
+                        new_by_id[page_id]=updated_record
+                    else:
+                        page_updates[page_id]=updated_record
         new_records=[new_by_id[str(record["page"])] for record in new_records]
     source_titles,existing_titles=_story_sources(root,issue)
     if existing_titles is None and source_titles:
@@ -371,7 +378,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         related_titles={name:related_all[name] for name in related_plan["names"]}
         if any(not isinstance(value,str) or not value.strip() for value in titles+article_titles+list(related_all.values())):
             raise ValueError(f"Issue {issue}: editorial self-review returned an empty metadata translation")
-    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates,allow_existing_overwrite=reviewer is not None)
+    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates,allow_existing_overwrite=reviewer is not None,allow_verified_review=issue in (1,2) and reviewer is not None)
     title_translations=(
         [{"type":"storia","original":source,"italiano":translated} for source,translated in zip(source_titles,titles,strict=True)] +
         [{"type":"articolo","original":source,"italiano":translated} for source,translated in zip(article_titles_source,article_titles,strict=True)] +
