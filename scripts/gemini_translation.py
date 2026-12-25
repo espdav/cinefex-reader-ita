@@ -5,9 +5,9 @@ import json,os,time,urllib.error,urllib.request
 from typing import Callable
 MODEL="gemini-3.5-flash-lite"
 ENDPOINT=f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-MAX_REQUESTS_PER_PROCESS=300
-MIN_REQUEST_INTERVAL_SECONDS=4.1
-MAX_OUTPUT_TOKENS=8192
+MAX_REQUESTS_PER_PROCESS = 300
+MIN_REQUEST_INTERVAL_SECONDS = 4.1
+MAX_OUTPUT_TOKENS = 8192
 _REQUEST_COUNT=0
 _LAST_REQUEST_AT:float|None=None
 class GeminiInvocationError(RuntimeError):
