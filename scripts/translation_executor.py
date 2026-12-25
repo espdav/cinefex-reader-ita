@@ -71,7 +71,7 @@ def _validate_existing_record(record:dict,issue:int,source_file:str,source_page:
         blocks=record.get("blocks")
         if not isinstance(blocks,list) or len(blocks)!=len(source_paragraphs) or len(paragraph_types)!=len(source_paragraphs) or any(
             not isinstance(block,dict) or block.get("type")!=kind or
-            not isinstance(block.get("translation"),str) or not block["translation"].strip()
+            not isinstance(block.get("translation",block.get("text")),str) or not block.get("translation",block.get("text")).strip()
             for kind,block in zip(paragraph_types,blocks,strict=True)
         ):
             raise ValueError(f"Issue {issue} page {ref}: existing indexed paragraph checkpoint is incomplete")
@@ -378,6 +378,8 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 if translated_count<len(page.get("paragraphs",[])):
                     missing_page={**page,"paragraphs":page["paragraphs"][translated_count:],
                                   "source_heading":"","captions":[]}
+                    if page.get("paragraph_types") is not None:
+                        missing_page["paragraph_types"]=page["paragraph_types"][translated_count:]
                     repair_tasks.append({"article":item["article"],"page":missing_page,
                                          "record":record,"existing_paragraph_count":translated_count})
     new_records=[]; calls=0; review_calls=0
