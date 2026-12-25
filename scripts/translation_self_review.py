@@ -13,9 +13,21 @@ def _same_shape(original,corrected):
     if isinstance(original,list): return len(original)==len(corrected) and all(_same_shape(a,b) for a,b in zip(original,corrected,strict=True))
     if isinstance(original,str): return True
     return original==corrected
+def _decode_review_json(raw):
+    if not isinstance(raw,str):
+        raise EditorialReviewError("Editorial reviewer returned malformed JSON")
+    text=raw.strip().lstrip("\\ufeff")
+    if text.startswith("```") and text.endswith("```"):
+        lines=text.splitlines()
+        if len(lines)>=3 and lines[0].strip().lower() in ("```","```json") and lines[-1].strip()=="```":
+            text="\\n".join(lines[1:-1]).strip()
+    try:
+        return json.loads(text)
+    except (TypeError,json.JSONDecodeError):
+        raise EditorialReviewError("Editorial reviewer returned malformed JSON") from None
+
 def _parse_review(raw,candidate):
-    try: result=json.loads(raw)
-    except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Editorial reviewer returned malformed JSON") from None
+    result=_decode_review_json(raw)
     if not isinstance(result,dict): raise EditorialReviewError("Editorial reviewer response must be a JSON object")
     scores=result.get("scores")
     if not isinstance(scores,dict) or set(scores)!=set(DIMENSIONS): raise EditorialReviewError("Editorial reviewer score dimensions are incomplete")
@@ -55,16 +67,10 @@ def _schema_instruction():
     "Ogni voto è un intero 1–5. issues deve essere vuoto solo se non restano omissioni, aggiunte, incertezze o difetti. "
     "critical_errors elenca ogni errore critico. corrected_output mantiene esattamente struttura, chiavi, tipi, numero e ordine "
     "delle unità dell'output candidato.")
-def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callable[[str],str],phase:str)->str:
-    try:
-        result,corrected=_parse_review(reviewer_call(prompt),candidate)
-    except EditorialReviewError as exc:
-        reason=f"La risposta precedente non rispettava lo schema di revisione: {exc}."
-        format_repair=(prompt+"\n\nCORREZIONE FORMATO OBBLIGATORIA — "+reason+" "
-            "Restituisci un oggetto completo con tutte le otto dimensioni di punteggio, critical_errors, issues e corrected_output. "
-            "Se correggi il candidato, corrected_output deve essere una stringa contenente JSON completo, valido e con struttura identica al candidato. "
-            "Mantieni tutte le chiavi, i tipi, il numero e l'ordine degli elementi. Non restituire testo libero, Markdown o un oggetto parziale.")
-        result,corrected=_parse_review(reviewer_call(format_repair),candidate)
+def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callable[[str],str])->str:
+    # A malformed or schema-invalid provider response stops this run immediately.
+    # The translated candidate remains checkpointed and will be reviewed again later.
+    result,corrected=_parse_review(reviewer_call(prompt),candidate)
     if _passed(result) and corrected==candidate:
         return candidate
     if corrected!=candidate:
@@ -72,15 +78,15 @@ def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callabl
     failed_dimensions=[key for key in DIMENSIONS if result["scores"][key]<4]
     details={"scores":result["scores"],"critical_errors":result["critical_errors"],"issues":result["issues"],
              "failed_dimensions":failed_dimensions}
-    correction_prompt=(prompt+"\n\nCORREZIONE OBBLIGATORIA — La valutazione precedente non ha superato il gate. "
+    correction_prompt=(prompt+"\\n\\nCORREZIONE OBBLIGATORIA — La valutazione precedente non ha superato il gate. "
         "Non restituire il candidato invariato e non dichiarare il lavoro superato senza correggerlo. "
         "Risolvi tutti i problemi indicati, mantieni esattamente lo schema JSON e inserisci in corrected_output "
         "l'intero JSON corretto come stringa. La risposta di correzione non sostituisce la nuova revisione: "
-        "il contenuto corretto sarà sottoposto di nuovo a entrambi i controlli.\nESITO PRECEDENTE: "
+        "il contenuto corretto sarà sottoposto di nuovo a entrambi i controlli.\\nESITO PRECEDENTE: "
         +json.dumps(details,ensure_ascii=False))
     _,repaired=_parse_review(reviewer_call(correction_prompt),candidate)
     if repaired==candidate:
-        raise EditorialReviewError(f"{phase} editorial review failed after an explicit correction request; checkpoint not certified")
+        raise EditorialReviewError("Editorial review failed after an explicit correction request; checkpoint not certified")
     return repaired
 def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:Callable[[str],str])->str:
     """Run a bilingual pass and a separate Italian-only pass until both pass."""
@@ -94,7 +100,7 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
         "e l'output candidato. Verifica omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, misure, citazioni, "
         "terminologia VFX, titoli, didascalie, associazioni figura/testo e struttura. Non inventare contenuti. "
         +_schema_instruction()+"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt+"\n\nOUTPUT CANDIDATO:\n"+candidate)
-        corrected=_review_or_request_correction(bilingual,candidate,reviewer_call,"Bilingual")
+        corrected=_review_or_request_correction(bilingual,candidate,reviewer_call)
         if corrected!=candidate:
             fingerprint=hashlib.sha256(corrected.encode('utf-8')).digest()
             if fingerprint in seen_candidates:
@@ -106,7 +112,7 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
         "ricostruire il testo sorgente. Controlla naturalezza, grammatica, sintassi, scorrevolezza, registro editoriale, "
         "coerenza terminologica VFX e uniformità interna. Mantieni invariati fatti, nomi propri, numeri, misure e struttura; "
         "non aggiungere informazioni. "+_schema_instruction()+"\n\nTESTO ITALIANO CANDIDATO:\n"+candidate)
-        corrected=_review_or_request_correction(monolingual,candidate,reviewer_call,"Monolingual")
+        corrected=_review_or_request_correction(monolingual,candidate,reviewer_call)
         if corrected!=candidate:
             fingerprint=hashlib.sha256(corrected.encode('utf-8')).digest()
             if fingerprint in seen_candidates:

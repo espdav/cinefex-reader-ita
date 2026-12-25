@@ -58,42 +58,36 @@ class EditorialSelfReviewTests(unittest.TestCase):
   response=review(self.draft,2,["Omission"])
   with self.assertRaisesRegex(EditorialReviewError,"failed after an explicit correction request"):
    iteratively_self_review(self.source,self.draft,lambda p:response)
- def test_incomplete_score_dimensions_get_one_format_repair_request(self):
+ def test_incomplete_score_dimensions_stop_without_an_extra_provider_call(self):
   malformed=json.loads(review(self.draft))
   malformed["scores"].pop(next(iter(malformed["scores"])))
-  responses=[json.dumps(malformed),review(self.draft,3,["Omission"],corrected=self.fixed),
-             review(self.fixed),review(self.fixed)]
-  prompts=[]
-  def model(prompt): prompts.append(prompt); return responses.pop(0)
-  self.assertEqual(iteratively_self_review(self.source,self.draft,model),self.fixed)
-  self.assertEqual(responses,[])
-  self.assertIn("score dimensions are incomplete",prompts[1])
-  self.assertIn("tutte le otto dimensioni",prompts[1])
-
- def test_schema_changed_correction_gets_one_format_repair_request(self):
+  calls=[]
+  def model(prompt): calls.append(prompt); return json.dumps(malformed)
+  with self.assertRaisesRegex(EditorialReviewError,"score dimensions are incomplete"):
+   iteratively_self_review(self.source,self.draft,model)
+  self.assertEqual(len(calls),1)
+ def test_schema_changed_correction_stops_without_an_extra_provider_call(self):
   malformed=review(self.draft,3,["Omission"],corrected='{"pages":[]}')
-  corrected=review(self.draft,3,["Omission"],corrected=self.fixed)
-  responses=[malformed,corrected,review(self.fixed),review(self.fixed)]
-  prompts=[]
-  def model(prompt): prompts.append(prompt); return responses.pop(0)
-  self.assertEqual(iteratively_self_review(self.source,self.draft,model),self.fixed)
-  self.assertEqual(responses,[])
-  self.assertIn("CORREZIONE FORMATO OBBLIGATORIA",prompts[1])
-  self.assertIn("Editorial correction changed the structured output schema",prompts[1])
-
- def test_invalid_json_correction_gets_one_format_repair_request(self):
+  calls=[]
+  def model(prompt): calls.append(prompt); return malformed
+  with self.assertRaisesRegex(EditorialReviewError,"changed the structured output schema"):
+   iteratively_self_review(self.source,self.draft,model)
+  self.assertEqual(len(calls),1)
+ def test_invalid_json_correction_stops_without_an_extra_provider_call(self):
   malformed=review(self.draft,3,["Omission"],corrected="not valid JSON")
-  corrected=review(self.draft,3,["Omission"],corrected=self.fixed)
-  responses=[malformed,corrected,review(self.fixed),review(self.fixed)]
-  prompts=[]
-  def model(prompt): prompts.append(prompt); return responses.pop(0)
-  self.assertEqual(iteratively_self_review(self.source,self.draft,model),self.fixed)
-  self.assertEqual(responses,[])
-  self.assertIn("CORREZIONE FORMATO OBBLIGATORIA",prompts[1])
-  self.assertIn("JSON completo, valido",prompts[1])
-
- def test_malformed_review_json_blocks(self):
-  with self.assertRaisesRegex(EditorialReviewError,"malformed JSON"): iteratively_self_review(self.source,self.draft,lambda p:"not json")
+  calls=[]
+  def model(prompt): calls.append(prompt); return malformed
+  with self.assertRaisesRegex(EditorialReviewError,"Editorial correction must be a non-empty JSON string"):
+   iteratively_self_review(self.source,self.draft,model)
+  self.assertEqual(len(calls),1)
+ def test_malformed_review_json_blocks_without_retry(self):
+  calls=[]
+  with self.assertRaisesRegex(EditorialReviewError,"malformed JSON"):
+   iteratively_self_review(self.source,self.draft,lambda p:calls.append(p) or "not json")
+  self.assertEqual(len(calls),1)
+ def test_markdown_fenced_json_review_is_accepted(self):
+  response="\`\`\`json\\n"+review(self.draft)+"\\n\`\`\`"
+  self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:response),self.draft)
  def test_invalid_score_blocks(self):
   data=json.loads(review(self.draft)); data["scores"][DIMENSIONS[0]]=6
   with self.assertRaisesRegex(EditorialReviewError,"integers from 1 to 5"): iteratively_self_review(self.source,self.draft,lambda p:json.dumps(data))
