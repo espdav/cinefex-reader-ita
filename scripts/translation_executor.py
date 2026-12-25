@@ -538,6 +538,35 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             try: os.unlink(temp_name)
             except FileNotFoundError: pass
             raise
+    def metadata_checkpoint_path(key):
+        return checkpoint_root/f"issue-{issue}"/"metadata"/f"{key}.json" if checkpoint_root else None
+    def read_metadata_checkpoint(key,source):
+        path=metadata_checkpoint_path(key)
+        if path is None or not path.is_file(): return None
+        payload=load_json(path)
+        import hashlib
+        fingerprint=hashlib.sha256(json.dumps(source,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
+        if (not isinstance(payload,dict) or payload.get("schema")!=1 or payload.get("issue")!=issue or
+            payload.get("key")!=key or payload.get("source_fingerprint")!=fingerprint or
+            payload.get("stage") not in ("translated","reviewed") or "value" not in payload):
+            raise ValueError(f"Issue {issue}: persisted metadata checkpoint {key} is invalid")
+        return payload
+    def write_metadata_checkpoint(key,source,value,stage):
+        path=metadata_checkpoint_path(key)
+        if path is None: return
+        import hashlib
+        fingerprint=hashlib.sha256(json.dumps(source,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
+        payload={"schema":1,"issue":issue,"key":key,"source_fingerprint":fingerprint,"stage":stage,"value":value}
+        path.parent.mkdir(parents=True,exist_ok=True)
+        descriptor,temp_name=tempfile.mkstemp(prefix=f".{path.name}.",dir=path.parent)
+        try:
+            with os.fdopen(descriptor,"w",encoding="utf-8") as stream:
+                json.dump(payload,stream,ensure_ascii=False,separators=(",",":")); stream.flush(); os.fsync(stream.fileno())
+            os.replace(temp_name,path)
+        except Exception:
+            try: os.unlink(temp_name)
+            except FileNotFoundError: pass
+            raise
     def counted_translator(prompt):
         nonlocal calls
         calls+=1
@@ -594,27 +623,45 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             else:
                 new_records.append(current)
     source_titles,existing_titles=_story_sources(root,issue)
+    story_source={"titles":source_titles}
     if existing_titles is None and source_titles:
-        title_response=translator(build_story_titles_prompt(issue,source_titles)); calls+=1
-        titles=parse_story_titles_response(title_response,source_titles)
+        saved=read_metadata_checkpoint("story-titles",story_source)
+        if saved:
+            titles=saved["value"]
+        else:
+            title_response=counted_translator(build_story_titles_prompt(issue,source_titles))
+            titles=parse_story_titles_response(title_response,source_titles)
+            write_metadata_checkpoint("story-titles",story_source,titles,"translated")
     else:
         titles=existing_titles or []
     article_titles_source=[item["article"]["title"] for item in articles]
     existing_article_titles=[item["article"].get("title_it") for item in articles]
     if not article_titles_source or any(not isinstance(value,str) or not value.strip() for value in article_titles_source):
         raise ValueError(f"Issue {issue}: article title inventory is empty or invalid")
+    article_source={"titles":article_titles_source}
     if all(value is None for value in existing_article_titles):
-        article_title_response=translator(build_article_titles_prompt(issue,article_titles_source)); calls+=1
-        article_titles=parse_article_titles_response(article_title_response,article_titles_source)
+        saved=read_metadata_checkpoint("article-titles",article_source)
+        if saved:
+            article_titles=saved["value"]
+        else:
+            article_title_response=counted_translator(build_article_titles_prompt(issue,article_titles_source))
+            article_titles=parse_article_titles_response(article_title_response,article_titles_source)
+            write_metadata_checkpoint("article-titles",article_source,article_titles,"translated")
     elif all(isinstance(value,str) and value.strip() for value in existing_article_titles):
         article_titles=list(existing_article_titles)
     else:
         raise ValueError(f"Issue {issue}: partial or inconsistent existing article title translations")
     related_plan=plan_related_translations(root,issue)
+    related_source={"titles":related_plan["missing"]}
     if related_plan["missing"]:
-        from translation_prompt import parse_related_titles_response
-        related_response=translator(related_plan["prompt"]); calls+=1
-        related_titles=dict(zip(related_plan["missing"],parse_related_titles_response(related_response,related_plan["missing"]),strict=True))
+        saved=read_metadata_checkpoint("related-titles",related_source)
+        if saved:
+            related_titles=saved["value"]
+        else:
+            from translation_prompt import parse_related_titles_response
+            related_response=counted_translator(related_plan["prompt"])
+            related_titles=dict(zip(related_plan["missing"],parse_related_titles_response(related_response,related_plan["missing"]),strict=True))
+            write_metadata_checkpoint("related-titles",related_source,related_titles,"translated")
     else:
         related_titles={}
     related_all={**related_plan["mapping"],**related_titles}
@@ -622,18 +669,26 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         raise ValueError(f"Issue {issue}: related-title translations are incomplete")
     if reviewer is not None:
         from translation_self_review import iteratively_self_review
-        metadata_source=json.dumps({"story_titles":source_titles,"article_titles":article_titles_source,
-                                    "related_titles":dict(zip(related_plan["names"],related_plan["names"],strict=True))},ensure_ascii=False)
-        metadata_candidate=json.dumps({"story_titles":titles,"article_titles":article_titles,
-                                       "related_titles":{name:related_all[name] for name in related_plan["names"]}},ensure_ascii=False)
-        reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer)
-        reviewed=json.loads(reviewed_metadata)
+        metadata_source_value={"story_titles":source_titles,"article_titles":article_titles_source,
+                               "related_titles":dict(zip(related_plan["names"],related_plan["names"],strict=True))}
+        metadata_candidate_value={"story_titles":titles,"article_titles":article_titles,
+                                  "related_titles":{name:related_all[name] for name in related_plan["names"]}}
+        saved=read_metadata_checkpoint("reviewed-metadata",metadata_source_value)
+        if saved and saved["stage"]=="reviewed":
+            reviewed=saved["value"]
+        else:
+            metadata_source=json.dumps(metadata_source_value,ensure_ascii=False)
+            metadata_candidate=json.dumps(metadata_candidate_value,ensure_ascii=False)
+            reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer)
+            reviewed=json.loads(reviewed_metadata)
+            write_metadata_checkpoint("reviewed-metadata",metadata_source_value,reviewed,"reviewed")
         titles=reviewed["story_titles"]
         article_titles=reviewed["article_titles"]
         related_all=reviewed["related_titles"]
         related_titles={name:related_all[name] for name in related_plan["names"]}
-        if any(not isinstance(value,str) or not value.strip() for value in titles+article_titles+list(related_all.values())):
-            raise ValueError(f"Issue {issue}: editorial self-review returned an empty metadata translation")
+        if (not isinstance(titles,list) or not isinstance(article_titles,list) or not isinstance(related_all,dict) or
+            any(not isinstance(value,str) or not value.strip() for value in titles+article_titles+list(related_all.values()))):
+            raise ValueError(f"Issue {issue}: editorial self-review returned an empty or invalid metadata translation")
     changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates,allow_existing_overwrite=reviewer is not None,allow_verified_review=issue in (1,2) and reviewer is not None)
     title_translations=(
         [{"type":"storia","original":source,"italiano":translated} for source,translated in zip(source_titles,titles,strict=True)] +
