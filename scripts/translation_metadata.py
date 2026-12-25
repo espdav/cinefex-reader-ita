@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -132,3 +133,24 @@ def apply_article_title_translations(reading_path:Path,issue:int,translated_titl
     if updated==source: return False
     _atomic_replace(reading_path,updated)
     return True
+
+
+def apply_reader_localization_scripts(index_path: Path) -> bool:
+    """Load sidebar story localization before Reader construction and UI i18n after it."""
+    source = index_path.read_text(encoding="utf-8")
+    updated = source
+    data_tag = re.search(r'<script\b(?=[^>]*\bsrc=["\']data\.js(?:\?[^"\']*)?["\'])[^>]*></script>', updated)
+    reader_tag = re.search(r'<script\b(?=[^>]*\bsrc=["\'][^"\']*reader\.js(?:\?[^"\']*)?["\'])[^>]*></script>', updated)
+    if data_tag is None or reader_tag is None:
+        raise ValueError(f"{index_path}: cannot locate data.js and reader.js script tags")
+    if "issue-localization.js" not in updated:
+        tag = '<script src="../../assets/js/issue-localization.js?v=1"></script>'
+        updated = updated[:data_tag.end()] + tag + updated[data_tag.end():]
+    reader_tag = re.search(r'<script\b(?=[^>]*\bsrc=["\'][^"\']*reader\.js(?:\?[^"\']*)?["\'])[^>]*></script>', updated)
+    if "assets/js/i18n.js" not in updated:
+        tag = '<script src="../../assets/js/i18n.js?v=1"></script>'
+        updated = updated[:reader_tag.end()] + tag + updated[reader_tag.end():]
+    if updated != source:
+        index_path.write_text(updated, encoding="utf-8")
+        return True
+    return False

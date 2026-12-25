@@ -158,15 +158,19 @@ def _story_sources(root:Path,issue:int):
 def _metadata_changes(root:Path,issue:int,titles:list[str],article_titles:list[str],*,allow_existing_overwrite:bool=False)->dict[str,bytes]:
     if not titles and not article_titles: return {}
     with tempfile.TemporaryDirectory(prefix="cinefex-metadata-") as directory:
-        tmp=Path(directory); issue_copy=tmp/"data.js"; catalog_copy=tmp/"catalog.js"; reading_copy=tmp/"reading.js"
+        tmp=Path(directory); issue_copy=tmp/"data.js"; catalog_copy=tmp/"catalog.js"; reading_copy=tmp/"reading.js"; index_copy=tmp/"index.html"
         issue_copy.write_bytes((root/"issues"/str(issue)/"data.js").read_bytes())
         catalog_copy.write_bytes((root/"assets/data/catalog.js").read_bytes())
         reading_copy.write_bytes((root/"issues"/str(issue)/"reading.js").read_bytes())
+        index_copy.write_bytes((root/"issues"/str(issue)/"index.html").read_bytes())
         if titles: apply_story_title_translations(issue_copy,catalog_copy,issue,titles,allow_existing_overwrite=allow_existing_overwrite)
         if article_titles: apply_article_title_translations(reading_copy,issue,article_titles,allow_existing_overwrite=allow_existing_overwrite)
+        from translation_metadata import apply_reader_localization_scripts
+        apply_reader_localization_scripts(index_copy)
         return {f"issues/{issue}/data.js":issue_copy.read_bytes(),
                 "assets/data/catalog.js":catalog_copy.read_bytes(),
-                f"issues/{issue}/reading.js":reading_copy.read_bytes()}
+                f"issues/{issue}/reading.js":reading_copy.read_bytes(),
+                f"issues/{issue}/index.html":index_copy.read_bytes()}
 
 def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None,*,allow_existing_overwrite:bool=False,allow_verified_review:bool=False)->dict[str,bytes]:
     expected={canonical_page_ref(page["page"]) for item in articles for page in item["pages"]}
@@ -194,7 +198,13 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     for record in new_records:
         page_path=f"content/it/issues/{issue}/pages/{page_filename(record['page'])}.json"
         changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
+    source_story_titles,_=_story_sources(root,issue)
+    if len(titles)!=len(source_story_titles) or any(not isinstance(value,str) or not value.strip() for value in titles):
+        raise ValueError(f"Issue {issue}: sidebar story title translations are incomplete")
     changes.update(_metadata_changes(root,issue,titles,article_titles,allow_existing_overwrite=allow_existing_overwrite))
+    index_payload=changes.get(f"issues/{issue}/index.html",b"")
+    if b"issue-localization.js" not in index_payload or b"assets/js/i18n.js" not in index_payload:
+        raise ValueError(f"Issue {issue}: Reader localization scripts are not installed")
     changes.update(build_related_changes(root,related_titles or {},issue=issue,allow_existing_overwrite=allow_existing_overwrite))
     manifest_path=root/"content/it/manifest.json"; manifest=load_json(manifest_path)
     entry=manifest.get("issues",{}).get(str(issue))

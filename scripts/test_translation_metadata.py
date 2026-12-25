@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from translation_metadata import apply_story_title_translations, apply_article_title_translations
+from translation_metadata import apply_story_title_translations, apply_article_title_translations, apply_reader_localization_scripts
 
 
 class StoryMetadataTranslationTests(unittest.TestCase):
@@ -114,3 +114,22 @@ class StoryMetadataTranslationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReaderLocalizationScriptTests(unittest.TestCase):
+    def test_inserts_scripts_in_required_order_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "index.html"
+            path.write_text('<script src="data.js?v=1"></script><script src="../../assets/js/reader.js?v=1"></script>', encoding="utf-8")
+            self.assertTrue(apply_reader_localization_scripts(path))
+            content = path.read_text(encoding="utf-8")
+            self.assertLess(content.index("issue-localization.js"), content.index("reader.js"))
+            self.assertLess(content.index("reader.js"), content.index("assets/js/i18n.js"))
+            self.assertFalse(apply_reader_localization_scripts(path))
+
+    def test_rejects_missing_reader_bootstrap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "index.html"
+            path.write_text('<script src="data.js"></script>', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                apply_reader_localization_scripts(path)

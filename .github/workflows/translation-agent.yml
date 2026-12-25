@@ -11,6 +11,10 @@ on:
       - scripts/test_translation_live_workflow.py
       - scripts/translation_executor.py
       - scripts/test_translation_executor.py
+      - scripts/translation_metadata.py
+      - scripts/test_translation_metadata.py
+      - issues/**/index.html
+      - .github/workflows/translation-agent.yml
       - scripts/test_translation_pipeline.py
   workflow_dispatch:
   schedule:
@@ -117,7 +121,7 @@ jobs:
           set -euo pipefail
           git diff --check
           ISSUE="${{ steps.translate.outputs.issue }}"
-          git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/data.js" "issues/$ISSUE/reading.js" assets/data/catalog.js assets/data/index-related.js scripts/indexing/data/franchise-translations-it.json CHANGELOG.md
+          git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/data.js" "issues/$ISSUE/reading.js" "issues/$ISSUE/index.html" assets/data/catalog.js assets/data/index-related.js scripts/indexing/data/franchise-translations-it.json CHANGELOG.md
           if git diff --cached --quiet; then
             echo "::error::Nessuna modifica da pubblicare dopo una traduzione dichiarata completa."
             exit 2
