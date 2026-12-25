@@ -38,7 +38,7 @@ class GeminiTests(unittest.TestCase):
   def op(req,timeout):
    calls.append((req.full_url,req.headers))
    if len(calls)==1: raise urllib.error.HTTPError(req.full_url,503,"busy",{},None)
-   return Response(json.dumps({"choices":[{"message":{"content":"{\\\"ok\\\":true}"}}]}).encode())
+   return Response(json.dumps({"choices":[{"message":{"content":json.dumps({"ok":True})}}]}).encode())
   self.assertEqual(run_gemini_prompt("return JSON",environ=self.env,opener=op,clock=lambda:now[0],sleep_fn=sleep),'{"ok":true}')
   self.assertEqual(len(calls),2)
   self.assertEqual(calls[0][0],g.ENDPOINT)
