@@ -18,53 +18,83 @@ def _reset_rate_state_for_tests():
 def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callable=urllib.request.urlopen,
                       timeout:int=240,sleep_fn:Callable[[float],None]=time.sleep,
                       clock:Callable[[],float]=time.monotonic)->str:
+    """Call Gemini, switching transport and retrying only transient HTTP 503s."""
     global _REQUEST_COUNT,_LAST_REQUEST_AT
     if not isinstance(prompt,str) or not prompt.strip(): raise ValueError("Gemini prompt cannot be empty")
     env=os.environ if environ is None else environ
     key=env.get("GEMINI_API_KEY","")
     if not key: raise GeminiInvocationError("GEMINI_API_KEY secret is unavailable")
-    if _REQUEST_COUNT>=MAX_REQUESTS_PER_PROCESS: raise GeminiInvocationError("Gemini per-run request ceiling reached; no retry")
-    now=clock()
-    if _LAST_REQUEST_AT is not None:
-        delay=MIN_REQUEST_INTERVAL_SECONDS-(now-_LAST_REQUEST_AT)
-        if delay>0: sleep_fn(delay); now=clock()
-    body={
-      "model":MODEL,
-      "input":prompt,
-      "system_instruction":"Segui rigorosamente le istruzioni dell'utente. Restituisci esclusivamente il contenuto richiesto. Non aggiungere commenti o Markdown.",
-      "store":False,
+    system="Segui rigorosamente le istruzioni dell'utente. Restituisci esclusivamente il contenuto richiesto. Non aggiungere commenti o Markdown."
+    interaction_body={
+      "model":MODEL,"input":prompt,"system_instruction":system,"store":False,
       "response_format":[{"type":"text","mime_type":"application/json"}],
       "generation_config":{"max_output_tokens":MAX_OUTPUT_TOKENS,"thinking_level":"minimal"}
     }
-    request=urllib.request.Request(ENDPOINT,data=json.dumps(body,ensure_ascii=False).encode("utf-8"),
-       headers={"x-goog-api-key":key,"Content-Type":"application/json","Accept":"application/json"},method="POST")
-    _REQUEST_COUNT+=1; _LAST_REQUEST_AT=now
-    try:
-        response=opener(request,timeout=timeout)
-        with response: raw=response.read()
-    except urllib.error.HTTPError as exc:
-        if exc.code==429: raise GeminiInvocationError("Gemini Free Tier quota/rate limit reached; no retry") from None
-        if exc.code==403: raise GeminiInvocationError("Gemini access denied or Free Tier unavailable; no retry") from None
-        raise GeminiInvocationError(f"Gemini HTTP error {exc.code}; no retry and no checkpoint write") from None
-    except (urllib.error.URLError,TimeoutError,OSError):
-        raise GeminiInvocationError("Gemini network request failed or timed out; no retry") from None
-    try: data=json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError,json.JSONDecodeError): raise GeminiInvocationError("Gemini returned invalid JSON; no retry") from None
-    if not isinstance(data,dict): raise GeminiInvocationError("Gemini returned an invalid interaction; no retry")
-    if data.get("status") not in (None,"completed"): raise GeminiInvocationError("Gemini interaction did not complete; no retry")
-    steps=data.get("steps")
-    if not isinstance(steps,list): raise GeminiInvocationError("Gemini interaction has no steps; no retry")
-    parts=[]
-    for step in steps:
-        if not isinstance(step,dict) or step.get("type")!="model_output": continue
-        content=step.get("content")
-        if not isinstance(content,list): continue
-        for part in content:
-            if isinstance(part,dict) and part.get("type")=="text" and isinstance(part.get("text"),str):
-                parts.append(part["text"])
-    result="".join(parts).strip()
-    if not result: raise GeminiInvocationError("Gemini interaction did not contain text; no retry")
-    return result
+    chat_body={
+      "model":MODEL,"messages":[{"role":"system","content":system},{"role":"user","content":prompt}],
+      "max_tokens":MAX_OUTPUT_TOKENS,"reasoning_effort":"minimal",
+      "response_format":{"type":"json_object"},"stream":False
+    }
+    transports=[
+      ("interactions",ENDPOINT,interaction_body,{"x-goog-api-key":key}),
+      ("chat-completions","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",chat_body,{"Authorization":f"Bearer {key}"}),
+      ("interactions",ENDPOINT,interaction_body,{"x-goog-api-key":key}),
+      ("chat-completions","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",chat_body,{"Authorization":f"Bearer {key}"})
+    ]
+    system_headers={"Content-Type":"application/json","Accept":"application/json"}
+    last_503=False
+    for attempt,(transport,url,body,auth_headers) in enumerate(transports):
+        if _REQUEST_COUNT>=MAX_REQUESTS_PER_PROCESS:
+            raise GeminiInvocationError("Gemini per-run request ceiling reached; no further attempt")
+        now=clock()
+        if _LAST_REQUEST_AT is not None:
+            delay=MIN_REQUEST_INTERVAL_SECONDS-(now-_LAST_REQUEST_AT)
+            if delay>0: sleep_fn(delay); now=clock()
+        headers={**system_headers,**auth_headers}
+        request=urllib.request.Request(url,data=json.dumps(body,ensure_ascii=False).encode("utf-8"),
+            headers=headers,method="POST")
+        _REQUEST_COUNT+=1; _LAST_REQUEST_AT=now
+        try:
+            response=opener(request,timeout=timeout)
+            with response: raw=response.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code==429: raise GeminiInvocationError("Gemini Free Tier quota/rate limit reached; no retry") from None
+            if exc.code==403: raise GeminiInvocationError("Gemini access denied or Free Tier unavailable; no retry") from None
+            if exc.code==503 and attempt<len(transports)-1:
+                last_503=True
+                # Backoff grows across transport attempts; the global rate gate still applies.
+                sleep_fn(min(4.1*(2**attempt),12.3))
+                continue
+            if exc.code==503:
+                raise GeminiInvocationError("Gemini returned HTTP 503 on both supported API transports; bounded recovery exhausted") from None
+            raise GeminiInvocationError(f"Gemini HTTP error {exc.code}; no further attempt and no checkpoint write") from None
+        except (urllib.error.URLError,TimeoutError,OSError):
+            raise GeminiInvocationError("Gemini network request failed or timed out; no retry") from None
+        try: data=json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError,json.JSONDecodeError):
+            raise GeminiInvocationError("Gemini returned invalid JSON; no retry") from None
+        if not isinstance(data,dict): raise GeminiInvocationError("Gemini returned an invalid response; no retry")
+        if transport=="interactions":
+            if data.get("status") not in (None,"completed"):
+                raise GeminiInvocationError("Gemini interaction did not complete; no retry")
+            steps=data.get("steps")
+            if not isinstance(steps,list): raise GeminiInvocationError("Gemini interaction has no steps; no retry")
+            parts=[]
+            for step in steps:
+                if not isinstance(step,dict) or step.get("type")!="model_output": continue
+                content=step.get("content")
+                if not isinstance(content,list): continue
+                for part in content:
+                    if isinstance(part,dict) and part.get("type")=="text" and isinstance(part.get("text"),str):
+                        parts.append(part["text"])
+            result="".join(parts).strip()
+        else:
+            choices=data.get("choices")
+            message=choices[0].get("message") if isinstance(choices,list) and choices and isinstance(choices[0],dict) else None
+            result=message.get("content","").strip() if isinstance(message,dict) and isinstance(message.get("content"),str) else ""
+        if not result: raise GeminiInvocationError("Gemini response did not contain text; no retry")
+        return result
+    raise GeminiInvocationError("Gemini bounded 503 recovery exhausted; no checkpoint write")
 def _check_synthetic_translation(text:str):
     if any(x not in text for x in ("dal basso","mai","motion capture")): raise GeminiInvocationError("Gemini synthetic VFX quality gate failed; no translation was published")
     if any(term in text for term in ("illuminata dall'alto","illuminato dall'alto","illuminata dall’alto","illuminato dall’alto")): raise GeminiInvocationError("Gemini synthetic direction check failed; no translation was published")

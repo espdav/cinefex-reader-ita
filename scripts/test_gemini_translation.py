@@ -32,6 +32,28 @@ class GeminiTests(unittest.TestCase):
   def op(req,timeout): calls.append(1);raise urllib.error.HTTPError(req.full_url,429,"limited",{},None)
   with self.assertRaisesRegex(GeminiInvocationError,"no retry"): run_gemini_prompt("x",environ=self.env,opener=op,clock=lambda:1)
   self.assertEqual(len(calls),1)
+ def test_503_switches_to_chat_completions_transport(self):
+  calls=[];now=[1.0]
+  def sleep(seconds): now[0]+=seconds
+  def op(req,timeout):
+   calls.append((req.full_url,req.headers))
+   if len(calls)==1: raise urllib.error.HTTPError(req.full_url,503,"busy",{},None)
+   return Response(json.dumps({"choices":[{"message":{"content":"{\\\"ok\\\":true}"}}]}).encode())
+  self.assertEqual(run_gemini_prompt("return JSON",environ=self.env,opener=op,clock=lambda:now[0],sleep_fn=sleep),'{"ok":true}')
+  self.assertEqual(len(calls),2)
+  self.assertEqual(calls[0][0],g.ENDPOINT)
+  self.assertTrue(calls[1][0].endswith("/v1beta/openai/chat/completions"))
+  self.assertEqual(calls[1][1].get("Authorization"),"Bearer fake")
+ def test_503_bounded_recovery_exhausts_without_write(self):
+  calls=[];now=[1.0]
+  def sleep(seconds): now[0]+=seconds
+  def op(req,timeout):
+   calls.append(req.full_url)
+   raise urllib.error.HTTPError(req.full_url,503,"busy",{},None)
+  with self.assertRaisesRegex(GeminiInvocationError,"recovery exhausted"):
+   run_gemini_prompt("x",environ=self.env,opener=op,clock=lambda:now[0],sleep_fn=sleep)
+  self.assertEqual(len(calls),4)
+  self.assertEqual(g._REQUEST_COUNT,4)
  def test_403_and_incomplete_fail_closed(self):
   def op(req,timeout): raise urllib.error.HTTPError(req.full_url,403,"denied",{},None)
   with self.assertRaisesRegex(GeminiInvocationError,"Free Tier unavailable"):run_gemini_prompt("x",environ=self.env,opener=op,clock=lambda:1)
