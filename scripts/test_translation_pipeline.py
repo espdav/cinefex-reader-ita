@@ -83,7 +83,7 @@ class PipelineTests(unittest.TestCase):
   self.assertEqual(result["work_units"],[])
   self.assertFalse(result["model_invoked"])
   self.assertFalse(result["writes_performed"])
-  (pages/"002.json").write_text(json.dumps({"issue":1,"page":"2","source_file":"unauthorized.html","translation":"Existing"}),encoding="utf-8")
+  (pages/"002.json").write_text("Unauthorized OCR-derived record body must not be read",encoding="utf-8")
   blocked=translation_pipeline.prepare_issue(self.root)
   self.assertTrue(blocked["blocked_from_translation"])
   self.assertFalse(blocked["model_invoked"])
