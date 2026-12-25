@@ -1,0 +1,45 @@
+name: RD-13 Archive.org metadata audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/rd13/**'
+      - 'data/rd13/manifest-candidate/**'
+      - 'data/rd13/manifest-candidate.json'
+      - 'diagnostics/rd13/home-covers-manifest.json'
+      - '.github/workflows/rd13-archive-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rd13-archive-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate and assemble candidate manifest
+        run: node scripts/rd13/build-production-manifest.mjs /tmp/rd13-production-manifest.json
+      - name: Audit official Archive.org metadata
+        run: node scripts/rd13/audit-archive-metadata.mjs
+      - name: Preserve audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rd13-archive-metadata-report
+          path: rd13-archive-metadata-report.json
+          if-no-files-found: warn
+          retention-days: 30
