@@ -322,6 +322,9 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 candidate=json.dumps(current,ensure_ascii=False)
                 reviewed=iteratively_self_review(source_context,candidate,reviewer)
                 updated_record=json.loads(reviewed)
+                _validate_existing_record(updated_record,issue,item["source_file"],source_page)
+                if not _footer_translations_complete(updated_record,source_page):
+                    raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
                 if page_id in new_by_id:
                     new_by_id[page_id]=updated_record
                 else:
@@ -366,6 +369,8 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         article_titles=reviewed["article_titles"]
         related_all=reviewed["related_titles"]
         related_titles={name:related_all[name] for name in related_plan["missing"]}
+        if any(not isinstance(value,str) or not value.strip() for value in titles+article_titles+list(related_all.values())):
+            raise ValueError(f"Issue {issue}: editorial self-review returned an empty metadata translation")
     changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates)
     title_translations=(
         [{"type":"storia","original":source,"italiano":translated} for source,translated in zip(source_titles,titles,strict=True)] +
