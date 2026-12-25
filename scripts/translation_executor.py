@@ -196,7 +196,7 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
         page_path=f"content/it/issues/{issue}/pages/{page_filename(record['page'])}.json"
         changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     changes.update(_metadata_changes(root,issue,titles,article_titles,allow_existing_overwrite=allow_existing_overwrite))
-    changes.update(build_related_changes(root,related_titles or {},allow_existing_overwrite=allow_existing_overwrite))
+    changes.update(build_related_changes(root,related_titles or {},issue=issue,allow_existing_overwrite=allow_existing_overwrite))
     manifest_path=root/"content/it/manifest.json"; manifest=load_json(manifest_path)
     entry=manifest.get("issues",{}).get(str(issue))
     if not isinstance(entry,dict) or (entry.get("verified") is not False and not (allow_verified_review and entry.get("verified") is True)):
