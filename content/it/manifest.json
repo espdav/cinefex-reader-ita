@@ -150,10 +150,18 @@
         "51",
         "52",
         "55",
-        "56"
+        "56",
+        "59",
+        "60",
+        "63",
+        "64",
+        "67",
+        "68",
+        "71"
       ],
       "verified": false,
-      "translation_complete": false
+      "translation_complete": true,
+      "editorial_review_complete": true
     },
     "4": {
       "status": "not_started",
