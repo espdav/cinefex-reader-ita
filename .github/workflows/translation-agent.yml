@@ -32,7 +32,6 @@ jobs:
       GEMINI_ZERO_COST_CONFIRMED: ${{ vars.GEMINI_ZERO_COST_CONFIRMED }}
       GEMINI_PRIVACY_CONFIRMED: ${{ vars.GEMINI_PRIVACY_CONFIRMED }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      CINEFEX_CHECKPOINT_DIR: ${{ runner.temp }}/cinefex-translation-checkpoints
     steps:
       - name: Checkout latest main
         uses: actions/checkout@v4
@@ -79,6 +78,8 @@ jobs:
       - name: Translate and iteratively review exactly one issue, then stage complete changes
         id: translate
         shell: bash
+        env:
+          CINEFEX_CHECKPOINT_DIR: ${{ runner.temp }}/cinefex-translation-checkpoints
         run: |
           set -euo pipefail
           python scripts/translation_executor.py --execute > "$RUNNER_TEMP/translation-report.json"
