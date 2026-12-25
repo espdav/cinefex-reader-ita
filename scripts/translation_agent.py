@@ -15,6 +15,7 @@ from page_refs import canonical_page_ref,page_from_filename,page_sort_key
 
 ROOT = Path(__file__).resolve().parents[1]
 FIRST_ISSUE = 3
+RETRO_REVIEW_ISSUES = (1, 2)
 TOTAL_ISSUES = 172
 
 
@@ -101,6 +102,15 @@ def select_next_issue(manifest: dict) -> int | None:
     missing = [str(n) for n in range(1, TOTAL_ISSUES + 1) if str(n) not in issues]
     if missing:
         raise ValueError("Translation manifest is missing issue entries: " + ", ".join(missing[:10]))
+    for number in RETRO_REVIEW_ISSUES:
+        entry=issues[str(number)]
+        if not isinstance(entry,dict):
+            raise ValueError(f"Issue {number}: manifest entry must be an object")
+        reviewed=entry.get("editorial_review_complete",False)
+        if not isinstance(reviewed,bool):
+            raise ValueError(f"Issue {number}: editorial_review_complete must be a boolean")
+        if not reviewed:
+            return number
     candidate = None
     for number in range(FIRST_ISSUE, TOTAL_ISSUES + 1):
         entry = issues[str(number)]
@@ -174,7 +184,7 @@ def audit(root: Path) -> dict:
 
     candidate_issue = select_next_issue(manifest)
     checkpoint_summary = {}
-    for number in range(FIRST_ISSUE, TOTAL_ISSUES + 1):
+    for number in range(1, TOTAL_ISSUES + 1):
         entry = manifest["issues"][str(number)]
         records = page_records(root, number)
         declared_pages = entry.get("translated_pages", [])
