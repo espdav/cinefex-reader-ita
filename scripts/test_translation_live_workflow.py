@@ -8,7 +8,7 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
   self.text=WORKFLOW.read_text(encoding="utf-8")
   self.client=CLIENT.read_text(encoding="utf-8")
  def test_main_push_schedule_manual_are_gated(self):
-  for value in ("workflow_dispatch:","schedule:","push:","branches: [main]","vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'"): self.assertIn(value,self.text)
+  for value in ("workflow_dispatch:","schedule:","push:","branches: [main]","cron: \"17 9 * * *\"","vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'"): self.assertIn(value,self.text)
   self.assertNotIn("pull_request:",self.text)
   self.assertIn("vars.GEMINI_ZERO_COST_CONFIRMED == 'true'",self.text)
   self.assertIn("vars.GEMINI_PRIVACY_CONFIRMED == 'true'",self.text)
@@ -20,7 +20,8 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
   self.assertNotIn("translation_summary.py",self.text)
   self.assertNotIn("GITHUB_STEP_SUMMARY",self.text)
  def test_serial_one_issue_and_safe_git_publish(self):
-  for value in ("group: cinefex-translation-agent-main","cancel-in-progress: false","timeout-minutes: 360","python scripts/translation_agent.py --dry-run","python -m unittest discover -s scripts -p 'test_*.py'","python scripts/verify-reader-view.py","python scripts/translation_pipeline.py --dry-run","python scripts/gemini_translation.py --probe","python scripts/translation_executor.py --execute",'git add "content/it/issues/$ISSUE/pages"',"git fetch origin main","git rebase origin/main","git push origin HEAD:refs/heads/main","agent-recovery/translation-"): self.assertIn(value,self.text)
+  for value in ("group: cinefex-translation-agent-main","cancel-in-progress: false","timeout-minutes: 360","python scripts/translation_agent.py --dry-run","python -m unittest discover -s scripts -p 'test_*.py'","python scripts/verify-reader-view.py","python scripts/translation_pipeline.py --dry-run","python scripts/translation_executor.py --execute","Translate and iteratively review exactly one issue", 'git add "content/it/issues/$ISSUE/pages"',"git fetch origin main","git rebase origin/main","git push origin HEAD:refs/heads/main","agent-recovery/translation-"): self.assertIn(value,self.text)
+  self.assertNotIn("python scripts/gemini_translation.py --probe",self.text)
   self.assertNotIn("git add -A",self.text); self.assertNotIn("git push --force",self.text); self.assertNotIn("git push -f",self.text)
  def test_free_tier_pacing_and_cap(self):
   self.assertIn("MAX_REQUESTS_PER_PROCESS = 300",self.client)
