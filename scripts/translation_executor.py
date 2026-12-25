@@ -358,7 +358,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
     if reviewer is not None:
         from translation_self_review import iteratively_self_review
         metadata_source=json.dumps({"story_titles":source_titles,"article_titles":article_titles_source,
-                                    "related_titles":related_plan["names"]},ensure_ascii=False)
+                                    "related_titles":dict(zip(related_plan["names"],related_plan["names"],strict=True))},ensure_ascii=False)
         metadata_candidate=json.dumps({"story_titles":titles,"article_titles":article_titles,
                                        "related_titles":related_all},ensure_ascii=False)
         reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,reviewer)
@@ -385,7 +385,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
                 "title_translations":title_translations,"translator_calls":calls,
                 "model_invoked":calls>0,"writes_performed":False,"staged_file_count":len(changes),
-                "translation_complete_after_commit":True}
+                "translation_complete_after_commit":reviewer is not None}
     written=apply_issue_changes(root,changes,allow_existing_page_updates=set(page_updates))
     return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
             "existing_page_count":len(existing),"new_page_ids":new_page_ids,
