@@ -58,6 +58,18 @@ class EditorialSelfReviewTests(unittest.TestCase):
   response=review(self.draft,2,["Omission"])
   with self.assertRaisesRegex(EditorialReviewError,"failed after an explicit correction request"):
    iteratively_self_review(self.source,self.draft,lambda p:response)
+ def test_incomplete_score_dimensions_get_one_format_repair_request(self):
+  malformed=json.loads(review(self.draft))
+  malformed["scores"].pop(next(iter(malformed["scores"])))
+  responses=[json.dumps(malformed),review(self.draft,3,["Omission"],corrected=self.fixed),
+             review(self.fixed),review(self.fixed)]
+  prompts=[]
+  def model(prompt): prompts.append(prompt); return responses.pop(0)
+  self.assertEqual(iteratively_self_review(self.source,self.draft,model),self.fixed)
+  self.assertEqual(responses,[])
+  self.assertIn("score dimensions are incomplete",prompts[1])
+  self.assertIn("tutte le otto dimensioni",prompts[1])
+
  def test_schema_changed_correction_gets_one_format_repair_request(self):
   malformed=review(self.draft,3,["Omission"],corrected='{"pages":[]}')
   corrected=review(self.draft,3,["Omission"],corrected=self.fixed)
