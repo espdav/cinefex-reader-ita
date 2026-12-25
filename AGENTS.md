@@ -1,6 +1,6 @@
 # AGENTS.md — Regole per gli agenti
 
-Aggiornato il 22 dicembre 2026. Questo è l'unico documento normativo del repository `espdav/cinefex-reader-ita`. Si applica a tutto il progetto. Le richieste esplicite dell'utente possono modificarne o derogarne le regole; ogni modifica permanente va recepita qui.
+Aggiornato il 25 dicembre 2026. Questo è l'unico documento normativo del repository `espdav/cinefex-reader-ita`. Si applica a tutto il progetto. Le richieste esplicite dell'utente possono modificarne o derogarne le regole; ogni modifica permanente va recepita qui.
 
 I codici RL identificano le regole nella loro versione corrente. Su richiesta esplicita dell'utente, questa revisione ha rinominato e riordinato i codici precedenti per riflettere la priorità operativa. I riferimenti storici ai vecchi codici vanno interpretati tramite la mappatura riportata in fondo; i codici ritirati restano riservati e non vengono riutilizzati.
 
