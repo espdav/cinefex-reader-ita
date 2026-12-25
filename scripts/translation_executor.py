@@ -555,16 +555,12 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             if prior and prior["stage"]=="reviewed":
                 current=prior["record"]
             else:
-                current=existing.get(page_id)
+                current=prior["record"] if prior else existing.get(page_id)
                 if current is None:
-                    if prior:
-                        current=prior["record"]
-                    else:
-                        translated_page=_translate_page_units(issue,item["article"],source_page,
-                            lambda prompt: counted_translator(prompt))
-                        current=build_page_record(issue,item["article"],item["source_file"],source_page,translated_page)
-                        write_checkpoint(page_id,source_page,current,"translated")
-                else:
+                    translated_page=_translate_page_units(issue,item["article"],source_page,counted_translator)
+                    current=build_page_record(issue,item["article"],item["source_file"],source_page,translated_page)
+                    write_checkpoint(page_id,source_page,current,"translated")
+                elif not prior and page_id in existing:
                     current=dict(page_updates.get(page_id) or current)
                     if page_id in repair_by_id:
                         task=repair_by_id[page_id]
