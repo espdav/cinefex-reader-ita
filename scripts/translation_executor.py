@@ -307,15 +307,36 @@ def _split_text_for_output_budget(value:str,max_characters:int=MAX_SINGLE_TEXT_S
     return segments
 
 
-def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[str],str])->dict:
-    """Translate a page in bounded groups, dynamically splitting only on output-budget errors."""
+def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[str],str],*,
+                         progress:Callable[[dict],None]|None=None,resume:dict|None=None)->dict:
+    """Translate bounded editorial groups and persist each completed group when requested."""
     page_id=str(page["page"])
     paragraphs=page.get("paragraphs",[])
     captions=page.get("captions",[])
     footers=page.get("footers",[])
-    result={"page":page_id,"heading":"","paragraphs":[""]*len(paragraphs),
-            "captions":[""]*len(captions),"footers":[""]*len(footers)}
-    heading_pending=bool(page.get("source_heading","").strip())
+    initial=resume or {}
+    result=initial.get("result") if isinstance(initial.get("result"),dict) else None
+    if result is None:
+        result={"page":page_id,"heading":"","paragraphs":[""]*len(paragraphs),
+                "captions":[""]*len(captions),"footers":[""]*len(footers)}
+    if (str(result.get("page"))!=page_id or
+        any(not isinstance(result.get(field),list) or len(result[field])!=len(values)
+            for field,values in (("paragraphs",paragraphs),("captions",captions),("footers",footers)))):
+        raise ValueError(f"Issue {issue} page {page_id}: partial translation checkpoint structure mismatch")
+    done={}
+    saved_done=initial.get("done",{}) if isinstance(initial.get("done"),dict) else {}
+    for field,values in (("paragraphs",paragraphs),("captions",captions),("footers",footers)):
+        indices=saved_done.get(field,[])
+        if not isinstance(indices,list) or any(not isinstance(index,int) or index<0 or index>=len(values) for index in indices):
+            raise ValueError(f"Issue {issue} page {page_id}: partial translation checkpoint indices are invalid")
+        done[field]=set(indices)
+    heading_done=bool(initial.get("heading_done",not bool(page.get("source_heading","").strip())))
+    heading_pending=bool(page.get("source_heading","").strip()) and not heading_done
+
+    def save_progress():
+        if progress is not None:
+            progress({"result":result,"done":{field:sorted(indices) for field,indices in done.items()},
+                      "heading_done":heading_done})
 
     def split_unit(unit:dict)->dict:
         for field in ("paragraphs","captions","footers"):
@@ -379,9 +400,9 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
                 +str(first_error)+". Ripeti la traduzione dello stesso materiale. Restituisci esclusivamente un oggetto "
                 "JSON con la sola chiave pages e tutti i campi obbligatori; nessun campo aggiuntivo, commento o Markdown."
             )
-            source_marker="MATERIALE SORGENTE JSON:\n"
-            repair_prompt=(prompt.replace(source_marker,repair_instruction+"\n\n"+source_marker,1)
-                           if source_marker in prompt else prompt+"\n\n"+repair_instruction)
+            source_marker="MATERIALE SORGENTE JSON:\\n"
+            repair_prompt=(prompt.replace(source_marker,repair_instruction+"\\n\\n"+source_marker,1)
+                           if source_marker in prompt else prompt+"\\n\\n"+repair_instruction)
             try:
                 repaired=translator(repair_prompt)
             except RuntimeError as exc:
@@ -395,36 +416,30 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
                     f"Issue {issue} page {page_id}: malformed unit response after one strict-format repair: {second_error}"
                 ) from second_error
 
-    paragraph_groups=_group_translation_indices(paragraphs)
-    for indices in paragraph_groups:
-        values=[paragraphs[index] for index in indices]
-        if not any(value.strip() for value in values): continue
-        unit={"page":page_id,"source_heading":page.get("source_heading","") if heading_pending else "",
-              "paragraphs":values,"captions":[],"footers":[]}
-        source_types=page.get("paragraph_types")
-        if source_types is not None: unit["paragraph_types"]=[source_types[index] for index in indices]
-        translated=translate(unit)
-        if heading_pending:
-            result["heading"]=translated["heading"]; heading_pending=False
-        for index,value in zip(indices,translated["paragraphs"],strict=True): result["paragraphs"][index]=value
-
-    for field,values in (("captions",captions),("footers",footers)):
-        for indices in _group_translation_indices(values):
+    for field,values in (("paragraphs",paragraphs),("captions",captions),("footers",footers)):
+        pending=[index for index in range(len(values)) if index not in done[field]]
+        pending_values=[values[index] for index in pending]
+        for local_indices in _group_translation_indices(pending_values):
+            indices=[pending[index] for index in local_indices]
             source_values=[values[index] for index in indices]
-            if not any(value.strip() for value in source_values): continue
+            if not any(value.strip() for value in source_values):
+                done[field].update(indices); save_progress(); continue
             unit={"page":page_id,"source_heading":page.get("source_heading","") if heading_pending else "",
                   "paragraphs":[],"captions":[],"footers":[]}
             unit[field]=source_values
+            if field=="paragraphs" and page.get("paragraph_types") is not None:
+                unit["paragraph_types"]=[page["paragraph_types"][index] for index in indices]
             translated=translate(unit)
             if heading_pending:
-                result["heading"]=translated["heading"]; heading_pending=False
+                result["heading"]=translated["heading"]; heading_pending=False; heading_done=True
             for index,value in zip(indices,translated[field],strict=True): result[field][index]=value
+            done[field].update(indices); save_progress()
 
     if heading_pending:
         unit={"page":page_id,"source_heading":page["source_heading"],"paragraphs":[],"captions":[],"footers":[]}
         result["heading"]=translate(unit)["heading"]
+        heading_pending=False; heading_done=True; save_progress()
     return result
-
 
 def _chunk_review_entries(entries:list[tuple[dict,dict]],max_characters:int=MAX_REVIEW_BATCH_CHARACTERS)->list[list[tuple[dict,dict]]]:
     batches=[]; current=[]; size=0
@@ -508,6 +523,40 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
     checkpoint_root=Path(os.environ.get("CINEFEX_CHECKPOINT_DIR","")) if os.environ.get("CINEFEX_CHECKPOINT_DIR") else None
     def checkpoint_path(page_id):
         return checkpoint_root/f"issue-{issue}"/"pages"/f"{page_filename(page_id)}.json" if checkpoint_root else None
+    def progress_path(page_id):
+        return checkpoint_root/f"issue-{issue}"/"pages"/f"{page_filename(page_id)}.progress.json" if checkpoint_root else None
+    def read_progress(page_id,source_page):
+        path=progress_path(page_id)
+        if path is None or not path.is_file(): return None
+        payload=load_json(path)
+        import hashlib
+        fingerprint=hashlib.sha256(json.dumps(source_page,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
+        if (not isinstance(payload,dict) or payload.get("schema")!=1 or payload.get("issue")!=issue or
+            str(payload.get("page"))!=str(page_id) or payload.get("source_fingerprint")!=fingerprint or
+            not isinstance(payload.get("progress"),dict)):
+            raise ValueError(f"Issue {issue} page {page_id}: persisted partial translation checkpoint is invalid")
+        return payload["progress"]
+    def write_progress(page_id,source_page,state):
+        path=progress_path(page_id)
+        if path is None: return
+        import hashlib
+        fingerprint=hashlib.sha256(json.dumps(source_page,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
+        payload={"schema":1,"issue":issue,"page":str(page_id),"source_fingerprint":fingerprint,"progress":state}
+        path.parent.mkdir(parents=True,exist_ok=True)
+        descriptor,temp_name=tempfile.mkstemp(prefix=f".{path.name}.",dir=path.parent)
+        try:
+            with os.fdopen(descriptor,"w",encoding="utf-8") as stream:
+                json.dump(payload,stream,ensure_ascii=False,separators=(",",":")); stream.flush(); os.fsync(stream.fileno())
+            os.replace(temp_name,path)
+        except Exception:
+            try: os.unlink(temp_name)
+            except FileNotFoundError: pass
+            raise
+    def clear_progress(page_id):
+        path=progress_path(page_id)
+        if path is not None:
+            try: path.unlink()
+            except FileNotFoundError: pass
     def read_checkpoint(page_id,source_page):
         path=checkpoint_path(page_id)
         if path is None or not path.is_file(): return None
@@ -586,9 +635,13 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             else:
                 current=prior["record"] if prior else existing.get(page_id)
                 if current is None:
-                    translated_page=_translate_page_units(issue,item["article"],source_page,counted_translator)
+                    partial=read_progress(page_id,source_page)
+                    translated_page=_translate_page_units(
+                        issue,item["article"],source_page,counted_translator,
+                        progress=lambda state: write_progress(page_id,source_page,state),resume=partial)
                     current=build_page_record(issue,item["article"],item["source_file"],source_page,translated_page)
                     write_checkpoint(page_id,source_page,current,"translated")
+                    clear_progress(page_id)
                 elif not prior and page_id in existing:
                     current=dict(page_updates.get(page_id) or current)
                     if page_id in repair_by_id:

@@ -138,6 +138,29 @@ class ExecutorTests(unittest.TestCase):
   self.assertFalse(any("MATERIALE SORGENTE JSON:" in prompt for prompt in prompts))
   self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["stage"],"reviewed")
 
+ def test_partial_page_checkpoint_resumes_after_completed_editorial_group(self):
+  from translation_executor import _translate_page_units
+  article={"id":"a","title":"Article","author":"Writer"}
+  page={"page":"70","source_heading":"","paragraphs":["A"*2000,"B"*2000],"captions":[],"footers":[]}
+  saved=[]; calls=[]
+  def fail_second(prompt):
+   calls.append(prompt)
+   if len(calls)==2: raise RuntimeError("quota exhausted")
+   return self.fake_translator(prompt)
+  with self.assertRaisesRegex(RuntimeError,"quota exhausted"):
+   _translate_page_units(3,article,page,fail_second,progress=lambda state:saved.append(state))
+  self.assertEqual(len(saved),1)
+  self.assertEqual(saved[0]["done"]["paragraphs"],[0])
+  resumed_calls=[]
+  def translate_remaining(prompt):
+   resumed_calls.append(prompt)
+   return self.fake_translator(prompt)
+  result=_translate_page_units(3,article,page,translate_remaining,resume=saved[-1])
+  self.assertEqual(result["paragraphs"],["IT "+"A"*2000,"IT "+"B"*2000])
+  self.assertEqual(len(resumed_calls),1)
+  self.assertIn("B"*100,prompt_text:=resumed_calls[0])
+  self.assertNotIn("A"*100,prompt_text)
+
  def test_dense_page_is_translated_in_bounded_paragraph_groups(self):
   from translation_executor import _translate_page_units
   page={"page":"60","source_heading":"A heading","paragraphs":["A"*1500,"B"*1500,"C"*1500,"D"*1500],
