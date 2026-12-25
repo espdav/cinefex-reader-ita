@@ -197,7 +197,8 @@ def audit(root: Path) -> dict:
     source_review_blockers=[]
     for number in range(1, TOTAL_ISSUES + 1):
         entry = manifest["issues"][str(number)]
-        records = page_records(root, number)
+        retro_pending=number in RETRO_REVIEW_ISSUES and entry.get("editorial_review_complete") is False
+        records = page_record_ids(root,number) if retro_pending else page_records(root, number)
         declared_pages = entry.get("translated_pages", [])
         if not isinstance(declared_pages, list):
             raise ValueError(f"Issue {number}: translated_pages must be an array")
