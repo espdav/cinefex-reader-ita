@@ -4,7 +4,8 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "17 2 * * *"
+    # Run after the Pacific-time daily Free Tier quota reset (00:00 PT).
+    - cron: "17 9 * * *"
 permissions:
   contents: write
 concurrency:
@@ -53,9 +54,10 @@ jobs:
           python scripts/sync_translation_status.py --check
           python scripts/translation_agent.py --dry-run
           python scripts/translation_pipeline.py --dry-run
-      - name: Verify Gemini synthetic VFX translation and iterative review
-        run: python scripts/gemini_translation.py --probe
-      - name: Translate exactly one issue and stage its complete changes
+      # The first real translation and its independent bilingual/monolingual review
+      # are the live quality gate. Avoid a separate synthetic probe on every run:
+      # it consumes scarce Free Tier requests without advancing the issue.
+      - name: Translate and iteratively review exactly one issue, then stage complete changes
         id: translate
         shell: bash
         run: |
