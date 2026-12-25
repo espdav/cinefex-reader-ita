@@ -37,6 +37,7 @@ def run_workers_ai_prompt(
         ],
         # Gemma 4 supports JSON response formatting; production prompts require
         # machine-readable JSON, especially the iterative editorial reviewer.
+        "max_completion_tokens": 8192,
         "response_format": {"type": "json_object"},
     }, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
@@ -68,7 +69,10 @@ def run_workers_ai_prompt(
         raise WorkersAIInvocationError("Workers AI response reported failure")
     result = data.get("result")
     choices = result.get("choices") if isinstance(result, dict) else None
-    message = choices[0].get("message") if isinstance(choices, list) and choices else None
+    choice = choices[0] if isinstance(choices, list) and choices else None
+    if isinstance(choice, dict) and choice.get("finish_reason") == "length":
+        raise WorkersAIInvocationError("Workers AI completion reached max_completion_tokens; no checkpoint was written")
+    message = choice.get("message") if isinstance(choice, dict) else None
     content = message.get("content") if isinstance(message, dict) else None
     if not isinstance(content, str) or not content.strip():
         raise WorkersAIInvocationError("Workers AI response did not contain text")
