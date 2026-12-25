@@ -4,7 +4,7 @@ Questo documento traduce in una procedura unica i gate manuali già definiti nel
 
 ## Regole comuni
 
-- Eseguire i test PC 1–5 nell'ordine indicato. Il test Android 6 è già stato completato su Lenovo TB-8705F e Pixel 10a il 26 dicembre 2026: non ripeterlo.
+- **STATO: COMPLETATI.** Il 26 dicembre 2026 l'utente ha comunicato «Sì» per tutti i test PC 1–5, senza note; il test Android 6 era già stato completato su Lenovo TB-8705F e Pixel 10a. Le procedure seguenti sono conservate come riferimento storico: non ripetere questi test.
 - Per ciascun test registrare uno dei tre esiti: **Sì — nessun problema**, **Problemi**, **Non eseguito**.
 - Raccogliere in un unico rapporto errori, messaggi, contatori, passaggi non riusciti e riferimenti agli screenshot.
 - Non ripetere le verifiche già superate: Prefetch isolato, Globale isolato, pausa/ripresa isolata, stop, ricaricamento ordinario, lettura locale di immagini presenti, inattività RD-13 con cartella collegata, fallback Archive.org dopo scollegamento, localizzazione EN/IT, CORS 12/12 e sopravvivenza IndexedDB dopo riapertura.
@@ -121,7 +121,7 @@ Eseguire una sola sessione consolidata per ciascun dispositivo, usando la PWA gi
 
 ## Rapporto unico
 
-Per ciascuno dei cinque test PC ancora aperti registrare un solo esito. Il test Android 6 è già superato e non va ripetuto:
+I cinque test PC sono già registrati come superati sulla base del rapporto dell'utente del 26 dicembre 2026; il test Android 6 è già superato e non va ripetuto. Questo schema resta come formato storico per eventuali future sessioni autorizzate:
 
 - **Sì:** test eseguito e nessun problema.
 - **Problemi:** test eseguito, ma è stata rilevata almeno un'anomalia.
@@ -135,7 +135,7 @@ Aggiungere in fondo note libere con:
 - passaggio in cui si è verificato il problema;
 - riferimento o screenshot, se disponibile.
 
-Inviare tutti e sei gli esiti e le note in un unico messaggio. I risultati verranno confrontati con le caselle RD-13 della ROADMAP; non ripetere test già superati e non dichiarare RD-13 completata finché tutti i gate previsti non risultano dimostrati.
+Il rapporto PC ricevuto il 26 dicembre 2026 ha registrato tutti e cinque gli esiti positivi e nessuna nota. ROADMAP e CHANGELOG ne riportano l'esito. Non ripetere i test superati e non dichiarare RD-13 completata finché il gate rollback/flag e l'approvazione del rollout non risultano dimostrati.
 
 ## Limiti della prova
 
