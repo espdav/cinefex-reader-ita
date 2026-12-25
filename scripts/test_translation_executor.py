@@ -15,6 +15,10 @@ class ExecutorTests(unittest.TestCase):
   self.articles=[{"article_id":"a","source_file":"issues/3/assets/source.html","pages":[
    {"page":"4","source_heading":"TITLE","paragraphs":["First paragraph.","Second paragraph."],"captions":["A caption"],"footers":["Footer source"]}]}]
  def tearDown(self): self.tmp.cleanup()
+ def fake_reviewer(self,prompt):
+  from translation_self_review import DIMENSIONS
+  candidate=prompt.rsplit("OUTPUT CANDIDATO:\n",1)[1]
+  return json.dumps({"scores":{key:5 for key in DIMENSIONS},"critical_errors":[],"issues":[],"corrected_output":candidate})
  def fake_translator(self,prompt):
   if '"related_source_titles"' in prompt: return json.dumps({"titles":["Star Wars"]})
   if '"source_article_titles"' in prompt: return json.dumps({"titles":["Titolo articolo IT"]})
@@ -35,7 +39,7 @@ class ExecutorTests(unittest.TestCase):
  @patch("translation_executor.audit")
  def test_atomic_apply_updates_pages_metadata_and_manifest(self,audit,extract):
   audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
-  result=execute_issue(self.root,self.fake_translator,apply=True)
+  result=execute_issue(self.root,self.fake_translator,apply=True,reviewer=self.fake_reviewer)
   self.assertTrue(result["writes_performed"])
   page=json.loads((self.root/"content/it/issues/3/pages/004.json").read_text())
   manifest=json.loads((self.root/"content/it/manifest.json").read_text())
@@ -52,7 +56,7 @@ class ExecutorTests(unittest.TestCase):
   audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
   before={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
   def fail(prompt): raise RuntimeError("model unavailable")
-  with self.assertRaises(RuntimeError): execute_issue(self.root,fail,apply=True)
+  with self.assertRaises(RuntimeError): execute_issue(self.root,fail,apply=True,reviewer=self.fake_reviewer)
   after={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
   self.assertEqual(before,after)
  def test_existing_checkpoint_validates_empty_caption_slots_and_normalizes_heading(self):
@@ -110,7 +114,7 @@ class ExecutorTests(unittest.TestCase):
   (self.root/"assets/data/index-related.js").write_text(
    '// Generated\nwindow.CINEFEX_RELATED={"3":{"0":{"f":["Star Wars"],"c":["Industrial Light & Magic"]}}};',encoding="utf-8")
   (self.root/"scripts/indexing/data").mkdir(parents=True)
-  result=execute_issue(self.root,self.fake_translator,apply=True)
+  result=execute_issue(self.root,self.fake_translator,apply=True,reviewer=self.fake_reviewer)
   mapping=json.loads((self.root/"scripts/indexing/data/franchise-translations-it.json").read_text())
   related=json.loads((self.root/"assets/data/index-related.js").read_text().split("=",1)[1].strip().removesuffix(";"))
   self.assertEqual(result["related_new_count"],1)
@@ -155,7 +159,7 @@ class ExecutorTests(unittest.TestCase):
             "translation":"Testo già tradotto\n\nSecondo paragrafo già tradotto","captions":["A caption"]}
   target=pages/"004.json"; target.write_text(json.dumps(original),encoding="utf-8")
   with patch("translation_executor.extract_issue_native_sources",return_value=self.articles), patch("translation_executor.audit",return_value={"candidate_issue":3}):
-   result=execute_issue(self.root,self.fake_translator,apply=True)
+   result=execute_issue(self.root,self.fake_translator,apply=True,reviewer=self.fake_reviewer)
   updated=json.loads(target.read_text(encoding="utf-8"))
   self.assertEqual(updated["translation"],original["translation"])
   self.assertEqual(updated["captions"],["A caption"])
