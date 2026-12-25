@@ -35,7 +35,7 @@ def _error_details(body):
             if violation.get(source_key) and target_key not in metadata:
                 metadata[target_key]=violation[source_key]
     return metadata,violations,retry_delay
-def calculate_cooldown(body=b"",headers=None,now=None):
+def calculate_cooldown(body=b"",headers=None,now=None,consecutive_429_count=1):
     now=(now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     metadata,violations,retry_delay=_error_details(body)
     headers=headers or {};retry_after=None
@@ -62,10 +62,11 @@ def calculate_cooldown(body=b"",headers=None,now=None):
     reset_delay=_parse_duration(metadata.get("quotaResetDelay"))
     if reset_at is None and reset_delay is not None: reset_at=now+timedelta(seconds=reset_delay)
     candidates=[];source=[]
+    multiplier=2**max(0,min(int(consecutive_429_count)-1,10))
     if retry_delay is not None:
-        candidates.append(now+timedelta(seconds=retry_delay+SAFETY_SECONDS));source.append("google.rpc.RetryInfo")
+        candidates.append(now+timedelta(seconds=retry_delay*multiplier+SAFETY_SECONDS));source.append("google.rpc.RetryInfo-exponential")
     if retry_after is not None:
-        candidates.append(now+timedelta(seconds=retry_after+SAFETY_SECONDS));source.append("Retry-After")
+        candidates.append(now+timedelta(seconds=retry_after*multiplier+SAFETY_SECONDS));source.append("Retry-After-exponential")
     if daily:
         if reset_at is None:
             pacific=now.astimezone(ZoneInfo("America/Los_Angeles"))
@@ -74,14 +75,27 @@ def calculate_cooldown(body=b"",headers=None,now=None):
         candidates.append(reset_at+timedelta(minutes=5));source.append("Pacific-midnight-RPD");category="RPD"
     elif candidates: category="RETRY_DELAY"
     else:
-        candidates.append(now+timedelta(seconds=FALLBACK_SECONDS));source.append("one-hour-fallback");category="FALLBACK_1H"
+        fallback_seconds=min(FALLBACK_SECONDS*multiplier,12*3600)
+        candidates.append(now+timedelta(seconds=fallback_seconds))
+        source.append("exponential-fallback")
+        category=f"FALLBACK_{fallback_seconds//3600}H"
     blocked_until=max(candidates)
     return {"recorded_at_utc":now.isoformat().replace("+00:00","Z"),"blocked_until_utc":blocked_until.isoformat().replace("+00:00","Z"),
             "category":category,"retry_source":"+".join(source),"quota_id":_safe_label(quota_id),"quota_metric":_safe_label(metric)}
 def record_cooldown(body,headers=None,directory=None,now=None):
     if not directory: return None
     root=Path(directory);root.mkdir(parents=True,exist_ok=True);target=root/COOLDOWN_FILENAME
-    payload=calculate_cooldown(body,headers,now);temporary=target.with_suffix(".tmp")
+    previous_count=0
+    if target.exists():
+        try:
+            previous=json.loads(target.read_text(encoding="utf-8"))
+            previous_count=max(0,int(previous.get("consecutive_429_count",0)))
+        except (OSError,ValueError,TypeError,json.JSONDecodeError):
+            previous_count=0
+    count=previous_count+1
+    payload=calculate_cooldown(body,headers,now,count)
+    payload["consecutive_429_count"]=count
+    temporary=target.with_suffix(".tmp")
     temporary.write_text(json.dumps(payload,separators=(",",":")),encoding="utf-8");os.replace(temporary,target)
     return payload
 def check_cooldown(directory=None,now=None):
