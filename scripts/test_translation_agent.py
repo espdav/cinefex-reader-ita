@@ -2,6 +2,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 import zlib
 from pathlib import Path
 from page_refs import canonical_page_ref,page_filename
@@ -86,20 +87,39 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         orphan_dir=self.root/"content/it/issues/1/pages"
         (orphan_dir/"001.json").write_text(json.dumps({"issue":1,"page":"1","translation":"Existing"}),encoding="utf-8")
         (orphan_dir/"005.json").write_text("OCR-derived record body must not be read",encoding="utf-8")
-        report=MODULE.audit(self.root)
+        with patch.object(MODULE,"select_next_issue",return_value=1):
+            report=MODULE.audit(self.root)
         self.assertEqual(report["candidate_issue"],1)
         self.assertTrue(report["blocked_from_translation"])
+        self.assertTrue(report["source_coverage_blocked"])
         self.assertEqual(report["source_review_blockers"][0]["orphaned_page_ids"],["5"])
         self.assertFalse(report["model_invoked"])
         self.assertFalse(report["writes_performed"])
 
-    def test_retroactive_review_of_issue_one_precedes_issue_three(self):
+    def test_retroactive_review_waits_until_issues_3_to_172_are_complete(self):
         manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
         manifest["issues"]["1"]["editorial_review_complete"]=False
+        self.assertEqual(MODULE.select_next_issue(manifest),3)
+        for number in range(3,173):
+            manifest["issues"][str(number)]["translation_complete"]=True
         self.assertEqual(MODULE.select_next_issue(manifest),1)
         manifest["issues"]["1"]["editorial_review_complete"]=True
         manifest["issues"]["2"]["editorial_review_complete"]=False
         self.assertEqual(MODULE.select_next_issue(manifest),2)
+
+    def test_retro_review_source_warning_does_not_block_issue_three(self):
+        manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
+        manifest["issues"]["1"]["editorial_review_complete"]=False
+        (self.root/"content/it/manifest.json").write_text(json.dumps(manifest),encoding="utf-8")
+        orphan_dir=self.root/"content/it/issues/1/pages"
+        (orphan_dir/"001.json").write_text(json.dumps({"issue":1,"page":"1","translation":"Existing"}),encoding="utf-8")
+        (orphan_dir/"005.json").write_text("Unauthorized legacy record body must not be read",encoding="utf-8")
+        report=MODULE.audit(self.root)
+        self.assertEqual(report["candidate_issue"],3)
+        self.assertFalse(report["source_coverage_blocked"])
+        self.assertEqual(report["retro_review_blockers"][0]["issue"],1)
+        self.assertFalse(report["model_invoked"])
+        self.assertFalse(report["writes_performed"])
 
     def test_selector_advances_after_translation_without_reader_verification(self):
         manifest = json.loads((self.root / "content/it/manifest.json").read_text(encoding="utf-8"))
