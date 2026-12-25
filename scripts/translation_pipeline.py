@@ -66,6 +66,9 @@ def prepare_issue(root:Path)->dict:
         if footer_pages: footer_pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":footer_pages})
     if existing-seen:
         raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=page_sort_key)}")
+    orphaned=sorted(existing-seen,key=page_sort_key)
+    if orphaned:
+        raise ValueError(f"Issue {issue}: existing page records lack authorized source coverage: {orphaned}")
     pending_count=sum(len(x["pages"]) for x in pending_by_article)
     paragraph_repair_count=sum(len(x["pages"]) for x in paragraph_repairs_by_article)
     paragraph_repair_block_count=sum(len(page.get("paragraphs",[])) for item in paragraph_repairs_by_article for page in item["pages"])
