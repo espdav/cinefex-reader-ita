@@ -127,6 +127,26 @@ class ReaderLocalizationScriptTests(unittest.TestCase):
             self.assertLess(content.index("reader.js"), content.index("assets/js/i18n.js"))
             self.assertFalse(apply_reader_localization_scripts(path))
 
+    def test_repairs_misordered_and_duplicate_localization_tags(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "index.html"
+            path.write_text(
+                '<script src="data.js"></script>'
+                '<script src="../../assets/js/i18n.js?v=old"></script>'
+                '<script src="../../assets/js/reader.js"></script>'
+                '<script src="../../assets/js/issue-localization.js?v=old"></script>'
+                '<script src="../../assets/js/i18n.js?v=duplicate"></script>',
+                encoding="utf-8",
+            )
+            self.assertTrue(apply_reader_localization_scripts(path))
+            content = path.read_text(encoding="utf-8")
+            self.assertLess(content.index("data.js"), content.index("issue-localization.js"))
+            self.assertLess(content.index("issue-localization.js"), content.index("reader.js"))
+            self.assertLess(content.index("reader.js"), content.index("assets/js/i18n.js"))
+            self.assertEqual(content.count("issue-localization.js"), 1)
+            self.assertEqual(content.count("assets/js/i18n.js"), 1)
+            self.assertFalse(apply_reader_localization_scripts(path))
+
     def test_rejects_missing_reader_bootstrap(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "index.html"

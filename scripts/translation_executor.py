@@ -203,8 +203,11 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
         raise ValueError(f"Issue {issue}: sidebar story title translations are incomplete")
     changes.update(_metadata_changes(root,issue,titles,article_titles,allow_existing_overwrite=allow_existing_overwrite))
     index_payload=changes.get(f"issues/{issue}/index.html",b"")
-    if b"issue-localization.js" not in index_payload or b"assets/js/i18n.js" not in index_payload:
-        raise ValueError(f"Issue {issue}: Reader localization scripts are not installed")
+    localization_position=index_payload.find(b"issue-localization.js")
+    reader_position=index_payload.find(b"reader.js")
+    i18n_position=index_payload.find(b"assets/js/i18n.js")
+    if not (0 <= localization_position < reader_position < i18n_position):
+        raise ValueError(f"Issue {issue}: Reader localization scripts are missing, duplicated or out of order")
     changes.update(build_related_changes(root,related_titles or {},issue=issue,allow_existing_overwrite=allow_existing_overwrite))
     manifest_path=root/"content/it/manifest.json"; manifest=load_json(manifest_path)
     entry=manifest.get("issues",{}).get(str(issue))
