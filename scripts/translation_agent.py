@@ -244,7 +244,7 @@ def audit(root: Path) -> dict:
     if source_review_blockers and candidate_issue in RETRO_REVIEW_ISSUES:
         return {
             "mode":"dry-run","writes_performed":False,"model_invoked":False,
-            "candidate_issue":candidate_issue,"blocked_from_translation":True,
+            "candidate_issue":candidate_issue,"blocked_from_translation":True,"source_coverage_blocked":True,
             "source_review_blockers":source_review_blockers,
             "checkpoint_issues_audited":len(checkpoint_summary),
             "next_step":"Resolve authorized source coverage for the retroactive review; no model request or write is permitted."
@@ -274,6 +274,7 @@ def audit(root: Path) -> dict:
     return {
         "mode": "dry-run", "writes_performed": False, "model_invoked": False,
         "candidate_issue": candidate_issue, "issue_status": issue.get("status"),
+        "retro_review_blockers":source_review_blockers,"source_coverage_blocked":False,
         "retro_review_blockers":source_review_blockers,
         "existing_page_count": len(records), "existing_pages": records,
         "authorized_sources_checked": authorized_sources,
