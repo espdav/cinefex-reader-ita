@@ -83,6 +83,9 @@ class PipelineTests(unittest.TestCase):
   self.assertEqual(result["work_units"],[])
   self.assertFalse(result["model_invoked"])
   self.assertFalse(result["writes_performed"])
+  (pages/"002.json").write_text(json.dumps({"issue":1,"page":"2","source_file":"unauthorized.html","translation":"Existing"}),encoding="utf-8")
+  with self.assertRaisesRegex(ValueError,"lack authorized source coverage"):
+   translation_pipeline.prepare_issue(self.root)
 
  @patch("translation_pipeline.extract_issue_native_sources")
  @patch("translation_pipeline.audit")
