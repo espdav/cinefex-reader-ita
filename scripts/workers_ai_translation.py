@@ -34,7 +34,10 @@ def run_workers_ai_prompt(
         "messages": [
             {"role": "system", "content": "Follow the user's request exactly and return only the requested content."},
             {"role": "user", "content": prompt},
-        ]
+        ],
+        # Gemma 4 supports JSON response formatting; production prompts require
+        # machine-readable JSON, especially the iterative editorial reviewer.
+        "response_format": {"type": "json_object"},
     }, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
         ENDPOINT.format(account_id=account_id),
