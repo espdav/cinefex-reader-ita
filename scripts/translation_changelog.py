@@ -48,7 +48,8 @@ def prepend_entry(content:str,report:dict,when:datetime)->str:
     if any(not isinstance(item,dict) or not isinstance(item.get("original"),str) or not isinstance(item.get("italiano"),str)
            for item in pairs): raise ValueError("Invalid title translation pair")
     detail="; ".join(f"{item['type']}: {item['original']} → {item['italiano']}" for item in pairs)
-    entry=(f"- **{stamp}:** Produzione traduttiva dell'issue {issue} registrata: {pages} nuove pagine e "
+    action="Revisione editoriale retroattiva" if report.get("retroactive_review") else "Produzione traduttiva"
+    entry=(f"- **{stamp}:** {action} dell'issue {issue} registrata: {pages} nuove pagine e "
            f"{updated} record preesistenti integrati ({footer_repairs} footer ripristinati; {footer_migrations} footer legacy separati); "
            f"{stories} titoli storia, {articles} titoli articolo e {related} voci correlate verificati strutturalmente; manifest aggiornato con "
            "`translation_complete: true` e " +
