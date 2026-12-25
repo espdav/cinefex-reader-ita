@@ -50,12 +50,12 @@ class TranslationPromptTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,"motion capture"):
     parse(json.dumps({"titles":["cattura movimento"]}),["motion capture"])
  def test_page_chunking_never_splits_pages_and_respects_character_limit(self):
-  pages=[{"page":str(i),"source_heading":"","paragraphs":["x"*7000],"captions":[]} for i in range(1,5)]
+  pages=[{"page":str(i),"source_heading":"","paragraphs":["x"*11000],"captions":[]} for i in range(1,5)]
   article={"id":"a","title":"A","author":"B"}
-  chunks=chunk_translation_pages(3,article,pages,max_characters=17000)
+  chunks=chunk_translation_pages(3,article,pages,max_characters=14000)
   self.assertGreater(len(chunks),1)
   self.assertEqual([p["page"] for chunk in chunks for p in chunk],["1","2","3","4"])
-  self.assertTrue(all(len(build_translation_prompt(3,article,chunk))<=17000 for chunk in chunks))
+  self.assertTrue(all(len(build_translation_prompt(3,article,chunk))<=14000 for chunk in chunks))
  def test_single_oversized_page_fails_closed(self):
   with self.assertRaisesRegex(ValueError,"exceeds"):
    chunk_translation_pages(3,{"id":"a","title":"A","author":"B"},

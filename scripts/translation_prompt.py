@@ -109,7 +109,7 @@ def parse_story_titles_response(response:str,stories:list[str])->list[str]:
         _validate_vfx_terms(source,title,"Story title")
     return titles
 
-MAX_TRANSLATION_PROMPT_CHARACTERS = 22000
+MAX_TRANSLATION_PROMPT_CHARACTERS = 14000
 
 def chunk_translation_pages(issue:int,article:dict,pages:list[dict],max_characters:int=MAX_TRANSLATION_PROMPT_CHARACTERS)->list[list[dict]]:
     """Split only at page boundaries so every source paragraph/caption stays intact."""
@@ -130,7 +130,7 @@ def chunk_translation_pages(issue:int,article:dict,pages:list[dict],max_characte
     if current: chunks.append(current)
     return chunks
 
-MAX_TRANSLATION_PROMPT_CHARACTERS = 22000
+MAX_TRANSLATION_PROMPT_CHARACTERS = 14000
 
 def chunk_translation_pages(issue:int,article:dict,pages:list[dict],max_characters:int=MAX_TRANSLATION_PROMPT_CHARACTERS)->list[list[dict]]:
     """Split only at page boundaries so every source paragraph/caption stays intact."""
