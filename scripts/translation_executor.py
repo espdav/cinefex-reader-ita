@@ -2,7 +2,7 @@
 """Execute one complete issue with an injected translator and atomic local staging.
 
 The module never chooses an AI provider. Production callers must pass the
-isolated Copilot client only after external zero-cost and privacy gates pass.
+isolated Workers AI client only after external zero-cost and privacy gates pass.
 """
 from __future__ import annotations
 import json,os,tempfile
@@ -245,8 +245,10 @@ def apply_issue_changes(root:Path,changes:dict[str,bytes],*,allow_existing_page_
         raise
     return list(changes)
 
-def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->dict:
+def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,reviewer:Callable[[str],str]|None=None)->dict:
     report=audit(root); issue=report.get("candidate_issue")
+    if apply and reviewer is None:
+        raise ValueError("Live translation cannot certify an issue without iterative editorial self-review")
     if issue is None: return {"candidate_issue":None,"model_invoked":False,"writes_performed":False,"sequence_complete":True}
     articles=_load_extracted(root,issue)
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
@@ -307,6 +309,24 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
         updated=dict(page_updates.get(page_id) or task["record"])
         updated["footers"]=translated["footers"]
         page_updates[page_id]=updated
+    if reviewer is not None:
+        from translation_self_review import iteratively_self_review
+        new_by_id={str(record["page"]):record for record in new_records}
+        for item in articles:
+            for source_page in item["pages"]:
+                page_id=str(source_page["page"])
+                current=new_by_id.get(page_id) or page_updates.get(page_id) or existing.get(page_id)
+                if current is None:
+                    raise ValueError(f"Issue {issue} page {page_id}: missing record before editorial self-review")
+                source_context=json.dumps({"article":item["article"],"page":source_page},ensure_ascii=False)
+                candidate=json.dumps(current,ensure_ascii=False)
+                reviewed=iteratively_self_review(source_context,candidate,reviewer)
+                updated_record=json.loads(reviewed)
+                if page_id in new_by_id:
+                    new_by_id[page_id]=updated_record
+                else:
+                    page_updates[page_id]=updated_record
+        new_records=[new_by_id[str(record["page"])] for record in new_records]
     source_titles,existing_titles=_story_sources(root,issue)
     if existing_titles is None and source_titles:
         title_response=translator(build_story_titles_prompt(issue,source_titles)); calls+=1
@@ -335,6 +355,18 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
     related_all={**related_plan["mapping"],**related_titles}
     if any(name not in related_all for name in related_plan["names"]):
         raise ValueError(f"Issue {issue}: related-title translations are incomplete")
+    if reviewer is not None:
+        from translation_self_review import iteratively_self_review
+        metadata_source=json.dumps({"story_titles":source_titles,"article_titles":article_titles_source,
+                                    "related_titles":related_plan["names"]},ensure_ascii=False)
+        metadata_candidate=json.dumps({"story_titles":titles,"article_titles":article_titles,
+                                       "related_titles":related_all},ensure_ascii=False)
+        reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,reviewer)
+        reviewed=json.loads(reviewed_metadata)
+        titles=reviewed["story_titles"]
+        article_titles=reviewed["article_titles"]
+        related_all=reviewed["related_titles"]
+        related_titles={name:related_all[name] for name in related_plan["missing"]}
     title_translations=(
         [{"type":"storia","original":source,"italiano":translated} for source,translated in zip(source_titles,titles,strict=True)] +
         [{"type":"articolo","original":source,"italiano":translated} for source,translated in zip(article_titles_source,article_titles,strict=True)] +
@@ -390,7 +422,7 @@ def main()->int:
             nonlocal calls
             calls+=1
             return run_workers_ai_prompt(prompt)
-        result=execute_issue(ROOT,counted_translator,apply=True)
+        result=execute_issue(ROOT,counted_translator,apply=True,reviewer=counted_translator)
     except (OSError,ValueError,RuntimeError) as exc:
         import sys
         print(json.dumps({'blocked':True,'error':str(exc),'model_invoked':calls>0,'translator_calls':calls,'writes_performed':False},ensure_ascii=False),file=sys.stderr)
