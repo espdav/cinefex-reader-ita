@@ -23,7 +23,11 @@ def _parse_review(raw,candidate):
     critical,issues,corrected=result.get("critical_errors"),result.get("issues"),result.get("corrected_output")
     if not isinstance(critical,list) or any(not isinstance(x,str) or not x.strip() for x in critical): raise EditorialReviewError("Editorial reviewer critical_errors must be a string array")
     if not isinstance(issues,list) or any(not isinstance(x,str) or not x.strip() for x in issues): raise EditorialReviewError("Editorial reviewer issues must be a string array")
-    if not isinstance(corrected,str) or not corrected.strip(): raise EditorialReviewError("Editorial reviewer omitted corrected_output")
+    if "corrected_output" not in result: raise EditorialReviewError("Editorial reviewer omitted corrected_output")
+    if corrected is None:
+        if _passed(result): return result,candidate
+        raise EditorialReviewError("Editorial review failed without a usable correction")
+    if not isinstance(corrected,str) or not corrected.strip(): raise EditorialReviewError("Editorial reviewer correction must be a non-empty JSON string")
     try: before,after=json.loads(candidate),json.loads(corrected)
     except json.JSONDecodeError: raise EditorialReviewError("Translation or correction is not valid JSON") from None
     if not _same_shape(before,after): raise EditorialReviewError("Editorial correction changed the structured output schema")
@@ -32,7 +36,8 @@ def _passed(result):
     return all(result["scores"][key]>=4 for key in DIMENSIONS) and not result["critical_errors"] and not result["issues"]
 def _schema_instruction():
     return ('Restituisci esclusivamente JSON valido con questa forma: '
-    '{"scores":{"completezza":1,"fedelta_semantica_fattuale":1,"italiano_naturale_corretto":1,"tono_registro":1,"terminologia_nomi_propri":1,"coerenza_interna":1,"precisione_numeri_misure_citazioni":1,"struttura_didascalie":1},"critical_errors":[],"issues":[],"corrected_output":"JSON completo corretto come stringa"}. '
+    '{"scores":{"completezza":1,"fedelta_semantica_fattuale":1,"italiano_naturale_corretto":1,"tono_registro":1,"terminologia_nomi_propri":1,"coerenza_interna":1,"precisione_numeri_misure_citazioni":1,"struttura_didascalie":1},"critical_errors":[],"issues":[],"corrected_output":null}. '
+    "Se tutti i criteri superano il gate e non ci sono problemi, corrected_output DEVE essere null: non ripetere il candidato. Se correggi qualcosa, inserisci in corrected_output l'intero JSON corretto come stringa."
     "Ogni voto è un intero 1–5. issues deve essere vuoto solo se non restano omissioni, aggiunte, incertezze o difetti. "
     "critical_errors elenca ogni errore critico. corrected_output mantiene esattamente struttura, chiavi, tipi, numero e ordine "
     "delle unità dell'output candidato.")

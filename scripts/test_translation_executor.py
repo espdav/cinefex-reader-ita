@@ -97,14 +97,14 @@ class ExecutorTests(unittest.TestCase):
   self.assertTrue(all(len(p)<14000 for p in prompts))
 
  def test_indexed_writer_text_blocks_are_reviewed_and_validated(self):
-  from translation_executor import _review_page_units,_validate_existing_record
+  from translation_executor import _review_page_record,_validate_existing_record
   source={"page":"9","source_heading":"","paragraphs":["Source paragraph."],
           "paragraph_types":["p"],"captions":[],"footers":[]}
   record={"issue":3,"page":"9","source_file":"source.html","source_heading":"",
           "translation":"Paragrafo tradotto.","captions":[],
           "blocks":[{"type":"p","text":"Paragrafo tradotto."}]}
   _validate_existing_record(record,3,"source.html",source)
-  reviewed=_review_page_units({"id":"a","title":"Article","author":"Writer"},source,record,self.fake_reviewer)
+  reviewed=_review_page_record({"id":"a","title":"Article","author":"Writer"},source,record,self.fake_reviewer)
   _validate_existing_record(reviewed,3,"source.html",source)
   self.assertEqual(reviewed["blocks"][0]["text"],"Paragrafo tradotto.")
   self.assertEqual(reviewed["translation"],"Paragrafo tradotto.")
