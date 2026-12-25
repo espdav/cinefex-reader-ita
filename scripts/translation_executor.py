@@ -359,7 +359,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         metadata_source=json.dumps({"story_titles":source_titles,"article_titles":article_titles_source,
                                     "related_titles":dict(zip(related_plan["names"],related_plan["names"],strict=True))},ensure_ascii=False)
         metadata_candidate=json.dumps({"story_titles":titles,"article_titles":article_titles,
-                                       "related_titles":related_all},ensure_ascii=False)
+                                       "related_titles":{name:related_all[name] for name in related_plan["names"]}},ensure_ascii=False)
         reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,reviewer)
         reviewed=json.loads(reviewed_metadata)
         titles=reviewed["story_titles"]
