@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 13:55 CET:** Corretto il workflow Gemini: eliminata una riga di comando residua del precedente riepilogo titoli che aveva lasciato una chiave YAML duplicata e impedito la creazione del job. Aggiunto un test che vieta la pubblicazione di riepiloghi contenenti titoli/traduzioni nei log Actions. Il probe e la traduzione restano bloccati finché manca il secret GEMINI_API_KEY.
+
 - **25 dicembre 2026 alle ore 13:53 CET:** Ripristinati nella scheda RD-14 i marcatori testuali di sequenza rigorosa richiesti dall'audit del planner («ordine numerico», «senza salti») e uniformata la formattazione delle costanti di limite del client Gemini per allinearla ai test. Nessun contenuto editoriale modificato.
 
 - **25 dicembre 2026 alle ore 13:51 CET:** Rifinito il probe Gemini prima della sua prima esecuzione reale: il controllo direzionale distingue «illuminata dal basso, non dall'alto» dall'inversione effettiva; corretto il test del throttling temporale e reso obbligatorio il flag CLI --execute. Rimosso il riepilogo Actions che avrebbe potuto esporre titoli tradotti; i report restano tecnici e privi di testo editoriale.

@@ -15,6 +15,8 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
   self.assertIn("GEMINI_API_KEY secret is unavailable",(ROOT/"scripts/translation_executor.py").read_text(encoding="utf-8"))
   self.assertNotIn("CLOUDFLARE_API_TOKEN",self.text)
   self.assertNotIn("COPILOT",self.text)
+  self.assertNotIn("translation_summary.py",self.text)
+  self.assertNotIn("GITHUB_STEP_SUMMARY",self.text)
  def test_serial_one_issue_and_safe_git_publish(self):
   for value in ("group: cinefex-translation-agent-main","cancel-in-progress: false","timeout-minutes: 360","python scripts/translation_agent.py --dry-run","python -m unittest discover -s scripts -p 'test_*.py'","python scripts/verify-reader-view.py","python scripts/translation_pipeline.py --dry-run","python scripts/gemini_translation.py --probe","python scripts/translation_executor.py --execute",'git add "content/it/issues/$ISSUE/pages"',"git fetch origin main","git rebase origin/main","git push origin HEAD:refs/heads/main","agent-recovery/translation-"): self.assertIn(value,self.text)
   self.assertNotIn("git add -A",self.text); self.assertNotIn("git push --force",self.text); self.assertNotIn("git push -f",self.text)

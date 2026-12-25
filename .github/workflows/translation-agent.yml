@@ -76,7 +76,6 @@ jobs:
           safe={k:v for k,v in report.items() if k not in ("new_page_ids","title_translations")}
           print(json.dumps(safe,ensure_ascii=False))
           PY
-        run: python scripts/translation_summary.py --report "$RUNNER_TEMP/translation-report.json" --output "$GITHUB_STEP_SUMMARY"
       - name: Synchronize manifest from committed page records
         if: steps.translate.outputs.has_work == 'true'
         run: |
