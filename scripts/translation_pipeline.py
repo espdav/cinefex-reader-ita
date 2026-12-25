@@ -22,6 +22,8 @@ def _assignment(path:Path,variable:str)->dict:
 
 def prepare_issue(root:Path)->dict:
     report=audit(root); issue=report.get("candidate_issue")
+    if report.get("source_coverage_blocked"):
+        return {**report,"mode":"prepare-dry-run","model_invoked":False,"writes_performed":False}
     if issue is None:
         return {"mode":"prepare-dry-run","candidate_issue":None,"pending_page_count":0,
                 "model_invoked":False,"writes_performed":False}
@@ -64,13 +66,23 @@ def prepare_issue(root:Path)->dict:
         if pages: pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":pages})
         if repair_pages: paragraph_repairs_by_article.append({"article":article,"source_file":item["source_file"],"pages":repair_pages})
         if footer_pages: footer_pending_by_article.append({"article":article,"source_file":item["source_file"],"pages":footer_pages})
-    if existing-seen:
-        raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=page_sort_key)}")
+    orphaned=sorted(existing-seen,key=page_sort_key)
+    if orphaned:
+        return {"mode":"prepare-dry-run","candidate_issue":issue,"blocked_from_translation":True,"source_coverage_blocked":True,
+                "source_review_blockers":[{"issue":issue,"orphaned_page_ids":orphaned,
+                "reason":"Existing page records lack authorized source coverage; OCR and non-authorized sources are prohibited."}],
+                "model_invoked":False,"writes_performed":False,
+                "next_step":"Do not invoke the model. Resolve the authorized source mapping before continuing."}
     pending_count=sum(len(x["pages"]) for x in pending_by_article)
     paragraph_repair_count=sum(len(x["pages"]) for x in paragraph_repairs_by_article)
     paragraph_repair_block_count=sum(len(page.get("paragraphs",[])) for item in paragraph_repairs_by_article for page in item["pages"])
     pending_footer_count=sum(len(x["pages"]) for x in footer_pending_by_article)
-    if not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages:
+    retroactive_review=False
+    if issue in (1,2):
+        manifest=load_json(root/"content/it/manifest.json")
+        retroactive_review=manifest.get("issues",{}).get(str(issue),{}).get("editorial_review_complete") is False
+    retro_review_only=retroactive_review and not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages
+    if not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages and not retro_review_only:
         raise ValueError(f"Issue {issue}: no missing translatable source pages or checkpoint repairs remain but translation_complete is false; manual reconciliation is required")
     work_units=[]; paragraph_repair_work_units=[]; footer_work_units=[]
     for item in pending_by_article:
@@ -100,7 +112,7 @@ def prepare_issue(root:Path)->dict:
     article_titles_prompt=build_article_titles_prompt(issue,article_titles)
     related_plan=plan_related_translations(root,issue)
     return {
-      "mode":"prepare-dry-run","candidate_issue":issue,"article_count":len(extracted),
+      "mode":"prepare-dry-run","candidate_issue":issue,"retroactive_review":retroactive_review,"retroactive_review_only":retro_review_only,"retro_review_blockers":report.get("retro_review_blockers",[]),"source_coverage_blocked":False,"article_count":len(extracted),
       "source_page_count":len(seen),"existing_page_count":len(existing),
       "pending_page_count":pending_count,
       "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
@@ -117,7 +129,7 @@ def prepare_issue(root:Path)->dict:
       "related_title_count":len(related_plan["names"]),"related_missing_count":len(related_plan["missing"]),
       "related_prompt_characters":len(related_plan["prompt"]),
       "model_invoked":False,"writes_performed":False,
-      "next_step":"Translate only missing pages, paragraph suffixes, footers and metadata; migrate legacy footer slots without retranslation, validate the entire issue, then commit atomically.",
+      "next_step":"Review every existing page record and metadata item; translate any missing source units, apply corrections, revalidate the complete issue, then commit atomically.",
     }
 
 def main()->int:

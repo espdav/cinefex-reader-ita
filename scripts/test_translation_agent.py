@@ -2,6 +2,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 import zlib
 from pathlib import Path
 from page_refs import canonical_page_ref,page_filename
@@ -16,7 +17,7 @@ class TranslationAgentDryRunTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        for directory in ["content/it/issues/3/pages", "issues/3/assets", "assets/data"]:
+        for directory in ["content/it/issues/1/pages", "content/it/issues/2/pages", "content/it/issues/3/pages", "issues/3/assets", "assets/data"]:
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         (self.root / "AGENTS.md").write_text("RL-08 RL-09 RL-10 RL-12 RL-13", encoding="utf-8")
         (self.root / "ROADMAP.md").write_text("RD-14 RD-03 RD-05 RD-07 ordine numerico senza salti", encoding="utf-8")
@@ -27,13 +28,15 @@ class TranslationAgentDryRunTests(unittest.TestCase):
             "Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive."
         )
         (self.root / "CHANGELOG.md").write_text(intro, encoding="utf-8")
+        self.add_page(1, issue=1)
+        self.add_page(1, issue=2)
         self.add_page(4)
         issues = {
             str(number): {"status": "not_started", "verified": False, "translated_pages": []}
             for number in range(1, 173)
         }
-        issues["1"] = {"status": "completed", "verified": True, "translation_complete": True, "translated_pages": ["1"]}
-        issues["2"] = {"status": "completed", "verified": True, "translation_complete": True, "translated_pages": ["1"]}
+        issues["1"] = {"status": "completed", "verified": True, "translation_complete": True, "editorial_review_complete": True, "translated_pages": ["1"]}
+        issues["2"] = {"status": "completed", "verified": True, "translation_complete": True, "editorial_review_complete": True, "translated_pages": ["1"]}
         issues["3"] = {"status": "in_progress", "verified": False, "translation_complete": False, "translated_pages": ["4"]}
         manifest = {"total_issues": 172, "issues": issues}
         (self.root / "content/it/manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
@@ -77,6 +80,49 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         self.assertFalse(report["model_invoked"])
         self.assertEqual(before, after)
 
+    def test_ocr_orphan_in_retro_review_blocks_without_reading_content(self):
+        manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
+        manifest["issues"]["1"]["editorial_review_complete"]=False
+        (self.root/"content/it/manifest.json").write_text(json.dumps(manifest),encoding="utf-8")
+        orphan_dir=self.root/"content/it/issues/1/pages"
+        (orphan_dir/"001.json").write_text(json.dumps({"issue":1,"page":"1","translation":"Existing"}),encoding="utf-8")
+        (orphan_dir/"005.json").write_text("OCR-derived record body must not be read",encoding="utf-8")
+        self.assertEqual(MODULE.page_record_ids(self.root,1),["1","5"])
+        with patch.object(MODULE,"select_next_issue",return_value=1):
+            report=MODULE.audit(self.root)
+        self.assertEqual(report["candidate_issue"],1)
+        self.assertTrue(report["blocked_from_translation"])
+        self.assertTrue(report["source_coverage_blocked"])
+        self.assertEqual(report["source_review_blockers"][0]["orphaned_page_ids"],["5"])
+        self.assertFalse(report["model_invoked"])
+        self.assertFalse(report["writes_performed"])
+
+    def test_retroactive_review_waits_until_issues_3_to_172_are_complete(self):
+        manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
+        manifest["issues"]["1"]["editorial_review_complete"]=False
+        self.assertEqual(MODULE.select_next_issue(manifest),3)
+        for number in range(3,173):
+            manifest["issues"][str(number)]["translation_complete"]=True
+        self.assertEqual(MODULE.select_next_issue(manifest),1)
+        manifest["issues"]["1"]["editorial_review_complete"]=True
+        manifest["issues"]["2"]["editorial_review_complete"]=False
+        self.assertEqual(MODULE.select_next_issue(manifest),2)
+
+    def test_retro_review_source_warning_does_not_block_issue_three(self):
+        manifest=json.loads((self.root/"content/it/manifest.json").read_text(encoding="utf-8"))
+        manifest["issues"]["1"]["editorial_review_complete"]=False
+        (self.root/"content/it/manifest.json").write_text(json.dumps(manifest),encoding="utf-8")
+        orphan_dir=self.root/"content/it/issues/1/pages"
+        (orphan_dir/"001.json").write_text(json.dumps({"issue":1,"page":"1","translation":"Existing"}),encoding="utf-8")
+        (orphan_dir/"005.json").write_text("Unauthorized legacy record body must not be read",encoding="utf-8")
+        self.assertEqual(MODULE.page_record_ids(self.root,1),["1","5"])
+        report=MODULE.audit(self.root)
+        self.assertEqual(report["candidate_issue"],3)
+        self.assertFalse(report["source_coverage_blocked"])
+        self.assertEqual(report["retro_review_blockers"][0]["issue"],1)
+        self.assertFalse(report["model_invoked"])
+        self.assertFalse(report["writes_performed"])
+
     def test_selector_advances_after_translation_without_reader_verification(self):
         manifest = json.loads((self.root / "content/it/manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(MODULE.select_next_issue(manifest), 3)
@@ -99,7 +145,7 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         (self.root / "content/it/manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
         report = MODULE.audit(self.root)
         self.assertEqual(report["candidate_issue"], 3)
-        self.assertEqual(report["checkpoint_issues_audited"], 170)
+        self.assertEqual(report["checkpoint_issues_audited"], 172)
         self.assertTrue(report["later_partial_work_is_not_skipped"])
 
     def test_accepts_dotted_reader_page_references(self):

@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Two-pass iterative editorial self-review for structured translation responses."""
+from __future__ import annotations
+import hashlib
+import json
+from typing import Callable
+DIMENSIONS=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
+class EditorialReviewError(RuntimeError):
+    """Fail-closed review error; messages never include source or translation text."""
+def _same_shape(original,corrected):
+    if type(original) is not type(corrected): return False
+    if isinstance(original,dict): return original.keys()==corrected.keys() and all(_same_shape(original[k],corrected[k]) for k in original)
+    if isinstance(original,list): return len(original)==len(corrected) and all(_same_shape(a,b) for a,b in zip(original,corrected,strict=True))
+    if isinstance(original,str): return True
+    return original==corrected
+def _parse_review(raw,candidate):
+    try: result=json.loads(raw)
+    except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Editorial reviewer returned malformed JSON") from None
+    if not isinstance(result,dict): raise EditorialReviewError("Editorial reviewer response must be a JSON object")
+    scores=result.get("scores")
+    if not isinstance(scores,dict) or set(scores)!=set(DIMENSIONS): raise EditorialReviewError("Editorial reviewer score dimensions are incomplete")
+    if any(type(scores[k]) is not int or not 1<=scores[k]<=5 for k in DIMENSIONS): raise EditorialReviewError("Editorial reviewer scores must be integers from 1 to 5")
+    critical,issues,corrected=result.get("critical_errors"),result.get("issues"),result.get("corrected_output")
+    if not isinstance(critical,list) or any(not isinstance(x,str) or not x.strip() for x in critical): raise EditorialReviewError("Editorial reviewer critical_errors must be a string array")
+    if not isinstance(issues,list) or any(not isinstance(x,str) or not x.strip() for x in issues): raise EditorialReviewError("Editorial reviewer issues must be a string array")
+    if not isinstance(corrected,str) or not corrected.strip(): raise EditorialReviewError("Editorial reviewer omitted corrected_output")
+    try: before,after=json.loads(candidate),json.loads(corrected)
+    except json.JSONDecodeError: raise EditorialReviewError("Translation or correction is not valid JSON") from None
+    if not _same_shape(before,after): raise EditorialReviewError("Editorial correction changed the structured output schema")
+    return result,corrected
+def _passed(result):
+    return all(result["scores"][key]>=4 for key in DIMENSIONS) and not result["critical_errors"] and not result["issues"]
+def _schema_instruction():
+    return ('Restituisci esclusivamente JSON valido con questa forma: '
+    '{"scores":{"completezza":1,"fedelta_semantica_fattuale":1,"italiano_naturale_corretto":1,"tono_registro":1,"terminologia_nomi_propri":1,"coerenza_interna":1,"precisione_numeri_misure_citazioni":1,"struttura_didascalie":1},"critical_errors":[],"issues":[],"corrected_output":"JSON completo corretto come stringa"}. '
+    "Ogni voto è un intero 1–5. issues deve essere vuoto solo se non restano omissioni, aggiunte, incertezze o difetti. "
+    "critical_errors elenca ogni errore critico. corrected_output mantiene esattamente struttura, chiavi, tipi, numero e ordine "
+    "delle unità dell'output candidato.")
+def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:Callable[[str],str])->str:
+    """Run a bilingual pass and a separate Italian-only pass until both pass."""
+    if not isinstance(source_prompt,str) or not source_prompt.strip(): raise EditorialReviewError("Editorial review requires the original source prompt")
+    try: json.loads(initial_output)
+    except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Initial translation response is not valid JSON") from None
+    candidate=initial_output
+    seen_candidates={hashlib.sha256(candidate.encode('utf-8')).digest()}
+    while True:
+        bilingual=("REVISIONE BILINGUE — Sei un revisore editoriale italiano. Confronta integralmente la fonte autorizzata "
+        "e l'output candidato. Verifica omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, misure, citazioni, "
+        "terminologia VFX, titoli, didascalie, associazioni figura/testo e struttura. Non inventare contenuti. "
+        +_schema_instruction()+"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt+"\n\nOUTPUT CANDIDATO:\n"+candidate)
+        result,corrected=_parse_review(reviewer_call(bilingual),candidate)
+        if not _passed(result) or corrected!=candidate:
+            if corrected==candidate: raise EditorialReviewError("Bilingual editorial review failed without a usable correction; checkpoint not certified")
+            fingerprint=hashlib.sha256(corrected.encode("utf-8")).digest()
+            if fingerprint in seen_candidates:
+                raise EditorialReviewError("Bilingual editorial review correction cycle detected; checkpoint not certified")
+            seen_candidates.add(fingerprint)
+            candidate=corrected
+            continue
+        monolingual=("REVISIONE MONOLINGUE ITALIANA — Esamina soltanto il testo italiano qui sotto, senza consultare o "
+        "ricostruire il testo sorgente. Controlla naturalezza, grammatica, sintassi, scorrevolezza, registro editoriale, "
+        "coerenza terminologica VFX e uniformità interna. Mantieni invariati fatti, nomi propri, numeri, misure e struttura; "
+        "non aggiungere informazioni. "+_schema_instruction()+"\n\nTESTO ITALIANO CANDIDATO:\n"+candidate)
+        result,corrected=_parse_review(reviewer_call(monolingual),candidate)
+        if not _passed(result) or corrected!=candidate:
+            if corrected==candidate: raise EditorialReviewError("Monolingual Italian review failed without a usable correction; checkpoint not certified")
+            fingerprint=hashlib.sha256(corrected.encode("utf-8")).digest()
+            if fingerprint in seen_candidates:
+                raise EditorialReviewError("Monolingual Italian review correction cycle detected; checkpoint not certified")
+            seen_candidates.add(fingerprint)
+            candidate=corrected
+            continue
+        return candidate

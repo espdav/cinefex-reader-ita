@@ -15,6 +15,7 @@ from page_refs import canonical_page_ref,page_from_filename,page_sort_key
 
 ROOT = Path(__file__).resolve().parents[1]
 FIRST_ISSUE = 3
+RETRO_REVIEW_ISSUES = (1, 2)
 TOTAL_ISSUES = 172
 
 
@@ -37,6 +38,16 @@ def load_assignment(path: Path, variable: str):
         return json.loads(raw)
     except json.JSONDecodeError as exc:
         raise ValueError(f"{path}: invalid {variable} JSON: {exc}") from exc
+
+
+def page_record_ids(root:Path,issue:int)->list[str]:
+    """Read only filenames; retro-review must not inspect unapproved legacy record bodies."""
+    directory=root/"content/it/issues"/str(issue)/"pages"
+    if not directory.exists():
+        return []
+    if not directory.is_dir():
+        raise ValueError(f"{directory}: expected directory")
+    return sorted((page_from_filename(path.stem) for path in directory.glob("*.json") if path.is_file()),key=page_sort_key)
 
 
 def page_records(root: Path, issue: int) -> list[str]:
@@ -94,7 +105,7 @@ def verify_native_sources(root: Path, issue: int) -> list[str]:
 
 
 def select_next_issue(manifest: dict) -> int | None:
-    """Select the first issue whose translation production is not complete, in order 3..172."""
+    """Translate issues 3–172 in order, then retro-review already completed issues 1–2."""
     issues = manifest.get("issues")
     if not isinstance(issues, dict):
         raise ValueError("Translation manifest issues must be an object")
@@ -123,7 +134,18 @@ def select_next_issue(manifest: dict) -> int | None:
                 f"Issue {number} has translation_complete ahead of unfinished issue {candidate}; "
                 "strict numeric translation order cannot skip an issue"
             )
-    return candidate
+    if candidate is not None:
+        return candidate
+    for number in RETRO_REVIEW_ISSUES:
+        entry=issues[str(number)]
+        if not isinstance(entry,dict):
+            raise ValueError(f"Issue {number}: manifest entry must be an object")
+        reviewed=entry.get("editorial_review_complete",False)
+        if not isinstance(reviewed,bool):
+            raise ValueError(f"Issue {number}: editorial_review_complete must be a boolean")
+        if not reviewed:
+            return number
+    return None
 
 
 def indexed_source_files(root: Path, issue: int) -> list[str]:
@@ -174,9 +196,13 @@ def audit(root: Path) -> dict:
 
     candidate_issue = select_next_issue(manifest)
     checkpoint_summary = {}
-    for number in range(FIRST_ISSUE, TOTAL_ISSUES + 1):
+    source_review_blockers=[]
+    for number in range(1, TOTAL_ISSUES + 1):
         entry = manifest["issues"][str(number)]
-        records = page_records(root, number)
+        if number in RETRO_REVIEW_ISSUES and not isinstance(entry.get("editorial_review_complete",False),bool):
+            raise ValueError(f"Issue {number}: editorial_review_complete must be a boolean")
+        retro_pending=number in RETRO_REVIEW_ISSUES and not entry.get("editorial_review_complete",False)
+        records = page_record_ids(root,number) if number in RETRO_REVIEW_ISSUES else page_records(root, number)
         declared_pages = entry.get("translated_pages", [])
         if not isinstance(declared_pages, list):
             raise ValueError(f"Issue {number}: translated_pages must be an array")
@@ -188,10 +214,19 @@ def audit(root: Path) -> dict:
             raise ValueError(f"Issue {number}: duplicate page IDs in manifest")
         declared.sort(key=page_sort_key)
         if records != declared:
-            raise ValueError(
-                f"Issue {number} checkpoint mismatch: files contain {len(records)} pages, "
-                f"manifest declares {len(declared)}"
-            )
+            orphaned=sorted(set(records)-set(declared),key=page_sort_key)
+            missing_records=sorted(set(declared)-set(records),key=page_sort_key)
+            if retro_pending and orphaned and not missing_records:
+                source_review_blockers.append({
+                    "issue":number,"orphaned_page_ids":orphaned,
+                    "reason":"Existing page record has no declared checkpoint/source mapping; do not inspect its body or use unauthorized sources."
+                })
+                records=declared
+            else:
+                raise ValueError(
+                    f"Issue {number} checkpoint mismatch: files contain {len(records)} pages, "
+                    f"manifest declares {len(declared)}"
+                )
         translation_complete = entry.get("translation_complete", entry["verified"])
         if not isinstance(translation_complete, bool):
             raise ValueError(f"Issue {number}: translation_complete must be a boolean")
@@ -208,6 +243,15 @@ def audit(root: Path) -> dict:
                     f"the {expected_status!r} state derived from page records"
                 )
         checkpoint_summary[str(number)] = len(records)
+
+    if source_review_blockers and candidate_issue in RETRO_REVIEW_ISSUES:
+        return {
+            "mode":"dry-run","writes_performed":False,"model_invoked":False,
+            "candidate_issue":candidate_issue,"blocked_from_translation":True,"source_coverage_blocked":True,
+            "source_review_blockers":source_review_blockers,
+            "checkpoint_issues_audited":len(checkpoint_summary),
+            "next_step":"Resolve authorized source coverage for the retroactive review; no model request or write is permitted."
+        }
 
     if candidate_issue is None:
         return {
@@ -233,6 +277,8 @@ def audit(root: Path) -> dict:
     return {
         "mode": "dry-run", "writes_performed": False, "model_invoked": False,
         "candidate_issue": candidate_issue, "issue_status": issue.get("status"),
+        "retro_review_blockers":source_review_blockers,"source_coverage_blocked":False,
+        "retro_review_blockers":source_review_blockers,
         "existing_page_count": len(records), "existing_pages": records,
         "authorized_sources_checked": authorized_sources,
         "catalog_titles_present": bool(catalog_issue.get("stories")),

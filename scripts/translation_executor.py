@@ -2,7 +2,7 @@
 """Execute one complete issue with an injected translator and atomic local staging.
 
 The module never chooses an AI provider. Production callers must pass the
-isolated Copilot client only after external zero-cost and privacy gates pass.
+isolated Workers AI client only after external zero-cost and privacy gates pass.
 """
 from __future__ import annotations
 import json,os,tempfile
@@ -156,20 +156,20 @@ def _story_sources(root:Path,issue:int):
         return titles,list(existing_sidebar)
     raise ValueError(f"Issue {issue}: partial or inconsistent existing story title translations")
 
-def _metadata_changes(root:Path,issue:int,titles:list[str],article_titles:list[str])->dict[str,bytes]:
+def _metadata_changes(root:Path,issue:int,titles:list[str],article_titles:list[str],*,allow_existing_overwrite:bool=False)->dict[str,bytes]:
     if not titles and not article_titles: return {}
     with tempfile.TemporaryDirectory(prefix="cinefex-metadata-") as directory:
         tmp=Path(directory); issue_copy=tmp/"data.js"; catalog_copy=tmp/"catalog.js"; reading_copy=tmp/"reading.js"
         issue_copy.write_bytes((root/"issues"/str(issue)/"data.js").read_bytes())
         catalog_copy.write_bytes((root/"assets/data/catalog.js").read_bytes())
         reading_copy.write_bytes((root/"issues"/str(issue)/"reading.js").read_bytes())
-        if titles: apply_story_title_translations(issue_copy,catalog_copy,issue,titles)
-        if article_titles: apply_article_title_translations(reading_copy,issue,article_titles)
+        if titles: apply_story_title_translations(issue_copy,catalog_copy,issue,titles,allow_existing_overwrite=allow_existing_overwrite)
+        if article_titles: apply_article_title_translations(reading_copy,issue,article_titles,allow_existing_overwrite=allow_existing_overwrite)
         return {f"issues/{issue}/data.js":issue_copy.read_bytes(),
                 "assets/data/catalog.js":catalog_copy.read_bytes(),
                 f"issues/{issue}/reading.js":reading_copy.read_bytes()}
 
-def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None)->dict[str,bytes]:
+def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None,*,allow_existing_overwrite:bool=False,allow_verified_review:bool=False)->dict[str,bytes]:
     expected={canonical_page_ref(page["page"]) for item in articles for page in item["pages"]}
     if not expected: raise ValueError(f"Issue {issue}: no translatable source pages")
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
@@ -195,16 +195,22 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     for record in new_records:
         page_path=f"content/it/issues/{issue}/pages/{page_filename(record['page'])}.json"
         changes[page_path]=(json.dumps(record,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
-    changes.update(_metadata_changes(root,issue,titles,article_titles))
-    changes.update(build_related_changes(root,related_titles or {}))
+    changes.update(_metadata_changes(root,issue,titles,article_titles,allow_existing_overwrite=allow_existing_overwrite))
+    changes.update(build_related_changes(root,related_titles or {},issue=issue,allow_existing_overwrite=allow_existing_overwrite))
     manifest_path=root/"content/it/manifest.json"; manifest=load_json(manifest_path)
     entry=manifest.get("issues",{}).get(str(issue))
-    if not isinstance(entry,dict) or entry.get("verified") is not False:
-        raise ValueError(f"Issue {issue}: manifest is not eligible for translation production")
+    if not isinstance(entry,dict) or (entry.get("verified") is not False and not (allow_verified_review and entry.get("verified") is True)):
+        raise ValueError(f"Issue {issue}: manifest is not eligible for translation production/review")
+    content_changed=bool(new_ids) or any(path!="scripts/indexing/data/franchise-translations-it.json" and (not (root/path).is_file() or (root/path).read_bytes()!=payload) for path,payload in changes.items())
     entry["translated_pages"]=sorted(existing_ids|set(new_ids),key=page_sort_key)
     entry["translation_complete"]=True
-    entry["verified"]=False
-    entry["status"]="in_progress"
+    entry["editorial_review_complete"]=True
+    if entry.get("verified") is True and content_changed:
+        entry["verified"]=False
+        entry["status"]="in_progress"
+    elif entry.get("verified") is not True:
+        entry["verified"]=False
+        entry["status"]="in_progress"
     manifest["completed_issues"]=sum(1 for value in manifest["issues"].values() if value.get("verified") is True)
     changes["content/it/manifest.json"]=(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     return changes
@@ -245,11 +251,20 @@ def apply_issue_changes(root:Path,changes:dict[str,bytes],*,allow_existing_page_
         raise
     return list(changes)
 
-def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->dict:
+def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,reviewer:Callable[[str],str]|None=None)->dict:
     report=audit(root); issue=report.get("candidate_issue")
+    if report.get("source_coverage_blocked"):
+        raise ValueError("Translation blocked: existing page records lack authorized source coverage")
+    if apply and reviewer is None:
+        raise ValueError("Live translation cannot certify an issue without iterative editorial self-review")
     if issue is None: return {"candidate_issue":None,"model_invoked":False,"writes_performed":False,"sequence_complete":True}
     articles=_load_extracted(root,issue)
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
+    authorized_page_ids={canonical_page_ref(page["page"]) for item in articles for page in item["pages"]}
+    stored_page_ids={page_from_filename(path.stem) for path in existing_dir.glob("*.json") if path.is_file()} if existing_dir.exists() else set()
+    orphaned=sorted(stored_page_ids-authorized_page_ids,key=page_sort_key)
+    if orphaned:
+        raise ValueError(f"Issue {issue}: existing page records lack authorized source coverage: {orphaned}")
     existing={}; repair_tasks=[]; footer_repair_tasks=[]; page_updates={}; legacy_footer_migration_ids=set()
     for item in articles:
         for page in item["pages"]:
@@ -280,7 +295,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
                                   "source_heading":"","captions":[]}
                     repair_tasks.append({"article":item["article"],"page":missing_page,
                                          "record":record,"existing_paragraph_count":translated_count})
-    new_records=[]; calls=0
+    new_records=[]; calls=0; review_calls=0
     for item in articles:
         pending=[page for page in item["pages"] if str(page["page"]) not in existing]
         if not pending: continue
@@ -307,6 +322,32 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
         updated=dict(page_updates.get(page_id) or task["record"])
         updated["footers"]=translated["footers"]
         page_updates[page_id]=updated
+    if reviewer is not None:
+        from translation_self_review import iteratively_self_review
+        def counted_reviewer(prompt):
+            nonlocal review_calls
+            review_calls+=1
+            return reviewer(prompt)
+        new_by_id={str(record["page"]):record for record in new_records}
+        for item in articles:
+            for source_page in item["pages"]:
+                page_id=str(source_page["page"])
+                current=new_by_id.get(page_id) or page_updates.get(page_id) or existing.get(page_id)
+                if current is None:
+                    raise ValueError(f"Issue {issue} page {page_id}: missing record before editorial self-review")
+                source_context=json.dumps({"article":item["article"],"page":source_page},ensure_ascii=False)
+                candidate=json.dumps(current,ensure_ascii=False)
+                reviewed=iteratively_self_review(source_context,candidate,counted_reviewer)
+                updated_record=json.loads(reviewed)
+                _validate_existing_record(updated_record,issue,item["source_file"],source_page)
+                if not _footer_translations_complete(updated_record,source_page):
+                    raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
+                if updated_record != current:
+                    if page_id in new_by_id:
+                        new_by_id[page_id]=updated_record
+                    else:
+                        page_updates[page_id]=updated_record
+        new_records=[new_by_id[str(record["page"])] for record in new_records]
     source_titles,existing_titles=_story_sources(root,issue)
     if existing_titles is None and source_titles:
         title_response=translator(build_story_titles_prompt(issue,source_titles)); calls+=1
@@ -331,10 +372,24 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
         related_titles=dict(zip(related_plan["missing"],parse_related_titles_response(related_response,related_plan["missing"]),strict=True))
     else:
         related_titles={}
-    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates)
     related_all={**related_plan["mapping"],**related_titles}
     if any(name not in related_all for name in related_plan["names"]):
         raise ValueError(f"Issue {issue}: related-title translations are incomplete")
+    if reviewer is not None:
+        from translation_self_review import iteratively_self_review
+        metadata_source=json.dumps({"story_titles":source_titles,"article_titles":article_titles_source,
+                                    "related_titles":dict(zip(related_plan["names"],related_plan["names"],strict=True))},ensure_ascii=False)
+        metadata_candidate=json.dumps({"story_titles":titles,"article_titles":article_titles,
+                                       "related_titles":{name:related_all[name] for name in related_plan["names"]}},ensure_ascii=False)
+        reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer)
+        reviewed=json.loads(reviewed_metadata)
+        titles=reviewed["story_titles"]
+        article_titles=reviewed["article_titles"]
+        related_all=reviewed["related_titles"]
+        related_titles={name:related_all[name] for name in related_plan["names"]}
+        if any(not isinstance(value,str) or not value.strip() for value in titles+article_titles+list(related_all.values())):
+            raise ValueError(f"Issue {issue}: editorial self-review returned an empty metadata translation")
+    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates,allow_existing_overwrite=reviewer is not None,allow_verified_review=issue in (1,2) and reviewer is not None)
     title_translations=(
         [{"type":"storia","original":source,"italiano":translated} for source,translated in zip(source_titles,titles,strict=True)] +
         [{"type":"articolo","original":source,"italiano":translated} for source,translated in zip(article_titles_source,article_titles,strict=True)] +
@@ -351,9 +406,9 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
                 "related_title_count":len(related_plan["names"]), "related_new_count":len(related_titles),
                 "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=page_sort_key),
                 "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
-                "title_translations":title_translations,"translator_calls":calls,
-                "model_invoked":calls>0,"writes_performed":False,"staged_file_count":len(changes),
-                "translation_complete_after_commit":True}
+                "title_translations":title_translations,"translator_calls":calls+review_calls,"reviewer_calls":review_calls,
+                "model_invoked":(calls+review_calls)>0,"writes_performed":False,"staged_file_count":len(changes),
+                "translation_complete_after_commit":reviewer is not None,"verified_after_commit":json.loads(changes["content/it/manifest.json"].decode("utf-8"))["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2),"retro_review_blockers":report.get("retro_review_blockers",[])}
     written=apply_issue_changes(root,changes,allow_existing_page_updates=set(page_updates))
     return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
             "existing_page_count":len(existing),"new_page_ids":new_page_ids,
@@ -365,8 +420,8 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False)->
             "related_title_count":len(related_plan["names"]),"related_new_count":len(related_titles),
             "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=page_sort_key),
             "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
-            "title_translations":title_translations,"translator_calls":calls,"model_invoked":calls>0,"writes_performed":True,"written_files":written,
-            "translation_complete_after_commit":True}
+            "title_translations":title_translations,"translator_calls":calls+review_calls,"reviewer_calls":review_calls,"model_invoked":(calls+review_calls)>0,"writes_performed":True,"written_files":written,
+            "translation_complete_after_commit":reviewer is not None,"verified_after_commit":load_json(root/"content/it/manifest.json")["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2)}
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -390,7 +445,7 @@ def main()->int:
             nonlocal calls
             calls+=1
             return run_workers_ai_prompt(prompt)
-        result=execute_issue(ROOT,counted_translator,apply=True)
+        result=execute_issue(ROOT,counted_translator,apply=True,reviewer=counted_translator)
     except (OSError,ValueError,RuntimeError) as exc:
         import sys
         print(json.dumps({'blocked':True,'error':str(exc),'model_invoked':calls>0,'translator_calls':calls,'writes_performed':False},ensure_ascii=False),file=sys.stderr)

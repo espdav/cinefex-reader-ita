@@ -58,6 +58,39 @@ class PipelineTests(unittest.TestCase):
   extract.return_value=[]
   with self.assertRaisesRegex(ValueError,"no missing translatable"): translation_pipeline.prepare_issue(self.root)
   extract.assert_called_once_with(self.root,11)
+ @patch("translation_pipeline.plan_related_translations",return_value={"names":[],"missing":[],"mapping":{},"prompt":""})
+ @patch("translation_pipeline._footer_translations_complete",return_value=True)
+ @patch("translation_pipeline._validate_existing_record",return_value=1)
+ @patch("translation_pipeline.extract_issue_native_sources")
+ @patch("translation_pipeline.audit")
+ def test_prepares_retroactive_review_only_issue(self,audit,extract,validate,footers,related):
+  audit.return_value={"candidate_issue":1}
+  (self.root/"issues/1").mkdir(parents=True)
+  (self.root/"issues/1/reading.js").write_text('window.CINEFEX_READING={"issue":1,"articles":[{"id":"a","title":"Article"}]};',encoding="utf-8")
+  (self.root/"issues/1/data.js").write_text('window.ISSUE={"issue":1,"stories":[{"title":"Story"}]};',encoding="utf-8")
+  catalog_text=(self.root/"assets/data/catalog.js").read_text(encoding="utf-8")
+  catalog=json.loads(catalog_text.split("=",1)[1].strip().removesuffix(";"))
+  catalog.append({"issue":1,"stories":["Story"]})
+  (self.root/"assets/data/catalog.js").write_text("window.CATALOG="+json.dumps(catalog)+";",encoding="utf-8")
+  manifest={"issues":{"1":{"editorial_review_complete":False}}}
+  (self.root/"content/it/manifest.json").write_text(json.dumps(manifest),encoding="utf-8")
+  pages=self.root/"content/it/issues/1/pages"; pages.mkdir(parents=True)
+  (pages/"001.json").write_text(json.dumps({"issue":1,"page":"1","source_file":"source.html","source_heading":"","translation":"Testo","captions":[]}),encoding="utf-8")
+  extract.return_value=[{"article_id":"a","source_file":"source.html","pages":[{"page":"1","source_heading":"","paragraphs":["Source"],"captions":[],"footers":[]}]}]
+  result=translation_pipeline.prepare_issue(self.root)
+  self.assertEqual(result["candidate_issue"],1)
+  self.assertTrue(result["retroactive_review_only"])
+  self.assertEqual(result["pending_page_count"],0)
+  self.assertEqual(result["work_units"],[])
+  self.assertFalse(result["model_invoked"])
+  self.assertFalse(result["writes_performed"])
+  (pages/"002.json").write_text("Unauthorized OCR-derived record body must not be read",encoding="utf-8")
+  blocked=translation_pipeline.prepare_issue(self.root)
+  self.assertTrue(blocked["blocked_from_translation"])
+  self.assertTrue(blocked["source_coverage_blocked"])
+  self.assertFalse(blocked["model_invoked"])
+  self.assertFalse(blocked["writes_performed"])
+
  @patch("translation_pipeline.extract_issue_native_sources")
  @patch("translation_pipeline.audit")
  def test_duplicate_page_is_rejected(self,audit,extract):
