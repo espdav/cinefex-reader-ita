@@ -51,13 +51,13 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - [x] Account Workers Free senza servizi/crediti a pagamento e gate privacy confermato dall'utente; il probe reale ha validato autenticazione e accesso al modello.
 - [x] Test client: credenziali mancanti, parsing risposta, HTTP 429 senza retry, JSON non valido e timeout.
 - [x] Workflow e preflight read-only passano senza invocare il modello; con gate disabilitati il trigger live resta skipped.
-- [x] È disponibile il workflow separato workers-ai-probe.yml, manuale e con soli permessi contents: read: richiede entrambe le conferme e i gate persistenti, invia un marker neutro e non legge né modifica contenuti del repository. Il probe reale #1 è riuscito; il gate live resta false in attesa dell'abilitazione manuale.
+- [x] È disponibile il workflow separato workers-ai-probe.yml, manuale e con soli permessi contents: read: richiede entrambe le conferme e i gate persistenti, invia un marker neutro e non legge né modifica contenuti del repository. Il probe reale #1 è riuscito; il gate live è stato successivamente abilitato e ha avviato il run #16.
 - [x] Il probe manuale Workers AI ha esito positivo (run #1); il gate live resta separato e disattivato.
 - [x] Il revisore iterativo è integrato nel percorso live: controlla tutti i record esistenti e nuovi, più i metadati; corregge e rivaluta senza limite arbitrario, blocca JSON/schema/punteggi non validi, errori critici e quota/provider.
 - [x] Dopo aver completato la sequenza 3–172, riesamina retroattivamente gli issue 1 e 2 senza bloccare la produzione. Conserva `verified` se non ci sono correzioni; se modifica contenuti o metadati, invalida la verifica Reader e richiede una nuova conferma dell'utente.
 - [x] `editorial_review_complete` registra il riesame retroattivo degli issue 1 e 2; il planner li seleziona solo dopo che tutti gli issue 3–172 hanno `translation_complete: true` e permette una revisione senza nuova traduzione quando tutti i record sono già presenti.
 - [x] Test mock coprono pass immediato, correzione e nuovo pass, fallimento senza progresso, JSON malformato, punteggi non validi, errori critici, cicli di correzione e HTTP 429/quota; suite CI completa superata.
-- [ ] Validare il limite di 14.000 caratteri con l'intero issue 3 e completare il fascicolo con con autovalutazione integrale, controlli statici e pubblicazione atomica senza costi o fallback.
+- [ ] Validare il limite di 14.000 caratteri con l'intero issue 3 e completare il fascicolo con autovalutazione integrale, controlli statici e pubblicazione atomica senza costi o fallback.
 
 
 ## PROSSIMO
