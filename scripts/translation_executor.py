@@ -796,12 +796,14 @@ def main()->int:
         return 2
     calls=0
     try:
-        from gemini_translation import run_gemini_prompt
+        from gemini_translation import run_gemini_prompt,REVIEW_RESPONSE_SCHEMA
         def counted_translator(prompt):
             nonlocal calls
             calls+=1
             return run_gemini_prompt(prompt)
-        result=execute_issue(ROOT,counted_translator,apply=True,reviewer=counted_translator)
+        def counted_reviewer(prompt):
+            return run_gemini_prompt(prompt,response_schema=REVIEW_RESPONSE_SCHEMA)
+        result=execute_issue(ROOT,counted_translator,apply=True,reviewer=counted_reviewer)
     except (OSError,ValueError,RuntimeError) as exc:
         print(json.dumps({"blocked":True,"error":str(exc),"model_invoked":calls>0,"translator_calls":calls,"writes_performed":False},ensure_ascii=False),file=sys.stderr)
         return 2

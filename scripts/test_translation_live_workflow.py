@@ -33,5 +33,9 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
  def test_free_tier_pacing_and_cap(self):
   self.assertIn("MAX_REQUESTS_PER_PROCESS = 300",self.client)
   self.assertIn("MIN_REQUEST_INTERVAL_SECONDS = 4.1",self.client)
+  self.assertIn("REVIEW_RESPONSE_SCHEMA",self.client)
+  executor=(ROOT/"scripts/translation_executor.py").read_text(encoding="utf-8")
+  self.assertIn("reviewer=counted_reviewer",executor)
+  self.assertIn("response_schema=REVIEW_RESPONSE_SCHEMA",executor)
   self.assertIn("no retry",self.client.lower())
 if __name__=="__main__": unittest.main()

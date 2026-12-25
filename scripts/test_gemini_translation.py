@@ -27,6 +27,14 @@ class GeminiTests(unittest.TestCase):
   self.assertEqual(seen["body"]["generation_config"]["thinking_level"],"minimal")
   self.assertEqual(seen["body"]["generation_config"]["max_output_tokens"],8192)
   self.assertEqual(seen["body"]["response_format"][0]["mime_type"],"application/json")
+  self.assertNotIn("schema",seen["body"]["response_format"][0])
+ def test_reviewer_response_schema_is_sent_to_interactions_api(self):
+  seen={}
+  schema={"type":"object","properties":{"ok":{"type":"boolean"}},"required":["ok"]}
+  def op(req,timeout):
+   seen["body"]=json.loads(req.data);return resp('{"ok":true}')
+  self.assertEqual(run_gemini_prompt("review",environ=self.env,opener=op,clock=lambda:1,response_schema=schema),'{"ok":true}')
+  self.assertEqual(seen["body"]["response_format"][0]["schema"],schema)
  def test_429_no_retry(self):
   calls=[]
   def op(req,timeout): calls.append(1);raise urllib.error.HTTPError(req.full_url,429,"limited",{},None)
@@ -72,7 +80,10 @@ class GeminiTests(unittest.TestCase):
   keys=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
   review={"scores":{k:5 for k in keys},"critical_errors":[],"issues":[],"corrected_output":None}
   values=[json.dumps(tr,ensure_ascii=False),json.dumps(review),json.dumps(review)];seen=[]
-  def op(req,timeout): seen.append(json.loads(req.data)["input"]);return resp(values.pop(0))
+  def op(req,timeout):
+   body=json.loads(req.data);seen.append(body["input"])
+   if len(seen)>1: self.assertEqual(body["response_format"][0]["schema"],g.REVIEW_RESPONSE_SCHEMA)
+   return resp(values.pop(0))
   probe_gemini(environ=self.env,opener=op);self.assertEqual(len(seen),3);self.assertIn("illuminated from below",seen[0])
  def test_network_error_redacted(self):
   def op(*a,**k): raise TimeoutError("sensitive-secret")

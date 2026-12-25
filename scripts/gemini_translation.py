@@ -8,6 +8,21 @@ ENDPOINT="https://generativelanguage.googleapis.com/v1beta/interactions"
 MAX_REQUESTS_PER_PROCESS = 300
 MIN_REQUEST_INTERVAL_SECONDS = 4.1
 MAX_OUTPUT_TOKENS = 8192
+REVIEW_RESPONSE_SCHEMA={
+    "type":"object",
+    "properties":{
+        "scores":{"type":"object","properties":{
+            "completezza":{"type":"integer"},"fedelta_semantica_fattuale":{"type":"integer"},
+            "italiano_naturale_corretto":{"type":"integer"},"tono_registro":{"type":"integer"},
+            "terminologia_nomi_propri":{"type":"integer"},"coerenza_interna":{"type":"integer"},
+            "precisione_numeri_misure_citazioni":{"type":"integer"},"struttura_didascalie":{"type":"integer"}
+        },"required":["completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie"]},
+        "critical_errors":{"type":"array","items":{"type":"string"}},
+        "issues":{"type":"array","items":{"type":"string"}},
+        "corrected_output":{"type":["string","null"]}
+    },
+    "required":["scores","critical_errors","issues","corrected_output"]
+}
 _REQUEST_COUNT=0
 _LAST_REQUEST_AT:float|None=None
 class GeminiInvocationError(RuntimeError):
@@ -17,7 +32,7 @@ def _reset_rate_state_for_tests():
     _REQUEST_COUNT=0; _LAST_REQUEST_AT=None
 def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callable=urllib.request.urlopen,
                       timeout:int=240,sleep_fn:Callable[[float],None]=time.sleep,
-                      clock:Callable[[],float]=time.monotonic)->str:
+                      clock:Callable[[],float]=time.monotonic,response_schema:dict|None=None)->str:
     """Call Gemini, switching transport and retrying only transient HTTP 503s."""
     global _REQUEST_COUNT,_LAST_REQUEST_AT
     if not isinstance(prompt,str) or not prompt.strip(): raise ValueError("Gemini prompt cannot be empty")
@@ -25,9 +40,12 @@ def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callab
     key=env.get("GEMINI_API_KEY","")
     if not key: raise GeminiInvocationError("GEMINI_API_KEY secret is unavailable")
     system="Segui rigorosamente le istruzioni dell'utente. Restituisci esclusivamente il contenuto richiesto. Non aggiungere commenti o Markdown."
+    response_format={"type":"text","mime_type":"application/json"}
+    if response_schema is not None:
+        response_format["schema"]=response_schema
     interaction_body={
       "model":MODEL,"input":prompt,"system_instruction":system,"store":False,
-      "response_format":[{"type":"text","mime_type":"application/json"}],
+      "response_format":[response_format],
       "generation_config":{"max_output_tokens":MAX_OUTPUT_TOKENS,"thinking_level":"minimal"}
     }
     chat_body={
@@ -109,7 +127,7 @@ def probe_gemini(*,environ:dict[str,str]|None=None,opener:Callable=urllib.reques
     _check_synthetic_translation(translated["translation"].casefold())
     from translation_self_review import iteratively_self_review
     candidate=json.dumps({"translation":translated["translation"]},ensure_ascii=False)
-    reviewed=iteratively_self_review(source,candidate,lambda prompt:run_gemini_prompt(prompt,environ=environ,opener=opener,timeout=90))
+    reviewed=iteratively_self_review(source,candidate,lambda prompt:run_gemini_prompt(prompt,environ=environ,opener=opener,timeout=90,response_schema=REVIEW_RESPONSE_SCHEMA))
     try: final=json.loads(reviewed)["translation"].casefold()
     except (TypeError,KeyError,json.JSONDecodeError): raise GeminiInvocationError("Gemini synthetic review returned an invalid structure; no retry") from None
     _check_synthetic_translation(final)
