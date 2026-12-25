@@ -222,10 +222,11 @@ def audit(root: Path) -> dict:
                     "reason":"Existing page record has no declared checkpoint/source mapping; do not inspect its body or use unauthorized sources."
                 })
                 records=declared
-            raise ValueError(
-                f"Issue {number} checkpoint mismatch: files contain {len(records)} pages, "
-                f"manifest declares {len(declared)}"
-            )
+            else:
+                raise ValueError(
+                    f"Issue {number} checkpoint mismatch: files contain {len(records)} pages, "
+                    f"manifest declares {len(declared)}"
+                )
         translation_complete = entry.get("translation_complete", entry["verified"])
         if not isinstance(translation_complete, bool):
             raise ValueError(f"Issue {number}: translation_complete must be a boolean")
