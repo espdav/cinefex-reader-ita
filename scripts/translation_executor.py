@@ -673,7 +673,8 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                                "related_titles":dict(zip(related_plan["names"],related_plan["names"],strict=True))}
         metadata_candidate_value={"story_titles":titles,"article_titles":article_titles,
                                   "related_titles":{name:related_all[name] for name in related_plan["names"]}}
-        saved=read_metadata_checkpoint("reviewed-metadata",metadata_source_value)
+        metadata_review_fingerprint={"source":metadata_source_value,"candidate":metadata_candidate_value}
+        saved=read_metadata_checkpoint("reviewed-metadata",metadata_review_fingerprint)
         if saved and saved["stage"]=="reviewed":
             reviewed=saved["value"]
         else:
@@ -681,7 +682,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             metadata_candidate=json.dumps(metadata_candidate_value,ensure_ascii=False)
             reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer)
             reviewed=json.loads(reviewed_metadata)
-            write_metadata_checkpoint("reviewed-metadata",metadata_source_value,reviewed,"reviewed")
+            write_metadata_checkpoint("reviewed-metadata",metadata_review_fingerprint,reviewed,"reviewed")
         titles=reviewed["story_titles"]
         article_titles=reviewed["article_titles"]
         related_all=reviewed["related_titles"]

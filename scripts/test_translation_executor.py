@@ -84,6 +84,33 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(before,after)
  @patch("translation_executor.extract_issue_native_sources")
  @patch("translation_executor.audit")
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def test_metadata_checkpoint_survives_later_metadata_quota_failure(self,audit,extract):
+  import os
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
+  checkpoint=self.root/"metadata-checkpoints"
+  env={"CINEFEX_CHECKPOINT_DIR":str(checkpoint)}
+  with patch.dict(os.environ,env,clear=False):
+   def fail_after_story_title(prompt):
+    if '"source_article_titles"' in prompt:
+     raise RuntimeError("simulated quota exhaustion during article titles")
+    return self.fake_translator(prompt)
+   with self.assertRaisesRegex(RuntimeError,"article titles"):
+    execute_issue(self.root,self.fake_translator,apply=True,reviewer=self.fake_reviewer)
+   saved=checkpoint/"issue-3/metadata/story-titles.json"
+   self.assertTrue(saved.is_file())
+   self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["stage"],"translated")
+   second_prompts=[]
+   def resume_metadata(prompt):
+    second_prompts.append(prompt)
+    if "MATERIALE SORGENTE JSON:" in prompt or '"source_titles"' in prompt:
+     raise AssertionError("A persisted translation was generated again")
+    return self.fake_translator(prompt)
+   result=execute_issue(self.root,resume_metadata,apply=True,reviewer=self.fake_reviewer)
+  self.assertTrue(result["writes_performed"])
+  self.assertFalse(any('"source_titles"' in prompt for prompt in second_prompts))
+
  def test_translated_checkpoint_survives_reviewer_failure_and_resumes_without_retranslation(self,audit,extract):
   import os
   audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
