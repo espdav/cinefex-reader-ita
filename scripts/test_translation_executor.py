@@ -109,6 +109,54 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(len(prompts),2)
   self.assertIn("risposta precedente",prompts[1])
 
+ def test_output_budget_error_splits_group_and_preserves_paragraph_order(self):
+  from translation_executor import _translate_page_units
+  page={"page":"63","source_heading":"","paragraphs":["A"*1000,"B"*1000],"captions":[],"footers":[]}
+  calls=[]
+  def translator(prompt):
+   calls.append(prompt)
+   payload=json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])
+   if len(payload["pages"][0]["paragraphs"])>1:
+    raise RuntimeError("Workers AI completion reached max_completion_tokens")
+   return self.fake_translator(prompt)
+  result=_translate_page_units(3,{"id":"a","title":"Article","author":"Writer"},page,translator)
+  self.assertEqual(result["paragraphs"],["IT "+"A"*1000,"IT "+"B"*1000])
+  self.assertEqual(len(calls),3)
+
+ def test_output_budget_error_splits_long_single_paragraph(self):
+  from translation_executor import _translate_page_units
+  first="A"*700+"."; second="B"*700+"."
+  page={"page":"64","source_heading":"","paragraphs":[first+" "+second],"captions":[],"footers":[]}
+  calls=[]
+  def translator(prompt):
+   calls.append(prompt)
+   payload=json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])
+   text=payload["pages"][0]["paragraphs"][0] if payload["pages"][0]["paragraphs"] else ""
+   if len(text)>1200:
+    raise RuntimeError("Workers AI completion reached max_completion_tokens")
+   return self.fake_translator(prompt)
+  result=_translate_page_units(3,{"id":"a","title":"Article","author":"Writer"},page,translator)
+  self.assertEqual(result["paragraphs"],["IT "+first+" IT "+second])
+  self.assertEqual(len(calls),3)
+
+ def test_review_batch_splits_only_when_output_budget_is_exceeded(self):
+  from translation_executor import _review_page_batch
+  entries=[]
+  for page_id in ("7","8"):
+   source={"page":page_id,"source_heading":"","paragraphs":["Source "+page_id],"captions":[],"footers":[]}
+   record={"issue":3,"page":page_id,"source_file":"source.html","source_heading":"",
+           "translation":"Traduzione "+page_id,"captions":[]}
+   entries.append((source,record))
+  calls=[]
+  def reviewer(prompt):
+   calls.append(prompt)
+   if len(calls)==1:
+    raise RuntimeError("Workers AI completion reached max_completion_tokens")
+   return self.fake_reviewer(prompt)
+  reviewed=_review_page_batch({"id":"a","title":"Article","author":"Writer"},entries,reviewer)
+  self.assertEqual([item["page"] for item in reviewed],["7","8"])
+  self.assertEqual(len(calls),5)
+
  def test_transport_failure_is_not_retried(self):
   from translation_executor import _translate_page_units
   page={"page":"62","source_heading":"","paragraphs":["Source paragraph."],"captions":[],"footers":[]}

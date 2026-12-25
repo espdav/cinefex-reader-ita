@@ -5,7 +5,7 @@ The module never chooses an AI provider. Production callers must pass the
 isolated Workers AI client only after external zero-cost and privacy gates pass.
 """
 from __future__ import annotations
-import json,os,tempfile
+import json,os,tempfile,re
 from pathlib import Path
 from typing import Callable
 from translation_agent import audit,load_json
@@ -265,8 +265,51 @@ def _group_translation_indices(values:list[str],max_characters:int=MAX_TRANSLATI
     return groups
 
 
+MAX_TRANSLATION_UNIT_CHARACTERS=3500
+MAX_REVIEW_BATCH_CHARACTERS=10000
+MAX_SINGLE_TEXT_SEGMENT_CHARACTERS=1200
+
+
+def _group_translation_indices(values:list[str],max_characters:int=MAX_TRANSLATION_UNIT_CHARACTERS)->list[list[int]]:
+    groups=[]; current=[]; size=0
+    for index,value in enumerate(values):
+        if current and size+len(value)>max_characters:
+            groups.append(current); current=[]; size=0
+        current.append(index); size+=len(value)
+    if current: groups.append(current)
+    return groups
+
+
+def _split_text_for_output_budget(value:str,max_characters:int=MAX_SINGLE_TEXT_SEGMENT_CHARACTERS)->list[str]:
+    """Split an oversized single block at sentence/word boundaries for safe model output."""
+    if len(value)<=max_characters: return []
+    sentences=re.split(r"(?<=[.!?])\s+",value.strip())
+    pieces=[]
+    for sentence in sentences:
+        if len(sentence)<=max_characters:
+            pieces.append(sentence)
+            continue
+        words=sentence.split()
+        current=""
+        for word in words:
+            if current and len(current)+1+len(word)>max_characters:
+                pieces.append(current); current=word
+            else:
+                current=(current+" "+word).strip()
+        if current: pieces.append(current)
+    segments=[]; current=""
+    for piece in pieces:
+        if current and len(current)+1+len(piece)>max_characters:
+            segments.append(current); current=""
+        current=(current+" "+piece).strip()
+    if current: segments.append(current)
+    if len(segments)<=1:
+        return [value[index:index+max_characters] for index in range(0,len(value),max_characters)]
+    return segments
+
+
 def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[str],str])->dict:
-    """Translate a page in small paragraph/caption/footer groups, not as one page response."""
+    """Translate a page in bounded groups, dynamically splitting only on output-budget errors."""
     page_id=str(page["page"])
     paragraphs=page.get("paragraphs",[])
     captions=page.get("captions",[])
@@ -275,11 +318,60 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
             "captions":[""]*len(captions),"footers":[""]*len(footers)}
     heading_pending=bool(page.get("source_heading","").strip())
 
+    def split_unit(unit:dict)->dict:
+        for field in ("paragraphs","captions","footers"):
+            values=unit.get(field,[])
+            if len(values)>1:
+                middle=len(values)//2
+                left={"page":page_id,"source_heading":unit.get("source_heading",""),
+                      "paragraphs":[],"captions":[],"footers":[]}
+                right={"page":page_id,"source_heading":"","paragraphs":[],"captions":[],"footers":[]}
+                left[field]=values[:middle]; right[field]=values[middle:]
+                if field=="paragraphs" and "paragraph_types" in unit:
+                    left["paragraph_types"]=unit["paragraph_types"][:middle]
+                    right["paragraph_types"]=unit["paragraph_types"][middle:]
+                first=translate(left); second=translate(right)
+                return {"page":page_id,"heading":first["heading"] or second["heading"],
+                        "paragraphs":first["paragraphs"]+second["paragraphs"],
+                        "captions":first["captions"]+second["captions"],
+                        "footers":first["footers"]+second["footers"]}
+            if len(values)==1:
+                segments=_split_text_for_output_budget(values[0])
+                if len(segments)>1:
+                    translated_segments=[]; heading=""
+                    for index,segment in enumerate(segments):
+                        child={"page":page_id,"source_heading":unit.get("source_heading","") if index==0 else "",
+                               "paragraphs":[],"captions":[],"footers":[]}
+                        child[field]=[segment]
+                        if field=="paragraphs" and "paragraph_types" in unit:
+                            child["paragraph_types"]=[unit["paragraph_types"][0]]
+                        translated=translate(child)
+                        translated_segments.append(translated[field][0])
+                        if index==0: heading=translated["heading"]
+                    return {"page":page_id,"heading":heading,"paragraphs":
+                            [" ".join(translated_segments)] if field=="paragraphs" else [],
+                            "captions":[" ".join(translated_segments)] if field=="captions" else [],
+                            "footers":[" ".join(translated_segments)] if field=="footers" else []}
+        heading=unit.get("source_heading","")
+        segments=_split_text_for_output_budget(heading)
+        if len(segments)>1:
+            translated=[]
+            for segment in segments:
+                child={"page":page_id,"source_heading":segment,"paragraphs":[],"captions":[],"footers":[]}
+                translated.append(translate(child)["heading"])
+            return {"page":page_id,"heading":" ".join(translated),"paragraphs":[],"captions":[],"footers":[]}
+        raise RuntimeError(f"Issue {issue} page {page_id}: output limit reached for an indivisible editorial block")
+
     def translate(unit:dict)->dict:
         prompt=build_translation_prompt(issue,article,[unit])
         if len(prompt)>MAX_TRANSLATION_PROMPT_CHARACTERS:
             raise ValueError(f"Issue {issue} page {page_id}: one editorial unit exceeds the prompt safety limit")
-        response=translator(prompt)
+        try:
+            response=translator(prompt)
+        except RuntimeError as exc:
+            if "max_completion_tokens" in str(exc):
+                return split_unit(unit)
+            raise
         try:
             return parse_translation_response(response,[unit])[0]
         except ValueError as first_error:
@@ -291,7 +383,12 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
             source_marker="MATERIALE SORGENTE JSON:\n"
             repair_prompt=(prompt.replace(source_marker,repair_instruction+"\n\n"+source_marker,1)
                            if source_marker in prompt else prompt+"\n\n"+repair_instruction)
-            repaired=translator(repair_prompt)
+            try:
+                repaired=translator(repair_prompt)
+            except RuntimeError as exc:
+                if "max_completion_tokens" in str(exc):
+                    return split_unit(unit)
+                raise
             try:
                 return parse_translation_response(repaired,[unit])[0]
             except ValueError as second_error:
@@ -302,32 +399,27 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
     paragraph_groups=_group_translation_indices(paragraphs)
     for indices in paragraph_groups:
         values=[paragraphs[index] for index in indices]
-        if not any(value.strip() for value in values):
-            continue
+        if not any(value.strip() for value in values): continue
         unit={"page":page_id,"source_heading":page.get("source_heading","") if heading_pending else "",
               "paragraphs":values,"captions":[],"footers":[]}
         source_types=page.get("paragraph_types")
-        if source_types is not None:
-            unit["paragraph_types"]=[source_types[index] for index in indices]
+        if source_types is not None: unit["paragraph_types"]=[source_types[index] for index in indices]
         translated=translate(unit)
         if heading_pending:
             result["heading"]=translated["heading"]; heading_pending=False
-        for index,value in zip(indices,translated["paragraphs"],strict=True):
-            result["paragraphs"][index]=value
+        for index,value in zip(indices,translated["paragraphs"],strict=True): result["paragraphs"][index]=value
 
     for field,values in (("captions",captions),("footers",footers)):
         for indices in _group_translation_indices(values):
             source_values=[values[index] for index in indices]
-            if not any(value.strip() for value in source_values):
-                continue
+            if not any(value.strip() for value in source_values): continue
             unit={"page":page_id,"source_heading":page.get("source_heading","") if heading_pending else "",
                   "paragraphs":[],"captions":[],"footers":[]}
             unit[field]=source_values
             translated=translate(unit)
             if heading_pending:
                 result["heading"]=translated["heading"]; heading_pending=False
-            for index,value in zip(indices,translated[field],strict=True):
-                result[field][index]=value
+            for index,value in zip(indices,translated[field],strict=True): result[field][index]=value
 
     if heading_pending:
         unit={"page":page_id,"source_heading":page["source_heading"],"paragraphs":[],"captions":[],"footers":[]}
@@ -353,7 +445,14 @@ def _review_page_batch(article:dict,entries:list[tuple[dict,dict]],reviewer_call
     from translation_self_review import iteratively_self_review
     source_context=json.dumps({"article":article,"pages":[source for source,_ in entries]},ensure_ascii=False)
     candidate=json.dumps([record for _,record in entries],ensure_ascii=False)
-    reviewed=iteratively_self_review(source_context,candidate,reviewer_call)
+    try:
+        reviewed=iteratively_self_review(source_context,candidate,reviewer_call)
+    except RuntimeError as exc:
+        if "max_completion_tokens" in str(exc) and len(entries)>1:
+            middle=len(entries)//2
+            return (_review_page_batch(article,entries[:middle],reviewer_call)
+                    +_review_page_batch(article,entries[middle:],reviewer_call))
+        raise
     result=json.loads(reviewed)
     if not isinstance(result,list) or len(result)!=len(entries) or any(not isinstance(item,dict) for item in result):
         raise ValueError("Editorial batch review returned an invalid page-record list")
