@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 COOLDOWN_FILENAME="quota-cooldown.json"
 FALLBACK_SECONDS=3600
 SAFETY_SECONDS=30
+MAX_LOCAL_BACKOFF_SECONDS=11*3600
 def _parse_duration(value):
     if not isinstance(value,str): return None
     match=re.fullmatch(r"\s*(\d+(?:\.\d+)?)s\s*",value)
@@ -64,9 +65,15 @@ def calculate_cooldown(body=b"",headers=None,now=None,consecutive_429_count=1):
     candidates=[];source=[]
     multiplier=2**max(0,min(int(consecutive_429_count)-1,10))
     if retry_delay is not None:
-        candidates.append(now+timedelta(seconds=retry_delay*multiplier+SAFETY_SECONDS));source.append("google.rpc.RetryInfo-exponential")
+        delay=retry_delay*multiplier
+        if retry_delay<=MAX_LOCAL_BACKOFF_SECONDS: delay=min(delay,MAX_LOCAL_BACKOFF_SECONDS)
+        else: delay=retry_delay
+        candidates.append(now+timedelta(seconds=delay+SAFETY_SECONDS));source.append("google.rpc.RetryInfo-exponential")
     if retry_after is not None:
-        candidates.append(now+timedelta(seconds=retry_after*multiplier+SAFETY_SECONDS));source.append("Retry-After-exponential")
+        delay=retry_after*multiplier
+        if retry_after<=MAX_LOCAL_BACKOFF_SECONDS: delay=min(delay,MAX_LOCAL_BACKOFF_SECONDS)
+        else: delay=retry_after
+        candidates.append(now+timedelta(seconds=delay+SAFETY_SECONDS));source.append("Retry-After-exponential")
     if daily:
         if reset_at is None:
             pacific=now.astimezone(ZoneInfo("America/Los_Angeles"))
@@ -75,7 +82,7 @@ def calculate_cooldown(body=b"",headers=None,now=None,consecutive_429_count=1):
         candidates.append(reset_at+timedelta(minutes=5));source.append("Pacific-midnight-RPD");category="RPD"
     elif candidates: category="RETRY_DELAY"
     else:
-        fallback_seconds=min(FALLBACK_SECONDS*multiplier,12*3600)
+        fallback_seconds=min(FALLBACK_SECONDS*multiplier,MAX_LOCAL_BACKOFF_SECONDS)
         candidates.append(now+timedelta(seconds=fallback_seconds))
         source.append("exponential-fallback")
         category=f"FALLBACK_{fallback_seconds//3600}H"
