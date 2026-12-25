@@ -72,8 +72,6 @@ on:
       - 'scripts/test_translation_source.py'
       - 'scripts/translation_prompt.py'
       - 'scripts/test_translation_prompt.py'
-      - 'scripts/copilot_translation.py'
-      - 'scripts/test_workers_ai_translation.py'
       - 'scripts/sync_translation_status.py'
       - 'scripts/test_translation_status.py'
       - 'scripts/translation_writer.py'
@@ -131,7 +129,6 @@ jobs:
           python -m unittest discover -s scripts -p 'test_translation_metadata.py'
           python -m unittest discover -s scripts -p 'test_translation_source.py'
           python -m unittest discover -s scripts -p 'test_translation_prompt.py'
-          python -m unittest discover -s scripts -p 'test_workers_ai_translation.py'
       - name: Run complete agent unit suite
         run: python -m unittest discover -s scripts -p 'test_*.py'
       - name: Verify Reader View structure

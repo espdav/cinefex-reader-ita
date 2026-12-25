@@ -1,0 +1,55 @@
+import json,urllib.error,unittest
+from unittest.mock import patch
+import gemini_translation as g
+from gemini_translation import GeminiInvocationError,run_gemini_prompt,probe_gemini
+class Response:
+ def __init__(self,data): self.data=data
+ def __enter__(self): return self
+ def __exit__(self,*args): return False
+ def read(self): return self.data
+def resp(text,finish="STOP"):
+ return Response(json.dumps({"candidates":[{"finishReason":finish,"content":{"parts":[{"text":text}]}}]}).encode())
+class GeminiTests(unittest.TestCase):
+ env={"GEMINI_API_KEY":"fake"}
+ def setUp(self): g._reset_rate_state_for_tests()
+ def test_missing_secret(self):
+  with patch("gemini_translation.urllib.request.urlopen") as op:
+   with self.assertRaisesRegex(GeminiInvocationError,"unavailable"): run_gemini_prompt("x",environ={})
+   op.assert_not_called()
+ def test_request_schema_and_auth(self):
+  seen={}
+  def op(req,timeout):
+   seen["url"]=req.full_url;seen["key"]=req.get_header("X-goog-api-key");seen["body"]=json.loads(req.data);return resp('{"ok":true}')
+  self.assertEqual(run_gemini_prompt("hello",environ=self.env,opener=op,clock=lambda:1),'{"ok":true}')
+  self.assertEqual(seen["url"],g.ENDPOINT);self.assertEqual(seen["key"],"fake")
+  self.assertEqual(seen["body"]["generationConfig"]["responseMimeType"],"application/json")
+  self.assertEqual(seen["body"]["generationConfig"]["maxOutputTokens"],8192)
+ def test_429_no_retry(self):
+  calls=[]
+  def op(req,timeout): calls.append(1);raise urllib.error.HTTPError(req.full_url,429,"limited",{},None)
+  with self.assertRaisesRegex(GeminiInvocationError,"no retry"): run_gemini_prompt("x",environ=self.env,opener=op,clock=lambda:1)
+  self.assertEqual(len(calls),1)
+ def test_403_and_max_tokens_fail_closed(self):
+  def op(req,timeout): raise urllib.error.HTTPError(req.full_url,403,"denied",{},None)
+  with self.assertRaisesRegex(GeminiInvocationError,"Free Tier unavailable"):run_gemini_prompt("x",environ=self.env,opener=op,clock=lambda:1)
+  g._reset_rate_state_for_tests()
+  with self.assertRaisesRegex(GeminiInvocationError,"maxOutputTokens"):run_gemini_prompt("x",environ=self.env,opener=lambda *a,**k:resp("{}", "MAX_TOKENS"),clock=lambda:1)
+ def test_rate_limit_and_request_ceiling(self):
+  sleeps=[];ticks=iter([1,5.2]);clock=lambda:next(ticks)
+  op=lambda *a,**k:resp('{"ok":true}')
+  run_gemini_prompt("1",environ=self.env,opener=op,clock=clock,sleep_fn=sleeps.append)
+  run_gemini_prompt("2",environ=self.env,opener=op,clock=clock,sleep_fn=sleeps.append)
+  self.assertAlmostEqual(sleeps[0],4.1);g._REQUEST_COUNT=300
+  with self.assertRaisesRegex(GeminiInvocationError,"ceiling"):run_gemini_prompt("3",environ=self.env,opener=op,clock=lambda:10)
+ def test_synthetic_probe_translation_and_reviewer(self):
+  tr={"translation":"La miniatura è stata illuminata dal basso, non dall'alto. Il wire rig non è mai stato eliminato dal negativo originale. La performance facciale è stata animata frame per frame; non è stata usata motion capture. Il movimento di camera è durato 2,4 secondi."}
+  keys=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
+  review={"scores":{k:5 for k in keys},"critical_errors":[],"issues":[],"corrected_output":None}
+  values=[json.dumps(tr,ensure_ascii=False),json.dumps(review),json.dumps(review)];seen=[]
+  def op(req,timeout): seen.append(json.loads(req.data)["contents"][0]["parts"][0]["text"]);return resp(values.pop(0))
+  probe_gemini(environ=self.env,opener=op);self.assertEqual(len(seen),3);self.assertIn("illuminated from below",seen[0])
+ def test_network_error_redacted(self):
+  def op(*a,**k): raise TimeoutError("sensitive-secret")
+  with self.assertRaises(GeminiInvocationError) as caught:run_gemini_prompt("x",environ=self.env,opener=op,clock=lambda:1)
+  self.assertNotIn("sensitive-secret",str(caught.exception))
+if __name__=="__main__":unittest.main()

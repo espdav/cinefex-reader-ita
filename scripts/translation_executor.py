@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Execute one complete issue with an injected translator and atomic local staging.
+"""Execute one complete issue with Gemini and atomic local staging.
 
-The module never chooses an AI provider. Production callers must pass the
-isolated Workers AI client only after external zero-cost and privacy gates pass.
+The provider client is isolated in gemini_translation.py; production is fail-closed.
 """
 from __future__ import annotations
 import json,os,tempfile,re
@@ -633,32 +632,26 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
 ROOT = Path(__file__).resolve().parents[1]
 
 def main()->int:
-    import argparse
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--execute',action='store_true',required=True,help='perform one issue after explicit Workers AI gates')
-    parser.parse_args()
-    required={'CINEFEX_TRANSLATION_LIVE_ENABLED':'true','WORKERS_AI_ZERO_COST_CONFIRMED':'I_CONFIRM_WORKERS_FREE_ONLY','WORKERS_AI_PRIVACY_CONFIRMED':'I_CONFIRM_WORKERS_AI_PRIVACY'}
-    for name,value in required.items():
-        if os.environ.get(name)!=value:
-            print(json.dumps({'blocked':True,'reason':f'required gate {name} is not confirmed','model_invoked':False,'writes_performed':False}))
-            return 2
-    if not os.environ.get('CLOUDFLARE_API_TOKEN') or not os.environ.get('CLOUDFLARE_ACCOUNT_ID'):
-        print(json.dumps({'blocked':True,'reason':'Cloudflare Workers AI credentials are unavailable','model_invoked':False,'writes_performed':False}))
+    import sys
+    if os.environ.get("CINEFEX_TRANSLATION_LIVE_ENABLED") != "true":
+        print(json.dumps({"blocked":True,"reason":"live translation gate is disabled","model_invoked":False,"writes_performed":False}))
+        return 2
+    if not os.environ.get("GEMINI_API_KEY"):
+        print(json.dumps({"blocked":True,"reason":"GEMINI_API_KEY secret is unavailable","model_invoked":False,"writes_performed":False}))
         return 2
     calls=0
     try:
-        from workers_ai_translation import run_workers_ai_prompt
+        from gemini_translation import run_gemini_prompt
         def counted_translator(prompt):
             nonlocal calls
             calls+=1
-            return run_workers_ai_prompt(prompt)
+            return run_gemini_prompt(prompt)
         result=execute_issue(ROOT,counted_translator,apply=True,reviewer=counted_translator)
     except (OSError,ValueError,RuntimeError) as exc:
-        import sys
-        print(json.dumps({'blocked':True,'error':str(exc),'model_invoked':calls>0,'translator_calls':calls,'writes_performed':False},ensure_ascii=False),file=sys.stderr)
+        print(json.dumps({"blocked":True,"error":str(exc),"model_invoked":calls>0,"translator_calls":calls,"writes_performed":False},ensure_ascii=False),file=sys.stderr)
         return 2
     print(json.dumps(result,ensure_ascii=False,indent=2))
     return 0
 
-if __name__=='__main__':
+if __name__=="__main__":
     raise SystemExit(main())

@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Fail-closed Gemini Developer API client for Cinefex translation."""
+from __future__ import annotations
+import json,os,time,urllib.error,urllib.request
+from typing import Callable
+MODEL="gemini-3.5-flash-lite"
+ENDPOINT=f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+MAX_REQUESTS_PER_PROCESS=300
+MIN_REQUEST_INTERVAL_SECONDS=4.1
+MAX_OUTPUT_TOKENS=8192
+_REQUEST_COUNT=0
+_LAST_REQUEST_AT:float|None=None
+class GeminiInvocationError(RuntimeError):
+    """Provider error with no prompt, response body, or secret in its message."""
+def _reset_rate_state_for_tests():
+    global _REQUEST_COUNT,_LAST_REQUEST_AT
+    _REQUEST_COUNT=0; _LAST_REQUEST_AT=None
+def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callable=urllib.request.urlopen,
+                      timeout:int=240,sleep_fn:Callable[[float],None]=time.sleep,
+                      clock:Callable[[],float]=time.monotonic)->str:
+    global _REQUEST_COUNT,_LAST_REQUEST_AT
+    if not isinstance(prompt,str) or not prompt.strip(): raise ValueError("Gemini prompt cannot be empty")
+    env=os.environ if environ is None else environ
+    key=env.get("GEMINI_API_KEY","")
+    if not key: raise GeminiInvocationError("GEMINI_API_KEY secret is unavailable")
+    if _REQUEST_COUNT>=MAX_REQUESTS_PER_PROCESS: raise GeminiInvocationError("Gemini per-run request ceiling reached; no retry")
+    now=clock()
+    if _LAST_REQUEST_AT is not None:
+        delay=MIN_REQUEST_INTERVAL_SECONDS-(now-_LAST_REQUEST_AT)
+        if delay>0: sleep_fn(delay); now=clock()
+    body={"systemInstruction":{"parts":[{"text":"Segui rigorosamente le istruzioni dell'utente. Restituisci esclusivamente il contenuto richiesto. Non aggiungere commenti o Markdown."}]},
+          "contents":[{"role":"user","parts":[{"text":prompt}]}],
+          "generationConfig":{"temperature":0.2,"topP":0.8,"maxOutputTokens":MAX_OUTPUT_TOKENS,"responseMimeType":"application/json"}}
+    request=urllib.request.Request(ENDPOINT,data=json.dumps(body,ensure_ascii=False).encode("utf-8"),
+       headers={"x-goog-api-key":key,"Content-Type":"application/json","Accept":"application/json"},method="POST")
+    _REQUEST_COUNT+=1; _LAST_REQUEST_AT=now
+    try:
+        response=opener(request,timeout=timeout)
+        with response: raw=response.read()
+    except urllib.error.HTTPError as exc:
+        if exc.code==429: raise GeminiInvocationError("Gemini Free Tier quota/rate limit reached; no retry") from None
+        if exc.code==403: raise GeminiInvocationError("Gemini access denied or Free Tier unavailable; no retry") from None
+        raise GeminiInvocationError(f"Gemini HTTP error {exc.code}; no retry and no checkpoint write") from None
+    except (urllib.error.URLError,TimeoutError,OSError):
+        raise GeminiInvocationError("Gemini network request failed or timed out; no retry") from None
+    try: data=json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError,json.JSONDecodeError): raise GeminiInvocationError("Gemini returned invalid JSON; no retry") from None
+    if not isinstance(data,dict) or not isinstance(data.get("candidates"),list): raise GeminiInvocationError("Gemini response has no candidates; no retry")
+    candidates=data["candidates"]
+    if not candidates or not isinstance(candidates[0],dict): raise GeminiInvocationError("Gemini returned no usable candidate; no retry")
+    candidate=candidates[0]; finish=candidate.get("finishReason")
+    if finish=="MAX_TOKENS": raise GeminiInvocationError("Gemini completion reached maxOutputTokens; no retry")
+    if finish in {"SAFETY","RECITATION","BLOCKLIST","PROHIBITED_CONTENT","SPII"}: raise GeminiInvocationError("Gemini blocked the response; no retry")
+    content=candidate.get("content"); parts=content.get("parts") if isinstance(content,dict) else None
+    result="".join(p.get("text") for p in (parts or []) if isinstance(p,dict) and isinstance(p.get("text"),str)).strip()
+    if not result: raise GeminiInvocationError("Gemini response did not contain text; no retry")
+    return result
+def _check_synthetic_translation(text:str):
+    if any(x not in text for x in ("dal basso","mai","motion capture")): raise GeminiInvocationError("Gemini synthetic VFX quality gate failed; no translation was published")
+    if "dall'alto" in text or "dall’ alto" in text: raise GeminiInvocationError("Gemini synthetic direction check failed; no translation was published")
+    if "2,4" not in text and "2.4" not in text: raise GeminiInvocationError("Gemini synthetic number check failed; no translation was published")
+def probe_gemini(*,environ:dict[str,str]|None=None,opener:Callable=urllib.request.urlopen):
+    source=("Translate the following English VFX passage into natural, precise Italian. Return only a JSON object with one string field named translation. Preserve every fact, direction, negation, number and established VFX term. Keep the term motion capture in English.\n\n"
+    "The miniature was illuminated from below, not from above. The wire rig was never painted out on the original negative. The facial performance was hand-keyed; no motion capture was used. The camera move lasted 2.4 seconds.")
+    raw=run_gemini_prompt(source,environ=environ,opener=opener,timeout=90)
+    try: translated=json.loads(raw)
+    except json.JSONDecodeError: raise GeminiInvocationError("Gemini synthetic translation was not valid JSON; no retry") from None
+    if not isinstance(translated,dict) or not isinstance(translated.get("translation"),str): raise GeminiInvocationError("Gemini synthetic translation schema was invalid; no retry")
+    _check_synthetic_translation(translated["translation"].casefold())
+    from translation_self_review import iteratively_self_review
+    candidate=json.dumps({"translation":translated["translation"]},ensure_ascii=False)
+    reviewed=iteratively_self_review(source,candidate,lambda prompt:run_gemini_prompt(prompt,environ=environ,opener=opener,timeout=90))
+    try: final=json.loads(reviewed)["translation"].casefold()
+    except (TypeError,KeyError,json.JSONDecodeError): raise GeminiInvocationError("Gemini synthetic review returned an invalid structure; no retry") from None
+    _check_synthetic_translation(final)
+if __name__=="__main__":
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--probe",action="store_true",required=True,help="synthetic VFX translation/review; no repository reads or writes")
+    parser.parse_args(); probe_gemini()
+    print(json.dumps({"probe":"success","model":MODEL,"requests":_REQUEST_COUNT,"repository_writes":False}))
