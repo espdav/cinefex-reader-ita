@@ -184,6 +184,7 @@ def audit(root: Path) -> dict:
 
     candidate_issue = select_next_issue(manifest)
     checkpoint_summary = {}
+    source_review_blockers=[]
     for number in range(1, TOTAL_ISSUES + 1):
         entry = manifest["issues"][str(number)]
         records = page_records(root, number)
@@ -198,6 +199,15 @@ def audit(root: Path) -> dict:
             raise ValueError(f"Issue {number}: duplicate page IDs in manifest")
         declared.sort(key=page_sort_key)
         if records != declared:
+            orphaned=sorted(set(records)-set(declared),key=page_sort_key)
+            missing_records=sorted(set(declared)-set(records),key=page_sort_key)
+            if number in RETRO_REVIEW_ISSUES and entry.get("editorial_review_complete") is False and orphaned and not missing_records:
+                source_review_blockers.append({
+                    "issue":number,"orphaned_page_ids":orphaned,
+                    "reason":"Existing page record has no declared checkpoint/source mapping; do not inspect OCR-derived content."
+                })
+                checkpoint_summary[str(number)]=len(declared)
+                continue
             raise ValueError(
                 f"Issue {number} checkpoint mismatch: files contain {len(records)} pages, "
                 f"manifest declares {len(declared)}"
@@ -218,6 +228,15 @@ def audit(root: Path) -> dict:
                     f"the {expected_status!r} state derived from page records"
                 )
         checkpoint_summary[str(number)] = len(records)
+
+    if source_review_blockers:
+        return {
+            "mode":"dry-run","writes_performed":False,"model_invoked":False,
+            "candidate_issue":candidate_issue,"blocked_from_translation":True,
+            "source_review_blockers":source_review_blockers,
+            "checkpoint_issues_audited":len(checkpoint_summary),
+            "next_step":"Resolve authorized source coverage for the retroactive review; no model request or write is permitted."
+        }
 
     if candidate_issue is None:
         return {
