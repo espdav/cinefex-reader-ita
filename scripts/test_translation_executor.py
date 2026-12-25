@@ -97,7 +97,7 @@ class ExecutorTests(unittest.TestCase):
      raise RuntimeError("simulated quota exhaustion during article titles")
     return self.fake_translator(prompt)
    with self.assertRaisesRegex(RuntimeError,"article titles"):
-    execute_issue(self.root,self.fake_translator,apply=True,reviewer=self.fake_reviewer)
+    execute_issue(self.root,fail_after_story_title,apply=True,reviewer=self.fake_reviewer)
    saved=checkpoint/"issue-3/metadata/story-titles.json"
    self.assertTrue(saved.is_file())
    self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["stage"],"translated")
