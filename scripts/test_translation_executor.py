@@ -84,8 +84,6 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(before,after)
  @patch("translation_executor.extract_issue_native_sources")
  @patch("translation_executor.audit")
- @patch("translation_executor.extract_issue_native_sources")
- @patch("translation_executor.audit")
  def test_metadata_checkpoint_survives_later_metadata_quota_failure(self,audit,extract):
   import os
   audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
@@ -111,6 +109,8 @@ class ExecutorTests(unittest.TestCase):
   self.assertTrue(result["writes_performed"])
   self.assertFalse(any('"source_titles"' in prompt for prompt in second_prompts))
 
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
  def test_translated_checkpoint_survives_reviewer_failure_and_resumes_without_retranslation(self,audit,extract):
   import os
   audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
