@@ -201,7 +201,7 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     entry=manifest.get("issues",{}).get(str(issue))
     if not isinstance(entry,dict) or (entry.get("verified") is not False and not (allow_verified_review and entry.get("verified") is True)):
         raise ValueError(f"Issue {issue}: manifest is not eligible for translation production/review")
-    content_changed=any((root/path).read_bytes()!=payload for path,payload in changes.items() if (root/path).is_file())
+    content_changed=bool(new_ids) or any((root/path).read_bytes()!=payload for path,payload in changes.items() if (root/path).is_file())
     entry["translated_pages"]=sorted(existing_ids|set(new_ids),key=page_sort_key)
     entry["translation_complete"]=True
     entry["editorial_review_complete"]=True
@@ -397,7 +397,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
                 "title_translations":title_translations,"translator_calls":calls,
                 "model_invoked":calls>0,"writes_performed":False,"staged_file_count":len(changes),
-                "translation_complete_after_commit":reviewer is not None}
+                "translation_complete_after_commit":reviewer is not None,"verified_after_commit":json.loads(changes["content/it/manifest.json"].decode("utf-8"))["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2)}
     written=apply_issue_changes(root,changes,allow_existing_page_updates=set(page_updates))
     return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
             "existing_page_count":len(existing),"new_page_ids":new_page_ids,
@@ -410,7 +410,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=page_sort_key),
             "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
             "title_translations":title_translations,"translator_calls":calls,"model_invoked":calls>0,"writes_performed":True,"written_files":written,
-            "translation_complete_after_commit":True}
+            "translation_complete_after_commit":reviewer is not None,"verified_after_commit":load_json(root/"content/it/manifest.json")["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2)}
 
 ROOT = Path(__file__).resolve().parents[1]
 
