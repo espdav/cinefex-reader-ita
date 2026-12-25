@@ -49,6 +49,7 @@ def apply_story_title_translations(
     catalog_path: Path,
     issue: int,
     translated_titles: list[str],
+    *, allow_existing_overwrite: bool = False,
 ) -> bool:
     if not isinstance(issue, int) or issue < 1:
         raise ValueError("Issue number must be a positive integer")
@@ -84,9 +85,9 @@ def apply_story_title_translations(
     existing_sidebar = [story.get("title_it") for story in stories]
     existing_home = catalogue_issue.get("stories_it")
     if any(value is not None for value in existing_sidebar):
-        if existing_sidebar != translated_titles:
+        if existing_sidebar != translated_titles and not allow_existing_overwrite:
             raise ValueError(f"Issue {issue}: refusing to replace existing sidebar title translations")
-    if existing_home is not None and existing_home != translated_titles:
+    if existing_home is not None and existing_home != translated_titles and not allow_existing_overwrite:
         raise ValueError(f"Issue {issue}: refusing to replace existing home title translations")
 
     for story, title in zip(stories, translated_titles, strict=True):
@@ -105,7 +106,7 @@ def apply_story_title_translations(
             raise
     return changed
 
-def apply_article_title_translations(reading_path:Path,issue:int,translated_titles:list[str])->bool:
+def apply_article_title_translations(reading_path:Path,issue:int,translated_titles:list[str],*,allow_existing_overwrite:bool=False)->bool:
     if not isinstance(issue,int) or issue<1: raise ValueError("Issue number must be a positive integer")
     if not isinstance(translated_titles,list) or not translated_titles:
         raise ValueError("Article title translations must be a non-empty array")
@@ -120,7 +121,7 @@ def apply_article_title_translations(reading_path:Path,issue:int,translated_titl
         if not isinstance(article,dict) or not isinstance(article.get("title"),str) or not article["title"].strip():
             raise ValueError(f"Issue {issue}: invalid article title at index {index}")
     existing=[article.get("title_it") for article in articles]
-    if any(value is not None for value in existing) and existing!=translated_titles:
+    if any(value is not None for value in existing) and existing!=translated_titles and not allow_existing_overwrite:
         raise ValueError(f"Issue {issue}: refusing to replace existing article title translations")
     for article,title in zip(articles,translated_titles,strict=True): article["title_it"]=title
     updated=_serialize_assignment(source,marker,data)
