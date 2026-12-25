@@ -1,0 +1,39 @@
+import json
+import unittest
+from translation_self_review import DIMENSIONS,EditorialReviewError,iteratively_self_review
+def review(candidate,score=4,issues=None,critical=None,corrected=None):
+ return json.dumps({"scores":{k:score for k in DIMENSIONS},"critical_errors":critical or [],"issues":issues or [],"corrected_output":corrected if corrected is not None else candidate})
+class EditorialSelfReviewTests(unittest.TestCase):
+ def setUp(self):
+  self.source='MATERIALE SORGENTE JSON: {"pages":[{"paragraphs":["Source"]}]}'
+  self.draft='{"pages":[{"paragraphs":["Draft"]}]}'
+  self.fixed='{"pages":[{"paragraphs":["Corrected"]}]}'
+ def test_passes_after_independent_review(self):
+  calls=[]
+  def model(prompt): calls.append(prompt); return review(self.draft)
+  self.assertEqual(iteratively_self_review(self.source,self.draft,model),self.draft)
+  self.assertEqual(len(calls),1); self.assertIn(self.source,calls[0])
+ def test_fail_correct_then_pass(self):
+  responses=[review(self.draft,3,["Imprecision"],corrected=self.fixed),review(self.fixed)]
+  self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0)),self.fixed)
+  self.assertEqual(responses,[])
+ def test_repeated_failure_without_progress_blocks(self):
+  response=review(self.draft,2,["Omission"])
+  with self.assertRaisesRegex(EditorialReviewError,"no new correction"): iteratively_self_review(self.source,self.draft,lambda p:response)
+ def test_malformed_review_json_blocks(self):
+  with self.assertRaisesRegex(EditorialReviewError,"malformed JSON"): iteratively_self_review(self.source,self.draft,lambda p:"not json")
+ def test_invalid_score_blocks(self):
+  data=json.loads(review(self.draft)); data["scores"][DIMENSIONS[0]]=6
+  with self.assertRaisesRegex(EditorialReviewError,"integers from 1 to 5"): iteratively_self_review(self.source,self.draft,lambda p:json.dumps(data))
+ def test_critical_error_blocks(self):
+  with self.assertRaisesRegex(EditorialReviewError,"no new correction"): iteratively_self_review(self.source,self.draft,lambda p:review(self.draft,critical=["Number changed"]))
+ def test_schema_change_blocks(self):
+  with self.assertRaisesRegex(EditorialReviewError,"changed the structured output schema"): iteratively_self_review(self.source,self.draft,lambda p:review(self.draft,corrected='{"pages":[]}'))
+ def test_provider_quota_error_propagates(self):
+  calls=[]
+  def provider(prompt): calls.append(1); raise RuntimeError("Workers AI quota reached")
+  with self.assertRaisesRegex(RuntimeError,"quota"): iteratively_self_review(self.source,self.draft,provider)
+  self.assertEqual(len(calls),1)
+ def test_initial_malformed_output_blocks(self):
+  with self.assertRaisesRegex(EditorialReviewError,"Initial translation response"): iteratively_self_review(self.source,"bad",lambda p:self.fail("must not call"))
+if __name__=="__main__": unittest.main()
