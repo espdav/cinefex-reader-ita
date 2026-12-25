@@ -37,7 +37,7 @@ class WorkersAITests(unittest.TestCase):
             seen["body"] = json.loads(request.data)
             return FakeResponse(json.dumps({
                 "success": True,
-                "result": {"choices": [{"message": {"content": "tradotto"}}]},
+                "result": {"choices": [{"message": {"content": "tradotto"}, "finish_reason": "stop"}]},
             }).encode())
 
         self.assertEqual(
@@ -47,6 +47,21 @@ class WorkersAITests(unittest.TestCase):
         self.assertEqual(seen["auth"], "Bearer secret")
         self.assertEqual(seen["body"]["messages"][-1]["content"], "prompt")
         self.assertEqual(seen["body"]["response_format"], {"type": "json_object"})
+        self.assertEqual(seen["body"]["max_completion_tokens"], 8192)
+
+
+    def test_output_token_limit_fails_closed(self):
+        def fake_open(request, timeout):
+            return FakeResponse(json.dumps({
+                "success": True,
+                "result": {"choices": [{
+                    "message": {"content": '{"pages":[]}'},
+                    "finish_reason": "length",
+                }]},
+            }).encode())
+
+        with self.assertRaisesRegex(WorkersAIInvocationError, "max_completion_tokens"):
+            run_workers_ai_prompt("Translate.", environ=self.env, opener=fake_open)
 
     def test_http_429_fails_without_retry(self):
         calls = []
