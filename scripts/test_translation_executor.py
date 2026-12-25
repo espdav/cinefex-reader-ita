@@ -96,6 +96,19 @@ class ExecutorTests(unittest.TestCase):
   self.assertTrue(all(len(json.loads(p.split("MATERIALE SORGENTE JSON:\n",1)[1])["pages"][0]["paragraphs"])<=1 for p in prompts))
   self.assertTrue(all(len(p)<14000 for p in prompts))
 
+ def test_indexed_writer_text_blocks_are_reviewed_and_validated(self):
+  from translation_executor import _review_page_units,_validate_existing_record
+  source={"page":"9","source_heading":"","paragraphs":["Source paragraph."],
+          "paragraph_types":["p"],"captions":[],"footers":[]}
+  record={"issue":3,"page":"9","source_file":"source.html","source_heading":"",
+          "translation":"Paragrafo tradotto.","captions":[],
+          "blocks":[{"type":"p","text":"Paragrafo tradotto."}]}
+  _validate_existing_record(record,3,"source.html",source)
+  reviewed=_review_page_units({"id":"a","title":"Article","author":"Writer"},source,record,self.fake_reviewer)
+  _validate_existing_record(reviewed,3,"source.html",source)
+  self.assertEqual(reviewed["blocks"][0]["text"],"Paragrafo tradotto.")
+  self.assertEqual(reviewed["translation"],"Paragrafo tradotto.")
+
  def test_existing_checkpoint_validates_empty_caption_slots_and_normalizes_heading(self):
   from translation_executor import _validate_existing_record
   source={"page":"9","source_heading":"Title Here","paragraphs":["Body"],"captions":["","Visible caption"]}
@@ -194,7 +207,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertFalse((root/"content/it/issues/3/pages/042.json").exists())
  def test_existing_footer_translation_is_additive(self):
   pages=self.root/"content/it/issues/3/pages"; pages.mkdir(parents=True)
-  original={"issue":3,"page":"4","source_file":"issues/3/assets/source.html","source_heading":"TITLE",
+  original={"issue":3,"page":"4","source_file":"issues/3/assets/source.html","source_heading":"TITLE","heading":"Titolo",
             "translation":"Testo già tradotto\n\nSecondo paragrafo già tradotto","captions":["A caption"]}
   target=pages/"004.json"; target.write_text(json.dumps(original),encoding="utf-8")
   with patch("translation_executor.extract_issue_native_sources",return_value=self.articles), patch("translation_executor.audit",return_value={"candidate_issue":3}):
