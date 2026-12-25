@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 01:27 CET:** Il run completo successivo ha lasciato un solo errore: nel planner era rimasto un vecchio `raise` prima del nuovo report non bloccante di copertura fonte. Rimosso il ramo duplicato; il dry-run ora restituisce il blocco strutturato senza leggere il record non autorizzato, mentre l'executor live continua a fermarsi prima del provider.
+
 - **25 dicembre 2026 alle ore 01:25 CET:** Il run successivo ha superato i test planner/sincronizzazione e ha eseguito 116 test; è rimasto un solo errore nel nuovo fixture retro-review, che tentava di interpretare come JSON puro il file JavaScript catalog.js. Corretto il test per estrarre l'assegnazione window.CATALOG prima del parsing. La suite aggiornata richiede un ulteriore run.
 
 - **25 dicembre 2026 alle ore 01:24 CET:** La suite CI completa ha eseguito 116 test e rilevato tre errori e un fallimento nei test della pipeline, dovuti al caricamento non necessario del manifest per issue 3+ nei fixture isolati. Corretto il planner per leggere il manifest retrospettivo soltanto quando il candidato è issue 1 o 2; la sequenza 3–172 non richiede quel file nel planner. Il run CI è precedente a questa correzione; esito aggiornato ancora da acquisire. Corretto anche il testo RD-14 in ROADMAP: i blocchi di fonte degli issue 1–2 riguardano soltanto la retro-review dopo la sequenza 3–172 e non impediscono la produzione.
