@@ -199,7 +199,9 @@ def audit(root: Path) -> dict:
     source_review_blockers=[]
     for number in range(1, TOTAL_ISSUES + 1):
         entry = manifest["issues"][str(number)]
-        retro_pending=number in RETRO_REVIEW_ISSUES and entry.get("editorial_review_complete") is False
+        if number in RETRO_REVIEW_ISSUES and not isinstance(entry.get("editorial_review_complete",False),bool):
+            raise ValueError(f"Issue {number}: editorial_review_complete must be a boolean")
+        retro_pending=number in RETRO_REVIEW_ISSUES and not entry.get("editorial_review_complete",False)
         records = page_record_ids(root,number) if number in RETRO_REVIEW_ISSUES else page_records(root, number)
         declared_pages = entry.get("translated_pages", [])
         if not isinstance(declared_pages, list):
@@ -214,7 +216,7 @@ def audit(root: Path) -> dict:
         if records != declared:
             orphaned=sorted(set(records)-set(declared),key=page_sort_key)
             missing_records=sorted(set(declared)-set(records),key=page_sort_key)
-            if number in RETRO_REVIEW_ISSUES and entry.get("editorial_review_complete") is False and orphaned and not missing_records:
+            if retro_pending and orphaned and not missing_records:
                 source_review_blockers.append({
                     "issue":number,"orphaned_page_ids":orphaned,
                     "reason":"Existing page record has no declared checkpoint/source mapping; do not inspect its body or use unauthorized sources."
