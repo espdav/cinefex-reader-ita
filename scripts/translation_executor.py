@@ -639,6 +639,10 @@ def main()->int:
     if os.environ.get("CINEFEX_TRANSLATION_LIVE_ENABLED") != "true":
         print(json.dumps({"blocked":True,"reason":"live translation gate is disabled","model_invoked":False,"writes_performed":False}))
         return 2
+    for gate in ("GEMINI_ZERO_COST_CONFIRMED", "GEMINI_PRIVACY_CONFIRMED"):
+        if os.environ.get(gate) != "true":
+            print(json.dumps({"blocked":True,"reason":f"required gate {gate} is not confirmed","model_invoked":False,"writes_performed":False}))
+            return 2
     if not os.environ.get("GEMINI_API_KEY"):
         print(json.dumps({"blocked":True,"reason":"GEMINI_API_KEY secret is unavailable","model_invoked":False,"writes_performed":False}))
         return 2

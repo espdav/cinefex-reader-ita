@@ -12,11 +12,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   translate:
-    if: vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'
+    if: vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true' && vars.GEMINI_ZERO_COST_CONFIRMED == 'true' && vars.GEMINI_PRIVACY_CONFIRMED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
       CINEFEX_TRANSLATION_LIVE_ENABLED: ${{ vars.CINEFEX_TRANSLATION_LIVE_ENABLED }}
+      GEMINI_ZERO_COST_CONFIRMED: ${{ vars.GEMINI_ZERO_COST_CONFIRMED }}
+      GEMINI_PRIVACY_CONFIRMED: ${{ vars.GEMINI_PRIVACY_CONFIRMED }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Checkout latest main

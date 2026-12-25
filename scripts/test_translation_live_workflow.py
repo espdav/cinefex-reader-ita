@@ -10,6 +10,8 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
  def test_main_push_schedule_manual_are_gated(self):
   for value in ("workflow_dispatch:","schedule:","push:","branches: [main]","vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'"): self.assertIn(value,self.text)
   self.assertNotIn("pull_request:",self.text)
+  self.assertIn("vars.GEMINI_ZERO_COST_CONFIRMED == 'true'",self.text)
+  self.assertIn("vars.GEMINI_PRIVACY_CONFIRMED == 'true'",self.text)
  def test_secret_private_and_missing_key_fail_closed(self):
   self.assertIn("GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}",self.text)
   self.assertIn("GEMINI_API_KEY secret is unavailable",(ROOT/"scripts/translation_executor.py").read_text(encoding="utf-8"))
