@@ -82,29 +82,66 @@ class ExecutorTests(unittest.TestCase):
   with self.assertRaises(RuntimeError): execute_issue(self.root,fail,apply=True,reviewer=self.fake_reviewer)
   after={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
   self.assertEqual(before,after)
- def test_dense_page_is_translated_as_independent_editorial_units(self):
+ def test_dense_page_is_translated_in_bounded_paragraph_groups(self):
   from translation_executor import _translate_page_units
-  page={"page":"60","source_heading":"A heading","paragraphs":["A"*5000,"B"*5000],
+  page={"page":"60","source_heading":"A heading","paragraphs":["A"*1500,"B"*1500,"C"*1500,"D"*1500],
         "captions":["Caption one","Caption two"],"footers":["Footer"]}
   prompts=[]
   def translator(prompt):
    prompts.append(prompt)
    return self.fake_translator(prompt)
   result=_translate_page_units(3,{"id":"a","title":"Article","author":"Writer"},page,translator)
-  self.assertEqual(len(prompts),6)
-  self.assertEqual(result["paragraphs"],["IT "+"A"*5000,"IT "+"B"*5000])
-  self.assertTrue(all(len(json.loads(p.split("MATERIALE SORGENTE JSON:\n",1)[1])["pages"][0]["paragraphs"])<=1 for p in prompts))
+  self.assertEqual(len(prompts),4)
+  self.assertEqual(result["paragraphs"],["IT "+"A"*1500,"IT "+"B"*1500,"IT "+"C"*1500,"IT "+"D"*1500])
+  self.assertTrue(all(len(json.loads(p.split("MATERIALE SORGENTE JSON:\n",1)[1])["pages"][0]["paragraphs"])<=2 for p in prompts))
   self.assertTrue(all(len(p)<14000 for p in prompts))
 
+ def test_malformed_unit_response_gets_one_strict_format_repair(self):
+  from translation_executor import _translate_page_units
+  page={"page":"61","source_heading":"","paragraphs":["Source paragraph."],"captions":[],"footers":[]}
+  prompts=[]
+  def translator(prompt):
+   prompts.append(prompt)
+   if len(prompts)==1: return json.dumps({"pages":[],"extra":"not allowed"})
+   return self.fake_translator(prompt)
+  result=_translate_page_units(3,{"id":"a","title":"Article","author":"Writer"},page,translator)
+  self.assertEqual(result["paragraphs"],["IT Source paragraph."])
+  self.assertEqual(len(prompts),2)
+  self.assertIn("risposta precedente",prompts[1])
+
+ def test_transport_failure_is_not_retried(self):
+  from translation_executor import _translate_page_units
+  page={"page":"62","source_heading":"","paragraphs":["Source paragraph."],"captions":[],"footers":[]}
+  calls=[]
+  def fail(prompt):
+   calls.append(prompt)
+   raise RuntimeError("provider unavailable")
+  with self.assertRaisesRegex(RuntimeError,"provider unavailable"):
+   _translate_page_units(3,{"id":"a","title":"Article","author":"Writer"},page,fail)
+  self.assertEqual(len(calls),1)
+
+ def test_multiple_pages_are_reviewed_as_one_bounded_batch(self):
+  from translation_executor import _review_page_batch
+  entries=[]
+  for page_id in ("4","5"):
+   source={"page":page_id,"source_heading":"","paragraphs":["Source "+page_id],"captions":[],"footers":[]}
+   record={"issue":3,"page":page_id,"source_file":"source.html","source_heading":"",
+           "translation":"Traduzione "+page_id,"captions":[]}
+   entries.append((source,record))
+  reviewed=_review_page_batch({"id":"a","title":"Article","author":"Writer"},entries,self.fake_reviewer)
+  self.assertEqual([item["page"] for item in reviewed],["4","5"])
+
+
+
  def test_indexed_writer_text_blocks_are_reviewed_and_validated(self):
-  from translation_executor import _review_page_record,_validate_existing_record
+  from translation_executor import _review_page_batch,_validate_existing_record
   source={"page":"9","source_heading":"","paragraphs":["Source paragraph."],
           "paragraph_types":["p"],"captions":[],"footers":[]}
   record={"issue":3,"page":"9","source_file":"source.html","source_heading":"",
           "translation":"Paragrafo tradotto.","captions":[],
           "blocks":[{"type":"p","text":"Paragrafo tradotto."}]}
   _validate_existing_record(record,3,"source.html",source)
-  reviewed=_review_page_record({"id":"a","title":"Article","author":"Writer"},source,record,self.fake_reviewer)
+  reviewed=_review_page_batch({"id":"a","title":"Article","author":"Writer"},[(source,record)],self.fake_reviewer)[0]
   _validate_existing_record(reviewed,3,"source.html",source)
   self.assertEqual(reviewed["blocks"][0]["text"],"Paragrafo tradotto.")
   self.assertEqual(reviewed["translation"],"Paragrafo tradotto.")

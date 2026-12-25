@@ -251,49 +251,112 @@ def apply_issue_changes(root:Path,changes:dict[str,bytes],*,allow_existing_page_
         raise
     return list(changes)
 
+MAX_TRANSLATION_UNIT_CHARACTERS=3500
+MAX_REVIEW_BATCH_CHARACTERS=10000
+
+
+def _group_translation_indices(values:list[str],max_characters:int=MAX_TRANSLATION_UNIT_CHARACTERS)->list[list[int]]:
+    groups=[]; current=[]; size=0
+    for index,value in enumerate(values):
+        if current and size+len(value)>max_characters:
+            groups.append(current); current=[]; size=0
+        current.append(index); size+=len(value)
+    if current: groups.append(current)
+    return groups
+
+
 def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[str],str])->dict:
-    """Translate heading, paragraphs, captions and footers as separate bounded units."""
+    """Translate a page in small paragraph/caption/footer groups, not as one page response."""
     page_id=str(page["page"])
-    result={"page":page_id,"heading":"","paragraphs":[],"captions":[],"footers":[]}
+    paragraphs=page.get("paragraphs",[])
+    captions=page.get("captions",[])
+    footers=page.get("footers",[])
+    result={"page":page_id,"heading":"","paragraphs":[""]*len(paragraphs),
+            "captions":[""]*len(captions),"footers":[""]*len(footers)}
+    heading_pending=bool(page.get("source_heading","").strip())
 
     def translate(unit:dict)->dict:
         prompt=build_translation_prompt(issue,article,[unit])
         if len(prompt)>MAX_TRANSLATION_PROMPT_CHARACTERS:
-            raise ValueError(f"Issue {issue} page {page_id}: one editorial block exceeds the prompt safety limit")
-        return parse_translation_response(translator(prompt),[unit])[0]
+            raise ValueError(f"Issue {issue} page {page_id}: one editorial unit exceeds the prompt safety limit")
+        response=translator(prompt)
+        try:
+            return parse_translation_response(response,[unit])[0]
+        except ValueError as first_error:
+            repair_instruction=(
+                "La risposta precedente è stata rifiutata perché non rispettava esattamente lo schema richiesto: "
+                +str(first_error)+". Ripeti la traduzione dello stesso materiale. Restituisci esclusivamente un oggetto "
+                "JSON con la sola chiave pages e tutti i campi obbligatori; nessun campo aggiuntivo, commento o Markdown."
+            )
+            source_marker="MATERIALE SORGENTE JSON:\n"
+            repair_prompt=(prompt.replace(source_marker,repair_instruction+"\n\n"+source_marker,1)
+                           if source_marker in prompt else prompt+"\n\n"+repair_instruction)
+            repaired=translator(repair_prompt)
+            try:
+                return parse_translation_response(repaired,[unit])[0]
+            except ValueError as second_error:
+                raise ValueError(
+                    f"Issue {issue} page {page_id}: malformed unit response after one strict-format repair: {second_error}"
+                ) from second_error
 
-    if page.get("source_heading","").strip():
+    paragraph_groups=_group_translation_indices(paragraphs)
+    for indices in paragraph_groups:
+        values=[paragraphs[index] for index in indices]
+        if not any(value.strip() for value in values):
+            continue
+        unit={"page":page_id,"source_heading":page.get("source_heading","") if heading_pending else "",
+              "paragraphs":values,"captions":[],"footers":[]}
+        source_types=page.get("paragraph_types")
+        if source_types is not None:
+            unit["paragraph_types"]=[source_types[index] for index in indices]
+        translated=translate(unit)
+        if heading_pending:
+            result["heading"]=translated["heading"]; heading_pending=False
+        for index,value in zip(indices,translated["paragraphs"],strict=True):
+            result["paragraphs"][index]=value
+
+    for field,values in (("captions",captions),("footers",footers)):
+        for indices in _group_translation_indices(values):
+            source_values=[values[index] for index in indices]
+            if not any(value.strip() for value in source_values):
+                continue
+            unit={"page":page_id,"source_heading":page.get("source_heading","") if heading_pending else "",
+                  "paragraphs":[],"captions":[],"footers":[]}
+            unit[field]=source_values
+            translated=translate(unit)
+            if heading_pending:
+                result["heading"]=translated["heading"]; heading_pending=False
+            for index,value in zip(indices,translated[field],strict=True):
+                result[field][index]=value
+
+    if heading_pending:
         unit={"page":page_id,"source_heading":page["source_heading"],"paragraphs":[],"captions":[],"footers":[]}
         result["heading"]=translate(unit)["heading"]
-    source_types=page.get("paragraph_types")
-    for index,value in enumerate(page.get("paragraphs",[])):
-        if not value.strip():
-            result["paragraphs"].append("")
-            continue
-        unit={"page":page_id,"source_heading":"","paragraphs":[value],"captions":[],"footers":[]}
-        if source_types is not None:
-            unit["paragraph_types"]=[source_types[index]]
-        result["paragraphs"].append(translate(unit)["paragraphs"][0])
-    for field in ("captions","footers"):
-        for value in page.get(field,[]):
-            if not value.strip():
-                result[field].append("")
-                continue
-            unit={"page":page_id,"source_heading":"","paragraphs":[],"captions":[],"footers":[]}
-            unit[field]=[value]
-            result[field].append(translate(unit)[field][0])
     return result
 
 
-def _review_page_record(article:dict,source_page:dict,record:dict,reviewer_call:Callable[[str],str])->dict:
-    """Review a complete page; passing reviews return a compact verdict, not an echoed page."""
+def _chunk_review_entries(entries:list[tuple[dict,dict]],max_characters:int=MAX_REVIEW_BATCH_CHARACTERS)->list[list[tuple[dict,dict]]]:
+    batches=[]; current=[]; size=0
+    for entry in entries:
+        source_size=len(json.dumps(entry[0],ensure_ascii=False))
+        candidate_size=len(json.dumps(entry[1],ensure_ascii=False))
+        entry_size=source_size+candidate_size
+        if current and size+entry_size>max_characters:
+            batches.append(current); current=[]; size=0
+        current.append(entry); size+=entry_size
+    if current: batches.append(current)
+    return batches
+
+
+def _review_page_batch(article:dict,entries:list[tuple[dict,dict]],reviewer_call:Callable[[str],str])->list[dict]:
+    """Run the two independent editorial passes over a bounded batch of complete pages."""
     from translation_self_review import iteratively_self_review
-    source_context=json.dumps({"article":article,"page":source_page},ensure_ascii=False)
-    candidate=json.dumps(record,ensure_ascii=False)
+    source_context=json.dumps({"article":article,"pages":[source for source,_ in entries]},ensure_ascii=False)
+    candidate=json.dumps([record for _,record in entries],ensure_ascii=False)
     reviewed=iteratively_self_review(source_context,candidate,reviewer_call)
     result=json.loads(reviewed)
-    if not isinstance(result,dict):
-        raise ValueError(f"Issue page {source_page.get('page')}: editorial review returned an invalid page record")
+    if not isinstance(result,list) or len(result)!=len(entries) or any(not isinstance(item,dict) for item in result):
+        raise ValueError("Editorial batch review returned an invalid page-record list")
     return result
 
 
@@ -373,20 +436,25 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             return reviewer(prompt)
         new_by_id={str(record["page"]):record for record in new_records}
         for item in articles:
+            entries=[]
             for source_page in item["pages"]:
                 page_id=str(source_page["page"])
                 current=new_by_id.get(page_id) or page_updates.get(page_id) or existing.get(page_id)
                 if current is None:
                     raise ValueError(f"Issue {issue} page {page_id}: missing record before editorial self-review")
-                updated_record=_review_page_record(item["article"],source_page,current,counted_reviewer)
-                _validate_existing_record(updated_record,issue,item["source_file"],source_page)
-                if not _footer_translations_complete(updated_record,source_page):
-                    raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
-                if updated_record != current:
-                    if page_id in new_by_id:
-                        new_by_id[page_id]=updated_record
-                    else:
-                        page_updates[page_id]=updated_record
+                entries.append((source_page,current))
+            for batch in _chunk_review_entries(entries):
+                reviewed_records=_review_page_batch(item["article"],batch,counted_reviewer)
+                for (source_page,current),updated_record in zip(batch,reviewed_records,strict=True):
+                    page_id=str(source_page["page"])
+                    _validate_existing_record(updated_record,issue,item["source_file"],source_page)
+                    if not _footer_translations_complete(updated_record,source_page):
+                        raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
+                    if updated_record != current:
+                        if page_id in new_by_id:
+                            new_by_id[page_id]=updated_record
+                        else:
+                            page_updates[page_id]=updated_record
         new_records=[new_by_id[str(record["page"])] for record in new_records]
     source_titles,existing_titles=_story_sources(root,issue)
     if existing_titles is None and source_titles:
