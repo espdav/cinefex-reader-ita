@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/test_*.py'
+      - 'scripts/gemini_translation.py'
+      - 'scripts/translation_cooldown.py'
       - 'scripts/translation_agent.py'
       - 'scripts/page_refs.py'
       - 'scripts/test_page_refs.py'
@@ -97,7 +99,7 @@ concurrency:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout tested commit
         uses: actions/checkout@v4

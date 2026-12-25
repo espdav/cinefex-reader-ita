@@ -24,6 +24,7 @@ on:
       - scripts/test_gemini_translation.py
       - issues/**/index.html
       - .github/workflows/translation-agent.yml
+      - .github/workflows/translation-agent-dry-run.yml
   workflow_dispatch:
   schedule:
     # Hourly wake-up; the saved cooldown controls when a Gemini request is allowed.
