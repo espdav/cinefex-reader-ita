@@ -258,6 +258,11 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
     if issue is None: return {"candidate_issue":None,"model_invoked":False,"writes_performed":False,"sequence_complete":True}
     articles=_load_extracted(root,issue)
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
+    authorized_page_ids={canonical_page_ref(page["page"]) for item in articles for page in item["pages"]}
+    stored_page_ids={page_from_filename(path.stem) for path in existing_dir.glob("*.json") if path.is_file()} if existing_dir.exists() else set()
+    orphaned=sorted(stored_page_ids-authorized_page_ids,key=page_sort_key)
+    if orphaned:
+        raise ValueError(f"Issue {issue}: existing page records lack authorized source coverage: {orphaned}")
     existing={}; repair_tasks=[]; footer_repair_tasks=[]; page_updates={}; legacy_footer_migration_ids=set()
     for item in articles:
         for page in item["pages"]:
