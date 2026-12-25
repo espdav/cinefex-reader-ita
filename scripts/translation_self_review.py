@@ -59,12 +59,16 @@ def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callabl
     try:
         result,corrected=_parse_review(reviewer_call(prompt),candidate)
     except EditorialReviewError as exc:
-        if str(exc)!="Translation or correction is not valid JSON":
+        if str(exc) not in ("Translation or correction is not valid JSON","Editorial correction changed the structured output schema"):
             raise
-        format_repair=(prompt+"\n\nCORREZIONE FORMATO OBBLIGATORIA — Il campo corrected_output precedente non conteneva JSON valido. "
+        if str(exc)=="Translation or correction is not valid JSON":
+            reason="Il campo corrected_output precedente non conteneva JSON valido."
+        else:
+            reason="La correzione precedente ha modificato la struttura JSON del candidato."
+        format_repair=(prompt+"\n\nCORREZIONE FORMATO OBBLIGATORIA — "+reason+" "
             "Restituisci nuovamente l'intero oggetto di revisione secondo lo schema richiesto. "
-            "Se correggi il candidato, corrected_output deve essere una stringa contenente JSON completo, valido e con struttura identica. "
-            "Non restituire testo libero, Markdown o un oggetto parziale.")
+            "Se correggi il candidato, corrected_output deve essere una stringa contenente JSON completo, valido e con struttura identica al candidato. "
+            "Mantieni tutte le chiavi, i tipi, il numero e l'ordine degli elementi. Non restituire testo libero, Markdown o un oggetto parziale.")
         result,corrected=_parse_review(reviewer_call(format_repair),candidate)
     if _passed(result) and corrected==candidate:
         return candidate

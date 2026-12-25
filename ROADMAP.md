@@ -49,7 +49,8 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - [x] Suite test completa, audit fonti, dry-run e verifica Reader View superati.
 - [ ] Prima unità editoriale reale tradotta e superata dalla revisione indipendente live.
 - [x] Checkpoint atomici e ripresa locale testati per gruppi editoriali, pagine tradotte, revisioni e metadati dopo interruzioni simulate.
-- [ ] Ripristino della cache Actions tra due run e recupero dopo un 429 reale verificati.
+- [x] Ripristino della cache Actions tra due tentativi verificato su 79.746 byte dopo un errore live; la ripresa ha richiesto una sola nuova chiamata e non ha rigenerato le 76 chiamate precedenti.
+- [ ] Ripresa dopo un 429 reale verificata end-to-end.
 - [ ] Primo fascicolo tradotto integralmente, revisionato, controllato e pubblicato con commit atomico; nessun costo o fallback.
 - [ ] Sequenza automatica 3–172 e retro-review 1–2 eseguite secondo RL-10–RL-13.
 
