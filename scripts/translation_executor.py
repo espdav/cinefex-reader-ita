@@ -201,7 +201,7 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     entry=manifest.get("issues",{}).get(str(issue))
     if not isinstance(entry,dict) or (entry.get("verified") is not False and not (allow_verified_review and entry.get("verified") is True)):
         raise ValueError(f"Issue {issue}: manifest is not eligible for translation production/review")
-    content_changed=bool(new_ids) or any(not (root/path).is_file() or (root/path).read_bytes()!=payload for path,payload in changes.items())
+    content_changed=bool(new_ids) or any(path!="scripts/indexing/data/franchise-translations-it.json" and (not (root/path).is_file() or (root/path).read_bytes()!=payload) for path,payload in changes.items())
     entry["translated_pages"]=sorted(existing_ids|set(new_ids),key=page_sort_key)
     entry["translation_complete"]=True
     entry["editorial_review_complete"]=True
