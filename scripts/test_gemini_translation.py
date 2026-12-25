@@ -144,3 +144,26 @@ class QuotaCooldownTests(unittest.TestCase):
   data=calculate_cooldown(json.dumps(body).encode(),{},now)
   self.assertEqual(data["category"],"RPD")
   self.assertIn("Pacific-midnight-RPD",data["retry_source"])
+
+ def test_unknown_429_backoff_increases_and_caps_at_12_hours(self):
+  from datetime import datetime,timezone,timedelta
+  from translation_cooldown import calculate_cooldown
+  now=datetime(2026,12,25,12,0,tzinfo=timezone.utc)
+  second=calculate_cooldown(b'{"error":{"code":429}}',{},now,2)
+  sixth=calculate_cooldown(b'{"error":{"code":429}}',{},now,6)
+  self.assertEqual(second["category"],"FALLBACK_2H")
+  self.assertEqual(datetime.fromisoformat(second["blocked_until_utc"].replace("Z","+00:00")),now+timedelta(hours=2))
+  self.assertEqual(sixth["category"],"FALLBACK_12H")
+  self.assertEqual(datetime.fromisoformat(sixth["blocked_until_utc"].replace("Z","+00:00")),now+timedelta(hours=12))
+ def test_record_cooldown_preserves_consecutive_failure_count(self):
+  import tempfile
+  from datetime import datetime,timezone
+  from translation_cooldown import record_cooldown,COOLDOWN_FILENAME
+  now=datetime(2026,12,25,12,0,tzinfo=timezone.utc)
+  with tempfile.TemporaryDirectory() as d:
+   first=record_cooldown(b'{"error":{"code":429}}',{},d,now)
+   second=record_cooldown(b'{"error":{"code":429}}',{},d,now)
+   self.assertEqual(first["consecutive_429_count"],1)
+   self.assertEqual(second["consecutive_429_count"],2)
+   self.assertEqual(second["category"],"FALLBACK_2H")
+   self.assertTrue(__import__("pathlib").Path(d,COOLDOWN_FILENAME).exists())
