@@ -45,6 +45,8 @@ jobs:
           key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}
           restore-keys: |
             ${{ runner.os }}-cinefex-rd14-
+      - name: Initialize checkpoint directory
+        run: mkdir -p "$RUNNER_TEMP/cinefex-translation-checkpoints"
       - name: Require Gemini Free Tier secret without revealing it
         shell: bash
         run: |
@@ -152,7 +154,7 @@ jobs:
           exit 1
       - name: Remove completed issue checkpoints from the cache
         if: success()
-        run: rm -rf "${{ runner.temp }}/cinefex-translation-checkpoints"
+        run: rm -rf "${{ runner.temp }}/cinefex-translation-checkpoints" && mkdir -p "${{ runner.temp }}/cinefex-translation-checkpoints"
       - name: Save resumable checkpoints even after quota or provider failure
         if: always()
         uses: actions/cache/save@v4
