@@ -24,6 +24,11 @@ class EditorialSelfReviewTests(unittest.TestCase):
              review(self.fixed),review(self.fixed)]
   self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0)),self.fixed)
   self.assertEqual(responses,[])
+ def test_correction_cycle_blocks_without_attempt_limit(self):
+  responses=[review(self.draft),review(self.draft,3,["Italiano"],corrected=self.fixed),
+             review(self.fixed,3,["Fedelta"],corrected=self.draft)]
+  with self.assertRaisesRegex(EditorialReviewError,"correction cycle detected"):
+   iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0))
  def test_repeated_failure_without_progress_blocks(self):
   response=review(self.draft,2,["Omission"])
   with self.assertRaisesRegex(EditorialReviewError,"Bilingual editorial review failed"):
