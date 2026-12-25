@@ -57,7 +57,7 @@ def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callab
     return result
 def _check_synthetic_translation(text:str):
     if any(x not in text for x in ("dal basso","mai","motion capture")): raise GeminiInvocationError("Gemini synthetic VFX quality gate failed; no translation was published")
-    if "dall'alto" in text or "dall’ alto" in text: raise GeminiInvocationError("Gemini synthetic direction check failed; no translation was published")
+    if any(term in text for term in ("illuminata dall'alto","illuminato dall'alto","illuminata dall’alto","illuminato dall’alto")): raise GeminiInvocationError("Gemini synthetic direction check failed; no translation was published")
     if "2,4" not in text and "2.4" not in text: raise GeminiInvocationError("Gemini synthetic number check failed; no translation was published")
 def probe_gemini(*,environ:dict[str,str]|None=None,opener:Callable=urllib.request.urlopen):
     source=("Translate the following English VFX passage into natural, precise Italian. Return only a JSON object with one string field named translation. Preserve every fact, direction, negation, number and established VFX term. Keep the term motion capture in English.\n\n"

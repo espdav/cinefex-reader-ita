@@ -632,7 +632,10 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
 ROOT = Path(__file__).resolve().parents[1]
 
 def main()->int:
-    import sys
+    import argparse,sys
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--execute',action='store_true',required=True,help='perform one issue after Gemini Free Tier gates pass')
+    parser.parse_args()
     if os.environ.get("CINEFEX_TRANSLATION_LIVE_ENABLED") != "true":
         print(json.dumps({"blocked":True,"reason":"live translation gate is disabled","model_invoked":False,"writes_performed":False}))
         return 2

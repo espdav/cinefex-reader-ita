@@ -35,10 +35,11 @@ class GeminiTests(unittest.TestCase):
   g._reset_rate_state_for_tests()
   with self.assertRaisesRegex(GeminiInvocationError,"maxOutputTokens"):run_gemini_prompt("x",environ=self.env,opener=lambda *a,**k:resp("{}", "MAX_TOKENS"),clock=lambda:1)
  def test_rate_limit_and_request_ceiling(self):
-  sleeps=[];ticks=iter([1,5.2]);clock=lambda:next(ticks)
+  sleeps=[];now=[1.0];clock=lambda:now[0]
+  def sleep(seconds): sleeps.append(seconds);now[0]+=seconds
   op=lambda *a,**k:resp('{"ok":true}')
-  run_gemini_prompt("1",environ=self.env,opener=op,clock=clock,sleep_fn=sleeps.append)
-  run_gemini_prompt("2",environ=self.env,opener=op,clock=clock,sleep_fn=sleeps.append)
+  run_gemini_prompt("1",environ=self.env,opener=op,clock=clock,sleep_fn=sleep)
+  run_gemini_prompt("2",environ=self.env,opener=op,clock=clock,sleep_fn=sleep)
   self.assertAlmostEqual(sleeps[0],4.1);g._REQUEST_COUNT=300
   with self.assertRaisesRegex(GeminiInvocationError,"ceiling"):run_gemini_prompt("3",environ=self.env,opener=op,clock=lambda:10)
  def test_synthetic_probe_translation_and_reviewer(self):
