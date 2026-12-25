@@ -27,6 +27,15 @@ class ExecutorTests(unittest.TestCase):
   return json.dumps({"pages":[{"page":p["page"],"heading":"Titolo" if p["source_heading"] else "",
     "paragraphs":["IT "+v if v else "" for v in p["paragraphs"]],
     "captions":["IT "+v if v else "" for v in p["captions"]],"footers":["IT "+v if v else "" for v in p.get("footers",[])]} for p in source["pages"]]},ensure_ascii=False)
+ @patch("translation_executor.audit")
+ def test_live_apply_requires_explicit_editorial_reviewer(self,audit):
+  audit.return_value={"candidate_issue":3}
+  before={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+  with self.assertRaisesRegex(ValueError,"without iterative editorial self-review"):
+   execute_issue(self.root,self.fake_translator,apply=True)
+  after={p.relative_to(self.root).as_posix():p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+  self.assertEqual(before,after)
+
  @patch("translation_executor.extract_issue_native_sources")
  @patch("translation_executor.audit")
  def test_mock_translation_stages_complete_issue_without_writing(self,audit,extract):
