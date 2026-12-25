@@ -17,7 +17,8 @@ class ExecutorTests(unittest.TestCase):
  def tearDown(self): self.tmp.cleanup()
  def fake_reviewer(self,prompt):
   from translation_self_review import DIMENSIONS
-  candidate=prompt.rsplit("OUTPUT CANDIDATO:\n",1)[1]
+  marker="OUTPUT CANDIDATO:\n" if "OUTPUT CANDIDATO:\n" in prompt else "TESTO ITALIANO CANDIDATO:\n"
+  candidate=prompt.rsplit(marker,1)[1]
   return json.dumps({"scores":{key:5 for key in DIMENSIONS},"critical_errors":[],"issues":[],"corrected_output":candidate})
  def fake_translator(self,prompt):
   if '"related_source_titles"' in prompt: return json.dumps({"titles":["Star Wars"]})
