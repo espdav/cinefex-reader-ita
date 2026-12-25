@@ -109,7 +109,7 @@ class QuotaCooldownTests(unittest.TestCase):
    def op(req,timeout):
     calls.append(1)
     raise urllib.error.HTTPError(req.full_url,429,"limited",headers,io.BytesIO(json.dumps(body).encode()))
-   env={**self.env,"CINEFEX_CHECKPOINT_DIR":d}
+   env={"GEMINI_API_KEY":"fake","CINEFEX_CHECKPOINT_DIR":d}
    with self.assertRaisesRegex(GeminiInvocationError,"delayed resume"): run_gemini_prompt("x",environ=env,opener=op,clock=lambda:1)
    self.assertEqual(len(calls),1)
    data=json.load(open(f"{d}/{COOLDOWN_FILENAME}",encoding="utf-8"))
@@ -134,3 +134,13 @@ class QuotaCooldownTests(unittest.TestCase):
   until=datetime.fromisoformat(data["blocked_until_utc"].replace("Z","+00:00"))
   self.assertEqual(data["category"],"RETRY_DELAY")
   self.assertEqual(until,now+timedelta(seconds=4230))
+
+ def test_daily_quota_failure_description_is_recognized(self):
+  from datetime import datetime,timezone
+  from translation_cooldown import calculate_cooldown
+  now=datetime(2026,12,25,12,0,tzinfo=timezone.utc)
+  body={"error":{"details":[{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[
+   {"description":"Daily limit for requests exceeded","quotaMetric":"gemini.googleapis.com/requests"}]}]}}
+  data=calculate_cooldown(json.dumps(body).encode(),{},now)
+  self.assertEqual(data["category"],"RPD")
+  self.assertIn("Pacific-midnight-RPD",data["retry_source"])
