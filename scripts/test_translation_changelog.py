@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 import subprocess
-from translation_changelog import INTRO,prepend_entry,synchronized_now
+from translation_changelog import INTRO,prepend_entry,synchronized_now,transition_completed_translation_rd
 
 class ChangelogTests(unittest.TestCase):
  def test_prepend_preserves_intro_and_orders_newest_first(self):
@@ -32,3 +32,68 @@ class ChangelogTests(unittest.TestCase):
     datetime(2026,12,24,20,0,tzinfo=__import__("zoneinfo").ZoneInfo("Europe/Rome")))
   self.assertIn("The Fly → La mosca",result)
 if __name__=="__main__": unittest.main()
+
+
+def roadmap_fixture():
+ return """# ROADMAP
+## Riepilogo
+| **ADESSO** | | | |
+| RD-14 | Agent | IN CORSO | MAX |
+| **PROSSIMO** | | | |
+| RD-05 | Issues 4–10 | IN CORSO | MEDIA |
+| RD-07 | Issues 11–172 | DA FARE | MEDIA |
+| **PIÙ AVANTI** | | | |
+| RD-12 | MCP | DA FARE | HIGH |
+## ADESSO
+### RD-14 · Agent
+
+**Stato:** IN CORSO
+
+## PROSSIMO
+### RD-05 · Issues 4–10
+
+**Stato:** IN CORSO
+
+### RD-07 · Issues 11–172
+
+**Stato:** DA FARE
+
+### RD-12 · MCP
+
+**Stato:** DA FARE
+
+## Registro permanente dei codici RD
+
+| Codice | Stato |
+|---|---|
+| RD-03 | RITIRATO |
+| RD-05 | ATTIVO |
+| RD-07 | ATTIVO |
+| RD-12 | ATTIVO |
+"""
+
+
+class RoadmapMilestoneTests(unittest.TestCase):
+ def test_rd05_closes_only_when_all_its_issues_are_complete_and_rd07_starts(self):
+  manifest={"issues":{str(n):{"translation_complete":True} for n in range(4,11)}}
+  roadmap,closed=transition_completed_translation_rd(roadmap_fixture(),manifest)
+  self.assertEqual(closed,["RD-05"])
+  self.assertNotIn("### RD-05 ·",roadmap)
+  self.assertIn("| RD-05 | RITIRATO |",roadmap)
+  self.assertIn("### RD-07 · Issues 11–172\n\n**Stato:** IN CORSO",roadmap)
+  self.assertIn("| RD-07 | Issues 11–172 | IN CORSO |",roadmap)
+  self.assertLess(roadmap.index("### RD-07 ·"),roadmap.index("## PROSSIMO"))
+ def test_rd05_does_not_close_with_one_incomplete_issue(self):
+  issues={str(n):{"translation_complete":True} for n in range(4,11)}
+  issues["10"]["translation_complete"]=False
+  roadmap,closed=transition_completed_translation_rd(roadmap_fixture(),{"issues":issues})
+  self.assertEqual(closed,[])
+  self.assertIn("### RD-05 ·",roadmap)
+ def test_rd07_closes_after_all_issues_11_to_172(self):
+  roadmap,closed=transition_completed_translation_rd(roadmap_fixture(),{"issues":{str(n):{"translation_complete":True} for n in range(4,11)}})
+  self.assertEqual(closed,["RD-05"])
+  manifest={"issues":{str(n):{"translation_complete":True} for n in range(11,173)}}
+  updated,closed=transition_completed_translation_rd(roadmap,manifest)
+  self.assertEqual(closed,["RD-07"])
+  self.assertNotIn("### RD-07 ·",updated)
+  self.assertIn("| RD-07 | RITIRATO |",updated)

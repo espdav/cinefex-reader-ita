@@ -32,7 +32,7 @@ def _parse_entry_time(line):
     parsed=datetime.strptime(f"{day} {REVERSE[month]} {year} {hour}","%d %m %Y %H:%M")
     return parsed.replace(tzinfo=ZoneInfo("Europe/Rome"))
 
-def prepend_entry(content:str,report:dict,when:datetime)->str:
+def prepend_entry(content:str,report:dict,when:datetime,completed_rd:list[str]|None=None)->str:
     if not content.startswith(INTRO): raise ValueError("CHANGELOG permanent heading/introduction mismatch")
     if report.get("writes_performed") is not True or report.get("candidate_issue") is None:
         raise ValueError("Only a committed translation result can be recorded")
@@ -56,13 +56,114 @@ def prepend_entry(content:str,report:dict,when:datetime)->str:
            ("`verified: true` conservato." if report.get("verified_after_commit") is True else "`verified: false`; se il contenuto verificato è cambiato serve una nuova verifica Reader.") +
            " La verifica Reader resta separata e non blocca l'avanzamento al fascicolo successivo.")
     if detail: entry += " Titoli (originale → italiano): " + detail + "."
+    if "RD-05" in (completed_rd or []):
+        entry += " Completata RD-05: rimossa dalla ROADMAP e ritirata nel registro; RD-07 (fascicoli 11–172) è stata attivata automaticamente."
+    if "RD-07" in (completed_rd or []):
+        entry += " Completata RD-07: rimossa dalla ROADMAP e ritirata nel registro; la sequenza 3–172 è conclusa e resta la retro-review degli issue 1–2 prevista da RL-10."
     return INTRO+"\n\n"+entry+("\n\n"+rest if rest else "\n")
+
+
+def _extract_rd_section(roadmap: str, code: str) -> tuple[str, str]:
+    lines = roadmap.splitlines()
+    start = next((i for i, line in enumerate(lines) if line.startswith(f"### {code} ·")), None)
+    if start is None:
+        raise ValueError(f"ROADMAP is missing active section {code}")
+    end = start + 1
+    while end < len(lines) and not lines[end].startswith("### RD-") and not lines[end].startswith("## "):
+        end += 1
+    section = "\n".join(lines[start:end]).strip()
+    remainder = "\n".join(lines[:start] + lines[end:])
+    return section, remainder
+
+
+def _registry_set(roadmap: str, code: str, status: str) -> str:
+    registry_at = roadmap.index("## Registro permanente")
+    before, registry = roadmap[:registry_at], roadmap[registry_at:]
+    pattern = re.compile(rf"^(\| {re.escape(code)} \| )(ATTIVO|RITIRATO)( \|)$", re.M)
+    updated, count = pattern.subn(rf"\g<1>{status}\g<3>", registry, count=1)
+    if count != 1:
+        raise ValueError(f"ROADMAP registry entry {code} is missing or duplicated")
+    return before + updated
+
+
+def _remove_summary_row(roadmap: str, code: str) -> str:
+    lines = roadmap.splitlines()
+    table_end = next((i for i, line in enumerate(lines) if line == "## ADESSO"), len(lines))
+    before, after = lines[:table_end], lines[table_end:]
+    filtered = [line for line in before if not line.startswith(f"| {code} |")]
+    if len(filtered) == len(before):
+        raise ValueError(f"ROADMAP summary row {code} is missing")
+    return "\n".join(filtered + after)
+
+
+def _promote_summary_row(roadmap: str, code: str) -> str:
+    lines = roadmap.splitlines()
+    row_index = next((i for i, line in enumerate(lines) if line.startswith(f"| {code} |")), None)
+    if row_index is None:
+        raise ValueError(f"ROADMAP summary row {code} is missing")
+    parts = lines[row_index].split("|")
+    if len(parts) < 5:
+        raise ValueError(f"ROADMAP summary row {code} has an invalid shape")
+    parts[3] = " IN CORSO "
+    row = "|".join(parts)
+    lines.pop(row_index)
+    anchor = next((i for i, line in enumerate(lines) if line.startswith("| RD-14 |")), None)
+    if anchor is None:
+        raise ValueError("ROADMAP summary row RD-14 is missing")
+    lines.insert(anchor + 1, row)
+    return "\n".join(lines)
+
+
+def _close_rd(roadmap: str, code: str, next_code: str | None) -> str:
+    _, roadmap = _extract_rd_section(roadmap, code)
+    roadmap = _remove_summary_row(roadmap, code)
+    roadmap = _registry_set(roadmap, code, "RITIRATO")
+    if next_code:
+        section, roadmap = _extract_rd_section(roadmap, next_code)
+        section = re.sub(r"\*\*Stato:\*\* DA FARE", "**Stato:** IN CORSO", section, count=1)
+        if "**Stato:** IN CORSO" not in section:
+            raise ValueError(f"Cannot activate next roadmap task {next_code}")
+        marker = "\n## PROSSIMO"
+        at = roadmap.find(marker)
+        if at < 0:
+            raise ValueError("ROADMAP has no PROSSIMO section")
+        roadmap = roadmap[:at] + "\n\n" + section + "\n" + roadmap[at:]
+        roadmap = _promote_summary_row(roadmap, next_code)
+    return re.sub(r"\n{3,}", "\n\n", roadmap).rstrip() + "\n"
+
+
+def transition_completed_translation_rd(roadmap: str, manifest: dict) -> tuple[str, list[str]]:
+    """Close translation roadmap milestones only when every issue in the range is certified."""
+    completed = []
+    milestones = (("RD-05", 4, 10, "RD-07"), ("RD-07", 11, 172, None))
+    for code, first, last, next_code in milestones:
+        registry = roadmap.split("## Registro permanente", 1)[-1]
+        if not re.search(rf"^\| {code} \| ATTIVO \|$", registry, re.M):
+            continue
+        section, _ = _extract_rd_section(roadmap, code)
+        if not re.search(r"\*\*Stato:\*\* IN CORSO", section):
+            continue
+        issues = manifest.get("issues", {})
+        if all(isinstance(issues.get(str(n)), dict) and issues[str(n)].get("translation_complete") is True
+               for n in range(first, last + 1)):
+            roadmap = _close_rd(roadmap, code, next_code)
+            completed.append(code)
+    return roadmap, completed
+
 
 def update_changelog(path:Path,report_path:Path)->str:
     report=json.loads(report_path.read_text(encoding="utf-8"))
     when=synchronized_now()
     content=path.read_text(encoding="utf-8")
-    updated=prepend_entry(content,report,when)
+    root=path.resolve().parent
+    roadmap_path=root/"ROADMAP.md"
+    manifest_path=root/"content/it/manifest.json"
+    roadmap=roadmap_path.read_text(encoding="utf-8")
+    manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
+    updated_roadmap,completed_rd=transition_completed_translation_rd(roadmap,manifest)
+    updated=prepend_entry(content,report,when,completed_rd)
+    if updated_roadmap != roadmap:
+        roadmap_path.write_text(updated_roadmap,encoding="utf-8")
     path.write_text(updated,encoding="utf-8")
     return updated
 
