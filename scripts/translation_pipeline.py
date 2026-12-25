@@ -70,7 +70,9 @@ def prepare_issue(root:Path)->dict:
     paragraph_repair_count=sum(len(x["pages"]) for x in paragraph_repairs_by_article)
     paragraph_repair_block_count=sum(len(page.get("paragraphs",[])) for item in paragraph_repairs_by_article for page in item["pages"])
     pending_footer_count=sum(len(x["pages"]) for x in footer_pending_by_article)
-    if not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages:
+    manifest=load_json(root/"content/it/manifest.json")
+    retro_review_only=issue in (1,2) and manifest.get("issues",{}).get(str(issue),{}).get("editorial_review_complete") is False
+    if not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages and not retro_review_only:
         raise ValueError(f"Issue {issue}: no missing translatable source pages or checkpoint repairs remain but translation_complete is false; manual reconciliation is required")
     work_units=[]; paragraph_repair_work_units=[]; footer_work_units=[]
     for item in pending_by_article:
@@ -100,7 +102,7 @@ def prepare_issue(root:Path)->dict:
     article_titles_prompt=build_article_titles_prompt(issue,article_titles)
     related_plan=plan_related_translations(root,issue)
     return {
-      "mode":"prepare-dry-run","candidate_issue":issue,"article_count":len(extracted),
+      "mode":"prepare-dry-run","candidate_issue":issue,"retroactive_review_only":retro_review_only,"article_count":len(extracted),
       "source_page_count":len(seen),"existing_page_count":len(existing),
       "pending_page_count":pending_count,
       "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
@@ -117,7 +119,7 @@ def prepare_issue(root:Path)->dict:
       "related_title_count":len(related_plan["names"]),"related_missing_count":len(related_plan["missing"]),
       "related_prompt_characters":len(related_plan["prompt"]),
       "model_invoked":False,"writes_performed":False,
-      "next_step":"Translate only missing pages, paragraph suffixes, footers and metadata; migrate legacy footer slots without retranslation, validate the entire issue, then commit atomically.",
+      "next_step":"Review every existing page record and metadata item; translate any missing source units, apply corrections, revalidate the complete issue, then commit atomically.",
     }
 
 def main()->int:
