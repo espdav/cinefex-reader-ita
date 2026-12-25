@@ -4,7 +4,7 @@ Questo documento traduce in una procedura unica i gate manuali già definiti nel
 
 ## Regole comuni
 
-- Eseguire i sei test nell'ordine indicato. È possibile distribuirli su più sessioni.
+- Eseguire i test PC 1–5 nell'ordine indicato. Il test Android 6 è già stato completato su Lenovo TB-8705F e Pixel 10a il 26 dicembre 2026: non ripeterlo.
 - Per ciascun test registrare uno dei tre esiti: **Sì — nessun problema**, **Problemi**, **Non eseguito**.
 - Raccogliere in un unico rapporto errori, messaggi, contatori, passaggi non riusciti e riferimenti agli screenshot.
 - Non ripetere le verifiche già superate: Prefetch isolato, Globale isolato, pausa/ripresa isolata, stop, ricaricamento ordinario, lettura locale di immagini presenti, inattività RD-13 con cartella collegata, fallback Archive.org dopo scollegamento, localizzazione EN/IT, CORS 12/12 e sopravvivenza IndexedDB dopo riapertura.
@@ -94,6 +94,8 @@ Questo documento traduce in una procedura unica i gate manuali già definiti nel
 
 ## 6. Android — Sessione consolidata RL-30 su Lenovo TB-8705F e Pixel 10a
 
+**STATO: COMPLETATO.** Il rapporto manuale ricevuto il 26 dicembre 2026 registra 13/13 esiti positivi sul Lenovo TB-8705F e 12/12 sul Pixel 10a, senza errori o blocchi. Il gate Android RL-30 è già spuntato nella ROADMAP e registrato nel CHANGELOG. La procedura seguente è conservata come riferimento storico: non ripetere le prove e non avviare un nuovo bulk.
+
 Eseguire una sola sessione consolidata per ciascun dispositivo, usando la PWA già installata. Non reinstallare la PWA e non estendere il test ad altri dispositivi o browser.
 
 **Su ciascun dispositivo:**
@@ -119,7 +121,7 @@ Eseguire una sola sessione consolidata per ciascun dispositivo, usando la PWA gi
 
 ## Rapporto unico
 
-Per ciascuno dei sei test registrare un solo esito:
+Per ciascuno dei cinque test PC ancora aperti registrare un solo esito. Il test Android 6 è già superato e non va ripetuto:
 
 - **Sì:** test eseguito e nessun problema.
 - **Problemi:** test eseguito, ma è stata rilevata almeno un'anomalia.
