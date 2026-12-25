@@ -40,6 +40,16 @@ def load_assignment(path: Path, variable: str):
         raise ValueError(f"{path}: invalid {variable} JSON: {exc}") from exc
 
 
+def page_record_ids(root:Path,issue:int)->list[str]:
+    """Read only filenames; used while retro-review may contain unauthorized OCR-derived records."""
+    directory=root/"content/it/issues"/str(issue)/"pages"
+    if not directory.exists():
+        return []
+    if not directory.is_dir():
+        raise ValueError(f"{directory}: expected directory")
+    return sorted((page_from_filename(path.stem) for path in directory.glob("*.json") if path.is_file()),key=page_sort_key)
+
+
 def page_records(root: Path, issue: int) -> list[str]:
     directory = root / "content/it/issues" / str(issue) / "pages"
     if not directory.exists():
