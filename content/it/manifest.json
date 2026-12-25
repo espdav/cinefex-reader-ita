@@ -68,7 +68,8 @@
         "71"
       ],
       "verified": true,
-      "translation_complete": true
+      "translation_complete": true,
+      "editorial_review_complete": false
     },
     "2": {
       "status": "completed",
@@ -112,7 +113,8 @@
         "71"
       ],
       "verified": true,
-      "translation_complete": true
+      "translation_complete": true,
+      "editorial_review_complete": false
     },
     "3": {
       "status": "in_progress",
