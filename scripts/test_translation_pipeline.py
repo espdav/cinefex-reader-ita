@@ -124,19 +124,14 @@ class PipelineTests(unittest.TestCase):
   self.assertFalse(result["model_invoked"])
   self.assertFalse(result["writes_performed"])
 
- def test_real_issue3_dry_run_includes_prefix_repair_and_legacy_footer_migrations(self):
+ def test_completed_issue3_advances_pipeline_to_issue4(self):
   root=Path(__file__).resolve().parents[1]
   result=translation_pipeline.prepare_issue(root)
-  self.assertEqual(result["candidate_issue"],3)
-  self.assertEqual(result["source_page_count"],37)
-  self.assertEqual(result["existing_page_count"],30)
-  self.assertEqual(result["pending_page_count"],7)
-  self.assertEqual(result["pending_paragraph_repair_count"],1)
-  self.assertEqual(result["pending_paragraph_repair_block_count"],5)
-  self.assertEqual(result["paragraph_repair_pages"],[{"article_id":"2","page":"52"}])
-  self.assertEqual(result["legacy_footer_migration_count"],2)
-  self.assertEqual(result["legacy_footer_migration_pages"],["41","56"])
-  self.assertEqual(result["pending_footer_count"],0)
+  manifest=json.loads((root/"content/it/manifest.json").read_text(encoding="utf-8"))
+  self.assertTrue(manifest["issues"]["3"]["translation_complete"])
+  self.assertTrue(manifest["issues"]["3"]["editorial_review_complete"])
+  self.assertEqual(result["candidate_issue"],4)
+  self.assertFalse(result["source_coverage_blocked"])
   self.assertFalse(result["model_invoked"])
   self.assertFalse(result["writes_performed"])
 
