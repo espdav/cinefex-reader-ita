@@ -49,8 +49,9 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - [x] Ripristino della cache Actions tra due tentativi verificato su 79.746 byte dopo un errore live; la ripresa ha richiesto una sola nuova chiamata e non ha rigenerato le 76 chiamate precedenti.
 - [x] Ripresa dopo un HTTP 429 reale verificata end-to-end: 94.202 byte ripristinati nel run successivo, una sola chiamata per riprendere la revisione e nessuna rigenerazione delle traduzioni.
 - [x] Primo fascicolo tradotto integralmente, revisionato, controllato e pubblicato con commit atomico; nessun costo o fallback (issue 3, commit 8822f0e6).
-- [ ] Verifica nel Reader dei titoli sidebar italiani e gate automatico che impedisce `translation_complete`/rimozione badge finché tutti i titoli home/sidebar non sono tradotti e gli script di localizzazione non sono caricati.
-- [ ] Sequenza automatica 3–172 e retro-review 1–2 eseguite secondo RL-10–RL-13.
+- [x] Gate automatico dei metadati: ogni fascicolo deve avere titoli italiani completi e coerenti in home/sidebar; il commit normalizza `issue-localization.js` prima di `reader.js` e `i18n.js` dopo il bootstrap, rimuovendo copie duplicate o fuori ordine. Test unitari e dry-run superati.
+- [x] Planner e gate di fase verificati in dry-run: ordine RD-03 → RD-05 → RD-07, issue 3–172 senza salti e retro-review 1–2 soltanto dopo la sequenza prevista. La verifica browser manuale resta separata e non è prerequisito per `translation_complete` secondo RL-10.
+- [ ] Esecuzione live positiva dopo il cooldown: riprendere issue 4 dal checkpoint, completare traduzione e revisione, pubblicare il commit atomico e verificare che il run successivo selezioni l'issue 5.
 
 ### RD-05 · Tradurre i fascicoli 4–10
 
