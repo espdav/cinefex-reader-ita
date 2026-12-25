@@ -56,7 +56,16 @@ def _schema_instruction():
     "critical_errors elenca ogni errore critico. corrected_output mantiene esattamente struttura, chiavi, tipi, numero e ordine "
     "delle unità dell'output candidato.")
 def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callable[[str],str],phase:str)->str:
-    result,corrected=_parse_review(reviewer_call(prompt),candidate)
+    try:
+        result,corrected=_parse_review(reviewer_call(prompt),candidate)
+    except EditorialReviewError as exc:
+        if str(exc)!="Translation or correction is not valid JSON":
+            raise
+        format_repair=(prompt+"\\n\\nCORREZIONE FORMATO OBBLIGATORIA — Il campo corrected_output precedente non conteneva JSON valido. "
+            "Restituisci nuovamente l'intero oggetto di revisione secondo lo schema richiesto. "
+            "Se correggi il candidato, corrected_output deve essere una stringa contenente JSON completo, valido e con struttura identica. "
+            "Non restituire testo libero, Markdown o un oggetto parziale.")
+        result,corrected=_parse_review(reviewer_call(format_repair),candidate)
     if _passed(result) and corrected==candidate:
         return candidate
     if corrected!=candidate:
