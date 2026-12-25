@@ -21,10 +21,12 @@ class RelatedTranslationTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,"Star Wars"): parse_related_titles_response('{"titles":["Guerre stellari"]}',["Star Wars"])
   with self.assertRaisesRegex(ValueError,"Long dash"): parse_related_titles_response('{"titles":["Star Wars","Titolo – altro"]}',["Star Wars","The Fly"])
  def test_reviewed_correction_can_replace_existing_franchise_label(self):
-  changes=build_related_changes(self.root,{"Star Wars":"Star Wars","The Fly":"La mosca"},allow_existing_overwrite=True)
+  mapping_path=self.root/"scripts/indexing/data/franchise-translations-it.json"
+  mapping_path.write_text('{"Star Wars":"Star Wars","The Fly":"La mosca"}',encoding="utf-8")
+  changes=build_related_changes(self.root,{"Star Wars":"Star Wars","The Fly":"La mosca (rivista)"},allow_existing_overwrite=True)
   mapping=json.loads(changes["scripts/indexing/data/franchise-translations-it.json"])
   self.assertEqual(mapping["Star Wars"],"Star Wars")
-  self.assertEqual(mapping["The Fly"],"La mosca")
+  self.assertEqual(mapping["The Fly"],"La mosca (rivista)")
  def test_changes_keep_original_search_names_and_add_italian_labels(self):
   changes=build_related_changes(self.root,{"The Fly":"La mosca"})
   mapping=json.loads(changes["scripts/indexing/data/franchise-translations-it.json"])
