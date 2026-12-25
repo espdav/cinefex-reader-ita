@@ -87,6 +87,7 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         orphan_dir=self.root/"content/it/issues/1/pages"
         (orphan_dir/"001.json").write_text(json.dumps({"issue":1,"page":"1","translation":"Existing"}),encoding="utf-8")
         (orphan_dir/"005.json").write_text("OCR-derived record body must not be read",encoding="utf-8")
+        self.assertEqual(MODULE.page_record_ids(self.root,1),["1","5"])
         with patch.object(MODULE,"select_next_issue",return_value=1):
             report=MODULE.audit(self.root)
         self.assertEqual(report["candidate_issue"],1)
@@ -114,6 +115,7 @@ class TranslationAgentDryRunTests(unittest.TestCase):
         orphan_dir=self.root/"content/it/issues/1/pages"
         (orphan_dir/"001.json").write_text(json.dumps({"issue":1,"page":"1","translation":"Existing"}),encoding="utf-8")
         (orphan_dir/"005.json").write_text("Unauthorized legacy record body must not be read",encoding="utf-8")
+        self.assertEqual(MODULE.page_record_ids(self.root,1),["1","5"])
         report=MODULE.audit(self.root)
         self.assertEqual(report["candidate_issue"],3)
         self.assertFalse(report["source_coverage_blocked"])
