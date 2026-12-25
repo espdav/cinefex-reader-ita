@@ -16,11 +16,11 @@ def _same_shape(original,corrected):
 def _decode_review_json(raw):
     if not isinstance(raw,str):
         raise EditorialReviewError("Editorial reviewer returned malformed JSON")
-    text=raw.strip().lstrip("\\ufeff")
+    text=raw.strip().lstrip("\ufeff")
     if text.startswith("```") and text.endswith("```"):
         lines=text.splitlines()
         if len(lines)>=3 and lines[0].strip().lower() in ("```","```json") and lines[-1].strip()=="```":
-            text="\\n".join(lines[1:-1]).strip()
+            text="\n".join(lines[1:-1]).strip()
     try:
         return json.loads(text)
     except (TypeError,json.JSONDecodeError):

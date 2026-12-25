@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 15:59 CET:** La prima CI della correzione ha rilevato due difetti nei nuovi test, non nel codice produttivo: il fixture del blocco Markdown conteneva escape letterali anziché newline e un'asserzione usava il messaggio d'errore precedente. Corretti entrambi; il parser ora normalizza correttamente BOM e righe del fence. Il run live precedente ha comunque rispettato il nuovo arresto immediato e salvato 89.415 byte di checkpoint; nessuna traduzione è stata pubblicata.
+
 - **25 dicembre 2026 alle ore 15:58 CET:** Verificato che anche il file del workflow live era escluso dai trigger push: la modifica precedente non aveva quindi avviato il test automatico. Rimossa l'esclusione del workflow stesso e aggiornata la relativa regressione. Ora una modifica al codice dell'agente o alla sua configurazione attiva la pipeline gated; i push di soli test e documentazione restano esclusi dal consumo di quota.
 
 - **25 dicembre 2026 alle ore 15:57 CET:** La modifica al revisore era esclusa dai trigger push del workflow live, quindi il commit correttivo non avrebbe avviato una nuova prova produttiva. Rimossa soltanto l'esclusione di `scripts/translation_self_review.py`; le modifiche ai soli test restano escluse. Aggiornato il test di sicurezza del workflow: le modifiche al codice di revisione attivano ora la verifica live gated e la suite read-only, consentendo di riprendere i checkpoint issue 4 senza dispatch manuale.

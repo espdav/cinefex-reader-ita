@@ -77,7 +77,7 @@ class EditorialSelfReviewTests(unittest.TestCase):
   malformed=review(self.draft,3,["Omission"],corrected="not valid JSON")
   calls=[]
   def model(prompt): calls.append(prompt); return malformed
-  with self.assertRaisesRegex(EditorialReviewError,"Editorial correction must be a non-empty JSON string"):
+  with self.assertRaisesRegex(EditorialReviewError,"Translation or correction is not valid JSON"):
    iteratively_self_review(self.source,self.draft,model)
   self.assertEqual(len(calls),1)
  def test_malformed_review_json_blocks_without_retry(self):
@@ -86,7 +86,7 @@ class EditorialSelfReviewTests(unittest.TestCase):
    iteratively_self_review(self.source,self.draft,lambda p:calls.append(p) or "not json")
   self.assertEqual(len(calls),1)
  def test_markdown_fenced_json_review_is_accepted(self):
-  response="\`\`\`json\\n"+review(self.draft)+"\\n\`\`\`"
+  response="```json\n"+review(self.draft)+"\n```"
   self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:response),self.draft)
  def test_invalid_score_blocks(self):
   data=json.loads(review(self.draft)); data["scores"][DIMENSIONS[0]]=6
