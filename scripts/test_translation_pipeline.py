@@ -86,6 +86,7 @@ class PipelineTests(unittest.TestCase):
   (pages/"002.json").write_text("Unauthorized OCR-derived record body must not be read",encoding="utf-8")
   blocked=translation_pipeline.prepare_issue(self.root)
   self.assertTrue(blocked["blocked_from_translation"])
+  self.assertTrue(blocked["source_coverage_blocked"])
   self.assertFalse(blocked["model_invoked"])
   self.assertFalse(blocked["writes_performed"])
 
