@@ -68,7 +68,8 @@ class PipelineTests(unittest.TestCase):
   (self.root/"issues/1").mkdir(parents=True)
   (self.root/"issues/1/reading.js").write_text('window.CINEFEX_READING={"issue":1,"articles":[{"id":"a","title":"Article"}]};',encoding="utf-8")
   (self.root/"issues/1/data.js").write_text('window.ISSUE={"issue":1,"stories":[{"title":"Story"}]};',encoding="utf-8")
-  catalog=json.loads((self.root/"assets/data/catalog.js").read_text(encoding="utf-8"))
+  catalog_text=(self.root/"assets/data/catalog.js").read_text(encoding="utf-8")
+  catalog=json.loads(catalog_text.split("=",1)[1].strip().removesuffix(";"))
   catalog.append({"issue":1,"stories":["Story"]})
   (self.root/"assets/data/catalog.js").write_text("window.CATALOG="+json.dumps(catalog)+";",encoding="utf-8")
   manifest={"issues":{"1":{"editorial_review_complete":False}}}
