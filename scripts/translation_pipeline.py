@@ -22,7 +22,7 @@ def _assignment(path:Path,variable:str)->dict:
 
 def prepare_issue(root:Path)->dict:
     report=audit(root); issue=report.get("candidate_issue")
-    if report.get("blocked_from_translation"):
+    if report.get("source_coverage_blocked"):
         return {**report,"mode":"prepare-dry-run","model_invoked":False,"writes_performed":False}
     if issue is None:
         return {"mode":"prepare-dry-run","candidate_issue":None,"pending_page_count":0,
@@ -70,7 +70,7 @@ def prepare_issue(root:Path)->dict:
         raise ValueError(f"Issue {issue}: existing page checkpoints are outside authorized source coverage: {sorted(existing-seen,key=page_sort_key)}")
     orphaned=sorted(existing-seen,key=page_sort_key)
     if orphaned:
-        return {"mode":"prepare-dry-run","candidate_issue":issue,"blocked_from_translation":True,
+        return {"mode":"prepare-dry-run","candidate_issue":issue,"blocked_from_translation":True,"source_coverage_blocked":True,
                 "source_review_blockers":[{"issue":issue,"orphaned_page_ids":orphaned,
                 "reason":"Existing page records lack authorized source coverage; OCR and non-authorized sources are prohibited."}],
                 "model_invoked":False,"writes_performed":False,
@@ -112,7 +112,7 @@ def prepare_issue(root:Path)->dict:
     article_titles_prompt=build_article_titles_prompt(issue,article_titles)
     related_plan=plan_related_translations(root,issue)
     return {
-      "mode":"prepare-dry-run","candidate_issue":issue,"retroactive_review":retroactive_review,"retroactive_review_only":retro_review_only,"article_count":len(extracted),
+      "mode":"prepare-dry-run","candidate_issue":issue,"retroactive_review":retroactive_review,"retroactive_review_only":retro_review_only,"retro_review_blockers":report.get("retro_review_blockers",[]),"source_coverage_blocked":False,"article_count":len(extracted),
       "source_page_count":len(seen),"existing_page_count":len(existing),
       "pending_page_count":pending_count,
       "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
