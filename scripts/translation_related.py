@@ -43,6 +43,7 @@ def plan_related_translations(root:Path,issue:int)->dict:
 def build_related_changes(root:Path,translated:dict[str,str],*,allow_existing_overwrite:bool=False)->dict[str,bytes]:
     mapping_path=root/MAPPING_PATH
     mapping=json.loads(mapping_path.read_text(encoding="utf-8")) if mapping_path.exists() else {}
+    original_mapping=dict(mapping)
     if not isinstance(mapping,dict): raise ValueError("Related-title translation mapping is invalid")
     if not translated and not mapping_path.exists(): return {}
     for source,value in translated.items():
@@ -52,6 +53,7 @@ def build_related_changes(root:Path,translated:dict[str,str],*,allow_existing_ov
         mapping[source]=value
     related_path=root/RELATED_PATH
     related=_load_assignment(related_path,"CINEFEX_RELATED")
+    original_related=json.loads(json.dumps(related))
     for stories in related.values():
         for story in stories.values():
             names=story.get("f",[])
@@ -61,7 +63,9 @@ def build_related_changes(root:Path,translated:dict[str,str],*,allow_existing_ov
                 story.pop("f_it",None)
     related_source=related_path.read_text(encoding="utf-8")
     comment=related_source.split("\n",1)[0]
-    return {
-        MAPPING_PATH.as_posix():(json.dumps(mapping,ensure_ascii=False,indent=2)+"\n").encode("utf-8"),
-        RELATED_PATH.as_posix():(comment+"\nwindow.CINEFEX_RELATED="+json.dumps(related,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
-    }
+    changes={}
+    if mapping != original_mapping:
+        changes[MAPPING_PATH.as_posix()]=(json.dumps(mapping,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
+    if related != original_related:
+        changes[RELATED_PATH.as_posix()]=(comment+"\nwindow.CINEFEX_RELATED="+json.dumps(related,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
+    return changes
