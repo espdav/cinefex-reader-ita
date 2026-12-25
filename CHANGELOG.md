@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **25 dicembre 2026 alle ore 13:30 CET:** Su decisione esplicita dell'utente, riaperta RD-14 alla valutazione read-only di modelli open-weight eseguiti su runner GitHub Actions CPU standard gratuiti. Cloudflare Workers AI resta l'unico provider attualmente autorizzato per la produzione; nessun fallback automatico. Il test Hy-MT3 7B precedente non supera il gate qualità per l'inversione «illuminated from below» → «illuminata dall'alto». La valutazione deve confrontare almeno Hy-MT3 7B e 1.8B, verificare licenze, costo zero, prestazioni, ripresa da checkpoint e qualità editoriale; nessuna scrittura editoriale o pubblicazione prima di una successiva approvazione esplicita dell'utente.
+
 - **25 dicembre 2026 alle ore 03:32 CET:** La CI ha rilevato che l'import `re` già presente localmente in un'altra funzione non era disponibile al nuovo helper di split. Aggiunto l'import globale al modulo; la logica adattiva non cambia. Nuova CI read-only richiesta.
 
 - **25 dicembre 2026 alle ore 03:30 CET:** La CI della suddivisione adattiva ha individuato un errore di import nel test del testo lungo (`re` non definito). Aggiunto l'import mancante; il comportamento resta invariato: split solo dopo `max_completion_tokens`, nessun retry su quota/rete/provider. Nuova CI read-only richiesta.
