@@ -207,7 +207,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertFalse((root/"content/it/issues/3/pages/042.json").exists())
  def test_existing_footer_translation_is_additive(self):
   pages=self.root/"content/it/issues/3/pages"; pages.mkdir(parents=True)
-  original={"issue":3,"page":"4","source_file":"issues/3/assets/source.html","source_heading":"TITLE",
+  original={"issue":3,"page":"4","source_file":"issues/3/assets/source.html","source_heading":"TITLE","heading":"Titolo",
             "translation":"Testo già tradotto\n\nSecondo paragrafo già tradotto","captions":["A caption"]}
   target=pages/"004.json"; target.write_text(json.dumps(original),encoding="utf-8")
   with patch("translation_executor.extract_issue_native_sources",return_value=self.articles), patch("translation_executor.audit",return_value={"candidate_issue":3}):
