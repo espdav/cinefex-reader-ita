@@ -79,8 +79,10 @@ def prepare_issue(root:Path)->dict:
     paragraph_repair_count=sum(len(x["pages"]) for x in paragraph_repairs_by_article)
     paragraph_repair_block_count=sum(len(page.get("paragraphs",[])) for item in paragraph_repairs_by_article for page in item["pages"])
     pending_footer_count=sum(len(x["pages"]) for x in footer_pending_by_article)
-    manifest=load_json(root/"content/it/manifest.json")
-    retroactive_review=issue in (1,2) and manifest.get("issues",{}).get(str(issue),{}).get("editorial_review_complete") is False
+    retroactive_review=False
+    if issue in (1,2):
+        manifest=load_json(root/"content/it/manifest.json")
+        retroactive_review=manifest.get("issues",{}).get(str(issue),{}).get("editorial_review_complete") is False
     retro_review_only=retroactive_review and not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages
     if not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages and not retro_review_only:
         raise ValueError(f"Issue {issue}: no missing translatable source pages or checkpoint repairs remain but translation_complete is false; manual reconciliation is required")
