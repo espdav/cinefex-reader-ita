@@ -43,8 +43,8 @@ def plan_related_translations(root:Path,issue:int)->dict:
 def build_related_changes(root:Path,translated:dict[str,str],*,allow_existing_overwrite:bool=False)->dict[str,bytes]:
     mapping_path=root/MAPPING_PATH
     mapping=json.loads(mapping_path.read_text(encoding="utf-8")) if mapping_path.exists() else {}
-    original_mapping=dict(mapping)
     if not isinstance(mapping,dict): raise ValueError("Related-title translation mapping is invalid")
+    original_mapping=dict(mapping)
     if not translated and not mapping_path.exists(): return {}
     for source,value in translated.items():
         if source in mapping and mapping[source]!=value and not allow_existing_overwrite:
