@@ -153,8 +153,8 @@ class QuotaCooldownTests(unittest.TestCase):
   sixth=calculate_cooldown(b'{"error":{"code":429}}',{},now,6)
   self.assertEqual(second["category"],"FALLBACK_2H")
   self.assertEqual(datetime.fromisoformat(second["blocked_until_utc"].replace("Z","+00:00")),now+timedelta(hours=2))
-  self.assertEqual(sixth["category"],"FALLBACK_12H")
-  self.assertEqual(datetime.fromisoformat(sixth["blocked_until_utc"].replace("Z","+00:00")),now+timedelta(hours=12))
+  self.assertEqual(sixth["category"],"FALLBACK_11H")
+  self.assertEqual(datetime.fromisoformat(sixth["blocked_until_utc"].replace("Z","+00:00")),now+timedelta(hours=11))
  def test_record_cooldown_preserves_consecutive_failure_count(self):
   import tempfile
   from datetime import datetime,timezone
@@ -167,3 +167,12 @@ class QuotaCooldownTests(unittest.TestCase):
    self.assertEqual(second["consecutive_429_count"],2)
    self.assertEqual(second["category"],"FALLBACK_2H")
    self.assertTrue(__import__("pathlib").Path(d,COOLDOWN_FILENAME).exists())
+
+ def test_server_retry_info_longer_than_local_cap_is_respected(self):
+  from datetime import datetime,timezone,timedelta
+  from translation_cooldown import calculate_cooldown
+  now=datetime(2026,12,25,12,0,tzinfo=timezone.utc)
+  body={"error":{"details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"46800s"}]}}
+  data=calculate_cooldown(json.dumps(body).encode(),{},now,6)
+  until=datetime.fromisoformat(data["blocked_until_utc"].replace("Z","+00:00"))
+  self.assertEqual(until,now+timedelta(hours=13,seconds=30))
