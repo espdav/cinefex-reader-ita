@@ -306,7 +306,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertIsNone(_legacy_footer_split(page41,source41))
   page56=json.loads((root/"content/it/issues/3/pages/056.json").read_text(encoding="utf-8"))
   page52=json.loads((root/"content/it/issues/3/pages/052.json").read_text(encoding="utf-8"))
-  self.assertEqual(len(page52["translation"].split("\\n\\n")),8)
+  self.assertEqual(len(page52["translation"].split("\n\n")),8)
   self.assertNotIn("\\n\\n",page52["translation"])
   source56=next(p for a in articles for p in a["pages"] if p["page"]=="56")
   self.assertIsNone(_legacy_footer_split(page56,source56))
