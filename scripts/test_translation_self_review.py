@@ -13,7 +13,6 @@ class EditorialSelfReviewTests(unittest.TestCase):
   response=review(self.draft)
   self.assertIsNone(json.loads(response)["corrected_output"])
   self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:response),self.draft)
-
  def test_bilingual_and_monolingual_passes_are_separate(self):
   calls=[]
   def model(prompt): calls.append(prompt); return review(self.draft)
@@ -35,18 +34,29 @@ class EditorialSelfReviewTests(unittest.TestCase):
              review(self.fixed,3,["Fedelta"],corrected=self.draft)]
   with self.assertRaisesRegex(EditorialReviewError,"correction cycle detected"):
    iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0))
- def test_repeated_failure_without_progress_blocks(self):
+ def test_failed_review_requests_an_explicit_correction_then_rechecks_both_passes(self):
+  responses=[review(self.draft,2,["Omission"]),review(self.draft,2,["Omission"],corrected=self.fixed),
+             review(self.fixed),review(self.fixed)]
+  prompts=[]
+  def model(prompt): prompts.append(prompt); return responses.pop(0)
+  self.assertEqual(iteratively_self_review(self.source,self.draft,model),self.fixed)
+  self.assertEqual(responses,[])
+  self.assertIn("CORREZIONE OBBLIGATORIA",prompts[1])
+  self.assertIn("Omission",prompts[1])
+  self.assertIn(self.source,prompts[1])
+ def test_repeated_failure_without_progress_blocks_after_correction_request(self):
   response=review(self.draft,2,["Omission"])
-  with self.assertRaisesRegex(EditorialReviewError,"Bilingual editorial review failed"):
+  with self.assertRaisesRegex(EditorialReviewError,"failed after an explicit correction request"):
    iteratively_self_review(self.source,self.draft,lambda p:response)
  def test_malformed_review_json_blocks(self):
   with self.assertRaisesRegex(EditorialReviewError,"malformed JSON"): iteratively_self_review(self.source,self.draft,lambda p:"not json")
  def test_invalid_score_blocks(self):
   data=json.loads(review(self.draft)); data["scores"][DIMENSIONS[0]]=6
   with self.assertRaisesRegex(EditorialReviewError,"integers from 1 to 5"): iteratively_self_review(self.source,self.draft,lambda p:json.dumps(data))
- def test_critical_error_blocks(self):
-  with self.assertRaisesRegex(EditorialReviewError,"Bilingual editorial review failed"):
-   iteratively_self_review(self.source,self.draft,lambda p:review(self.draft,critical=["Number changed"]))
+ def test_critical_error_blocks_after_correction_request(self):
+  response=review(self.draft,critical=["Number changed"])
+  with self.assertRaisesRegex(EditorialReviewError,"failed after an explicit correction request"):
+   iteratively_self_review(self.source,self.draft,lambda p:response)
  def test_schema_change_blocks(self):
   with self.assertRaisesRegex(EditorialReviewError,"changed the structured output schema"):
    iteratively_self_review(self.source,self.draft,lambda p:review(self.draft,corrected='{"pages":[]}'))

@@ -25,8 +25,7 @@ def _parse_review(raw,candidate):
     if not isinstance(issues,list) or any(not isinstance(x,str) or not x.strip() for x in issues): raise EditorialReviewError("Editorial reviewer issues must be a string array")
     if "corrected_output" not in result: raise EditorialReviewError("Editorial reviewer omitted corrected_output")
     if corrected is None:
-        if _passed(result): return result,candidate
-        raise EditorialReviewError("Editorial review failed without a usable correction")
+        return result,candidate
     if not isinstance(corrected,str) or not corrected.strip(): raise EditorialReviewError("Editorial reviewer correction must be a non-empty JSON string")
     try: before,after=json.loads(candidate),json.loads(corrected)
     except json.JSONDecodeError: raise EditorialReviewError("Translation or correction is not valid JSON") from None
@@ -37,10 +36,29 @@ def _passed(result):
 def _schema_instruction():
     return ('Restituisci esclusivamente JSON valido con questa forma: '
     '{"scores":{"completezza":1,"fedelta_semantica_fattuale":1,"italiano_naturale_corretto":1,"tono_registro":1,"terminologia_nomi_propri":1,"coerenza_interna":1,"precisione_numeri_misure_citazioni":1,"struttura_didascalie":1},"critical_errors":[],"issues":[],"corrected_output":null}. '
-    "Se tutti i criteri superano il gate e non ci sono problemi, corrected_output DEVE essere null: non ripetere il candidato. Se correggi qualcosa, inserisci in corrected_output l'intero JSON corretto come stringa."
+    "Se tutti i criteri superano il gate e non ci sono problemi, corrected_output DEVE essere null: non ripetere il candidato. Se correggi qualcosa, inserisci in corrected_output l'intero JSON corretto come stringa. "
     "Ogni voto è un intero 1–5. issues deve essere vuoto solo se non restano omissioni, aggiunte, incertezze o difetti. "
     "critical_errors elenca ogni errore critico. corrected_output mantiene esattamente struttura, chiavi, tipi, numero e ordine "
     "delle unità dell'output candidato.")
+def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callable[[str],str],phase:str)->str:
+    result,corrected=_parse_review(reviewer_call(prompt),candidate)
+    if _passed(result) and corrected==candidate:
+        return candidate
+    if corrected!=candidate:
+        return corrected
+    failed_dimensions=[key for key in DIMENSIONS if result["scores"][key]<4]
+    details={"scores":result["scores"],"critical_errors":result["critical_errors"],"issues":result["issues"],
+             "failed_dimensions":failed_dimensions}
+    correction_prompt=(prompt+"\n\nCORREZIONE OBBLIGATORIA — La valutazione precedente non ha superato il gate. "
+        "Non restituire il candidato invariato e non dichiarare il lavoro superato senza correggerlo. "
+        "Risolvi tutti i problemi indicati, mantieni esattamente lo schema JSON e inserisci in corrected_output "
+        "l'intero JSON corretto come stringa. La risposta di correzione non sostituisce la nuova revisione: "
+        "il contenuto corretto sarà sottoposto di nuovo a entrambi i controlli.\nESITO PRECEDENTE: "
+        +json.dumps(details,ensure_ascii=False))
+    _,repaired=_parse_review(reviewer_call(correction_prompt),candidate)
+    if repaired==candidate:
+        raise EditorialReviewError(f"{phase} editorial review failed after an explicit correction request; checkpoint not certified")
+    return repaired
 def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:Callable[[str],str])->str:
     """Run a bilingual pass and a separate Italian-only pass until both pass."""
     if not isinstance(source_prompt,str) or not source_prompt.strip(): raise EditorialReviewError("Editorial review requires the original source prompt")
@@ -53,10 +71,9 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
         "e l'output candidato. Verifica omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, misure, citazioni, "
         "terminologia VFX, titoli, didascalie, associazioni figura/testo e struttura. Non inventare contenuti. "
         +_schema_instruction()+"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt+"\n\nOUTPUT CANDIDATO:\n"+candidate)
-        result,corrected=_parse_review(reviewer_call(bilingual),candidate)
-        if not _passed(result) or corrected!=candidate:
-            if corrected==candidate: raise EditorialReviewError("Bilingual editorial review failed without a usable correction; checkpoint not certified")
-            fingerprint=hashlib.sha256(corrected.encode("utf-8")).digest()
+        corrected=_review_or_request_correction(bilingual,candidate,reviewer_call,"Bilingual")
+        if corrected!=candidate:
+            fingerprint=hashlib.sha256(corrected.encode('utf-8')).digest()
             if fingerprint in seen_candidates:
                 raise EditorialReviewError("Bilingual editorial review correction cycle detected; checkpoint not certified")
             seen_candidates.add(fingerprint)
@@ -66,10 +83,9 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
         "ricostruire il testo sorgente. Controlla naturalezza, grammatica, sintassi, scorrevolezza, registro editoriale, "
         "coerenza terminologica VFX e uniformità interna. Mantieni invariati fatti, nomi propri, numeri, misure e struttura; "
         "non aggiungere informazioni. "+_schema_instruction()+"\n\nTESTO ITALIANO CANDIDATO:\n"+candidate)
-        result,corrected=_parse_review(reviewer_call(monolingual),candidate)
-        if not _passed(result) or corrected!=candidate:
-            if corrected==candidate: raise EditorialReviewError("Monolingual Italian review failed without a usable correction; checkpoint not certified")
-            fingerprint=hashlib.sha256(corrected.encode("utf-8")).digest()
+        corrected=_review_or_request_correction(monolingual,candidate,reviewer_call,"Monolingual")
+        if corrected!=candidate:
+            fingerprint=hashlib.sha256(corrected.encode('utf-8')).digest()
             if fingerprint in seen_candidates:
                 raise EditorialReviewError("Monolingual Italian review correction cycle detected; checkpoint not certified")
             seen_candidates.add(fingerprint)
