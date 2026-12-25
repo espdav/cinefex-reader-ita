@@ -89,6 +89,8 @@ def apply_story_title_translations(
             raise ValueError(f"Issue {issue}: refusing to replace existing sidebar title translations")
     if existing_home is not None and existing_home != translated_titles and not allow_existing_overwrite:
         raise ValueError(f"Issue {issue}: refusing to replace existing home title translations")
+    if existing_sidebar == translated_titles and existing_home == translated_titles:
+        return False
 
     for story, title in zip(stories, translated_titles, strict=True):
         story["title_it"] = title
@@ -123,6 +125,8 @@ def apply_article_title_translations(reading_path:Path,issue:int,translated_titl
     existing=[article.get("title_it") for article in articles]
     if any(value is not None for value in existing) and existing!=translated_titles and not allow_existing_overwrite:
         raise ValueError(f"Issue {issue}: refusing to replace existing article title translations")
+    if existing == translated_titles:
+        return False
     for article,title in zip(articles,translated_titles,strict=True): article["title_it"]=title
     updated=_serialize_assignment(source,marker,data)
     if updated==source: return False
