@@ -206,8 +206,7 @@ def audit(root: Path) -> dict:
                     "issue":number,"orphaned_page_ids":orphaned,
                     "reason":"Existing page record has no declared checkpoint/source mapping; do not inspect OCR-derived content."
                 })
-                checkpoint_summary[str(number)]=len(declared)
-                continue
+                records=declared
             raise ValueError(
                 f"Issue {number} checkpoint mismatch: files contain {len(records)} pages, "
                 f"manifest declares {len(declared)}"
