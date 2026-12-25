@@ -2,12 +2,18 @@ import json
 import unittest
 from translation_self_review import DIMENSIONS,EditorialReviewError,iteratively_self_review
 def review(candidate,score=4,issues=None,critical=None,corrected=None):
- return json.dumps({"scores":{k:score for k in DIMENSIONS},"critical_errors":critical or [],"issues":issues or [],"corrected_output":corrected if corrected is not None else candidate})
+ clean=score>=4 and not (issues or []) and not (critical or [])
+ return json.dumps({"scores":{k:score for k in DIMENSIONS},"critical_errors":critical or [],"issues":issues or [],"corrected_output":corrected if corrected is not None else (None if clean else candidate)})
 class EditorialSelfReviewTests(unittest.TestCase):
  def setUp(self):
   self.source='MATERIALE SORGENTE JSON: {"pages":[{"paragraphs":["Source"]}]}'
   self.draft='{"pages":[{"paragraphs":["Draft"]}]}'
   self.fixed='{"pages":[{"paragraphs":["Corrected"]}]}'
+ def test_passing_review_uses_null_correction_instead_of_echoing_candidate(self):
+  response=review(self.draft)
+  self.assertIsNone(json.loads(response)["corrected_output"])
+  self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:response),self.draft)
+
  def test_bilingual_and_monolingual_passes_are_separate(self):
   calls=[]
   def model(prompt): calls.append(prompt); return review(self.draft)

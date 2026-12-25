@@ -285,55 +285,16 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
     return result
 
 
-def _review_page_units(article:dict,source_page:dict,record:dict,reviewer_call:Callable[[str],str])->dict:
-    """Review each source/Italian block independently to keep model outputs bounded."""
+def _review_page_record(article:dict,source_page:dict,record:dict,reviewer_call:Callable[[str],str])->dict:
+    """Review a complete page; passing reviews return a compact verdict, not an echoed page."""
     from translation_self_review import iteratively_self_review
-    updated=json.loads(json.dumps(record,ensure_ascii=False))
-
-    def review(source_text:str,translated_text:str,kind:str,index:int|None=None)->str:
-        if not source_text.strip():
-            if translated_text.strip():
-                raise ValueError(f"Issue page {source_page.get('page')}: unexpected translation in empty {kind}")
-            return translated_text
-        context=json.dumps({"article":article,"unit":kind,"index":index,"source":source_text},ensure_ascii=False)
-        candidate=json.dumps({"translation":translated_text},ensure_ascii=False)
-        reviewed=iteratively_self_review(context,candidate,reviewer_call)
-        value=json.loads(reviewed).get("translation")
-        if not isinstance(value,str) or not value.strip():
-            raise ValueError(f"Issue page {source_page.get('page')}: editorial review returned an empty {kind}")
-        return value
-
-    if source_page.get("source_heading","").strip():
-        updated["heading"]=review(source_page["source_heading"],updated.get("heading",""),"heading")
-    paragraphs=source_page.get("paragraphs",[])
-    if "blocks" in updated:
-        blocks=updated["blocks"]
-        if not isinstance(blocks,list) or len(blocks)!=len(paragraphs):
-            raise ValueError(f"Issue page {source_page.get('page')}: paragraph blocks cannot be reviewed independently")
-        reviewed_paragraphs=[]
-        for index,(source_text,block) in enumerate(zip(paragraphs,blocks,strict=True)):
-            key="translation" if "translation" in block else "text"
-            block[key]=review(source_text,block.get(key,""),"paragraph",index)
-            reviewed_paragraphs.append(block[key])
-        updated["translation"]="\n\n".join(reviewed_paragraphs)
-    elif paragraphs:
-        parts=updated.get("translation","").split("\n\n")
-        if len(parts)!=len(paragraphs):
-            raise ValueError(f"Issue page {source_page.get('page')}: paragraph structure cannot be reviewed independently")
-        updated["translation"]="\n\n".join(
-            review(source_text,value,"paragraph",index)
-            for index,(source_text,value) in enumerate(zip(paragraphs,parts,strict=True))
-        )
-    for field in ("captions","footers"):
-        sources=source_page.get(field,[])
-        values=updated.get(field,[])
-        if len(values)!=len(sources):
-            raise ValueError(f"Issue page {source_page.get('page')}: {field} structure cannot be reviewed independently")
-        updated[field]=[
-            review(source_text,value,field,index)
-            for index,(source_text,value) in enumerate(zip(sources,values,strict=True))
-        ]
-    return updated
+    source_context=json.dumps({"article":article,"page":source_page},ensure_ascii=False)
+    candidate=json.dumps(record,ensure_ascii=False)
+    reviewed=iteratively_self_review(source_context,candidate,reviewer_call)
+    result=json.loads(reviewed)
+    if not isinstance(result,dict):
+        raise ValueError(f"Issue page {source_page.get('page')}: editorial review returned an invalid page record")
+    return result
 
 
 def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,reviewer:Callable[[str],str]|None=None)->dict:
@@ -417,7 +378,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 current=new_by_id.get(page_id) or page_updates.get(page_id) or existing.get(page_id)
                 if current is None:
                     raise ValueError(f"Issue {issue} page {page_id}: missing record before editorial self-review")
-                updated_record=_review_page_units(item["article"],source_page,current,counted_reviewer)
+                updated_record=_review_page_record(item["article"],source_page,current,counted_reviewer)
                 _validate_existing_record(updated_record,issue,item["source_file"],source_page)
                 if not _footer_translations_complete(updated_record,source_page):
                     raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
