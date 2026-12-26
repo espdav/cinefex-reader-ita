@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const root = path.resolve(__dirname, '../../..'), code = fs.readFileSync(path.join(root, 'diagnostics/rd17/reader-archive.js'), 'utf8');
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'rd17-reader-'));
 test.after(() => fs.rmSync(folder, { recursive: true, force: true }));
-const built = import('../build-neutral-files.mjs').then(m => { m.build(folder); return JSON.parse(fs.readFileSync(path.join(folder, 'index.json'))).groups; });
+const built = import('../build-neutral-files.mjs').then(m => { m.build(folder); const file = path.join(folder, 'index.json'), index = { ...JSON.parse(fs.readFileSync(file)), private: true }; fs.writeFileSync(file, JSON.stringify(index)); return index.groups; });
 const wait = (ms = 25) => new Promise(r => setTimeout(r, ms));
 
 async function page({ search = '?rd17-prototype=1', status = { connected: false, needsPermission: false }, answer, stored = {} } = {}) {
@@ -35,7 +35,7 @@ test('without the parameter nothing happens', async () => {
 });
 test('one request serves every image of a page, with the exact bytes, away from the production cache', async () => {
   const p = await page(), group = p.groups[1], ims = await Promise.all(group.files.map(f => p.image(f.url)));
-  assert.deepEqual(p.calls, ['index.json', group.page]); assert.deepEqual([p.w.CinefexRD13Context.prototype, p.w.CinefexRD13Context.database, p.w.CinefexRD13Context.enabledKey], [true, 'cinefex-rd17-prototype-v1', 'cinefex-rd17-cache-enabled']);
+  assert.deepEqual(p.calls, ['index.json', group.page]); assert.deepEqual([p.w.CinefexRD13Context.prototype, p.w.CinefexRD13Context.database, p.w.CinefexRD13Context.enabledKey], [true, 'cinefex-rd17-private-v1', 'cinefex-rd17-cache-enabled']);
   for (const [i, f] of group.files.entries()) assert.deepEqual(Buffer.from(await p.blobs.get(ims[i].src).arrayBuffer()), fs.readFileSync(path.join(folder, f.name)));
   ims[0].dispatchEvent(new Event('load')); assert.equal(p.released.length, 1);
   assert.equal(p.shown.length, 0); assert.match(p.w.badge.textContent, /Cloudflare: 2 .*Archive\.org: 0 · Errori: 0/);

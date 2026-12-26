@@ -11,7 +11,7 @@
   // `wanted`: the issue whose videos are asked for, 0 for none. `quiet`: no image is waiting or being downloaded.
   // `background`: the browser is already downloading this video («Pre-caching»).
   function create(deps) {
-    const { store, wanted, quiet, link, use = () => ({}), estimate = async () => null, background = () => false, playing = () => false, released = () => {}, changed = () => {}, clock = Date.now, videos = Store.VIDEOS } = deps;
+    const { store, wanted, quiet, link, use = () => ({}), estimate = async () => null, background = () => false, playing = () => false, released = () => {}, changed = () => {}, clock = Date.now, videos = [] } = deps;
     const later = deps.setTimeout || setTimeout, cancelLater = deps.clearTimeout || clearTimeout, request = deps.fetch || ((...args) => fetch(...args));
     const lock = deps.lock || (work => work(true));
     const failed = new Set();
@@ -103,7 +103,8 @@
       }, 300);
     }
     return {
-      check, status: () => status, turn: () => turn,
+      // While images arrive without a pause the first check is still to come: the videos are waiting for them.
+      check, status: () => status.state === 'idle' && wanted() ? { ...status, state: 'waiting' } : status, turn: () => turn,
       // Videos the browser may be asked for with the Reader closed, as groups of one file each.
       groups: () => videos.filter(v => !failed.has(v.url)).map(v => ({ id: `${v.issue}-video`, page: 'video/' + v.file, video: v, files: [{ url: v.url, size: v.size, crc32: v.crc32, inside: 0 }] })),
       present: async urls => new Set((await store.all()).filter(r => r.complete && urls.includes(r.url) && videos.some(v => v.url === r.url && Store.matches(r, v))).map(r => r.url)),

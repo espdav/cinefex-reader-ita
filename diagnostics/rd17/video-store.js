@@ -10,14 +10,6 @@
   const add = (crc, bytes) => { for (let i = 0; i < bytes.length; i++) crc = table[(crc ^ bytes[i]) & 255] ^ (crc >>> 8); return crc >>> 0; };
   const fail = (message, code) => Object.assign(Error(message), { code });
 
-  // The videos of the private archive that the prototype knows: the neutral files that stand in for two clips.
-  // `url` is the address on Archive.org, as for the images.
-  const FOLDER = 'https://archive.org/download/cinefex_2013/CineFex%20Magazine%202013%2C%20No.%20132-135/CineFex%202013%20No%20132.zip/videos%2F';
-  const VIDEOS = Object.freeze([
-    { issue: 132, name: 'BW-V1.mp4', file: 'neutral-10mb.mp4', url: FOLDER + 'BW-V1.mp4', size: 10540912, crc32: 660139052 },
-    { issue: 132, name: 'CA-V1.mp4', file: 'neutral-40mb-moov-end.mp4', url: FOLDER + 'CA-V1.mp4', size: 41142580, crc32: 3859647408 },
-  ]);
-
   function open(factory) {
     return new Promise((resolve, reject) => {
       const request = (factory || indexedDB).open(DATABASE, 1);
@@ -101,5 +93,5 @@
   // The issues opened longest ago lose their videos first; `keep` (the current issue) never does.
   function oldest(rows, use, keep) { return rows.filter(r => r.issue !== keep).sort((a, b) => (use[a.issue] || 0) - (use[b.issue] || 0) || a.at - b.at); }
   const bytes = rows => rows.reduce((sum, r) => sum + r.received, 0);
-  return { DATABASE, LIMIT, PART, VIDEOS, open, create, matches, oldest, bytes, fail };
+  return { DATABASE, LIMIT, PART, open, create, matches, oldest, bytes, fail };
 });

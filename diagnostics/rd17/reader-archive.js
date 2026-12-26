@@ -11,8 +11,8 @@
   // without «index.html» are not sent to the shell.
   const direct = href => href.replace(/\/index\.html(?=[?#]|$)/, '/');
   if (parent !== window) { parent.location.replace(direct(location.href)); return; }
-  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-14', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
-  const cache = { database: 'cinefex-rd17-prototype-v1', enabledKey: 'cinefex-rd17-cache-enabled' };
+  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-15', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
+  const cache = { database: 'cinefex-rd17-private-v1', old: 'cinefex-rd17-prototype-v1' /* Neutral files. */, enabledKey: 'cinefex-rd17-cache-enabled' };
   const original = { image: sources.image, release: sources.releaseImage };
   const table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0; });
   const crc32 = bytes => { let c = 0xffffffff; for (const b of bytes) c = table[(c ^ b) & 255] ^ c >>> 8; return (c ^ 0xffffffff) >>> 0; };
@@ -57,12 +57,13 @@
     return bytes;
   }
 
+  const films = []; // Filled once: who holds it sees the videos when the index arrives.
   let index = null, indexRetry = 0, known = new Map(), groups = [];
   const files = () => {
     if (index || Date.now() < indexRetry) return index || Promise.resolve(new Map());
     return index = get(address('index.json'), { cache: 'no-cache' }, r => r.json()).then(data => {
-      if (data.schemaVersion !== 1 || !data.neutral) throw Error('INDEX');
-      groups = data.groups; denied = false;
+      if (data.schemaVersion !== 1 || !data.private) throw Error('INDEX');
+      groups = data.groups; films.splice(0, films.length, ...data.videos || []); denied = false;
       return known = new Map(groups.flatMap(group => group.files.map(file => [file.url, { ...file, group }])));
     }).catch(error => { denied = error.status === 403; index = null; indexRetry = Date.now() + PAUSE; stats.errors++; return new Map(); });
   };
@@ -123,7 +124,7 @@
     try {
       const bytes = await part(file);
       if (crc32(bytes) !== file.crc32) { stats.errors++; return null; }
-      return { blob: new Blob([bytes], { type: bytes[0] === 0x89 ? 'image/png' : 'image/jpeg' }), from: 'external' };
+      return { blob: new Blob([bytes], { type: /\.otf$/i.test(url) ? 'font/otf' : bytes[0] === 0x89 ? 'image/png' : 'image/jpeg' }), from: 'external' };
     } catch { return null; }
   }
   function count(url, from) {
@@ -272,7 +273,7 @@
     return;
   }
   files();
-  window.CinefexRD17 = { address, code: () => code, denied: () => denied, cache, files, known: () => known, groups: () => groups, part, folder, italian };
+  window.CinefexRD17 = { address, code: () => code, denied: () => denied, cache, files, known: () => known, groups: () => groups, videos: () => films, part, folder, italian };
   const engine = new URL('../../assets/js/media-cache/', here);
   window.CinefexMediaCacheConfig = Object.freeze({ embedded: false, version: VERSION, catalogue: here.href, source: 'Cloudflare' });
   const style = document.createElement('link');

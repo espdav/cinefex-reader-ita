@@ -3,23 +3,24 @@
 <title>RD-17 · Prototipo</title>
 <style>:root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:1rem}li{margin:.5rem 0}input,button{font:inherit;padding:.4rem .6rem;max-width:100%;box-sizing:border-box}a{padding:.2rem 0}</style></head><body>
 <h1>Prototipo con archivio esterno</h1>
-<p>È il Reader vero, ma queste pagine prendono le immagini da Cloudflare Pages. Al posto delle fotografie vedrai <strong>immagini neutre a puntini</strong>: è il segno che arrivano dal nuovo archivio.</p>
+<p>È il Reader vero, ma questi tre fascicoli e le copertine prendono immagini e video veri dal tuo archivio privato. Un riquadro in basso a sinistra conta le immagini arrivate da ciascuna fonte.</p>
 <ul>
-<li><a href="../../?rd17-prototype=1">Home</a>, 12 copertine</li>
+<li><a href="../../?rd17-prototype=1">Home</a>, 172 copertine</li>
 <li>Fascicolo 1: <a href="../../issues/1/?rd17-prototype=1#page=6">pagina 6</a>, <a href="../../issues/1/?rd17-prototype=1#page=9">pagina 9</a>, <a href="../../issues/1/?rd17-prototype=1#page=13">pagina 13</a>, <a href="../../issues/1/?rd17-prototype=1#page=14">pagina 14</a></li>
 <li>Fascicolo 12: <a href="../../issues/12/?rd17-prototype=1#page=10">pagina 10</a>, <a href="../../issues/12/?rd17-prototype=1#page=12">pagina 12</a>, <a href="../../issues/12/?rd17-prototype=1#page=15">pagina 15</a>, <a href="../../issues/12/?rd17-prototype=1#page=19">pagina 19</a></li>
 <li>Fascicolo 132: <a href="../../issues/132/?rd17-prototype=1#page=17.1">pagina 17</a>, <a href="../../issues/132/?rd17-prototype=1#page=19.1">pagina 19</a>, <a href="../../issues/132/?rd17-prototype=1#page=23.1">pagina 23</a>, <a href="../../issues/132/?rd17-prototype=1#page=31.1">pagina 31</a></li>
 </ul>
 <h2>Archivio privato</h2>
+<p><a href="private-archive.html">Prepara i file dell’archivio</a>: da fare una volta su PC, prima di caricarli.</p>
 <p id="archive" role="status">Controllo l’archivio…</p>
 <p><label for="code">Codice personale</label><br><input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" size="32"> <button id="see" type="button">Mostra</button></p>
 <p><button id="save" type="button">Salva e verifica</button> <button id="make" type="button">Crea un codice nuovo</button> <button id="forget" type="button">Dimentica su questo dispositivo</button></p>
 <p>Il codice resta in questo browser e viene inviato soltanto all’archivio. Va inserito una volta su ogni dispositivo. Senza codice le immagini arrivano da Archive.org.</p>
-<p>Le altre pagine continuano a usare Archive.org. In basso a sinistra un riquadro conta le immagini arrivate da ciascuno.</p>
+<p>Gli altri fascicoli continuano a usare Archive.org.</p>
 <p>Nelle informazioni del lettore, il pulsante accanto a «Scegli cartella» passa da Cloudflare ad Archive.org e viceversa. Con Cloudflare la cache è separata da quella del Reader normale. Con Archive.org usi la cache e le opzioni del Reader normale.</p>
 <p>Con Cloudflare trovi anche l’opzione «Pre-caching»: fa proseguire a Reader chiuso i download delle altre opzioni attive (copertine, fascicolo aperto per ultimo, catalogo), su Chrome ed Edge. Si può accendere solo se almeno una di queste è attiva.</p>
 <p>Se hai collegato la cartella locale, la prova resta sospesa perché la cartella ha la precedenza. Se hai un download globale in corso, mettilo in pausa prima di provare.</p>
 <p><a href="hosting-test.html?sito=https://cinefex-reader-db.pages.dev">Prova di velocità</a> · <a href="video-test.html?v=10">Prova video</a></p>
-<p>Nel fascicolo 132, i primi filmati di «Beasts of the Southern Wild» e «Cloud Atlas» riproducono due video neutri: dall’archivio privato se hai salvato il codice, altrimenti da GitHub Releases.</p>
+<p>I 26 video del fascicolo 132 arrivano da Backblaze se hai salvato il codice, altrimenti da Archive.org.</p>
 <script src="archive-code.js?v=9"></script>
 </body></html>

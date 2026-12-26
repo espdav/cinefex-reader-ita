@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>RD-17 · Prepara l’archivio privato</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:42rem;margin:0 auto;padding:1rem}button{font:inherit;padding:.6rem .8rem;margin:.4rem .4rem .4rem 0}progress{width:100%;height:1.2rem}</style></head><body>
+<h1>Prepara l’archivio privato</h1>
+<p>Scarica da Archive.org le immagini e i video veri dei fascicoli 1, 12 e 132 e le 172 copertine, li controlla uno per uno e li mette in una cartella del tuo computer. Non carica nulla: i file vanno poi caricati a mano nei tuoi archivi privati.</p>
+<p>Servono un PC con Chrome o Edge e circa 350 MB liberi. Crea prima una cartella vuota, per esempio «archivio-privato». Tieni aperta questa scheda fino alla fine. Se ti interrompi, scegli la stessa cartella e riprende da dove era arrivata.</p>
+<p><button id="start" type="button">Scegli la cartella e inizia</button><button id="stop" type="button" hidden>Interrompi</button></p>
+<progress id="progress" hidden></progress>
+<p id="status" role="status"></p>
+<ul id="failed"></ul>
+<script src="hosting-test-core.js?v=15"></script>
+<script src="private-archive-core.js?v=15"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), Archive = window.CinefexRD17PrivateArchive, say = text => { $('status').textContent = text; };
+const mb = n => (n / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 0 });
+let halt = false;
+if (!window.showDirectoryPicker) { $('start').disabled = true; say('Questo browser non può scrivere in una cartella. Usa Chrome o Edge su PC.'); }
+async function sources() {
+  const load = async path => { const r = await fetch('../../' + path, { cache: 'no-cache' }); if (!r.ok) throw Error('SITE'); return r.text(); };
+  const out = { manifests: {}, data: {} };
+  for (const issue of Archive.ISSUES) {
+    out.manifests[issue] = JSON.parse(await load(`diagnostics/rd13/issue-${issue}-manifest.json`)).assets;
+    const text = await load(`issues/${issue}/data.js`);
+    out.data[issue] = JSON.parse(text.slice(text.indexOf('=') + 1).trim().replace(/;$/, ''));
+  }
+  out.covers = JSON.parse(await load('diagnostics/rd13/home-covers-manifest.json')).assets;
+  return { sources: out, worker: await load('diagnostics/rd17/archive-worker.mjs') };
+}
+function disk(root) {
+  const place = async (path, create) => { const names = path.split('/'), name = names.pop(); let at = root; for (const n of names) at = await at.getDirectoryHandle(n, { create }); return at.getFileHandle(name, { create }); };
+  return {
+    async read(path) { try { return new Uint8Array(await (await (await place(path, false)).getFile()).arrayBuffer()); } catch (error) { if (error.name === 'NotFoundError') return null; throw error; } },
+    async write(path, bytes) { const file = await (await place(path, true)).createWritable(); await file.write(bytes); await file.close(); },
+  };
+}
+addEventListener('beforeunload', event => { if (!$('stop').hidden) event.preventDefault(); });
+$('stop').onclick = () => { halt = true; say('Interruzione in corso…'); };
+$('start').onclick = async () => {
+  let root;
+  try { root = await showDirectoryPicker({ mode: 'readwrite', id: 'rd17' }); } catch { return; }
+  halt = false; $('start').disabled = true; $('stop').hidden = false; $('progress').hidden = false; $('progress').removeAttribute('value'); $('failed').replaceChildren(); say('Preparazione…');
+  try {
+    const result = await Archive.prepare({ ...await sources(), folder: disk(root), stopped: () => halt,
+      fetch: url => fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(300000) }),
+      onProgress: p => { $('progress').max = p.total; $('progress').value = p.bytes; if (!halt) say(`${p.done} di ${p.count} · ${mb(p.bytes)} di ${mb(p.total)} MB${p.failed ? ` · da riprovare: ${p.failed}` : ''}`); } });
+    if (result.complete) say(`Pronto. «cloudflare»: ${result.packs + 4} file da caricare in cinefex-reader-db. «backblaze»: ${result.videos} video da caricare nel bucket.`);
+    else {
+      say(`${halt ? 'Interrotto' : 'Mancano alcuni file'}: ${result.done} di ${result.count}. Non caricare ancora nulla. Premi di nuovo il pulsante e scegli la stessa cartella: riprende da qui.`);
+      $('failed').replaceChildren(...result.failed.slice(0, 20).map(f => Object.assign(document.createElement('li'), { textContent: `${f.name}: ${f.reason === 'DIFFERENT' ? 'file diverso da quello atteso' : f.reason}` })));
+    }
+  } catch (error) {
+    say({ WORKER: 'Il browser non ha potuto salvare il controllo del codice (_worker.js). Mi sono fermato: senza quel file l’archivio sarebbe pubblico. Copia nella cartella «cloudflare» il file _worker.js dell’archivio precedente, poi riprova.', SITE: 'Non riesco a leggere gli elenchi dal sito. Controlla la connessione e riprova.' }[error.message]
+      || (error.name === 'QuotaExceededError' ? 'Spazio su disco insufficiente.' : `La cartella non è accessibile (${error.name}). Riprova.`));
+  }
+  $('start').disabled = false; $('stop').hidden = true; $('progress').hidden = true;
+};
+</script>
+</body></html>

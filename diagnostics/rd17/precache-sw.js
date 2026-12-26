@@ -7,7 +7,7 @@ const Videos = CinefexRD17VideoStore, Core = CinefexRD17PrecacheCore, Storage = 
 addEventListener('install', () => skipWaiting());
 async function finish(event, result) {
   if (event.registration.id !== Core.ID) return;
-  const db = await Storage.open('cinefex-rd17-prototype-v1');
+  const db = await Storage.open('cinefex-rd17-private-v1');
   let films = null;
   try {
     const plan = await Core.records(db).get(Core.PLAN);

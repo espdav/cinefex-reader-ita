@@ -8,14 +8,14 @@ button{cursor:pointer;margin:.6rem .4rem 0 0}.table{overflow-x:auto}table{border
 progress{width:100%}.note{opacity:.75;font-size:.9rem}
 </style></head><body>
 <h1>Prova di velocità</h1>
-<p>Confronta Archive.org con un archivio di prova su Cloudflare Pages. Da Archive.org arrivano immagini vere della rivista; da Cloudflare immagini neutre <strong>dello stesso peso</strong>.</p>
+<p>Confronta Archive.org con un archivio di prova su Cloudflare Pages. Da Archive.org arrivano immagini vere della rivista; da Cloudflare le stesse immagini, o immagini neutre dello stesso peso se non hai ancora caricato l’archivio vero.</p>
 <p class="note">Scarica circa 64 MB e dura qualche minuto: meglio usare il Wi-Fi. Non salva nulla e non cambia le impostazioni del Reader.</p>
 <label for="address">Indirizzo del sito di prova</label>
 <input id="address" type="url" inputmode="url" placeholder="https://nome.pages.dev" autocomplete="off">
 <button id="start">Avvia la prova</button><button id="stop" hidden>Interrompi</button><button id="copy" hidden>Copia il risultato</button>
 <p id="status" role="status"></p><progress id="progress" hidden></progress>
 <div id="result" class="table"></div>
-<script src="hosting-test-core.js?v=1"></script>
+<script src="hosting-test-core.js?v=15"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), NAMES = { archive: 'Archive.org (oggi)', single: 'Un file per immagine', page: 'Un pacchetto per pagina', range: 'Pacchetto grande, letto a parti' };

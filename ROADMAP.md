@@ -409,7 +409,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 **Vincoli dell'utente:** costo zero senza possibilità di addebito; archivio privato; immagini con risoluzione e bitrate originali; video compresi e veloci quanto le immagini.
 
-**Stato attuale (solo file neutri, nessun file della rivista):**
+**Stato attuale:** il prototipo è pronto per i file veri dei fascicoli 1, 12 e 132 e delle 172 copertine (720 pacchetti e 26 video, 329 MB), per decisione dell'utente. L'utente li prepara con `diagnostics/rd17/private-archive.html` e li carica; fino ad allora il prototipo usa Archive.org. Le misure qui sotto sono state fatte con file neutri.
 
 | Parte | Soluzione | Stato |
 |---|---|---|
@@ -424,7 +424,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 **Video su PC, valore mediano di tre misure:** Backblaze privato supera la soglia: avvio 0,64 s e salto avanti 0,51 s (10 MB), 1,04 s e 0,6 s (41 MB). Archive.org non è partito entro 90 s.
 
-**«Includi video»:** realizzato nel prototipo per i due video neutri del fascicolo 132 e controllato con prove automatiche. Per l'uso reale servono la nuova versione dell'archivio su Cloudflare e la regola CORS del bucket Backblaze per `https://espdav.github.io`.
+**«Includi video»:** realizzato nel prototipo per i 26 video del fascicolo 132 e controllato con prove automatiche. Per l'uso reale servono la nuova versione dell'archivio su Cloudflare e la regola CORS del bucket Backblaze per `https://espdav.github.io`.
 
 **Archive.org:** resta come riserva, per decisione dell'utente e secondo RL-29. Si sceglie con il pulsante della fonte e subentra da solo se un file manca nel nuovo archivio.
 
@@ -434,7 +434,8 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [x] Backblaze B2 privato, provato su PC con i due video neutri, rispetta il requisito dell'utente: avvio e salto avanti entro 1 s (10 MB) e 2 s (41 MB), valore mediano di tre misure.
 - [ ] La stessa prova dei video è superata su Lenovo e Pixel.
 - [ ] «Includi video» è verificato dall'utente nel browser: download, riproduzione dalla copia salvata e completamento a Reader chiuso.
-- [ ] Ammissibilità dei video, spazio totale e diritti sui contenuti sono chiariti prima di caricare file della rivista.
+- [ ] I file veri dei fascicoli 1, 12 e 132 e delle copertine sono caricati negli archivi privati e verificati dall'utente nel Reader.
+- [ ] Ammissibilità dei video, spazio totale e diritti sui contenuti sono chiariti prima di caricare altri fascicoli.
 - [ ] Il prototipo `diagnostics/rd17/prototype.html`, con scelta della fonte, cache e pre-caching a Reader chiuso, è verificato dall'utente nel browser.
 - [ ] È verificato se un gruppo di pre-caching può avviare il successivo a Reader chiuso e quanto può essere grande un gruppo.
 - [ ] L'utente approva o rifiuta l'estensione a tutto il Reader.

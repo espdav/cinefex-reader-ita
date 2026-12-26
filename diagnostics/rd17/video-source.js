@@ -1,20 +1,21 @@
-/* RD-17 prototype: two clips of issue 132 are neutral test videos, while Cloudflare is chosen. With the personal code they come
-   from the private archive, otherwise from a GitHub release. The Reader plays them directly, without downloading them
-   first. Order: local folder, stored copy («Includi video»), test video, Archive.org. */
+/* RD-17 prototype: while Cloudflare is chosen and the personal code is saved, the clips come from the private archive. The
+   Reader plays them directly, without downloading them first. Order: local folder, stored copy («Includi video»), private
+   archive, Archive.org. */
 (() => {
   'use strict';
-  const RELEASE = 'https://github.com/espdav/cinefex-reader-ita/releases/download/rd17-video-test/';
   const archive = window.CinefexRD17, sources = window.CinefexSources, stored = () => window.CinefexRD17Cache;
   function start() {
     const issue = window.ISSUE, video = document.querySelector('#video');
     if (!archive || !issue?.mediaSources || !video) return;
-    const clips = window.CinefexRD17VideoStore.VIDEOS.filter(v => v.issue === issue.issue && issue.mediaSources['assets/videos/' + v.name]);
-    const failed = new Set(), broken = new Set(), address = clip => archive.code?.() ? archive.address('video/' + clip.file) : RELEASE + clip.file;
+    const clips = [], failed = new Set(), broken = new Set(), address = clip => archive.address('video/' + clip.file);
     let copy = null; // The clip being played from its stored copy.
-    for (const clip of clips) {
+    // Until the archive index has arrived, and for the videos that it does not name, nothing changes.
+    archive.files().then(() => { for (const clip of archive.videos()) {
+      if (clip.issue !== issue.issue || !issue.mediaSources['assets/videos/' + clip.name]) continue;
+      clips.push(clip);
       const key = 'assets/videos/' + clip.name, original = issue.mediaSources[key];
-      Object.defineProperty(issue.mediaSources, key, { enumerable: true, configurable: true, get: () => archive.folder() || failed.has(clip) ? original : { url: address(clip), inZip: false } });
-    }
+      Object.defineProperty(issue.mediaSources, key, { enumerable: true, configurable: true, get: () => archive.folder() || !archive.code?.() || failed.has(clip) ? original : { url: address(clip), inZip: false } });
+    } });
     if (sources?.resolve) {
       const resolve = sources.resolve;
       sources.resolve = async (url, meta) => {

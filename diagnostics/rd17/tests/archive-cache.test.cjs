@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), fs = 
 const root = path.resolve(__dirname, '../../..'), Engine = require(path.join(root, 'assets/js/media-cache/engine.js')), Storage = require(path.join(root, 'assets/js/media-cache/storage.js'));
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'rd17-cache-'));
 test.after(() => fs.rmSync(folder, { recursive: true, force: true }));
-const built = import('../build-neutral-files.mjs').then(m => { m.build(folder); return JSON.parse(fs.readFileSync(path.join(folder, 'index.json'))).groups; });
+const built = import('../build-neutral-files.mjs').then(m => { m.build(folder); const file = path.join(folder, 'index.json'), index = { ...JSON.parse(fs.readFileSync(file)), private: true }; fs.writeFileSync(file, JSON.stringify(index)); return index.groups; });
 const code = fs.readFileSync(path.join(root, 'diagnostics/rd17/archive-cache.js'), 'utf8'), Precache = require('../precache.js'), Core = require('../precache-core.js');
 
 function memory() {

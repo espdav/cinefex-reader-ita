@@ -52,8 +52,10 @@
       const response = await fetch(base + 'index.json', { cache: 'no-store', mode: 'cors', credentials: 'omit' });
       if (!response.ok) throw Error('HTTP ' + response.status);
       const index = await response.json();
-      if (index.schemaVersion !== 1 || !index.neutral || !Array.isArray(index.groups)) throw Error('INDEX');
-      const results = [], off = new Set(), steps = rounds * index.groups.length * METHODS.length;
+      if (index.schemaVersion !== 1 || !(index.neutral || index.private) || !Array.isArray(index.groups)) throw Error('INDEX');
+      // The archive with the real files names the pages to test and has packs only.
+      if (index.test) index.groups = index.groups.filter(g => index.test.includes(g.id));
+      const results = [], off = new Set(index.pack ? [] : ['single', 'range']), steps = rounds * index.groups.length * METHODS.length;
       let step = 0;
       for (let round = 0; round < rounds; round++) for (const [place, group] of index.groups.entries()) {
         for (let k = 0; k < METHODS.length; k++) {

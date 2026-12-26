@@ -24,12 +24,13 @@
     return (work, ms) => { if (ms) return timer(work, ms); waiting.push(work); port2.postMessage(0); };
   }
 
+  const font = url => /\.otf$/i.test(url), home = group => group.id.startsWith('home');
   // One request per page: the other images of the same page are already in the pack.
   async function request(url, { signal, cache } = {}) {
     const file = (await archive.files()).get(url);
     if (!file) return new Response('', { status: 404 });
     try {
-      return new Response(await archive.part(file, { fresh: cache === 'reload', signal }), { headers: { 'content-type': /\.png$/i.test(url) ? 'image/png' : 'image/jpeg' } });
+      return new Response(await archive.part(file, { fresh: cache === 'reload', signal }), { headers: { 'content-type': font(url) ? 'font/otf' : /\.png$/i.test(url) ? 'image/png' : 'image/jpeg' } });
     } catch (error) {
       if (error.status) return new Response('', { status: error.status });
       throw error;
@@ -40,12 +41,12 @@
   async function catalogue(name) {
     const files = await archive.files();
     if (!files.size) throw Storage.fail('Archive index unavailable', archive.denied?.() ? 'CATALOGUE' : 'NETWORK');
-    const issues = [...new Set(archive.groups().filter(g => g.id !== 'home').map(g => Number(g.id.split('-')[0])))].sort((a, b) => a - b);
+    const issues = [...new Set(archive.groups().filter(g => !home(g)).map(g => Number(g.id.split('-')[0])))].sort((a, b) => a - b);
     const list = match => [...files.values()].filter(f => match(f.group)).map(f => ({ url: f.url, size: f.size, crc32: f.crc32 }));
     if (name === 'manifest-index.json') return { schemaVersion: 1, covers: 'covers', sharedAssets: 'shared', extras: [], uniqueAssetCount: files.size,
       shards: issues.map((n, i) => ({ path: 'issue-' + n, issueStart: i ? issues[i - 1] + 1 : 1, issueEnd: n })) };
-    if (name === 'covers') { const assets = list(g => g.id === 'home'); return { schemaVersion: 1, count: assets.length, assets }; }
-    if (name === 'shared') return { schemaVersion: 1, assets: list(g => g.id === 'home') };
+    if (name === 'covers') { const assets = list(home); return { schemaVersion: 1, count: assets.length, assets }; }
+    if (name === 'shared') return { schemaVersion: 1, assets: list(home) };
     const issue = Number(/^issue-(\d+)$/.exec(name)?.[1]);
     return issue ? { schemaVersion: 1, assets: list(g => g.id.startsWith(issue + '-')).map(a => ({ ...a, issues: [issue] })) } : NEVER;
   }
@@ -57,6 +58,11 @@
       store = deps.store;
       const prefs = { get: key => deps.prefs.get(own(key)), set: (key, value) => deps.prefs.set(own(key), value) };
       const read = (name, fallback) => deps.prefs.get(PREFIX + name) ?? fallback;
+      // The neutral files of the first tests are thrown away once, and the catalogue is checked again from the start.
+      if (read('content') !== 'real') {
+        for (const [name, value] of [['content', 'real'], ['catalogue', '']]) deps.prefs.set(PREFIX + name, value);
+        try { window.indexedDB?.deleteDatabase(archive.cache.old); } catch {}
+      }
       const option = { get: () => read('background') === '1', set: value => deps.prefs.set(PREFIX + 'background', value ? '1' : '0') };
       const included = { get: () => read('videos') === '1', set: value => { deps.prefs.set(PREFIX + 'videos', value ? '1' : '0'); refresh(); } };
       const refresh = () => { precache?.check(); videos?.check(); draw(); };
@@ -73,7 +79,7 @@
       async function cinema() {
         films = VideoStore.create(await VideoStore.open());
         videos = Videos.create({
-          store: films, link, use, wanted: () => withVideos() && !left && !blocked() ? opened : 0,
+          videos: archive.videos(), store: films, link, use, wanted: () => withVideos() && !left && !blocked() ? opened : 0,
           quiet: () => { const s = real.snapshot(); return s.ready && !s.clearing && !s.active && !s.queued.reader && !s.queued.seen && !s.queued.prefetch; },
           estimate: () => navigator.storage.estimate(), playing: () => !!document.querySelector('#player')?.open,
           background: video => !!precache?.deferred('video/' + video.file, 'prefetch'), released: () => real.retryNow(), changed: () => draw(),
@@ -147,7 +153,7 @@
       if (!store || !enabled()) return null;
       try {
         const record = await store.get(url);
-        return Storage.matches(record, { type: 'image', size: file.size, crc32: file.crc32 }) ? record.blob : null;
+        return Storage.matches(record, { type: font(url) ? 'font' : 'image', size: file.size, crc32: file.crc32 }) ? record.blob : null;
       } catch { return null; }
     },
     seen: (url, file) => { if (file) engine?.seen(url, { size: file.size, crc: file.crc32 }); },

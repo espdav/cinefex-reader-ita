@@ -96,13 +96,13 @@
         }
         if (blob.size !== pack.size) { bad(pack); continue; }
         for (const file of pack.files) {
-          const type = /\.png$/i.test(file.url) ? 'image/png' : 'image/jpeg', part = blob.slice(file.inside, file.inside + file.size, type);
+          const font = /\.otf$/i.test(file.url), type = font ? 'font/otf' : /\.png$/i.test(file.url) ? 'image/png' : 'image/jpeg', part = blob.slice(file.inside, file.inside + file.size, type);
           if (await crc32(part) !== file.crc32) { bad(pack); continue; }
           const now = await meta.get(PLAN); // The limit or the plan may have changed meanwhile.
           if (now?.at !== plan.at) { withdrawn = true; return null; }
           if ((await store.progress()).bytes + file.size > now.budget) { out.full = true; break; }
           // A copy of its own: a slice would keep the whole pack on disk.
-          await store.commit({ url: file.url, type: 'image', size: file.size, crc32: file.crc32, issues: pack.issue ? [pack.issue] : [] }, new Blob([await part.arrayBuffer()], { type }), plan.generation);
+          await store.commit({ url: file.url, type: font ? 'font' : 'image', size: file.size, crc32: file.crc32, issues: pack.issue ? [pack.issue] : [] }, new Blob([await part.arrayBuffer()], { type }), plan.generation);
           out.saved++;
         }
         if (out.full) break;
