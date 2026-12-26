@@ -20,6 +20,14 @@ class ChangelogTests(unittest.TestCase):
   with self.assertRaises(ValueError): prepend_entry(INTRO,{"candidate_issue":3,"writes_performed":False},when)
   old=INTRO+"\n\n- **24 dicembre 2026 alle ore 19:33 CET:** Evento.\n"
   with self.assertRaisesRegex(ValueError,"not newer"): prepend_entry(old,{"candidate_issue":3,"writes_performed":True},when)
+ def test_accepts_the_seconds_and_the_real_changelog(self):
+  # Entries written by hand carry the seconds: a finished issue must not be blocked by them.
+  zone=__import__("zoneinfo").ZoneInfo("Europe/Rome"); report={"candidate_issue":4,"writes_performed":True}
+  old=INTRO+"\n\n- **26 dicembre 2026 alle ore 19:50:09 CET:** previous."
+  self.assertIn("issue 4",prepend_entry(old,report,datetime(2026,12,26,19,50,10,tzinfo=zone)))
+  with self.assertRaises(ValueError): prepend_entry(old,report,datetime(2026,12,26,19,50,9,tzinfo=zone))
+  real=(Path(__file__).resolve().parents[1]/"CHANGELOG.md").read_text(encoding="utf-8")
+  self.assertTrue(prepend_entry(real,report,datetime(2099,1,1,tzinfo=zone)).endswith(real[len(INTRO):].lstrip("\n")))
  def test_clock_must_be_synchronized(self):
   result=type("Result",(),{"stdout":"no"})()
   with patch("translation_changelog.subprocess.run",return_value=result):

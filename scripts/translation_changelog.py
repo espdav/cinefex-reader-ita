@@ -10,7 +10,7 @@ INTRO=("# CHANGELOG — Registro operativo per agenti\n\n"
 "Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.")
 MONTHS={1:"gennaio",2:"febbraio",3:"marzo",4:"aprile",5:"maggio",6:"giugno",7:"luglio",8:"agosto",9:"settembre",10:"ottobre",11:"novembre",12:"dicembre"}
 REVERSE={value:key for key,value in MONTHS.items()}
-PATTERN=re.compile(r"^- \*\*(\d{1,2}) ([a-zà]+) (\d{4}) alle ore (\d{2}:\d{2}) (CET|CEST):")
+PATTERN=re.compile(r"^- \*\*(\d{1,2}) ([a-zà]+) (\d{4}) alle ore (\d{2}:\d{2}(?::\d{2})?) (CET|CEST):")  # Agents also write the seconds.
 
 def synchronized_now(runner=None,now=None):
     runner = runner or subprocess.run
@@ -29,7 +29,7 @@ def _parse_entry_time(line):
     if not match: raise ValueError("Latest CHANGELOG entry has no verifiable timestamp")
     day,month,year,hour,zone=match.groups()
     if month not in REVERSE: raise ValueError("Latest CHANGELOG entry has an unknown Italian month")
-    parsed=datetime.strptime(f"{day} {REVERSE[month]} {year} {hour}","%d %m %Y %H:%M")
+    parsed=datetime.strptime(f"{day} {REVERSE[month]} {year} {hour if hour.count(':')==2 else hour+':00'}","%d %m %Y %H:%M:%S")
     return parsed.replace(tzinfo=ZoneInfo("Europe/Rome"))
 
 def prepend_entry(content:str,report:dict,when:datetime,completed_rd:list[str]|None=None)->str:
