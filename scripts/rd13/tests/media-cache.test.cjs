@@ -14,7 +14,7 @@ const local = async (...names) => Object.fromEntries(await Promise.all(names.map
 async function browser(options = {}) {
   const db = await openDatabase(Storage), saved = new Map(Object.entries(options.prefs || {}).map(([k, v]) => [Engine.PREFIX + k, String(v)]));
   const parts = {
-    'manifest-index.json': { schemaVersion: 1, uniqueAssetCount: 8, sharedAssets: 'fonts.json', homeCovers: 'covers.json', extras: [{ ...await asset('extra.jpg'), issues: [5] }], shards: [{ path: 'a.json' }, { path: 'b.json' }] },
+    'manifest-index.json': { schemaVersion: 1, uniqueAssetCount: 8, sharedAssets: 'fonts.json', covers: 'covers.json', extras: [{ ...await asset('extra.jpg'), issues: [5] }], shards: [{ path: 'a.json' }, { path: 'b.json' }] },
     'fonts.json': { schemaVersion: 1, assets: [await asset('f.otf')] },
     'covers.json': { schemaVersion: 1, count: 2, assets: [await asset('c1.jpg'), await asset('c2.jpg')] },
     'a.json': { schemaVersion: 1, assets: [await asset('c1.jpg'), await asset('a1.jpg'), await asset('a2.png')] },
@@ -73,16 +73,17 @@ test('prefetch stores the visited issue, its ReadingView extras and fonts, page 
   assert.ok(!w.loaded.includes('a.json'), 'a visited issue needs no catalogue part');
 });
 
-test('global download crosses every catalogue part and completes only at the end, leaving covers to their own option', async () => {
+test('global download crosses every catalogue part and completes only at the end, covers included', async () => {
   const w = await browser(), e = await w.tab();
   const states = []; e.subscribe(() => { const s = e.snapshot(); states.push([s.globalState, s.completed]); });
   e.setGlobal(true);
   await until(() => e.snapshot().globalState === 'completed'); await e.settled();
-  assert.deepEqual(await w.stored(), ['a1.jpg', 'a2.png', 'b1.jpg', 'extra.jpg', 'f.otf']);
-  assert.ok(states.filter(s => s[0] === 'completed').every(s => s[1] === 5));
+  assert.deepEqual(await w.stored(), ['a1.jpg', 'a2.png', 'b1.jpg', 'c1.jpg', 'c2.jpg', 'extra.jpg', 'f.otf']);
+  assert.ok(states.filter(s => s[0] === 'completed').every(s => s[1] === 7));
   assert.equal(w.lookup, true, 'a completed catalogue keeps being served');
   e.setCovers(true);
-  await until(async () => (await w.stored()).length === 7); await until(() => e.snapshot().coversDone === 2);
+  await until(() => e.snapshot().coversDone === 2); await e.settled();
+  assert.equal(w.requests.length, 7, 'covers already stored are not downloaded again');
   assert.equal(new Set(w.requests).size, w.requests.length);
 });
 
@@ -198,7 +199,7 @@ test('network errors and 5xx retry by themselves without pausing or blocking oth
   w.reply['a1.jpg'] = () => left-- > 0 ? (left ? Error('offline') : new Response('', { status: 503 })) : null;
   e.setGlobal(true);
   await until(() => e.snapshot().globalState === 'completed');
-  assert.equal((await w.stored()).length, 5);
+  assert.equal((await w.stored()).length, 7);
   assert.ok(w.names().lastIndexOf('a1.jpg') > w.names().indexOf('a2.png'));
 });
 
@@ -241,6 +242,39 @@ for (const option of ['global', 'prefetch']) test(`at the limit, reading saves t
   assert.deepEqual(w.names(), ['q1.jpg', 'p2.jpg', 'p1.jpg']);
   assert.equal(await hasOld(w), false);
   assert.equal(w.lookup, true); assert.equal(e.snapshot().error, null);
+});
+
+test('the global download includes the covers when their own option is off, and a finished older session checks again', async () => {
+  const w = await browser(), e = await w.tab();
+  e.setGlobal(true); await until(() => e.snapshot().globalState === 'completed'); await e.settled();
+  assert.deepEqual((await w.stored()).filter(n => /^c/.test(n)), ['c1.jpg', 'c2.jpg']);
+  const old = await browser({ prefs: { global: 1, globalState: 'completed', cursor: 3 } }), o = await old.tab();
+  assert.equal(o.snapshot().globalState, 'paused');
+  o.resume(); await until(() => o.snapshot().globalState === 'completed');
+  assert.equal(old.names().length, 7);
+});
+
+test('covers on every page are in the preload list and in the global download', async () => {
+  const vm = require('node:vm'), os = require('node:os'), path = require('node:path'), fs = require('node:fs');
+  const { buildShardedManifest, coverImages } = await import('../build-sharded-manifests.mjs');
+  const root = path.join(__dirname, '../../..'), out = fs.mkdtempSync(path.join(os.tmpdir(), 'rd13-'));
+  try {
+    buildShardedManifest({ root, outputDir: path.relative(root, out) });
+    const json = f => JSON.parse(fs.readFileSync(path.join(out, f), 'utf8')), index = json('manifest-index.json');
+    const listed = json(index.covers).assets.map(a => a.url), covers = new Set(listed);
+    assert.deepEqual(listed, coverImages(root)); assert.equal(covers.size, listed.length);
+    const global = new Set(index.shards.flatMap(s => json(s.path).assets.map(a => a.url)));
+    assert.ok(listed.every(u => global.has(u)));
+    // Side panel of every issue: cover and stories.
+    for (let n = 1; n <= 172; n++) {
+      const window = {}; vm.runInNewContext(read(`issues/${n}/data.js`), { window });
+      for (const u of [window.ISSUE.cover, ...window.ISSUE.stories.map(s => s.image)]) assert.ok(!u || covers.has(u), `issue ${n}: ${u}`);
+    }
+    // Home, Search and Browse.
+    const window = {}; for (const f of ['catalog', 'titles-data', 'browse-media', 'index-extra']) vm.runInNewContext(read(`assets/data/${f}.js`), { window });
+    for (const u of [...window.CATALOG.map(x => x.cover), ...window.TITLES.map(x => x.image)]) assert.ok(!u || covers.has(u), u);
+    assert.ok(listed.every(u => window.BROWSE_SOURCES[u]), 'every cover can be looked up from Browse');
+  } finally { fs.rmSync(out, { recursive: true, force: true }); }
 });
 
 test('with only the global download on, a pause restores the default path; Prefetch keeps working on its own', async () => {
@@ -386,7 +420,7 @@ test('clearing during a transfer rejects the late write', async () => {
 test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {
   const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
   for (const file of pages) {
-    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=4');
+    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=5');
     assert.ok(source > 0 && loader > source, file);
     assert.equal(html.split('media-cache/loader.js').length, 2, file);
   }

@@ -150,12 +150,12 @@
     async function loadIndex() {
       if (index) return index;
       const data = await loadJSON('manifest-index.json');
-      if (data?.schemaVersion !== 1 || !Array.isArray(data.shards) || !data.shards.length || !data.sharedAssets || !data.homeCovers) throw fail('Invalid catalogue index', 'CATALOGUE');
+      if (data?.schemaVersion !== 1 || !Array.isArray(data.shards) || !data.shards.length || !data.sharedAssets || !data.covers) throw fail('Invalid catalogue index', 'CATALOGUE');
       return index = data;
     }
     async function loadCovers() {
       if (covers) return covers;
-      const data = await loadJSON((await loadIndex()).homeCovers), map = new Map();
+      const data = await loadJSON((await loadIndex()).covers), map = new Map();
       for (const a of data?.assets || []) { const item = makeItem(a.url, a.size, a.crc32); if (item) map.set(a.url, item); }
       if (data?.schemaVersion !== 1 || map.size !== data.count) throw fail('Invalid cover catalogue', 'CATALOGUE');
       return covers = map;
@@ -237,14 +237,12 @@
     // Loads one catalogue part at a time; false when nothing is left to download.
     async function advanceGlobal() {
       const data = await loadIndex(), parts = [data.sharedAssets, ...data.shards.map(shard => shard.path)];
-      const homeCovers = await loadCovers();
       for (let cursor = Math.max(0, Number(get('cursor', '0')) || 0); cursor < parts.length; cursor++) {
         const token = ++tokens.global;
         const document = await loadJSON(parts[cursor]);
         if (document?.schemaVersion !== 1 || !Array.isArray(document.assets)) throw fail('Invalid catalogue part', 'CATALOGUE');
-        // Covers have their own lane and are not part of the global download.
         const items = new Map();
-        for (const a of document.assets) { const item = homeCovers.has(a.url) ? null : makeItem(a.url, a.size, a.crc32); if (item) items.set(a.url, { ...item, issues: a.issues }); }
+        for (const a of document.assets) { const item = makeItem(a.url, a.size, a.crc32); if (item) items.set(a.url, { ...item, issues: a.issues }); }
         const stored = await store.present([...items.keys()]);
         if (token !== tokens.global || halted() || !enabled('global')) return true;
         put('cursor', cursor);
@@ -487,6 +485,11 @@
         if (globalState() === 'running' && (!on('global') || (!resumed && !await lease.heldElsewhere()))) setGlobalState(on('global') ? 'paused' : 'stopped');
         progress = await store.progress();
         trimNeeded = progress.bytes > budget(); // A reduction interrupted by closing the page.
+        // The global download used to skip the covers: check the whole catalogue again once.
+        if (get('catalogue') !== '2') {
+          put('catalogue', '2'); put('cursor', 0);
+          if (globalState() === 'completed') setGlobalState('paused');
+        }
         ready = true;
         apply();
       },
@@ -598,6 +601,7 @@
           folder: { connected: !!s.connected, blocked: local() },
           covers: on('covers'), prefetch: on('prefetch'), global: on('global'), globalState: globalState(), budget: budget() / GB,
           completed: progress.completed, bytes: progress.bytes, coversDone: coversDone.size,
+          coversTotal: covers?.size || 0, coversBytes: covers ? [...covers.values()].reduce((sum, item) => sum + item.size, 0) : 0,
           page: { ...page, queued: lanes.reader.size, active: !!active && pageUrls.includes(active.item.url) },
           queued: Object.fromEntries(LANES.map(lane => [lane, lanes[lane].size])),
           active: active && { lane: active.lane, url: active.item.url }, metrics, speed,

@@ -88,7 +88,9 @@
       text('statusTitle', s.error ? t('Si è verificato un problema', 'A problem occurred') : s.clearing ? t('Cancellazione in corso', 'Clearing cache') : t('Cartella collegata', 'Local folder connected'));
       text('statusText', s.error ? (message ? message[italian() ? 0 : 1] : s.error.code) : s.clearing ? t('Attendi qualche secondo.', 'Please wait a few seconds.') : t('I file locali sono pronti. I download automatici sono disattivati.', 'Local files are ready. Automatic downloads are disabled.'));
       find('v', 'covers').hidden = !s.covers || blocked;
-      text('covers', `${count(s.coversDone)}/172 ${t('copertine scaricate', 'covers downloaded')}${s.coversLimited && s.coversDone < 172 ? t(' · spazio esaurito', ' · no space left') : ''}`);
+      text('covers', s.coversTotal
+        ? `${count(s.coversDone)}/${count(s.coversTotal)} ${t('copertine scaricate', 'covers downloaded')} (${Math.round(s.coversBytes / 1e6)} MB)${s.coversLimited && s.coversDone < s.coversTotal ? t(' · spazio esaurito', ' · no space left') : ''}`
+        : t('Lettura dell’elenco…', 'Reading the list…'));
       find('d', 'global').hidden = !s.global || blocked;
       if (document.activeElement !== number) number.value = s.budget;
       if (document.activeElement !== range) range.value = s.budget;

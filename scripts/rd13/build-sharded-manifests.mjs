@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
 
 const ROOT=process.cwd();
@@ -38,6 +39,22 @@ function add(byUrl,item){
     old.issues=[...new Set([...old.issues,...item.issues])].sort((a,b)=>a-b);
     old.home=old.home||item.home===true;
   }else byUrl.set(item.url,{url:item.url,type:item.type,size:item.size,crc32:item.crc32>>>0,issues:[...new Set(item.issues)].sort((a,b)=>a-b),...(item.home?{home:true}:{})});
+}
+
+// Every image shown as a cover, in download order: issue covers (home, Search, side panel), story images
+// (Browse titles and side panel), then the cards of the Companies and Ads tabs in Browse.
+// The card choice mirrors assets/js/titles.js: newest row of each name that has an image.
+export function coverImages(root=ROOT){
+  const window={};
+  for(const file of ['catalog','titles-data','index-extra'])vm.runInNewContext(fs.readFileSync(path.join(root,'assets/data',file+'.js'),'utf8'),{window});
+  const extra=window.CINEFEX_INDEX;
+  const normalize=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9]+/g,' ').trim();
+  const cards=set=>{
+    const groups=new Map();
+    for(const [issue,page,name,image] of set.rows){const key=normalize(set.names[name][0]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push({issue,page,image});}
+    return [...groups.values()].map(rows=>rows.sort((a,b)=>b.issue-a.issue||String(a.page).localeCompare(String(b.page),undefined,{numeric:true})).find(row=>row.image)).filter(Boolean).map(row=>extra.ia+row.image);
+  };
+  return [...new Set([...window.CATALOG.map(x=>x.cover),...window.TITLES.map(x=>x.image),...cards(extra.companies),...cards(extra.ads)].filter(Boolean))];
 }
 
 export function buildShardedManifest({root=ROOT,outputDir='diagnostics/rd13/manifests'}={}){
@@ -82,9 +99,11 @@ export function buildShardedManifest({root=ROOT,outputDir='diagnostics/rd13/mani
   }
   fs.writeFileSync(path.join(output,'shared-assets.json'),JSON.stringify({schemaVersion:1,count:fonts.length,assets:fonts}));
   fs.writeFileSync(path.join(output,'home-covers.json'),JSON.stringify({schemaVersion:1,count:covers.length,assets:covers}));
-  const index={schemaVersion:1,status:'generated-sharded-candidate',scope:'issues-1-172; images and fonts only; videos excluded',issueCount:LAST,issueShardWidth:WIDTH,uniqueAssetCount:assets.length,imageCount:imageAssets.length,fontCount:fonts.length,homeCoverCount:covers.length,totalBytes,shards:shardIndex,extras:extraItems,sharedAssets:'shared-assets.json',homeCovers:'home-covers.json',source:'data/rd13/manifest-candidate.json'};
+  const coverItems=coverImages(root).map(url=>{const item=byUrl.get(url);if(!item)throw Error('Cover missing from the catalogue: '+url);return item;});
+  fs.writeFileSync(path.join(output,'covers.json'),JSON.stringify({schemaVersion:1,count:coverItems.length,assets:coverItems}));
+  const index={schemaVersion:1,status:'generated-sharded-candidate',scope:'issues-1-172; images and fonts only; videos excluded',issueCount:LAST,issueShardWidth:WIDTH,uniqueAssetCount:assets.length,imageCount:imageAssets.length,fontCount:fonts.length,homeCoverCount:covers.length,totalBytes,shards:shardIndex,extras:extraItems,sharedAssets:'shared-assets.json',homeCovers:'home-covers.json',covers:'covers.json',coverCount:coverItems.length,source:'data/rd13/manifest-candidate.json'};
   fs.writeFileSync(path.join(output,'manifest-index.json'),JSON.stringify(index));
-  return {outputDir,count:assets.length,images:imageAssets.length,fonts:fonts.length,homeCovers:covers.length,totalBytes,shards:shardIndex.length,shardCounts:shardIndex.map(x=>x.count)};
+  return {outputDir,count:assets.length,images:imageAssets.length,fonts:fonts.length,homeCovers:covers.length,covers:coverItems.length,totalBytes,shards:shardIndex.length,shardCounts:shardIndex.map(x=>x.count)};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
