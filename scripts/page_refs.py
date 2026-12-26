@@ -33,3 +33,22 @@ def page_sort_key(value):
         return (int(page),0,0)
     whole,fraction=page.split(".",1)
     return (int(whole),1,int(fraction))
+
+def part_ref(ref:str,index:int,earlier_articles:int=0)->str:
+    """Name of one part of a page that is divided: 20 is the first part, 20.2 the second one in the same article.
+
+    A page shared with earlier articles of the issue (the end of one and the beginning of another) continues from .11, .21…
+    The Reader follows the same rule in assets/js/reading-view.js."""
+    if index==0 and earlier_articles==0: return ref
+    if not 0<=index<9: raise ValueError(f"Page {ref}: too many parts")
+    return f"{ref}.{earlier_articles*10+index+1}"
+
+def issue_page_ref(articles:list[dict],position:int,local:str)->str:
+    """Name in the whole issue of a page named inside the article at this position."""
+    def refs(article): return {str((article.get("pageAliases") or {}).get(str(ref),ref)) for ref in article.get("refs",[])}
+    base,index=local,0
+    if local not in refs(articles[position]):
+        base,_,part=local.rpartition(".")
+        if base not in refs(articles[position]): return local
+        index=int(part)-1
+    return part_ref(base,index,sum(base in refs(article) for article in articles[:position]))

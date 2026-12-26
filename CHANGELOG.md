@@ -2,6 +2,14 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **26 dicembre 2026 alle ore 20:17:57 CET:** RD-14, controllo di tutti i modi in cui l'agente può fermarsi per sempre. Una simulazione senza modello bloccava 55 fascicoli, il primo era il 5; ora ne restano tre (55, 70, 113), in attesa di una decisione. Correzioni:
+  - **Fonti, senza modificarle:** pagina ripetuta o divisa tra due articoli (`20.2`, `11.11`; regola in `page_refs.py`, uguale nel Reader), testo fuori dai paragrafi o tra le pagine, alias `p164`, titoli scritti diversamente in home e sidebar. Issue 11 pagina 5: primo paragrafo diviso come nella fonte.
+  - **Lingua:** le pagine 20 e 33 dell'issue 4 sono uscite con parti in inglese nonostante le due revisioni. `translation_language.py` ora rifiuta l'inglese in traduzione, revisione e checkpoint, e fa ritradurre le pagine pubblicate.
+  - **Risposte troppo lunghe:** riconosciute, e il testo si divide anche nella revisione. Metodo e soglie non cambiano.
+  - **Pagina difficile:** aspetta in fondo al fascicolo; la run si ferma sempre alla prima risposta non valida (RL-06).
+  - **Altro:** checkpoint non più validi rifatti, titoli richiesti una seconda volta, cooldown massimo 26 ore.
+  - **Reader:** alcune didascalie e paragrafi italiani sparivano (HTML con tag aperti, didascalie scritte come paragrafi). Modalità inglese identica nel confronto in Chromium. Cache `readerfix7` e `complete7`. Aperta RD-18: i fascicoli 127–172 non mostrano ancora l'italiano.
+
 - **26 dicembre 2026 alle ore 19:57:31 CET:** RD-14, su richiesta dell'utente un problema nei documenti non ferma più l'agente. L'avvio di riserva non bastava: copre l'agente che non parte, non un errore che si ripete a ogni run. Ora un orario illeggibile o successivo nel CHANGELOG non blocca (la voce va al suo posto cronologico); un orologio non verificato o una ROADMAP anomala producono solo un avviso, e la fase successiva della ROADMAP avanza comunque. Se la pubblicazione del fascicolo intero fallisce, escono almeno le pagine che hanno superato le due revisioni e i checkpoint restano. Test e controlli delle fonti prima della traduzione restano bloccanti. RL-20 aggiornata.
 
 - **26 dicembre 2026 alle ore 19:54:20 CET:** RD-14, le run #148–#151 hanno completato l'issue 4 (39 pagine e titoli), ma non l'hanno pubblicato: `translation_changelog.py` accettava solo orari `HH:MM` e l'ultima voce del CHANGELOG aveva anche i secondi. Ora accetta entrambe le forme e un test usa il CHANGELOG vero. Nessuna traduzione persa: il fascicolo è nei checkpoint e la run successiva lo pubblica.

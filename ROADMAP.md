@@ -23,6 +23,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | **PIÙ AVANTI** | | | | | | |
 
 | RD-17 | Valutare un archivio esterno gratuito e privato per immagini, font e video | IN CORSO | 🟠 MEDIA | Verifica di «Includi video», prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito | Prototipo: fascicoli 1, 12, 132 e home | Archivi privati Cloudflare e Backblaze attivi; costo zero (RL-29); diritti sui contenuti |
+| RD-18 | Mostrare nel Reader le traduzioni dei fascicoli 127–172 | DA FARE | 🔴 ALTA | Prima che l'agente arrivi al fascicolo 127 | 127–172, formati `interactive` e `mank` | Nessuna |
 | RD-16 | Estendere la cache locale ai video | DA FARE | ⚪ MINIMA | Upgrade futuro, dopo la chiusura di RD-13 | Video e relativi poster dei fascicoli 1–172 | RD-13 completata; inventario e limiti di spazio/RAM da definire |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM integrata nel sito | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN nel sito | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 
@@ -49,6 +50,11 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - **Traduzione ripresa, non completata:** nessun blocco di quota. La run delle 14:47 si è fermata a pagina 33 (elenco di nomi su più righe, corretto); quella delle 15:02 l'ha superata e si è fermata alle 15:07 nella revisione, perché gli a capo della correzione non erano codificati nel JSON. Anche questo è corretto. La run delle 15:13 ha tradotto un'altra parte e si è fermata perché il revisore segnalava difetti senza correggerli: ora la correzione passa al traduttore e viene rivalutata; esito da verificare nella prima run dopo la pubblicazione.
 - **Worker Cloudflare attivo:** lo screenshot dell'utente mostra invocazioni ogni 15 minuti dalle 19:00 del 25 alle 04:30 del 26 dicembre. Dispatch confermate: #62, #63 e #64 (19:00, 20:00, 21:00). In seguito gli avvii causati dai push hanno mantenuto l'intervallo sotto i 55 minuti e il Worker non ha inviato altre dispatch.
 - **Backoff corretto** (commit `8f9ea101`): i 429 non classificabili attendono 1/2/4/8/11 ore; le attese indicate da Google non vengono moltiplicate.
+
+**Blocchi definitivi, verifica del 26 dicembre:** la simulazione senza modello dei fascicoli 4–172 ora arriva in fondo a 166 su 169; `test_translation_blocks.py` rilegge tutte le fonti a ogni run. Restano da decidere con l'utente:
+- **Fascicoli 55, 70 e 113:** quattro articoli hanno solo il testo indicizzato, che RL-09 ammette per i soli 11–40. Senza una deroga l'agente si ferma al 55.
+- **Pagina che non supera mai le revisioni:** ora aspetta in fondo al fascicolo e dal terzo tentativo la run avvisa. Le altre pagine escono, ma RL-10 e RL-13 vietano di passare al fascicolo successivo.
+- **Issue 4, pagine 20 e 33:** pubblicate con parti in inglese. Con il controllo della lingua l'agente le ritraduce, purché l'issue non sia già certificato; in quel caso va riaperto.
 
 **Piano di verifica, approvazione e chiusura RD-14:** RD-14 è una task infrastrutturale di attivazione/collaudo, non il contenitore delle 172 traduzioni. Sarà chiusa soltanto quando l'agente dimostra continuità, correttezza editoriale e passaggio automatico al fascicolo successivo. Le verifiche si svolgono in quest'ordine:
 
@@ -440,6 +446,17 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [ ] È verificato se un gruppo di pre-caching può avviare il successivo a Reader chiuso e quanto può essere grande un gruppo.
 - [ ] L'utente approva o rifiuta l'estensione a tutto il Reader.
 
+### RD-18 · Mostrare nel Reader le traduzioni dei fascicoli 127–172
+
+**Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** prima che l'agente arrivi al fascicolo 127 · **Ambito:** articoli `interactive` (127–172) e `mank` (172) · **Dipendenze:** nessuna.
+
+**Motivo:** l'agente sa tradurre questi articoli, ma `interactive-content.js` e la parte `mank` di `reader-content.js` non leggono i testi italiani: resterebbero in inglese anche a traduzione finita.
+
+**Fatto quando**
+- [ ] Paragrafi, crediti e didascalie italiani compaiono al posto giusto, una sola volta.
+- [ ] La modalità inglese resta identica.
+- [ ] La verifica in un browser reale copre almeno un fascicolo per formato.
+
 ### RD-16 · Estendere la cache locale ai video
 
 **Stato:** DA FARE · **Priorità:** ⚪ MINIMA · **Quando:** upgrade futuro, dopo la chiusura di RD-13 · **Ambito:** video e relativi poster dei fascicoli 1–172 · **Dipendenze:** RD-13 completata.
@@ -507,3 +524,4 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-15 | ATTIVO |
 | RD-16 | ATTIVO |
 | RD-17 | ATTIVO |
+| RD-18 | ATTIVO |

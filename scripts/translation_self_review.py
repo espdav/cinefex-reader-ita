@@ -132,7 +132,10 @@ def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callabl
                                   findings:dict|None=None,keep_findings:Callable[[dict|None],None]=lambda value:None)->str:
     if findings is not None and corrector_call is not None:
         # An earlier run evaluated this same text and stopped before correcting it: correct it now, without asking again.
-        repaired=_correct_directly(context,candidate,findings,corrector_call)
+        try: repaired=_correct_directly(context,candidate,findings,corrector_call)
+        except EditorialReviewError:
+            keep_findings(None) # The next run evaluates the text again instead of repeating this same request.
+            raise
         keep_findings(None)
         if repaired!=candidate: return repaired
     # A malformed or schema-invalid provider response stops this run immediately.

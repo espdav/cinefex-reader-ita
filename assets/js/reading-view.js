@@ -116,15 +116,23 @@
     try {
       const manifest = await italianManifestPromise;
       const pages = manifest.issues?.[String(issue.issue)]?.translated_pages || [];
-      const refs = new Set((article.refs || []).map(String));
-      const selected = pages.filter(page => refs.has(String(page)));
+      // Same rule as scripts/page_refs.py: 20.2 is the second part of page 20 in this article; the parts of a page
+      // shared with earlier articles of the issue continue from .11, .21… Here each one gets its name inside the article.
+      const refsOf = item => new Set((item.refs || []).map(ref => String(item.pageAliases?.[ref] || ref)));
+      const earlier = config.articles.slice(0, config.articles.indexOf(article)).map(refsOf), names = new Map();
+      for (const ref of refsOf(article)) {
+        const shared = earlier.filter(refs => refs.has(ref)).length;
+        for (let part = 1; part <= 9; part++) names.set(shared || part > 1 ? ref + '.' + (shared * 10 + part) : ref, part > 1 ? ref + '.' + part : ref);
+      }
+      for (const ref of refsOf(article)) if (!earlier.some(refs => refs.has(ref))) names.set(ref, ref);
+      const selected = pages.map(String).filter(page => names.has(page));
       const entries = await Promise.all(selected.map(async page => {
         const path = '../../content/it/issues/' + issue.issue + '/pages/' + String(page).padStart(3, '0') + '.json';
         const response = await fetch(path, { cache: 'no-cache' });
         if (!response.ok) throw Error('Italian translation page ' + page + ' unavailable (HTTP ' + response.status + ')');
         const item = await response.json();
         if (String(item.page) !== String(page)) throw Error('Italian translation page identity mismatch: ' + page);
-        return [String(item.page), item];
+        return [names.get(page), item];
       }));
       return Object.fromEntries(entries);
     } catch (error) {
@@ -257,6 +265,18 @@
         if (article.format === 'native') for (const [before, after] of Object.entries(article.replacements || {})) raw = raw.split(before).join(after);
         phase = 'HTML parsing and rendering (' + (article.format || 'legacy') + ')';
         const doc = new DOMParser().parseFromString(raw, 'text/html');
+        // In a few sources a tag left open in one page would swallow the next ones: each page is read alone. What is written
+        // between the pages belongs to the page before, or to the first one: scripts/translation_source.py does the same.
+        const start = raw.search(/<body\b[^>]*>/i), parts = article.format === 'native' && start >= 0 ? raw.slice(start).replace(/<!--[\s\S]*?-->/g, '').replace(/^<body\b[^>]*>/i, '').split(/(<page\b[\s\S]*?<\/page>)/) : [];
+        if (parts.length > 1) {
+          let page = null; const before = [], nodes = [];
+          for (const part of parts) {
+            const content = [...new DOMParser().parseFromString('<body>' + part, 'text/html').body.childNodes];
+            if (part.startsWith('<page')) { page = content.find(node => node.localName === 'page'); nodes.push(...content); page.prepend(...before.splice(0)); }
+            else if (page) page.append(...content); else before.push(...content);
+          }
+          doc.body.replaceChildren(...nodes);
+        }
         CinefexArticleContent.render(doc, article, prose, figure, { documents: documents.map(text => new DOMParser().parseFromString(text, 'text/html')), index, translations });
         builtArticle = article;
       } catch (error) {

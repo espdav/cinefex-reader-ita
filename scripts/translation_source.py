@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Iterator
 from urllib.parse import unquote,urlparse
 
+from page_refs import part_ref
+
 
 class Node:
     __slots__ = ("tag", "attrs", "children", "parent")
@@ -111,6 +113,75 @@ def assert_no_unclassified_text(page: Node, issue: int, ref: str, captured: set[
             raise ValueError(
                 f"Issue {issue} page {ref}: unsupported visible text in <{node.tag}>: {sample!r}"
             )
+
+
+BLOCK_TAGS = EXTRA_TEXT_BLOCKS - {"strong", "b", "em", "span", "a"} | {
+    "p", "ul", "ol", "table", "section", "article", "figure", "img", "articletitle", "page", "script", "style"}
+
+
+def adopt_text_between_pages(root: Node) -> None:
+    """What is written between the pages belongs to the page before, or to the first one. The Reader does the same."""
+    body = next(descendants(root, "body"), root)
+    page = None
+    before: list[Node | str] = []
+    rest: list[Node | str] = []
+    for child in body.children:
+        if isinstance(child, Node) and child.tag == "page":
+            page = child
+            rest.append(page)
+            adopted, before, position = before, [], 0
+        elif page is None:
+            before.append(child)
+            continue
+        else:
+            adopted, position = [child], len(page.children)
+        page.children[position:position] = adopted
+        for node in adopted:
+            if isinstance(node, Node):
+                node.parent = page
+    if page is not None:
+        body.children = rest
+
+
+def wrap_loose_text(page: Node) -> None:
+    """Give a paragraph of its own to the text written directly in the page, outside every block.
+
+    A few native files have a paragraph without its opening tag. The inline elements next to the text (drop cap, names)
+    belong to it. Runs without letters (rows of asterisks, numbers left by the layout) are not editorial text.
+    """
+    for node in [page, *descendants(page)]:
+        if node.tag == "article-title": # Another spelling of the same element.
+            node.tag = "articletitle"
+    containers = [page] + [node for node in descendants(page) if node.tag in {"div", "section", "article", "ol", "ul"}
+                           and "footer" not in node.attrs.get("class", "").split() and not is_image_group(node)
+                           and not any(parent.tag in {"p", "articletitle"} or is_image_group(parent) for parent in ancestors(node, page))
+                           and any(child.tag in BLOCK_TAGS for child in descendants(node))]
+    for container in containers:
+        children: list[Node | str] = []
+        run: list[Node | str] = []
+
+        def close_run():
+            if any(isinstance(child, str) and child.strip() for child in run):
+                block = Node("p", parent=container)
+                block.children = list(run)
+                if any(character.isalpha() for character in text_content(block)):
+                    for child in run:
+                        if isinstance(child, Node):
+                            child.parent = block
+                    children.append(block)
+            else:
+                children.extend(run)
+            run.clear()
+
+        for child in container.children:
+            if isinstance(child, str) or not (child.tag in BLOCK_TAGS or has_image(child) or any(
+                    inner.tag in BLOCK_TAGS for inner in descendants(child))):
+                run.append(child)
+            else:
+                close_run()
+                children.append(child)
+        close_run()
+        container.children = children
 
 
 def text_content(node: Node) -> str:
@@ -269,15 +340,17 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
         raise ValueError(f"Issue {issue}: native extractor requires format='native'")
     relative,refs,parser=_verified_tree(root,issue,article)
 
-    all_pages = list(descendants(parser.root, "page"))
-    by_ref: dict[str, Node] = {}
-    for page in all_pages:
-        ref = page.attrs.get("page-num", "")
-        if not ref or ref in by_ref:
-            raise ValueError(f"{relative}: missing or duplicate page-num {ref!r}")
-        by_ref[ref] = page
+    aliases = article.get("pageAliases") or {}
+    adopt_text_between_pages(parser.root)
+    # The same page number can be written on more than one part of the source: each part keeps its own text.
+    by_ref: dict[str, list[Node]] = {}
+    for page in descendants(parser.root, "page"):
+        number = page.attrs.get("page-num", "")
+        if not number:
+            raise ValueError(f"{relative}: missing page-num")
+        by_ref.setdefault(str(aliases.get(number, number)), []).append(page)
 
-    normalized_refs = [str(ref) for ref in refs]
+    normalized_refs = [str(aliases.get(str(ref), ref)) for ref in refs]
     if len(normalized_refs) != len(set(normalized_refs)):
         raise ValueError(f"Issue {issue} article {article.get('id')}: duplicate page refs")
     missing = [ref for ref in normalized_refs if ref not in by_ref]
@@ -285,8 +358,8 @@ def extract_native_article(root: Path, issue: int, article: dict) -> dict:
         raise ValueError(f"Issue {issue} article {article.get('id')}: source pages missing: {', '.join(missing)}")
 
     output_pages = []
-    for ref in normalized_refs:
-        page = by_ref[ref]
+    for ref, page in [(part_ref(ref, index), page) for ref in normalized_refs for index, page in enumerate(by_ref[ref])]:
+        wrap_loose_text(page)
         title_nodes = list(descendants(page, "articletitle"))
         if len(title_nodes) > 1:
             raise ValueError(f"Issue {issue} page {ref}: multiple articleTitle elements")

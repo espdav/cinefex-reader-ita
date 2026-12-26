@@ -9,6 +9,8 @@ COOLDOWN_FILENAME="quota-cooldown.json"
 FALLBACK_SECONDS=3600
 SAFETY_SECONDS=30
 MAX_LOCAL_BACKOFF_SECONDS=11*3600
+# The longest free quota is daily: a farther date in an answer is an error and must not stop the agent for days.
+MAX_COOLDOWN_SECONDS=26*3600
 def _parse_duration(value):
     if not isinstance(value,str): return None
     match=re.fullmatch(r"\s*(\d+(?:\.\d+)?)s\s*",value)
@@ -81,7 +83,7 @@ def calculate_cooldown(body=b"",headers=None,now=None,consecutive_429_count=1):
         candidates.append(now+timedelta(seconds=fallback_seconds))
         source.append("exponential-fallback")
         category=f"FALLBACK_{fallback_seconds//3600}H"
-    blocked_until=max(candidates)
+    blocked_until=min(max(candidates),now+timedelta(seconds=MAX_COOLDOWN_SECONDS))
     return {"recorded_at_utc":now.isoformat().replace("+00:00","Z"),"blocked_until_utc":blocked_until.isoformat().replace("+00:00","Z"),
             "category":category,"retry_source":"+".join(source),"quota_id":_safe_label(quota_id),"quota_metric":_safe_label(metric)}
 def record_cooldown(body,headers=None,directory=None,now=None):

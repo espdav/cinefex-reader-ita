@@ -45,6 +45,18 @@ def _atomic_replace(path: Path, content: str) -> None:
         raise
 
 
+def story_title_sources(sidebar: list[str], home: list[str]) -> list[str]:
+    """Titles to translate: those of the sidebar, then those that the home writes in another way."""
+    return sidebar + [title for title, other in zip(home, sidebar, strict=True) if title != other]
+
+
+def split_story_titles(sidebar: list[str], home: list[str], values: list) -> tuple[list, list]:
+    """The opposite of story_title_sources: the values for the sidebar and those for the home."""
+    others = iter(values[len(sidebar):])
+    return list(values[:len(sidebar)]), [values[index] if title == sidebar[index] else next(others)
+                                         for index, title in enumerate(home)]
+
+
 def apply_story_title_translations(
     issue_data_path: Path,
     catalog_path: Path,
@@ -73,29 +85,30 @@ def apply_story_title_translations(
     catalogue_titles = catalogue_issue.get("stories")
     if not isinstance(catalogue_titles, list) or len(stories) != len(catalogue_titles):
         raise ValueError(f"Issue {issue}: home and sidebar story inventories differ")
-    if len(stories) != len(translated_titles):
-        raise ValueError(f"Issue {issue}: translated story title count mismatch")
     source_titles = []
     for index, story in enumerate(stories):
         if not isinstance(story, dict) or not isinstance(story.get("title"), str):
             raise ValueError(f"Issue {issue}: invalid sidebar story at index {index}")
         source_titles.append(story["title"])
-    if source_titles != catalogue_titles:
-        raise ValueError(f"Issue {issue}: home and sidebar source story titles differ")
+    if any(not isinstance(title, str) for title in catalogue_titles):
+        raise ValueError(f"{catalog_path}: invalid story titles for issue {issue}")
+    if len(translated_titles) != len(story_title_sources(source_titles, catalogue_titles)):
+        raise ValueError(f"Issue {issue}: translated story title count mismatch")
+    sidebar_titles, home_titles = split_story_titles(source_titles, catalogue_titles, translated_titles)
 
     existing_sidebar = [story.get("title_it") for story in stories]
     existing_home = catalogue_issue.get("stories_it")
     if any(value is not None for value in existing_sidebar):
-        if existing_sidebar != translated_titles and not allow_existing_overwrite:
+        if existing_sidebar != sidebar_titles and not allow_existing_overwrite:
             raise ValueError(f"Issue {issue}: refusing to replace existing sidebar title translations")
-    if existing_home is not None and existing_home != translated_titles and not allow_existing_overwrite:
+    if existing_home is not None and existing_home != home_titles and not allow_existing_overwrite:
         raise ValueError(f"Issue {issue}: refusing to replace existing home title translations")
-    if existing_sidebar == translated_titles and existing_home == translated_titles:
+    if existing_sidebar == sidebar_titles and existing_home == home_titles:
         return False
 
-    for story, title in zip(stories, translated_titles, strict=True):
+    for story, title in zip(stories, sidebar_titles, strict=True):
         story["title_it"] = title
-    catalogue_issue["stories_it"] = list(translated_titles)
+    catalogue_issue["stories_it"] = home_titles
 
     new_data = _serialize_assignment(data_source, data_marker, data)
     new_catalog = _serialize_assignment(catalog_source, catalog_marker, catalog)

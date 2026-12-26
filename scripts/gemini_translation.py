@@ -27,6 +27,12 @@ _REQUEST_COUNT=0
 _LAST_REQUEST_AT:float|None=None
 class GeminiInvocationError(RuntimeError):
     """Provider error with no prompt, response body, or secret in its message."""
+    content_related=False # True when the answer depends on this text, not on quota, network or availability.
+def _content_error(message:str)->GeminiInvocationError:
+    error=GeminiInvocationError(message); error.content_related=True
+    return error
+# The executor recognises this name and divides the text in smaller requests.
+OUTPUT_LIMIT_MESSAGE="Gemini answer reached max_completion_tokens; the text must be divided"
 def _reset_rate_state_for_tests():
     global _REQUEST_COUNT,_LAST_REQUEST_AT
     _REQUEST_COUNT=0; _LAST_REQUEST_AT=None
@@ -91,7 +97,7 @@ def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callab
                 continue
             if exc.code==503:
                 raise GeminiInvocationError("Gemini returned HTTP 503 on both supported API transports; bounded recovery exhausted") from None
-            raise GeminiInvocationError(f"Gemini HTTP error {exc.code}; no further attempt and no checkpoint write") from None
+            raise (_content_error if exc.code==400 else GeminiInvocationError)(f"Gemini HTTP error {exc.code}; no further attempt and no checkpoint write") from None
         except (urllib.error.URLError,TimeoutError,OSError):
             raise GeminiInvocationError("Gemini network request failed or timed out; no retry") from None
         try: data=json.loads(raw.decode("utf-8"))
@@ -99,8 +105,9 @@ def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callab
             raise GeminiInvocationError("Gemini returned invalid JSON; no retry") from None
         if not isinstance(data,dict): raise GeminiInvocationError("Gemini returned an invalid response; no retry")
         if transport=="interactions":
+            if data.get("status")=="incomplete": raise _content_error(OUTPUT_LIMIT_MESSAGE)
             if data.get("status") not in (None,"completed"):
-                raise GeminiInvocationError("Gemini interaction did not complete; no retry")
+                raise _content_error("Gemini interaction did not complete; no retry")
             steps=data.get("steps")
             if not isinstance(steps,list): raise GeminiInvocationError("Gemini interaction has no steps; no retry")
             parts=[]
@@ -114,9 +121,11 @@ def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callab
             result="".join(parts).strip()
         else:
             choices=data.get("choices")
+            if isinstance(choices,list) and choices and isinstance(choices[0],dict) and choices[0].get("finish_reason")=="length":
+                raise _content_error(OUTPUT_LIMIT_MESSAGE)
             message=choices[0].get("message") if isinstance(choices,list) and choices and isinstance(choices[0],dict) else None
             result=message.get("content","").strip() if isinstance(message,dict) and isinstance(message.get("content"),str) else ""
-        if not result: raise GeminiInvocationError("Gemini response did not contain text; no retry")
+        if not result: raise _content_error("Gemini response did not contain text; no retry")
         return result
     raise GeminiInvocationError("Gemini bounded 503 recovery exhausted; no checkpoint write")
 def _check_synthetic_translation(text:str):

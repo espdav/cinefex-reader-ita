@@ -1,0 +1,142 @@
+"""Everything that has stopped, or could stop, the translation agent for good."""
+import json,os,tempfile,unittest
+from datetime import datetime,timedelta,timezone
+from pathlib import Path
+from unittest.mock import patch
+from page_refs import issue_page_ref
+from translation_agent import load_assignment
+from translation_cooldown import calculate_cooldown
+from translation_executor import _load_extracted,_review_page_batch,_story_sources
+from translation_language import is_untranslated,untranslated_heading
+from translation_metadata import split_story_titles,story_title_sources
+from translation_self_review import DIMENSIONS
+import test_translation_executor as base
+
+ROOT=Path(__file__).resolve().parents[1]
+# Their only text is the indexed one, that RL-09 allows for the issues 11-40: they wait for a decision of the user.
+WAITING_FOR_A_DECISION={55,70,113}
+
+def review(corrected=None,score=5):
+ return json.dumps({"scores":{key:score for key in DIMENSIONS},"critical_errors":[],"issues":[],"corrected_output":corrected})
+
+class SourceTests(unittest.TestCase):
+ def test_every_issue_can_be_read_before_its_turn_comes(self):
+  for issue in range(1,173):
+   if issue in WAITING_FOR_A_DECISION: continue
+   with self.subTest(issue=issue):
+    articles=_load_extracted(ROOT,issue); refs=[page["page"] for item in articles for page in item["pages"]]
+    self.assertTrue(refs); self.assertEqual(len(refs),len(set(refs))); self.assertTrue(_story_sources(ROOT,issue)[0])
+
+ def test_the_parts_of_a_page_have_their_own_names_and_lose_nothing(self):
+  pages={page["page"]:page for item in _load_extracted(ROOT,5) for page in item["pages"]}
+  self.assertTrue(pages["20"]["source_heading"]); self.assertTrue(pages["20.2"]["paragraphs"][0].startswith("With sixteen feature films"))
+  shared={page["page"] for item in _load_extracted(ROOT,61) for page in item["pages"]}
+  self.assertLessEqual({"11","11.11"},shared)
+  self.assertIn("164",{page["page"] for item in _load_extracted(ROOT,78) for page in item["pages"]})
+  articles=[{"refs":["5","p7"],"pageAliases":{"p7":"7"}},{"refs":["5"]},{"refs":["7","15.2"]}]
+  self.assertEqual([issue_page_ref(articles,*pair) for pair in ((0,"5"),(0,"7.2"),(1,"5"),(1,"5.2"),(2,"7"),(2,"15.2"))],["5","7.2","5.11","5.12","7.11","15.2"])
+
+ def test_text_outside_the_blocks_is_translated_and_layout_marks_are_not(self):
+  first=_load_extracted(ROOT,10)[0]["pages"][0]["paragraphs"]
+  self.assertTrue(any(value.startswith("Picture, if you will, a large building") for value in first))
+  values=[value for item in _load_extracted(ROOT,72)+_load_extracted(ROOT,73) for page in item["pages"] for value in page["paragraphs"]]
+  self.assertFalse([value for value in values if not any(character.isalnum() for character in value)])
+
+ def test_home_and_sidebar_can_write_a_title_differently(self):
+  sidebar,home=["A","B long","C"],["A","B","C"]
+  self.assertEqual(story_title_sources(sidebar,home),["A","B long","C","B"])
+  self.assertEqual(split_story_titles(sidebar,home,["a","b lungo","c","b"]),(["a","b lungo","c"],["a","b","c"]))
+
+class LanguageTests(unittest.TestCase):
+ def test_english_is_recognised_and_italian_with_english_names_is_not(self):
+  english="Dick Smith sits leisurely in his den of iniquity, the basement workshop of his modest home, and he has the distinction of being a veteran."
+  self.assertTrue(is_untranslated(english,english))
+  self.assertTrue(is_untranslated("x","Il primo periodo è tradotto. While that honor might seem unremarkable, it is a monument to his tenacity in the face of trouble."))
+  self.assertTrue(is_untranslated("article by\nPaul Mandell","article by\nPaul Mandell"))
+  for text in ("The Stuff That Dreams Are Made Of, Adam Eisenberg (4-33)","Sinbad and the Eye of the Tiger (1977) 5:1","Dick Smith\nBran Ferren\nJordan Cronenweth",
+               "Il matte painting di «The Empire Strikes Back» è stato completato in compositing con il motion control."):
+   self.assertFalse(is_untranslated("x" if text.startswith("Il ") else text,text),text)
+  self.assertTrue(untranslated_heading("THE ALTERED STATES OF\nALTERED STATES","THE ALTERED STATES OF\nALTERED STATES"))
+  self.assertFalse(untranslated_heading("OUTLAND","OUTLAND"))
+
+ def test_the_cooldown_has_a_limit(self):
+  now=datetime(2026,12,26,12,tzinfo=timezone.utc)
+  until=datetime.fromisoformat(calculate_cooldown(b"",{"Retry-After":"99999999"},now)["blocked_until_utc"].replace("Z","+00:00"))
+  self.assertEqual(until-now,timedelta(hours=26))
+
+class PartReviewTests(unittest.TestCase):
+ def test_a_page_too_long_for_one_answer_is_reviewed_in_parts_and_resumes(self):
+  source={"page":"9","source_heading":"H","paragraphs":[f"S{i}" for i in range(6)],"captions":["C"],"footers":["F"]}
+  record={"issue":3,"page":"9","heading":"T","translation":"\n\n".join(f"p{i} "+"x"*4000 for i in range(6)),"captions":["d"],"footers":["f"]}
+  states=[]; calls=[]
+  def reviewer(prompt):
+   candidate=prompt.rsplit("CANDIDATO:\n",1)[1]; calls.append(candidate); self.assertLess(len(candidate),10000)
+   if len(calls)==4: raise RuntimeError("quota")
+   return review(candidate.replace("p0 ","P0 ") if "p0 " in candidate else None)
+  with self.assertRaisesRegex(RuntimeError,"quota"): _review_page_batch({},[(source,record)],reviewer,resume=None,save=states.append)
+  before=len(calls); result=_review_page_batch({},[(source,record)],reviewer,resume=json.loads(json.dumps(states[-1])),save=states.append)[0]
+  self.assertEqual(result,{**record,"translation":record["translation"].replace("p0 ","P0 ")})
+  self.assertFalse(any("P0 " in value and "p5 " in value for value in calls)); self.assertEqual(sum("p0 " in value for value in calls[before:]),0)
+
+ def test_the_output_limit_divides_a_single_page(self):
+  source={"page":"9","source_heading":"","paragraphs":["A","B"],"captions":[],"footers":[]}; record={"page":"9","translation":"a\n\nb","captions":[]}
+  def reviewer(prompt):
+   if "FONTE E CONTESTO" in prompt and '"part"' not in prompt: raise RuntimeError("Gemini answer reached max_completion_tokens")
+   return review()
+  self.assertEqual(_review_page_batch({},[(source,record)],reviewer),[record])
+
+class DifficultPageTests(base.ExecutorTests):
+ """Only the new cases: the inherited ones already run in their own module."""
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def difficult(self,audit,extract):
+  page=self.articles[0]["pages"][0]; self.articles[0]["pages"]=[{**page,"page":str(n),"source_heading":"","paragraphs":[f"Paragraph {n}."]} for n in (4,5,6)]
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles; order=[]; broken=[True]
+  def reviewer(prompt):
+   if '"page": "4"' in prompt and broken[0]: return "not json"
+   return self.fake_reviewer(prompt)
+  def translator(prompt):
+   if "MATERIALE SORGENTE JSON:" in prompt: order.append(json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])["pages"][0]["page"])
+   return self.fake_translator(prompt)
+  checkpoint=self.root/"cp"
+  with patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":str(checkpoint)}):
+   with self.assertRaises(RuntimeError) as stopped: execute_issue(self.root,translator,apply=True,reviewer=reviewer)
+   self.assertEqual((stopped.exception.failed_page,stopped.exception.failures),("4",1)); self.assertEqual(set(order),{"4"})
+   with self.assertRaises(RuntimeError): execute_issue(self.root,translator,apply=True,reviewer=reviewer)
+   self.assertEqual({p.stem for p in (checkpoint/"issue-3/pages").glob("???.json") if json.loads(p.read_text())["stage"]=="reviewed"},{"005","006"})
+   broken[0]=False; result=execute_issue(self.root,translator,apply=True,reviewer=reviewer)
+   self.assertTrue(result["writes_performed"]); self.assertEqual(result["new_page_ids"],["4","5","6"]); self.assertEqual(json.loads((checkpoint/"issue-3/failures.json").read_text()),{})
+
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def english(self,audit,extract):
+  text="The model was built by the crew with great care and it was ready for the camera within a week."
+  self.articles[0]["pages"][0]["paragraphs"]=[text]; audit.return_value={"candidate_issue":3}; extract.return_value=self.articles; asked=[]
+  def translator(prompt):
+   if "MATERIALE SORGENTE JSON:" not in prompt: return self.fake_translator(prompt)
+   asked.append(prompt); answer=json.loads(self.fake_translator(prompt))
+   if json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])["pages"][0]["paragraphs"]: answer["pages"][0]["paragraphs"]=[text if len(asked)==1 else "Il modello era pronto per la macchina da presa in una settimana."]
+   return json.dumps(answer)
+  execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer)
+  record=json.loads((self.root/"content/it/issues/3/pages/004.json").read_text()); self.assertTrue(record["translation"].startswith("Il modello era pronto"))
+  self.assertIn("rimasto in inglese",asked[1])
+  # A published page that is still in English is translated again.
+  record["translation"]=text; (self.root/"content/it/issues/3/pages/004.json").write_text(json.dumps(record)); asked.clear()
+  execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer)
+  self.assertTrue(json.loads((self.root/"content/it/issues/3/pages/004.json").read_text())["translation"].startswith("Il modello era pronto"))
+
+from translation_executor import execute_issue
+class ExecutorBlockTests(unittest.TestCase):
+ def run_case(self,name):
+  case=DifficultPageTests(name); case.setUp()
+  try: getattr(case,name)()
+  finally: case.tearDown()
+ def test_a_page_that_always_fails_waits_and_the_others_go_on(self): self.run_case("difficult")
+ def test_english_is_never_accepted_and_is_corrected_when_already_published(self): self.run_case("english")
+
+def load_tests(loader,standard,pattern):
+ suite=unittest.TestSuite()
+ for case in (SourceTests,LanguageTests,PartReviewTests,ExecutorBlockTests): suite.addTests(loader.loadTestsFromTestCase(case))
+ return suite
+
+if __name__=="__main__": unittest.main()

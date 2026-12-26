@@ -414,7 +414,7 @@ class ExecutorTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,"caption checkpoint is incomplete"):
    _validate_existing_record(record,3,"source.html",source)
 
- def test_existing_issue3_checkpoints_match_and_issue11_partial_is_preserved(self):
+ def test_existing_issue3_checkpoints_match_and_issue11_page5_matches_its_source(self):
   from translation_executor import _validate_existing_record, _legacy_footer_split, PREFIX_REPAIR_ALLOWLIST
   from translation_source import extract_issue_native_sources
   from indexed_translation_source import extract_issue_indexed_sources
@@ -451,8 +451,7 @@ class ExecutorTests(unittest.TestCase):
   source=next(p for p in article["pages"] if str(p["page"])=="5")
   path=root/"content/it/issues/11/pages/005.json"
   original=path.read_bytes(); record=json.loads(original)
-  with self.assertRaisesRegex(ValueError,"preserved partial checkpoint"):
-   _validate_existing_record(record,11,article["source_file"],source)
+  self.assertEqual(_validate_existing_record(record,11,article["source_file"],source),9)
   self.assertEqual(path.read_bytes(),original,"The existing partial issue 11 page must remain untouched.")
 
  @patch("translation_executor.extract_issue_native_sources")
