@@ -279,9 +279,7 @@ def audit(root: Path) -> dict:
                 raise ValueError(f"Issue {number}: verified issue has incomplete translation records")
         else:
             expected_status = "in_progress" if records else "not_started"
-            # The issue being translated is already in progress before its pages are published.
-            working = number == candidate_issue and entry["status"] == "in_progress"
-            if entry["status"] != expected_status and not working:
+            if entry["status"] != expected_status:
                 raise ValueError(
                     f"Issue {number}: status {entry['status']!r} does not match "
                     f"the {expected_status!r} state derived from page records"

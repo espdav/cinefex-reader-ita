@@ -35,6 +35,11 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
   for value in ("group: cinefex-translation-agent-main","cancel-in-progress: false","timeout-minutes: 360","python scripts/translation_agent.py --dry-run","python -m unittest discover -s scripts -p 'test_*.py'","python scripts/verify-reader-view.py","python scripts/translation_pipeline.py --dry-run","python scripts/translation_executor.py --execute","Translate and iteratively review exactly one issue", 'git add "content/it/issues/$ISSUE/pages"',"git fetch origin main","git rebase origin/main","git push origin HEAD:refs/heads/main","agent-recovery/translation-"): self.assertIn(value,self.text)
   self.assertNotIn("python scripts/gemini_translation.py --probe",self.text)
   self.assertNotIn("git add -A",self.text); self.assertNotIn("git push --force",self.text); self.assertNotIn("git push -f",self.text)
+ def test_reviewed_pages_are_published_when_the_run_stops_and_the_site_is_refreshed(self):
+  step=self.text[self.text.index("Publish the pages already reviewed"):self.text.index("Remove completed issue checkpoints")]
+  for value in ("steps.translate.outcome == 'failure'","translation_executor.py --publish-reviewed","sync_translation_status.py --check","git push origin HEAD:refs/heads/main","actions/workflows/pages.yml/dispatches"): self.assertIn(value,step)
+  self.assertNotIn("GEMINI",step); self.assertIn("actions: write",self.text)
+  self.assertLess(self.text.index("Publish the pages already reviewed"),self.text.index("Save resumable checkpoints"))
  def test_free_tier_pacing_and_cap(self):
   self.assertIn("MAX_REQUESTS_PER_PROCESS = 300",self.client)
   self.assertIn("MIN_REQUEST_INTERVAL_SECONDS = 4.1",self.client)

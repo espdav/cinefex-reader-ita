@@ -43,16 +43,6 @@ def page_records(content_root: Path, issue: str) -> list[str]:
     return sorted(pages,key=page_sort_key)
 
 
-def active_issue(issues: dict[str, Any]) -> str | None:
-    """The issue the agent is working on: the first of the sequence 3..172 not completely translated.
-
-    Its pages are published only when the whole issue is ready, so they cannot tell that the work has begun.
-    """
-    pending = [int(issue) for issue, entry in issues.items()
-               if int(issue) >= 3 and isinstance(entry, dict) and entry.get("translation_complete") is not True]
-    return str(min(pending)) if pending else None
-
-
 def synchronize(manifest: dict[str, Any], content_root: Path) -> bool:
     issues = manifest.get("issues")
     if not isinstance(issues, dict):
@@ -67,7 +57,6 @@ def synchronize(manifest: dict[str, Any], content_root: Path) -> bool:
 
     changed = False
     completed = 0
-    active = active_issue(issues)
     for issue, entry in issues.items():
         if not isinstance(entry, dict):
             raise ValueError(f"Manifest entry for issue {issue} must be an object")
@@ -96,7 +85,7 @@ def synchronize(manifest: dict[str, Any], content_root: Path) -> bool:
             entry["translation_complete"] = False
             changed = True
 
-        new_status = "in_progress" if pages or issue == active else "not_started"
+        new_status = "in_progress" if pages else "not_started"
         if entry.get("status") != new_status:
             entry["status"] = new_status
             changed = True

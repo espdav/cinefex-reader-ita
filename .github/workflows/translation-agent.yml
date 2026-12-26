@@ -31,6 +31,8 @@ on:
     - cron: "10 * * * *"
 permissions:
   contents: write
+  # Only to start the Pages deploy: commits made by this workflow do not start it by themselves.
+  actions: write
 concurrency:
   group: cinefex-translation-agent-main
   cancel-in-progress: false
@@ -135,6 +137,7 @@ jobs:
         if: steps.translate.outputs.has_work == 'true'
         run: python scripts/translation_agent.py --dry-run
       - name: Commit and publish one atomic issue update
+        id: commit
         if: steps.translate.outputs.has_work == 'true'
         shell: bash
         run: |
@@ -180,6 +183,39 @@ jobs:
           git push origin "HEAD:refs/heads/${recovery}"
           echo "::error::Push non riuscito dopo cinque riconciliazioni; commit conservato su ${recovery}."
           exit 1
+      # The run stopped before the end of the issue: the pages that passed both reviews are published anyway.
+      - name: Publish the pages already reviewed of the incomplete issue
+        id: partial
+        if: always() && (steps.translate.outcome == 'failure' || steps.translate.outcome == 'cancelled')
+        shell: bash
+        env:
+          CINEFEX_CHECKPOINT_DIR: ${{ runner.temp }}/cinefex-translation-checkpoints
+        run: |
+          set -euo pipefail
+          REPORT="$RUNNER_TEMP/partial-report.json"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git checkout -q -B main origin/main
+            python scripts/translation_executor.py --publish-reviewed > "$REPORT"
+            cat "$REPORT"
+            if [[ "$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["writes_performed"])' "$REPORT")" != "True" ]]; then exit 0; fi
+            ISSUE="$(python -c 'import json,sys; print(int(json.load(open(sys.argv[1]))["candidate_issue"]))' "$REPORT")"
+            python scripts/sync_translation_status.py --check
+            python scripts/translation_agent.py --dry-run > /dev/null
+            git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/index.html"
+            git diff --cached --check
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -q -m "Translate Cinefex issue $ISSUE: reviewed pages"
+            if git push origin HEAD:refs/heads/main; then echo "published=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 2
+          done
+          echo "::warning::main continua ad avanzare: le pagine restano nei checkpoint e saranno pubblicate dal prossimo run."
+      - name: Refresh the site after a publication
+        if: always() && (steps.partial.outputs.published == 'true' || steps.commit.outcome == 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -f ref=main
       - name: Remove completed issue checkpoints from the cache
         if: success() && steps.cooldown.outputs.ready == 'true'
         run: rm -rf "${{ runner.temp }}/cinefex-translation-checkpoints" && mkdir -p "${{ runner.temp }}/cinefex-translation-checkpoints"

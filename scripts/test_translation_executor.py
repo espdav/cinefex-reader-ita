@@ -22,6 +22,7 @@ class ExecutorTests(unittest.TestCase):
   candidate=prompt.rsplit(marker,1)[1]
   return json.dumps({"scores":{key:5 for key in DIMENSIONS},"critical_errors":[],"issues":[],"corrected_output":candidate})
  def fake_translator(self,prompt):
+  if '"context_article"' in prompt: return json.dumps({"summary":"Sintesi","style":"tecnico","people":[],"works":[],"terms":[{"original":"model","italian":"modellino"}]})
   if '"related_source_titles"' in prompt: return json.dumps({"titles":["Star Wars"]})
   if '"source_article_titles"' in prompt: return json.dumps({"titles":["Titolo articolo IT"]})
   if '"source_titles"' in prompt: return json.dumps({"titles":["Titolo italiano"]})
@@ -142,6 +143,57 @@ class ExecutorTests(unittest.TestCase):
   self.assertFalse(any("MATERIALE SORGENTE JSON:" in prompt for prompt in prompts))
   self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["stage"],"reviewed")
 
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def test_only_reviewed_pages_are_published_before_the_issue_is_complete(self,audit,extract):
+  import os
+  from translation_executor import publish_reviewed_pages
+  page=self.articles[0]["pages"][0]
+  self.articles[0]["pages"]=[page,{**page,"page":"5","source_heading":""},{**page,"page":"6","source_heading":""}]
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
+  checkpoint=self.root/"cp"; pages=self.root/"content/it/issues/3/pages"; manifest=lambda: json.loads((self.root/"content/it/manifest.json").read_text())["issues"]["3"]
+  self.assertFalse(publish_reviewed_pages(self.root,checkpoint)["writes_performed"]); self.assertFalse(pages.exists())
+  def reviewer(prompt):
+   if '"page": "5"' in prompt: raise RuntimeError("review failed")
+   return self.fake_reviewer(prompt)
+  with patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":str(checkpoint)}):
+   with self.assertRaisesRegex(RuntimeError,"review failed"): execute_issue(self.root,self.fake_translator,apply=True,reviewer=reviewer)
+   self.assertFalse(pages.exists())
+   first=publish_reviewed_pages(self.root,checkpoint)
+   self.assertEqual((first["published_pages"],first["available_pages"],first["source_pages"],first["model_invoked"]),(1,1,3,False))
+   self.assertEqual([p.name for p in pages.iterdir()],["004.json"],"page 5 is translated but not reviewed")
+   self.assertEqual((manifest()["status"],manifest()["translated_pages"],manifest()["translation_complete"],manifest()["verified"]),("in_progress",["4"],False,False))
+   html=(self.root/"issues/3/index.html").read_text(); self.assertIn("issue-localization.js",html); self.assertIn("i18n.js",html)
+   self.assertFalse(publish_reviewed_pages(self.root,checkpoint)["writes_performed"],"nothing new")
+   calls=[]
+   result=execute_issue(self.root,self.fake_translator,apply=True,reviewer=lambda p:calls.append(p) or self.fake_reviewer(p))
+  self.assertTrue(result["writes_performed"]); self.assertFalse(any('"page": "4"' in p for p in calls),"a published page is not reviewed again")
+  self.assertEqual((manifest()["translated_pages"],manifest()["translation_complete"]),(["4","5","6"],True))
+  self.assertFalse(publish_reviewed_pages(self.root,checkpoint)["writes_performed"])
+
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def test_published_pages_survive_a_lost_cache_and_old_reviews_are_repeated_with_the_context(self,audit,extract):
+  import os,shutil
+  from translation_executor import publish_reviewed_pages
+  page=self.articles[0]["pages"][0]; self.articles[0]["pages"]=[page,{**page,"page":"5","source_heading":""}]
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles; checkpoint=self.root/"cp"
+  def reviewer(prompt):
+   if '"page": "5"' in prompt: raise RuntimeError("stop")
+   return self.fake_reviewer(prompt)
+  with patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":str(checkpoint)}):
+   with self.assertRaisesRegex(RuntimeError,"stop"): execute_issue(self.root,self.fake_translator,apply=True,reviewer=reviewer)
+   saved=checkpoint/"issue-3/pages/004.json"; old=json.loads(saved.read_text()); del old["context"]; saved.write_text(json.dumps(old))
+   self.assertEqual(publish_reviewed_pages(self.root,checkpoint)["published_pages"],1)
+   calls=[]
+   with self.assertRaisesRegex(RuntimeError,"stop"): execute_issue(self.root,self.fake_translator,apply=True,reviewer=lambda p:calls.append(p) or reviewer(p))
+   self.assertTrue(any('"page": "4"' in p for p in calls)); self.assertTrue(json.loads(saved.read_text())["context"])
+   shutil.rmtree(checkpoint)
+   sources=[]
+   def translator(prompt): sources.append(prompt); return self.fake_translator(prompt)
+   self.assertTrue(execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer)["writes_performed"])
+  self.assertFalse(any('"page":"4"' in p.split("MATERIALE SORGENTE JSON:")[1] for p in sources if "MATERIALE SORGENTE JSON:" in p),"a published page is not translated again")
+
  def test_partial_page_checkpoint_resumes_after_completed_editorial_group(self):
   from translation_executor import _translate_page_units
   article={"id":"a","title":"Article","author":"Writer"}
@@ -163,7 +215,7 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(result["paragraphs"],["IT "+"A"*2000,"IT "+"B"*2000])
   self.assertEqual(len(resumed_calls),1)
   self.assertIn("B"*100,prompt_text:=resumed_calls[0])
-  self.assertNotIn("A"*100,prompt_text)
+  self.assertNotIn("A"*100,prompt_text.split("MATERIALE SORGENTE JSON:")[1],"already translated: present only as Italian context")
 
  def test_dense_page_is_translated_in_bounded_paragraph_groups(self):
   from translation_executor import _translate_page_units
