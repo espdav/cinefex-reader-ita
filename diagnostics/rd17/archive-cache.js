@@ -12,6 +12,16 @@
   const Precache = window.CinefexRD17Precache, Core = window.CinefexRD17PrecacheCore, worker = Precache.browser(new URL('.', document.currentScript.src).href, window.CinefexMediaCacheConfig.version);
   const enabled = () => { try { return localStorage.getItem(archive.cache.enabledKey) === '1'; } catch { return false; } };
 
+  // The engine lets the page work after every file. In a tab not selected browsers stretch even a timer of 0 to about
+  // a second, so that pause is a message to ourselves, which they do not slow down. Real waits are still timers.
+  function pauses(timer) {
+    if (typeof MessageChannel !== 'function') return timer;
+    const { port1, port2 } = new MessageChannel(), waiting = [];
+    port1.onmessage = () => waiting.shift()?.();
+    port1.unref?.(); // Node.js tests only.
+    return (work, ms) => { if (ms) return timer(work, ms); waiting.push(work); port2.postMessage(0); };
+  }
+
   // One request per page: the other images of the same page are already in the pack.
   async function request(url, { signal, cache } = {}) {
     const file = (await archive.files()).get(url);
@@ -48,7 +58,7 @@
       const option = { get: () => read('background') === '1', set: value => deps.prefs.set(PREFIX + 'background', value ? '1' : '0') };
       const blocked = () => pending || archive.folder(), continues = () => worker.supported && option.get();
       const real = Engine.createEngine({
-        ...deps, prefs, fetch: request, loadJSON: catalogue,
+        ...deps, prefs, setTimeout: pauses(deps.setTimeout || ((work, ms) => setTimeout(work, ms))), fetch: request, loadJSON: catalogue,
         groupOf: url => archive.known().get(url)?.group.page,
         deferred: (url, lane) => !!precache?.deferred(archive.known().get(url)?.group.page, lane),
       });

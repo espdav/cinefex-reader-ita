@@ -14,9 +14,9 @@ function memory() {
     commit: async (item, blob) => { assets.set(item.url, { ...item, blob, complete: true }); return true; }, remove: async urls => { urls.forEach(u => assets.delete(u)); return { urls, bytes: 0 }; },
     evict: async () => 0, forget() {}, clear: async () => { assets.clear(); generation++; }, lease: () => ({ acquire: async () => true, renew: async () => true, release: async () => true, heldElsewhere: async () => false }) };
 }
-async function setup({ prefs = {}, break: broken } = {}) {
+async function setup({ prefs = {}, break: broken, timer = setTimeout, channel = MessageChannel } = {}) {
   const groups = await built, known = new Map(groups.flatMap(g => g.files.map(f => [f.url, { ...f, group: g }]))), store = memory(), values = new Map(Object.entries(prefs)), packs = [], memoryPacks = new Map(), flags = new Map(), state = { folder: false };
-  const w = { Response, DOMException, Promise, Map, Set, CinefexMediaCacheEngine: Engine, CinefexMediaCacheStorage: Storage, addEventListener() {}, URL, navigator: {}, document: { currentScript: { src: 'https://x.test/rd17/archive-cache.js' } }, CinefexMediaCacheConfig: { version: '1' }, CinefexRD17PrecacheCore: Core,
+  const w = { setTimeout, MessageChannel: channel, Response, DOMException, Promise, Map, Set, CinefexMediaCacheEngine: Engine, CinefexMediaCacheStorage: Storage, addEventListener() {}, URL, navigator: {}, document: { currentScript: { src: 'https://x.test/rd17/archive-cache.js' } }, CinefexMediaCacheConfig: { version: '1' }, CinefexRD17PrecacheCore: Core,
     CinefexRD17Precache: { ...Precache, browser: () => ({ supported: false }) }, localStorage: { getItem: k => flags.get(k) ?? null },
     CinefexRD17: { cache: { enabledKey: 'flag' }, files: async () => known, known: () => known, groups: () => groups, folder: () => state.folder,
       async part(file, { fresh } = {}) {
@@ -25,7 +25,7 @@ async function setup({ prefs = {}, break: broken } = {}) {
       } } };
   w.window = w; vm.runInNewContext(code, w);
   const engine = w.CinefexMediaCacheEngine.createEngine({ store, owner: 'a', folderStatus: () => ({ connected: state.folder }), prefs: { get: k => values.get(k) ?? null, set: (k, v) => values.set(k, v) },
-    setLookup: on => on ? flags.set('flag', '1') : flags.delete('flag'), idle: () => {}, estimate: async () => null });
+    setLookup: on => on ? flags.set('flag', '1') : flags.delete('flag'), idle: () => {}, estimate: async () => null, setTimeout: timer });
   await engine.start();
   const settle = async () => { for (let i = 0; i < 400; i++) { await new Promise(r => setTimeout(r, 5)); if (!engine.snapshot().active && i > 10) { await engine.settled(); if (!Object.values(engine.snapshot().queued).some(Boolean)) return; } } throw Error('not settled: ' + JSON.stringify(engine.snapshot().queued)); };
   const real = n => { const x = {}; vm.runInNewContext(fs.readFileSync(path.join(root, `issues/${n}/data.js`), 'utf8'), { window: x }); return x.ISSUE.localAssets; };
@@ -83,4 +83,12 @@ test('preferences never mix with those of the normal Reader', async () => {
   assert.equal(s.values.get('cinefex-rd17-cache-prefetch'), '1'); assert.equal(s.values.has('cinefex-media-cache-prefetch'), false);
   s.values.set('cinefex-rd17-cache-prefetch', '0'); s.engine.sync('cinefex-rd17-cache-prefetch'); s.engine.sync(null);
   assert.equal(s.engine.snapshot().prefetch, false);
+});
+test('in a tab not selected, where timers wait a second, the files still follow one another without pauses', async () => {
+  const slow = (work, ms) => setTimeout(work, Math.max(1000, ms)), s = await setup({ timer: slow }), since = Date.now();
+  s.engine.setGlobal(true); while (s.engine.snapshot().globalState !== 'completed' && Date.now() - since < 5000) await new Promise(r => setTimeout(r, 10));
+  assert.deepEqual([s.store.assets.size, s.packs.length, s.engine.snapshot().globalState], [55, 13, 'completed']);
+});
+test('a browser without MessageChannel goes on with timers', async () => {
+  const s = await setup({ channel: undefined }); s.engine.setGlobal(true); await s.settle(); assert.equal(s.store.assets.size, 55);
 });
