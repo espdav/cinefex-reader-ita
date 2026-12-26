@@ -25,6 +25,9 @@ on:
       - issues/**/index.html
       - .github/workflows/translation-agent.yml
       - .github/workflows/translation-agent-dry-run.yml
+      - .github/workflows/translation-agent-reserve.yml
+      - scripts/translation_watchdog.py
+      - scripts/test_translation_watchdog.py
   # Sent by the Cloudflare Worker cinefex-agent-clock; the saved cooldown controls when a Gemini request is allowed.
   workflow_dispatch:
 permissions:

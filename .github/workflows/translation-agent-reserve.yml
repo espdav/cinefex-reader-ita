@@ -1,0 +1,37 @@
+name: Translation agent — reserve start
+# Starts the agent only when the Cloudflare Worker cinefex-agent-clock has been silent for two hours. It never translates and
+# never creates runs of the agent while the clock works, so it cannot delay it. GitHub may skip many of these wake-ups.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: cinefex-translation-agent-reserve
+  cancel-in-progress: false
+jobs:
+  reserve:
+    if: vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      AGENT: repos/${{ github.repository }}/actions/workflows/translation-agent.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Check whether the clock is silent
+        id: check
+        run: |
+          set -euo pipefail
+          gh api "$AGENT/runs?per_page=20" > "$RUNNER_TEMP/runs.json"
+          python3 scripts/translation_watchdog.py < "$RUNNER_TEMP/runs.json" >> "$GITHUB_OUTPUT"
+      - name: Start the agent
+        if: steps.check.outputs.start == 'true'
+        run: |
+          echo "::warning::Il Worker Cloudflare cinefex-agent-clock non avvia l'agente da oltre due ore: avvio di riserva."
+          gh api -X POST "$AGENT/dispatches" -f ref=main
