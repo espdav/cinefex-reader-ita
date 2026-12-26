@@ -153,7 +153,7 @@
   }
 
   // An option of its own, the first of the list. `control` is null while Archive.org is in use.
-  function mount({ control, option, supported, blocked, italian, completed = () => false }) {
+  function mount({ control, option, supported, blocked, italian, completed = () => false, paused = () => false }) {
     const first = document.querySelector('#readerInfo .media-cache .mc-option');
     if (!first || document.querySelector('#rd17Precache')) return () => {};
     const row = document.createElement('div');
@@ -165,7 +165,8 @@
     function draw() {
       const t = (it, en) => italian() ? it : en, s = control?.status?.(), mb = n => (n / 1e6).toLocaleString(italian() ? 'it-IT' : 'en-US', { maximumFractionDigits: 1 });
       const words = {
-        idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : t('In attesa: da solo non scarica nulla. Attiva un’altra opzione o riprendi il download globale.', 'Waiting: alone it downloads nothing. Turn on another option or resume the global download.'),
+        idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : paused() ? t('In attesa: riprendi il download globale o attiva un’altra opzione.', 'Waiting: resume the global download or turn on another option.')
+          : t('In attesa: da solo non scarica nulla. Attiva anche copertine, Prefetch o download globale.', 'Waiting: alone it downloads nothing. Also turn on covers, prefetch or the global download.'),
         running: `${mb(s?.done || 0)} / ${mb(s?.total || 0)} MB. ${t('Puoi chiudere il Reader.', 'You can close the Reader.')}`,
         stopping: t('Interruzione in corso…', 'Stopping…'),
         foreground: t('Nessun altro file da affidare al browser.', 'Nothing else to hand to the browser.'),

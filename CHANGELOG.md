@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **26 dicembre 2026 alle ore 15:16:44 CET:** RD-14, issue 4: la run delle 15:13 CET ha proseguito (3 chiamate al traduttore) e si è fermata con «Editorial review failed after an explicit correction request». Quando il revisore segnala difetti senza fornire una correzione, ora questa viene chiesta al traduttore come JSON diretto; il risultato è solo un nuovo candidato e ripete da capo entrambe le revisioni, con soglie invariate. Se resta uguale il run si ferma, riportando soltanto conteggi e mai testi.
+
+- **26 dicembre 2026 alle ore 15:16:44 CET:** RD-17, verificato su richiesta dell'utente il solo «Pre-caching» attivo: nessuna richiesta di file, nessun Service Worker registrato, copie salvate conservate ma non usate. Corretta la frase di stato: «riprendi il download globale» compare soltanto se il download globale è acceso e in pausa.
+
 - **26 dicembre 2026 alle ore 15:12:27 CET:** RD-14, issue 4: la run delle 15:02 CET ha superato pagina 33 (19 chiamate) e si è fermata con «Editorial correction is not valid JSON». Il revisore restituisce il testo corretto come JSON dentro una stringa: gli a capo interni a un blocco arrivavano reali e venivano rifiutati. Ora sono accettati e ricodificati; struttura, punteggi e doppia revisione restano invariati. Un contenuto uguale con impaginazione diversa non conta più come correzione. Corretti anche alcuni `\\n` letterali al posto degli a capo e le righe vuote dentro un blocco, che il record avrebbe contato come paragrafi. Aggiornato il calendario dei controlli.
 
 - **26 dicembre 2026 alle ore 15:12:27 CET:** RD-17, su richiesta dell'utente «Includi video» segue il layout delle altre opzioni: interruttore subito sotto «Prefetch dei fascicoli visitati», visibile quando è acceso, una sola riga compatta come per le copertine e linea di separazione sotto l'intero contenuto.
