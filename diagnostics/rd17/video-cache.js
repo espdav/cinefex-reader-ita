@@ -138,43 +138,43 @@
     };
   }
 
-  // Inside «Prefetch dei fascicoli visitati», visible while that option is on.
+  // Below «Prefetch dei fascicoli visitati» while it is on, made like the other options: the switch and, when it is on,
+  // one short line as for the covers. The separator stays below everything.
   function mount({ control, option, prefetch, blocked, italian }) {
     const row = document.querySelector('#readerInfo .media-cache [data-c="prefetch"]')?.closest('.mc-option');
     if (!row || document.querySelector('#rd17Videos')) return () => {};
-    const box = document.createElement('div');
-    box.id = 'rd17Videos'; box.className = 'mc-detail'; box.style.cssText = 'padding:0 0 10px 16px;margin:0';
-    box.innerHTML = '<label class="mc-toggle"><span></span><input type="checkbox"></label><p class="mc-note"></p>';
-    row.append(box);
-    const input = box.querySelector('input'), note = box.querySelector('p'), name = box.querySelector('span');
+    const toggle = document.createElement('label'), note = document.createElement('p');
+    toggle.id = 'rd17Videos'; toggle.className = 'mc-toggle'; toggle.innerHTML = '<span></span><input type="checkbox">';
+    note.id = 'rd17VideosNote'; note.className = 'mc-note';
+    row.append(toggle, note);
+    const input = toggle.querySelector('input'), name = toggle.querySelector('span');
     input.onchange = () => { option.set(input.checked); if (input.checked) control.retry(); draw(); };
     function draw() {
-      const t = (it, en) => italian() ? it : en, s = control.status(), mb = n => (n / 1e6).toLocaleString(italian() ? 'it-IT' : 'en-US', { maximumFractionDigits: 1 });
-      const words = {
-        idle: t('In attesa: apri un fascicolo.', 'Waiting: open an issue.'),
-        none: t('Questo fascicolo non ha video nel nuovo archivio.', 'This issue has no videos in the new archive.'),
-        done: t('Video del fascicolo scaricati.', 'Videos of this issue downloaded.'),
-        damaged: t('Un video non è disponibile o è danneggiato: resta quello online.', 'A video is unavailable or damaged: the online one is used.'),
-        background: t('Affidati al pre-caching: puoi chiudere il Reader.', 'Handed to pre-caching: you can close the Reader.'),
-        waiting: t('In attesa: prima le immagini del fascicolo.', 'Waiting: the images of this issue come first.'),
-        playing: t('In attesa: è aperto un video.', 'Waiting: a video is open.'),
-        elsewhere: t('In corso in un’altra scheda.', 'In progress in another tab.'),
-        running: `${t('Download in corso', 'Downloading')}: ${mb(s.received)} / ${mb(s.size)} MB.`,
-        network: t('Interrotto: riprova da solo più tardi.', 'Interrupted: it retries later.'),
-        full: t('Spazio per i video esaurito.', 'No space left for videos.'),
-        denied: t('Codice dell’archivio mancante o errato.', 'Archive code missing or wrong.'),
-        setup: t('Backblaze non è configurato su Cloudflare.', 'Backblaze is not set up on Cloudflare.'),
-        old: t('Carica su Cloudflare la nuova versione dell’archivio.', 'Upload the new version of the archive to Cloudflare.'),
-        refused: t('Backblaze non permette al sito di leggere i video: controlla «CORS Rules» del bucket.', 'Backblaze does not let this site read the videos: check the bucket «CORS Rules».'),
-        error: t('Archivio dei video non disponibile in questo browser.', 'Video storage unavailable in this browser.'),
-      };
-      const text = !option.get() ? t('Dopo le immagini scarica anche i video del fascicolo. Limite separato: 2 GB.', 'After the images it also downloads the videos of the issue. Separate limit: 2 GB.')
-        : `${words[s.state] || ''}${s.total ? ` ${s.done}/${s.total}` : ''} · ${mb(s.bytes)} MB ${t('su', 'of')} 2 GB`;
+      const t = (it, en) => italian() ? it : en, s = control.status(), mb = n => Math.round(n / 1e6);
+      const why = {
+        idle: t('apri un fascicolo', 'open an issue'),
+        damaged: t('un file non disponibile, saltato', 'one file unavailable, skipped'),
+        background: t('puoi chiudere il Reader', 'you can close the Reader'),
+        waiting: t('prima le immagini', 'images first'),
+        playing: t('in attesa', 'waiting'),
+        elsewhere: t('in corso in un’altra scheda', 'in progress in another tab'),
+        running: `${mb(s.received)}/${mb(s.size)} MB`,
+        network: t('riprova da solo', 'it retries by itself'),
+        full: t('spazio esaurito', 'no space left'),
+        denied: t('codice dell’archivio errato', 'wrong archive code'),
+        setup: t('Backblaze non configurato', 'Backblaze not set up'),
+        old: t('aggiorna l’archivio su Cloudflare', 'update the archive on Cloudflare'),
+        refused: t('controlla «CORS Rules» su Backblaze', 'check «CORS Rules» on Backblaze'),
+        error: t('archivio non disponibile', 'storage unavailable'),
+      }[s.state];
+      const text = s.state === 'none' ? t('Nessun video in questo fascicolo', 'No videos in this issue')
+        : (s.total ? `${s.done}/${s.total} ${t('video scaricati', 'videos downloaded')} (${mb(s.bytes)} MB)` : t('Video in attesa', 'Videos waiting')) + (why ? ' · ' + why : '');
       if (note.textContent !== text) note.textContent = text;
       const label = t('Includi video', 'Include videos');
       if (name.textContent !== label) name.textContent = label;
-      box.hidden = !prefetch() || blocked();
       input.checked = option.get();
+      toggle.hidden = !prefetch() || blocked();
+      note.hidden = toggle.hidden || !input.checked;
     }
     draw();
     new MutationObserver(draw).observe(document.querySelector('#readerInfo'), { attributes: true, attributeFilter: ['open'] });
