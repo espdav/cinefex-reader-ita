@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>RD-17 · Prova video</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:1rem}video{width:100%;background:#000;border-radius:.5rem}button{font:inherit;padding:.6rem .8rem;border-radius:.5rem;border:1px solid #8888;cursor:pointer;margin:.6rem .4rem .6rem 0}.table{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.45rem;border-bottom:1px solid #8885}.note{opacity:.75;font-size:.9rem}</style></head><body>
+<h1>Prova video</h1>
+<p>Riproduce due video neutri da GitHub Releases, salta avanti e misura i tempi. Poi li confronta con un video vero preso da Archive.org, come fa oggi il Reader: prima lo scarica per intero, poi lo riproduce.</p>
+<p class="note">Scarica fino a circa 65 MB: meglio il Wi-Fi. Non salva nulla.</p>
+<button id="start">Avvia la prova</button><button id="copy" hidden>Copia il risultato</button>
+<p id="status" role="status"></p><video id="video" muted playsinline controls></video><div class="table" id="result"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), video = $('video'), RELEASE = 'https://github.com/espdav/cinefex-reader-ita/releases/download/rd17-video-test/', LIMIT = 90000;
+const TESTS = [['GitHub, 10 MB', RELEASE + 'neutral-10mb.mp4'], ['GitHub, 41 MB', RELEASE + 'neutral-40mb-moov-end.mp4'], ['Archive.org, 9 MB (oggi)', 'https://archive.org/download/cinefex_2013/CineFex%20Magazine%202013%2C%20No.%20132-135/CineFex%202013%20No%20132.zip/videos%2FLP-V9.mp4', true]];
+let report = '';
+const seconds = ms => typeof ms === 'number' ? (ms / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' s' : ms;
+const event = name => new Promise((resolve, reject) => {
+  const end = work => { clearTimeout(timer); video.removeEventListener(name, good); video.removeEventListener('error', bad); work(); };
+  const good = () => end(resolve), bad = () => end(() => reject(Error('errore ' + (video.error?.code ?? '')))), timer = setTimeout(() => end(() => reject(Error('tempo scaduto'))), LIMIT);
+  video.addEventListener(name, good); video.addEventListener('error', bad);
+});
+async function measure(url, whole) {
+  const out = { first: '—', seek: '—', note: 'ok' }, start = performance.now();
+  let address = null;
+  try {
+    if (whole) {
+      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(LIMIT) });
+      if (!response.ok) throw Error('HTTP ' + response.status);
+      address = URL.createObjectURL(new Blob([await response.arrayBuffer()], { type: 'video/mp4' }));
+    }
+    const ready = event('playing');
+    video.src = address || url + '?t=' + Date.now(); // A new address: never the browser's copy.
+    video.play().catch(() => {});
+    await ready; out.first = performance.now() - start;
+    const target = video.duration * .8, jump = performance.now(), sought = event('seeked');
+    video.currentTime = target; await sought;
+    if (Math.abs(video.currentTime - target) > 3) out.note = 'salto non riuscito'; else out.seek = performance.now() - jump;
+  } catch (error) { out.note = error.name === 'TimeoutError' ? 'tempo scaduto' : error.message; }
+  video.pause(); video.removeAttribute('src'); video.load();
+  if (address) URL.revokeObjectURL(address);
+  return out;
+}
+$('start').onclick = async () => {
+  $('start').disabled = true; $('copy').hidden = true;
+  const table = document.createElement('table'), lines = ['RD-17 video · ' + new Date().toLocaleString('it-IT') + ' · ' + navigator.userAgent];
+  const row = (cells, tag) => { const tr = document.createElement('tr'); for (const c of cells) { const el = document.createElement(tag); el.textContent = c; tr.append(el); } table.append(tr); };
+  row(['Video', 'Parte dopo', 'Salto avanti', 'Esito'], 'th'); $('result').replaceChildren(table);
+  for (const [name, url, whole] of TESTS) {
+    $('status').textContent = name + '…';
+    const r = await measure(url, whole), cells = [name, seconds(r.first), seconds(r.seek), r.note];
+    row(cells, 'td'); lines.push(cells.join(' | '));
+  }
+  report = lines.join('\n'); $('status').textContent = 'Prova completata.'; $('start').disabled = false; $('copy').hidden = false;
+};
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(report); $('status').textContent = 'Risultato copiato.'; } catch { $('status').textContent = report; } };
+</script></body></html>

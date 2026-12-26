@@ -412,6 +412,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 **Fatto quando:**
 - [ ] La prova `diagnostics/rd17/` è eseguita su Lenovo TB-8705F e Pixel 10a e mostra un miglioramento ripetibile.
+- [ ] La prova `diagnostics/rd17/video-test.html` conferma avvio e salto avanti dei video da GitHub Releases su PC, Lenovo e Pixel.
 - [ ] Ammissibilità dei video, spazio totale e diritti sui contenuti sono chiariti prima di caricare file della rivista.
 - [ ] Il prototipo `diagnostics/rd17/prototype.html`, con scelta della fonte, cache e pre-caching a Reader chiuso, è verificato dall'utente nel browser.
 - [ ] È verificato se un gruppo di pre-caching può avviare il successivo a Reader chiuso e quanto può essere grande un gruppo.
