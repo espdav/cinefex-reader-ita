@@ -24,12 +24,14 @@ async function sign({ host, path, region, id, key, now = new Date(), seconds = 2
   for (const step of [day, region, 's3', 'aws4_request']) secret = await mac(secret, step);
   return `https://${host}${path}?${query}&X-Amz-Signature=${hex(await mac(secret, `AWS4-HMAC-SHA256\n${time}\n${scope}\n${hex(await digest(request))}`))}`;
 }
-async function video(name, env) {
+async function video(name, env, asText) {
   const [host, bucket, id, key] = [env.VIDEO_ENDPOINT, env.VIDEO_BUCKET, env.VIDEO_KEY_ID, env.VIDEO_KEY].map(v => String(v || '').trim().replace(/^https:\/\/|\/$/g, ''));
   const region = /^s3\.([a-z0-9-]+)\.backblazeb2\.com$/.exec(host)?.[1];
   if (!region || !/^[a-zA-Z0-9-]+$/.test(bucket) || !id || !key) return refuse(503, 'Video archive not configured');
   if (!/^[\w-][\w.-]*\.(mp4|m4v)$/i.test(name)) return refuse(404, 'Not found');
-  return new Response(null, { status: 302, headers: { ...CORS, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', location: await sign({ host, path: `/${bucket}/${name}`, region, id, key }) } });
+  const location = await sign({ host, path: `/${bucket}/${name}`, region, id, key }), headers = { ...CORS, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' };
+  // As text for downloads: after a redirect to another site the browser would hide who is asking, and the bucket would refuse.
+  return asText ? new Response(location, { headers: { ...headers, 'content-type': 'text/plain; charset=utf-8' } }) : new Response(null, { status: 302, headers: { ...headers, location } });
 }
 
 export default {
@@ -38,7 +40,7 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return refuse(405, 'Method not allowed');
     const url = new URL(request.url);
     if (!await allowed(url.searchParams.get('k'), env.READER_CODE)) return refuse(403, 'Private archive');
-    if (url.pathname.startsWith('/video/')) return video(url.pathname.slice(7), env);
+    if (url.pathname.startsWith('/video/')) return video(url.pathname.slice(7), env, url.searchParams.has('link'));
     url.search = '';
     const file = await env.ASSETS.fetch(new Request(url, request)), headers = new Headers(file.headers);
     // For a missing file Pages answers with the home page.

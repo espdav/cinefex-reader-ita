@@ -31,23 +31,28 @@
     return [...groups].sort((a, b) => place(a) - place(b)); // Stable: the pages keep their order.
   }
   // Which active options ask for a pack: the covers, the issue opened last, or the whole catalogue while it is running.
-  function reasons(issue, want) {
-    return [['covers', want.covers && !issue], ['prefetch', want.prefetch && !!issue && issue === want.issue], ['global', want.global]].filter(([, asked]) => asked).map(([name]) => name);
+  // Its videos are asked for by «Includi video» only, never by the catalogue.
+  function reasons(issue, want, video) {
+    return video ? (want.videos && issue === want.issue ? ['videos'] : []) : [['covers', want.covers && !issue], ['prefetch', want.prefetch && !!issue && issue === want.issue], ['global', want.global]].filter(([, asked]) => asked).map(([name]) => name);
   }
   // A pack stays in the group while an option that asked for it is still on, also after another issue has been opened.
-  const keeps = (pack, want) => (pack.for || ['global']).some(name => want[name]) || reasons(pack.issue, want).length > 0;
+  const keeps = (pack, want) => (pack.for || ['global']).some(name => want[name]) || reasons(pack.issue, want, !!pack.video).length > 0;
   // The next packs to download, as long as they fit in the free space and in one group.
-  function choose({ groups, want = { global: true }, from, stored, skip = [], free }) {
+  function choose({ groups, want = { global: true }, from, stored, skip = [], free, room = free, videoFree = 0 }) {
     const packs = [];
-    let bytes = 0, full = false;
+    let bytes = 0, images = 0, videos = 0, full = false;
     for (const group of inOrder(groups, from)) {
-      const asked = reasons(issueOf(group), want);
+      const video = group.video, asked = reasons(issueOf(group), want, !!video);
       if (!asked.length) continue;
       if (skip.includes(group.page) || group.files.every(f => stored.has(f.url))) continue;
       const size = group.files.reduce((sum, f) => sum + f.size, 0);
-      if (bytes + size > free) { full = true; break; }
-      if (packs.length && (bytes + size > MAX_BYTES || packs.length >= MAX_PACKS)) break;
+      if (video && (bytes + size > room || videos + size > videoFree)) { full = true; continue; }
+      if (!video && (bytes + size > room || images + size > free)) { full = true; break; }
+      // The issue opened last is always asked for as a whole: with the Reader closed nobody asks for a second group.
+      if (packs.length && !asked.includes('prefetch') && !video && (bytes + size > MAX_BYTES || packs.length >= MAX_PACKS)) break;
       bytes += size;
+      if (video) { videos += size; packs.push({ page: group.page, name: video.file, issue: video.issue, for: asked, size, files: [], video }); continue; }
+      images += size;
       packs.push({ page: group.page, issue: issueOf(group), for: asked, size, files: group.files.map(({ url, size: length, crc32, inside }) => ({ url, size: length, crc32, inside })) });
     }
     return { packs, bytes, full };
@@ -55,7 +60,7 @@
 
   // Runs in the Service Worker when the browser has finished, failed or been stopped, with the Reader open or closed.
   // No plan means that the page has withdrawn it (local folder, clear): nothing is stored.
-  async function settle({ registration, result, records: meta, store, crc32, clock = Date.now }) {
+  async function settle({ registration, result, records: meta, store, videos, videoLimit = 0, crc32, clock = Date.now }) {
     const plan = await meta.get(PLAN);
     if (!plan) return null;
     // A stop asked by the page (pause, option off) keeps what has arrived and is not a refusal by the user.
@@ -64,16 +69,31 @@
     const current = async () => (await meta.get(PLAN))?.at === plan.at;
     const bad = pack => { if (!out.failed.includes(pack.page)) out.failed.push(pack.page); };
     let withdrawn = false;
+    // Tells the page that the work goes on: storing the videos may take longer than its patience.
+    const beat = async () => { if (!await meta.edit(PLAN, plan.at, p => ({ ...p, saving: clock() }))) throw Object.assign(Error('Plan withdrawn'), { code: 'STALE' }); };
+    async function film(pack, response) {
+      const list = await videos.all(), used = list.reduce((sum, r) => sum + (r.url === pack.video.url ? 0 : r.received), 0);
+      if (list.some(r => r.url === pack.video.url && r.complete && r.crc32 === pack.video.crc32)) return;
+      if (used + pack.size > videoLimit) return;
+      try { if (await videos.write(await videos.begin(pack.video, true), response.body, { step: beat })) out.saved++; } catch (error) {
+        if (['CRC', 'SIZE'].includes(error.code)) bad(pack); else if (error.code === 'STALE' || error.name === 'QuotaExceededError') throw error;
+      }
+    }
     try {
       for (const record of await registration.matchAll()) {
-        const pack = plan.packs.find(p => new URL(record.request.url).pathname.endsWith('/' + p.page));
+        const pack = plan.packs.find(p => new URL(record.request.url).pathname.endsWith('/' + (p.name || p.page)));
         if (!pack) continue;
+        await beat();
         let blob;
         try {
           const response = await record.responseReady;
           if (!response.ok) { if (response.status >= 400 && response.status < 500 && ![401, 403, 429].includes(response.status)) bad(pack); continue; }
+          if (pack.video) { await film(pack, response); continue; }
           blob = await response.blob();
-        } catch { continue; } // Not arrived: a later plan asks for it again.
+        } catch (error) { if (error.code === 'STALE' || error.name === 'QuotaExceededError') throw error;
+          if (pack.video && result === 'failed') bad(pack); // Refused by its archive: left to the page, which says why.
+          continue; // Not arrived: a later plan asks for it again.
+        }
         if (blob.size !== pack.size) { bad(pack); continue; }
         for (const file of pack.files) {
           const type = /\.png$/i.test(file.url) ? 'image/png' : 'image/jpeg', part = blob.slice(file.inside, file.inside + file.size, type);

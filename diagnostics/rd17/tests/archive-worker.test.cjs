@@ -43,5 +43,6 @@ test('videos: only with the code, by a temporary address that does not hold the 
   assert.ok(to.startsWith('https://s3.eu-central-003.backblazeb2.com/my-bucket/a.mp4?X-Amz-Algorithm=')); assert.ok(!to.includes('very-secret') && !to.includes('abcd-efgh')); assert.match(to, /X-Amz-Expires=21600/);
   assert.equal((await clip('video/a.mp4?k=' + CODE, {})).status, 503); assert.equal((await clip('video/a.mp4?k=' + CODE, { ...VIDEO, VIDEO_ENDPOINT: 'evil.test' })).status, 503);
   for (const name of ['', 'x.txt', '../a.mp4', 'b/a.mp4', '%2e%2e%2fa.mp4']) assert.notEqual((await clip('video/' + name + '?k=' + CODE)).status, 302, name);
+  const text = await clip('video/a.mp4?link=1&k=' + CODE); assert.deepEqual([text.status, text.headers.get('cache-control'), text.headers.get('access-control-allow-origin')], [200, 'no-store', '*']); assert.match(await text.text(), /^https:\/\/s3\.eu-central-003\.backblazeb2\.com\/my-bucket\/a\.mp4\?X-Amz/); assert.equal((await clip('video/a.mp4?link=1')).status, 403);
   assert.ok(!asked.some(u => u.includes('/video/')));
 });

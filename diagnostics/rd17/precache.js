@@ -28,7 +28,7 @@
       release();
     }
     // True when the browser has finished but nobody has stored the files for a while: the plan was lost with a crash.
-    function lost() { orphan ||= clock(); return clock() - orphan > WAIT; }
+    function lost(plan) { orphan ||= clock(); return clock() - Math.max(orphan, plan.saving || 0) > WAIT; }
 
     // What has already arrived is kept; the Service Worker removes the plan when it has stored it.
     async function halt(plan, running) {
@@ -42,7 +42,7 @@
       const plan = await records.get(PLAN);
       if (blocked()) { if (plan) await withdraw(); release(); show({ state: 'blocked' }); return; }
       const manager = await deps.manager(false).catch(() => null), running = await current(manager);
-      if (plan && manager && !(!running && lost())) return halt(plan, running);
+      if (plan && manager && !(!running && lost(plan))) return halt(plan, running);
       if (plan) await records.edit(PLAN, plan.at, () => null);
       release();
       if (!option.get()) await deps.remove?.().catch(() => {});
@@ -62,7 +62,7 @@
       let plan = await records.get(PLAN);
       const running = await manager.get(ID).catch(() => null);
       if (plan) {
-        if (running && !running.result) { registration = running; orphan = 0; } else if (lost()) {
+        if (running && !running.result) { registration = running; orphan = 0; } else if (lost(plan)) {
           await records.edit(PLAN, plan.at, () => null);
           await running?.abort?.().catch(() => {});
           plan = null;
@@ -84,14 +84,22 @@
       if (!files.length) { show({ state: 'waiting' }); again(WAIT); return; }
       // Free space only, and twice the size: the browser keeps its download until the files have been copied.
       const space = await deps.estimate().catch(() => null), room = Number.isFinite(space?.quota) && Number.isFinite(space?.usage) ? (space.quota - space.usage - RESERVE) / 2 : Infinity;
-      const skip = last?.failed || [], next = Core.choose({ groups: list, want: want(), from: from(), stored: await store.present(files), skip, free: Math.min(room, budget() - (await store.progress()).bytes) });
+      const skip = last?.failed || [], asked = { ...want() };
+      if (asked.videos && !deps.videosReady()) asked.videos = false; // The archive has just refused: later.
+      const videoFree = asked.videos ? await deps.videoFree(asked.issue) : 0;
+      const next = Core.choose({ groups: list, want: asked, from: from(), stored: await store.present(files), skip, room, videoFree, free: budget() - (await store.progress()).bytes });
       // What is left (too little space, unavailable files, or nothing) is up to the options themselves.
       if (!next.packs.length) { show({ state: 'foreground' }); again(WAIT); return; }
       if (blocked() || next.packs.some(p => !Core.keeps(p, want()))) { again(0); return; } // Changed while reading.
+      // The addresses of the videos are made one by one. If the archive refuses, the images go on without them.
+      const urls = [];
+      for (const pack of next.packs) {
+        try { urls.push(pack.video ? await deps.link(pack.video) : address(pack.page)); } catch (error) { deps.linkFailed?.(error); again(0); return; }
+      }
       plan = { key: PLAN, at: clock(), packs: next.packs, bytes: next.bytes, skip, budget: budget(), generation: await store.generation(), tries: last?.tries || 0 };
       await records.put(plan);
       try {
-        registration = await manager.fetch(ID, next.packs.map(p => address(p.page)), { title: 'Cinefex Reader', downloadTotal: next.bytes });
+        registration = await manager.fetch(ID, urls, { title: 'Cinefex Reader', downloadTotal: next.bytes });
       } catch (error) {
         await records.edit(PLAN, plan.at, () => null);
         if (error.name !== 'QuotaExceededError') await records.put({ key: STATE, at: clock(), result: 'failed', failed: skip, tries: plan.tries + 1 });
@@ -110,7 +118,7 @@
       // The global download waits while the browser is working; the other options only leave it the files it has.
       deferred: (page, lane) => active.size > 0 && lane !== 'reader' && lane !== 'seen' && (lane === 'global' || active.has(page)),
       // Called at every change of the engine: acts only when the answer is different.
-      check() { const w = want(), now = [!!w.covers, w.prefetch ? w.issue : 0, !!w.global, blocked()].join(); if (now !== asked) { asked = now; apply(); } },
+      check() { const w = want(), now = [!!w.covers, w.prefetch ? w.issue : 0, !!w.global, !!w.videos, blocked()].join(); if (now !== asked) { asked = now; apply(); } },
       // The page is about to use the other source: nothing goes on in the background, whatever option is on.
       hold() { held = true; asked = null; this.check(); return queue; },
       set(value) { option.set(value); status = { ...status, state: 'idle' }; if (value) run(() => records.remove(STATE)); asked = null; this.check(); return queue; },

@@ -11,7 +11,7 @@
   // without «index.html» are not sent to the shell.
   const direct = href => href.replace(/\/index\.html(?=[?#]|$)/, '/');
   if (parent !== window) { parent.location.replace(direct(location.href)); return; }
-  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-10', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
+  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-11', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
   const cache = { database: 'cinefex-rd17-prototype-v1', enabledKey: 'cinefex-rd17-cache-enabled' };
   const original = { image: sources.image, release: sources.releaseImage };
   const table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0; });
@@ -278,7 +278,7 @@
   const style = document.createElement('link');
   style.rel = 'stylesheet'; style.href = new URL('../../assets/css/media-cache.css?v=' + VERSION, here).href;
   document.head.append(style);
-  const scripts = [scriptAt('storage.js', engine), scriptAt('engine.js', engine), scriptAt('precache-core.js'), scriptAt('precache.js'), scriptAt('archive-cache.js'), scriptAt('ui.js', engine)];
+  const scripts = [scriptAt('storage.js', engine), scriptAt('engine.js', engine), scriptAt('precache-core.js'), scriptAt('precache.js'), scriptAt('video-store.js'), scriptAt('video-cache.js'), scriptAt('archive-cache.js'), scriptAt('ui.js', engine)];
   if (/\/issues\/\d+\//.test(location.pathname)) scripts.push(scriptAt('page-bridge.js', engine));
   if (/\/issues\/132\//.test(location.pathname)) scripts.push(scriptAt('video-source.js'));
   load(scripts);

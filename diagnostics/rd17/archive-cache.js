@@ -8,6 +8,8 @@
   if (!archive || !Engine || !Storage) return;
   const PREFIX = 'cinefex-rd17-cache-', own = key => key.replace(Engine.PREFIX, PREFIX);
   const NEVER = { schemaVersion: 1, assets: [] };
+  const VideoStore = window.CinefexRD17VideoStore, Videos = window.CinefexRD17Videos;
+  let films = null, videos = null, opened = 0, left = false;
   let store = null, engine = null, precache = null, draw = () => {}, pending = false;
   const Precache = window.CinefexRD17Precache, Core = window.CinefexRD17PrecacheCore, worker = Precache.browser(new URL('.', document.currentScript.src).href, window.CinefexMediaCacheConfig.version);
   const enabled = () => { try { return localStorage.getItem(archive.cache.enabledKey) === '1'; } catch { return false; } };
@@ -56,23 +58,40 @@
       const prefs = { get: key => deps.prefs.get(own(key)), set: (key, value) => deps.prefs.set(own(key), value) };
       const read = (name, fallback) => deps.prefs.get(PREFIX + name) ?? fallback;
       const option = { get: () => read('background') === '1', set: value => deps.prefs.set(PREFIX + 'background', value ? '1' : '0') };
+      const included = { get: () => read('videos') === '1', set: value => { deps.prefs.set(PREFIX + 'videos', value ? '1' : '0'); refresh(); } };
+      const refresh = () => { precache?.check(); videos?.check(); draw(); };
       const blocked = () => pending || archive.folder(), continues = () => worker.supported && option.get();
       const real = Engine.createEngine({
         ...deps, prefs, setTimeout: pauses(deps.setTimeout || ((work, ms) => setTimeout(work, ms))), fetch: request, loadJSON: catalogue,
         groupOf: url => archive.known().get(url)?.group.page,
-        deferred: (url, lane) => !!precache?.deferred(archive.known().get(url)?.group.page, lane),
+        deferred: (url, lane) => (videos?.turn() && (lane === 'covers' || lane === 'global')) || !!precache?.deferred(archive.known().get(url)?.group.page, lane),
       });
       // The issue opened last: its download goes on also from the home page and with the Reader closed.
       const visited = () => { try { return Number(Object.entries(JSON.parse(read('issueUse', '{}'))).sort((a, b) => b[1] - a[1])[0]?.[0]) || 0; } catch { return 0; } };
+      const link = Videos.linker(archive.address), withVideos = () => !!videos && included.get() && read('prefetch') === '1';
+      const use = () => { try { return JSON.parse(read('issueUse', '{}')) || {}; } catch { return {}; } };
+      async function cinema() {
+        films = VideoStore.create(await VideoStore.open());
+        videos = Videos.create({
+          store: films, link, use, wanted: () => withVideos() && !left && !blocked() ? opened : 0,
+          quiet: () => { const s = real.snapshot(); return s.ready && !s.clearing && !s.active && !s.queued.reader && !s.queued.seen && !s.queued.prefetch; },
+          estimate: () => navigator.storage.estimate(), playing: () => !!document.querySelector('#player')?.open,
+          background: video => !!precache?.deferred('video/' + video.file, 'prefetch'), released: () => real.retryNow(), changed: () => draw(),
+          lock: navigator.locks ? work => navigator.locks.request('cinefex-rd17-videos', { ifAvailable: true }, work) : undefined,
+        });
+        for (const type of ['play', 'close']) document.addEventListener(type, () => videos.check(), true); // A video being watched comes first.
+      }
       async function background() {
         const db = await Storage.open(archive.cache.database), records = Core.records(db);
         precache = Precache.create({
-          records, store, option, blocked, address: archive.address, groups: archive.groups,
-          wanted: () => continues() ? { covers: read('covers') === '1', prefetch: read('prefetch') === '1', issue: visited(), global: read('global') === '1' && read('globalState') === 'running' } : {},
+          records, option, blocked, address: archive.address, link, linkFailed: error => videos?.problem({ OLD: 'old', DENIED: 'denied', SETUP: 'setup' }[error.code] || 'network'),
+          store: videos ? { ...store, present: async urls => new Set([...await store.present(urls), ...await videos.present(urls)]) } : store,
+          groups: () => { const list = archive.groups(); return list.length && videos ? [...list, ...videos.groups()] : list; }, videoFree: issue => videos.free(issue), videosReady: () => videos.usable(),
+          wanted: () => continues() ? { covers: read('covers') === '1', prefetch: read('prefetch') === '1', issue: visited(), videos: withVideos(), global: read('global') === '1' && read('globalState') === 'running' } : {},
           budget: () => Math.max(1, Math.min(8, Number(read('budget', '6')) || 6)) * real.GB, from: () => Number(read('from', '1')) || 1,
           estimate: () => navigator.storage.estimate(), manager: worker.manager, remove: worker.remove,
           lock: navigator.locks ? work => navigator.locks.request('cinefex-rd17-precache', work) : undefined,
-          pause: () => real.pause(), taken: () => real.retryNow(), released: () => { real.refresh(); real.retryNow(); }, changed: () => draw(),
+          pause: () => real.pause(), taken: () => real.retryNow(), released: () => { real.refresh(); real.retryNow(); videos?.check(); }, changed: () => draw(),
         });
         // Cancelled from the browser while the Reader was closed: the catalogue does not start again by itself.
         return (await records.get(Core.STATE))?.result === 'aborted';
@@ -82,35 +101,43 @@
         async start(options) {
           await archive.files();
           let refused = true;
+          await cinema().catch(error => { videos = null; console.warn('Video storage unavailable:', error); });
           if (worker.supported) refused = await background().catch(() => true);
           // The user chose to go on with the Reader closed: opening it again is not a new start.
           await real.start({ ...options, resumed: options?.resumed || (continues() && !refused) });
+          real.subscribe(refresh);
+          videos?.check();
           if (!precache) return;
-          real.subscribe(() => { precache.check(); draw(); });
           precache.check();
-          navigator.serviceWorker.addEventListener('message', event => { if (event.data?.cinefexPrecache) precache.apply(); });
+          navigator.serviceWorker.addEventListener('message', event => { if (event.data?.cinefexPrecache) { precache.apply(); videos?.check(); } });
           navigator.serviceWorker.startMessages?.();
         },
         // Only files the archive holds, with the size and checksum it declares.
         setIssue(number, assets) {
+          opened = number || 0;
           const known = archive.known();
           real.setIssue(number, Object.fromEntries(Object.keys(assets || {}).filter(url => known.has(url)).map(url => [url, { size: known.get(url).size, crc: known.get(url).crc32 }])));
         },
         setCovers(value) { precache?.forgetFailures(); real.setCovers(value); },
-        setPrefetch(value) { precache?.forgetFailures(); real.setPrefetch(value); },
+        setPrefetch(value) { precache?.forgetFailures(); if (value) videos?.retry(); real.setPrefetch(value); },
         setGlobal(value) { precache?.forgetFailures(); real.setGlobal(value); },
         resume() { precache?.forgetFailures(); real.resume(); },
         setBudget(value) { real.setBudget(value); precache?.setBudget(); },
         folderChanged(value = false) { pending = value; real.folderChanged(value); precache?.check(); },
-        async clear() { await precache?.withdraw(); await real.clear(); await precache?.apply(); },
-        suspend() { precache?.stop(); real.suspend(); },
+        async clear() { await precache?.withdraw(); await videos?.clear(); await real.clear(); await precache?.apply(); },
+        suspend() { precache?.stop(); videos?.stop(); real.suspend(); },
+        wake() { real.wake(); videos?.start(); },
         sync(key) {
           if (!key?.startsWith(PREFIX)) return;
           real.sync(key.replace(PREFIX, Engine.PREFIX));
-          precache?.check(); draw();
+          refresh();
         },
       };
-      addEventListener('cinefexmediacacheready', () => { draw = Precache.mount({ control: worker.supported ? precache : {}, option, supported: worker.supported && !!precache, blocked, italian: archive.italian, completed: () => read('globalState') === 'completed' }); }, { once: true });
+      addEventListener('cinefexmediacacheready', () => {
+        const rows = [Precache.mount({ control: worker.supported ? precache : {}, option, supported: worker.supported && !!precache, blocked, italian: archive.italian, completed: () => read('globalState') === 'completed' })];
+        if (videos) rows.push(Videos.mount({ control: videos, option: included, prefetch: () => read('prefetch') === '1', blocked, italian: archive.italian }));
+        draw = () => rows.forEach(row => row());
+      }, { once: true });
       return engine;
     },
   });
@@ -124,8 +151,11 @@
       } catch { return null; }
     },
     seen: (url, file) => { if (file) engine?.seen(url, { size: file.size, crc: file.crc32 }); },
+    // A stored video, for the player; and what to do with a copy that cannot be played.
+    async video(item) { if (!films || !enabled()) return null; try { return await films.blob(item) || null; } catch { return null; } },
+    async dropVideo(item) { await films?.remove([item.url]).catch(() => {}); videos?.check(); },
     // Before changing source: the global download is paused and the browser stops too.
-    async leave() { engine?.pause(); await precache?.hold(); },
+    async leave() { left = true; videos?.check(); engine?.pause(); await precache?.hold(); },
     recheck: url => engine?.recheck(url).catch(() => {}),
   };
 })();

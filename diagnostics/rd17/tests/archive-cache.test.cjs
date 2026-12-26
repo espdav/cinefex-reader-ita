@@ -16,7 +16,7 @@ function memory() {
 }
 async function setup({ prefs = {}, break: broken, timer = setTimeout, channel = MessageChannel } = {}) {
   const groups = await built, known = new Map(groups.flatMap(g => g.files.map(f => [f.url, { ...f, group: g }]))), store = memory(), values = new Map(Object.entries(prefs)), packs = [], memoryPacks = new Map(), flags = new Map(), state = { folder: false };
-  const w = { setTimeout, MessageChannel: channel, Response, DOMException, Promise, Map, Set, CinefexMediaCacheEngine: Engine, CinefexMediaCacheStorage: Storage, addEventListener() {}, URL, navigator: {}, document: { currentScript: { src: 'https://x.test/rd17/archive-cache.js' } }, CinefexMediaCacheConfig: { version: '1' }, CinefexRD17PrecacheCore: Core,
+  const w = { setTimeout, MessageChannel: channel, Response, DOMException, Promise, Map, Set, CinefexMediaCacheEngine: Engine, CinefexMediaCacheStorage: Storage, addEventListener() {}, URL, navigator: {}, document: { currentScript: { src: 'https://x.test/rd17/archive-cache.js' } }, CinefexMediaCacheConfig: { version: '1' }, CinefexRD17PrecacheCore: Core, CinefexRD17VideoStore: { open: async () => { throw Error('none here'); } }, CinefexRD17Videos: require('../video-cache.js'), console: { warn() {} },
     CinefexRD17Precache: { ...Precache, browser: () => ({ supported: false }) }, localStorage: { getItem: k => flags.get(k) ?? null },
     CinefexRD17: { cache: { enabledKey: 'flag' }, files: async () => known, known: () => known, groups: () => groups, folder: () => state.folder,
       async part(file, { fresh } = {}) {
