@@ -431,8 +431,8 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
                 "JSON con la sola chiave pages e tutti i campi obbligatori; nessun campo aggiuntivo, commento o Markdown."
             )
             source_marker="MATERIALE SORGENTE JSON:\n"
-            repair_prompt=(prompt.replace(source_marker,repair_instruction+"\\n\\n"+source_marker,1)
-                           if source_marker in prompt else prompt+"\\n\\n"+repair_instruction)
+            repair_prompt=(prompt.replace(source_marker,repair_instruction+"\n\n"+source_marker,1)
+                           if source_marker in prompt else prompt+"\n\n"+repair_instruction)
             try:
                 repaired=translator(repair_prompt)
             except RuntimeError as exc:
@@ -470,7 +470,8 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
             translated=translate(unit)
             if heading_pending:
                 result["heading"]=translated["heading"]; heading_pending=False; heading_done=True
-            for index,value in zip(indices,translated[field],strict=True): result[field][index]=value
+            # An empty line separates paragraphs in the record: inside one block it would count as another paragraph.
+            for index,value in zip(indices,translated[field],strict=True): result[field][index]=re.sub(r"\n\s*\n","\n",value)
             done[field].update(indices); save_progress()
 
     if heading_pending:
@@ -686,8 +687,8 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                         task=repair_by_id[page_id]
                         translated=_translate_page_units(issue,item["article"],task["page"],counted_translator)
                         original=current.get("translation","")
-                        addition="\\n\\n".join(translated["paragraphs"])
-                        current["translation"]=original+("\\n\\n" if original else "")+addition
+                        addition="\n\n".join(translated["paragraphs"])
+                        current["translation"]=original+("\n\n" if original else "")+addition
                         if source_page.get("paragraph_types") is not None:
                             current["blocks"]=list(current.get("blocks",[]))+[
                                 {"type":kind,"text":value} for kind,value in zip(

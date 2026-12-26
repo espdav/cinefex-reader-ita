@@ -16,11 +16,11 @@ def _same_shape(original,corrected):
 def _strip_review_json_fence(raw):
     if not isinstance(raw,str):
         raise EditorialReviewError("Editorial reviewer returned malformed JSON")
-    text=raw.strip().lstrip("\\ufeff")
+    text=raw.strip().lstrip("\ufeff")
     if text.startswith("```") and text.endswith("```"):
         lines=text.splitlines()
         if len(lines)>=3 and lines[0].strip().lower() in ("```","```json") and lines[-1].strip()=="```":
-            text="\\n".join(lines[1:-1]).strip()
+            text="\n".join(lines[1:-1]).strip()
     return text
 
 def _decode_review_json(raw):
@@ -63,11 +63,16 @@ def _parse_review(raw,candidate):
         raise EditorialReviewError("Translation candidate is not valid JSON") from None
     try:
         corrected_text=_strip_review_json_fence(corrected)
-        after=json.loads(corrected_text)
+        # The correction is JSON inside a JSON string: a line break in a block (a list of names) often arrives as a
+        # real one, which strict parsing refuses. The content is the same and is written again in the proper form.
+        after=json.loads(corrected_text,strict=False)
+        try: json.loads(corrected_text)
+        except json.JSONDecodeError: corrected_text=json.dumps(after,ensure_ascii=False)
     except (TypeError,json.JSONDecodeError,EditorialReviewError):
         raise EditorialReviewError("Editorial correction is not valid JSON") from None
     if not _same_shape(before,after): raise EditorialReviewError("Editorial correction changed the structured output schema")
-    return result,corrected_text
+    # The same content with another layout is not a correction.
+    return result,candidate if after==before else corrected_text
 def _passed(result):
     return all(result["scores"][key]>=4 for key in DIMENSIONS) and not result["critical_errors"] and not result["issues"]
 def _schema_instruction():
@@ -88,11 +93,11 @@ def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callabl
     failed_dimensions=[key for key in DIMENSIONS if result["scores"][key]<4]
     details={"scores":result["scores"],"critical_errors":result["critical_errors"],"issues":result["issues"],
              "failed_dimensions":failed_dimensions}
-    correction_prompt=(prompt+"\\n\\nCORREZIONE OBBLIGATORIA — La valutazione precedente non ha superato il gate. "
+    correction_prompt=(prompt+"\n\nCORREZIONE OBBLIGATORIA — La valutazione precedente non ha superato il gate. "
         "Non restituire il candidato invariato e non dichiarare il lavoro superato senza correggerlo. "
         "Risolvi tutti i problemi indicati, mantieni esattamente lo schema JSON e inserisci in corrected_output "
         "l'intero JSON corretto come stringa. La risposta di correzione non sostituisce la nuova revisione: "
-        "il contenuto corretto sarà sottoposto di nuovo a entrambi i controlli.\\nESITO PRECEDENTE: "
+        "il contenuto corretto sarà sottoposto di nuovo a entrambi i controlli.\nESITO PRECEDENTE: "
         +json.dumps(details,ensure_ascii=False))
     _,repaired=_parse_review(reviewer_call(correction_prompt),candidate)
     if repaired==candidate:

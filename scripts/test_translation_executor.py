@@ -207,6 +207,9 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(result["paragraphs"],[names,"Text one.","Text two."]); self.assertEqual(result["heading"],"TITOLO")
   self.assertEqual([len(c) for c in calls],[3,3,1,1,2])
 
+ def test_empty_lines_inside_a_block_do_not_become_paragraphs(self):
+  result,_=self._units(["A\nB","C"],lambda values:[v.replace("\n","\n\n") for v in values]); self.assertEqual(result["paragraphs"],["A\nB","C"])
+
  def test_wrong_count_on_one_indivisible_block_still_stops(self):
   with self.assertRaisesRegex(ValueError,"paragraph count"): self._units(["One line."],lambda values:values*2)
   with self.assertRaisesRegex(ValueError,"paragraph count"): self._units(["One\nTwo"],lambda values:["a","b","c"])

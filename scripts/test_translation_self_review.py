@@ -79,6 +79,15 @@ class EditorialSelfReviewTests(unittest.TestCase):
   responses=[first,review(self.fixed),review(self.fixed)]
   self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0)),self.fixed)
   self.assertEqual(responses,[])
+ def test_correction_with_real_line_breaks_inside_a_block_is_accepted(self):
+  draft=json.dumps({"translation":"Dick Smith\nBran Ferren"}); fixed={"translation":"Dick Smith\nBran Ferren\u00e9"}
+  loose=json.dumps(fixed).replace("\\n","\n")
+  with self.assertRaises(json.JSONDecodeError): json.loads(loose)
+  responses=[review(draft,3,["Nome"],corrected=loose),review(draft),review(draft)]
+  self.assertEqual(json.loads(iteratively_self_review(self.source,draft,lambda p:responses.pop(0))),fixed)
+ def test_same_content_with_another_layout_is_not_a_correction(self):
+  responses=[review(self.draft,corrected=json.dumps(json.loads(self.draft),indent=1)),review(self.draft)]
+  self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0)),self.draft)
  def test_invalid_json_correction_stops_without_an_extra_provider_call(self):
   malformed=review(self.draft,3,["Omission"],corrected="not valid JSON")
   calls=[]
