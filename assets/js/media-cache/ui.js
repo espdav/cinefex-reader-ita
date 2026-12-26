@@ -62,6 +62,7 @@
     const text = (name, value) => { const el = find('v', name); if (el.textContent !== value) el.textContent = value; };
     const number = box.querySelector('input[type=number]'), range = box.querySelector('input[type=range]'), status = box.querySelector('.mc-status');
     let diagnostics = false, usage = null, total = 0, scheduled = false, timer = null;
+    let listing = false, listFailed = false;
 
     function labels() {
       const words = {
@@ -89,8 +90,12 @@
       text('statusText', s.error ? (message ? message[italian() ? 0 : 1] : s.error.code) : s.clearing ? t('Attendi qualche secondo.', 'Please wait a few seconds.') : t('I file locali sono pronti. I download automatici sono disattivati.', 'Local files are ready. Automatic downloads are disabled.'));
       find('v', 'covers').hidden = !s.covers || blocked;
       text('covers', s.coversTotal
-        ? `${count(s.coversDone)}/${count(s.coversTotal)} ${t('copertine scaricate', 'covers downloaded')} (${Math.round(s.coversBytes / 1e6)} MB)${s.coversLimited && s.coversDone < s.coversTotal ? t(' · spazio esaurito', ' · no space left') : ''}`
-        : t('Lettura dell’elenco…', 'Reading the list…'));
+        ? `${count(s.coversDone)}/${count(s.coversTotal)} ${t('copertine scaricate', 'covers downloaded')} (${Math.round(s.coversBytes / 1e6)} MB)${s.coversLimited && s.coversDone < s.coversTotal ? t(' · spazio esaurito', ' · no space left') : ''}${s.coversWaiting ? t(' · ferme dopo «Cancella cache»: disattiva e riattiva l’opzione per ripartire', ' · stopped after “Clear cache”: turn the option off and on to restart') : ''}`
+        : listFailed ? t('Elenco non disponibile: riprova più tardi', 'List unavailable: try again later') : t('Lettura dell’elenco…', 'Reading the list…'));
+      if (s.covers && !blocked && !s.coversTotal && !listing) {
+        listing = true;
+        engine.listCovers().then(() => { listFailed = false; }, () => { listFailed = true; draw(); }).finally(() => setTimeout(() => { listing = false; draw(); }, listFailed ? 15000 : 0));
+      }
       find('d', 'global').hidden = !s.global || blocked;
       if (document.activeElement !== number) number.value = s.budget;
       if (document.activeElement !== range) range.value = s.budget;
@@ -112,11 +117,11 @@
       const mean = source => source.files ? `${Math.round(source.ms / source.files)} ms (${count(source.files)})` : '–';
       text('speed', `${t('Tempo medio per file in questa sessione', 'Average time per file in this session')}: Archive.org ${mean(s.speed.remote)} · cache ${mean(s.speed.cache)}`);
       const rows = { cached: t('Già in cache', 'Already cached'), transfers: t('Avviati', 'Started'), shared: t('Condivisi', 'Shared'), completed: t('Verificati', 'Verified'), aborted: t('Interrotti', 'Interrupted'), failed: t('Errori', 'Errors'), bytes: 'MB' };
-      const heads = { reader: 'Reader', seen: t('Viste', 'Viewed'), prefetch: 'Prefetch', covers: t('Copertine', 'Covers'), global: t('Globale', 'Global') };
+      const heads = { reader: 'Reader', prefetch: 'Prefetch', covers: t('Copertine', 'Covers'), global: t('Globale', 'Global') };
       const cell = (tag, value) => { const el = document.createElement(tag); el.textContent = value; return el; };
       const line = cells => { const tr = document.createElement('tr'); tr.append(...cells); return tr; };
-      box.querySelector('table').replaceChildren(line([cell('th', ''), ...Engine.LANES.map(lane => cell('th', heads[lane]))]),
-        ...Engine.EVENTS.map(event => line([cell('th', rows[event]), ...Engine.LANES.map(lane => cell('td', event === 'bytes' ? (s.metrics[lane].bytes / 1e6).toFixed(1) : count(s.metrics[lane][event])))])));
+      box.querySelector('table').replaceChildren(line([cell('th', ''), ...Engine.CATEGORIES.map(lane => cell('th', heads[lane]))]),
+        ...Engine.EVENTS.map(event => line([cell('th', rows[event]), ...Engine.CATEGORIES.map(lane => cell('td', event === 'bytes' ? (s.metrics[lane].bytes / 1e6).toFixed(1) : count(s.metrics[lane][event])))])));
     }
     // The engine can change many times per second: one redraw per 200 ms, and none while the dialog is closed.
     const draw = () => { if (!scheduled && dialog.open) { scheduled = true; setTimeout(render, 200); } };

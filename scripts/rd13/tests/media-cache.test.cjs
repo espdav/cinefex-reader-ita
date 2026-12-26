@@ -298,6 +298,27 @@ test('an image shown on any page is stored at once with every option; never whil
   w.hold = null; e.setGlobal(false); await e.settled();
 });
 
+test('shown images are counted under covers or the issue, never in a category of their own', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), e = await w.tab();
+  w.hold = n => n === 'q1.jpg';
+  e.setIssue(4, await local('p1.jpg', 'q1.jpg')); e.setPage([]);
+  await e.seen(url('c1.jpg'), await metaOf('c1.jpg')); await e.seen(url('p1.jpg'), await metaOf('p1.jpg'));
+  await until(async () => (await w.stored()).length === 2);
+  const { metrics } = e.snapshot();
+  assert.deepEqual(Object.keys(metrics), ['reader', 'prefetch', 'covers', 'global']);
+  assert.deepEqual([metrics.covers.completed, metrics.prefetch.completed, metrics.reader.completed], [1, 1, 0]);
+  w.hold = null; e.setPrefetch(false); await e.settled();
+});
+
+test('the cover count is available after «Clear cache» and a reload, without restarting the download', async () => {
+  const w = await browser({ prefs: { covers: 1, coversSuppressed: 1 } }), e = await w.tab();
+  await e.listCovers(); await e.settled();
+  const s = e.snapshot();
+  assert.deepEqual([s.coversTotal, s.coversDone, s.coversWaiting, w.requests.length], [2, 0, true, 0]);
+  e.setCovers(false); e.setCovers(true); await until(() => e.snapshot().coversDone === 2);
+  assert.equal(e.snapshot().coversWaiting, false);
+});
+
 test('outside the open issue a shown image never deletes other files', async () => {
   const w = await browser({ prefs: { budget: 1, prefetch: 1 } }), e = await w.tab();
   await fill(w, 0);
@@ -477,7 +498,7 @@ test('clearing during a transfer rejects the late write', async () => {
 test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {
   const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
   for (const file of pages) {
-    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=6');
+    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=7');
     assert.ok(source > 0 && loader > source, file);
     assert.equal(html.split('media-cache/loader.js').length, 2, file);
   }
