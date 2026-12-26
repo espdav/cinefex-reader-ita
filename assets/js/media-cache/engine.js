@@ -389,7 +389,9 @@
       if (!halted()) apply();
     }
 
-    const hasWork = () => trimNeeded || !!peek() || enabled('global');
+    // Space is never freed while every option is off; a pending reduction waits for one to be turned on.
+    const trimDue = () => trimNeeded && ['covers', 'prefetch', 'global'].some(on);
+    const hasWork = () => trimDue() || !!peek() || enabled('global');
     function pump() {
       if (halted() || retryTimer !== null || !hasWork()) return;
       if (pumping) { again = true; return; }
@@ -405,7 +407,7 @@
         while (!halted() && retryTimer === null) {
           if (lost) { scheduleRetry(3000); break; }
           again = false;
-          if (trimNeeded) {
+          if (trimDue()) {
             trimNeeded = false;
             const over = (await store.progress()).bytes - budget();
             if (over > 0) await makeRoom(over, reading());

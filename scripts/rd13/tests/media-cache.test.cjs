@@ -330,6 +330,11 @@ test('lowering the limit removes old files outside the Reader too, and is comple
   w.saved.set(Engine.PREFIX + 'budget', '1'); // Closed right after the change.
   e.suspend(); w.tabs.length = 0;
   const next = await w.tab({ owner: 'next' });
+  await new Promise(r => setTimeout(r, 40));
+  assert.equal(await hasOld(w), true, 'nothing is freed while every option is off');
+  next.setIssue(4, {}); next.setPage([url('p1.jpg')]); await new Promise(r => setTimeout(r, 20));
+  assert.deepEqual([await hasOld(w), w.lookup, w.requests.length], [true, false, 0]);
+  next.setIssue(0); next.setPrefetch(true);
   await until(async () => !await hasOld(w)); await next.settled();
   assert.deepEqual(await w.stored(), ['p1.jpg']); assert.equal(w.requests.length, 0);
 });
