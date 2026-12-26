@@ -1,0 +1,96 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), vm = require('node:vm');
+const root = path.resolve(__dirname, '../../..'), code = fs.readFileSync(path.join(root, 'diagnostics/rd17/reader-archive.js'), 'utf8');
+const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'rd17-reader-'));
+test.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+const built = import('../build-neutral-files.mjs').then(m => { m.build(folder); return JSON.parse(fs.readFileSync(path.join(folder, 'index.json'))).groups; });
+const wait = (ms = 25) => new Promise(r => setTimeout(r, ms));
+
+async function page({ search = '?rd17-prototype=1', status = { connected: false, needsPermission: false }, answer } = {}) {
+  const groups = await built, calls = [], shown = [], released = [], blobs = new Map(), listeners = {}, clicks = [], frame = { isConnected: true, contentWindow: { replies: [], postMessage(m) { this.replies.push(m); } } }, images = [];
+  const fetch = async (url, options) => {
+    const name = url.replace('https://cinefex-reader-db.pages.dev/', ''); calls.push(name);
+    const custom = await answer?.(name, options); if (custom) return custom;
+    return new Response(fs.readFileSync(path.join(folder, name)));
+  };
+  const element = () => Object.assign(new EventTarget(), { dataset: {}, style: {}, setAttribute() {}, textContent: '' });
+  const context = { prototype: false, database: 'd', enabledKey: 'k' };
+  const w = {
+    location: new URL('https://x.test/cinefex/issues/1/index.html' + search), fetch, performance, setTimeout, clearTimeout, AbortController, URLSearchParams, Blob, Uint8Array, Uint32Array, Error, Date,
+    URL: Object.assign(function (...a) { return new URL(...a); }, { createObjectURL: b => { const u = 'blob:' + blobs.size; blobs.set(u, b); return u; }, revokeObjectURL: u => released.push(u) }),
+    addEventListener: (type, fn, options) => (listeners[type] ??= []).push({ fn, options }), CinefexRD13Context: context,
+    CinefexSources: { ready: Promise.resolve(), status: () => status, image: async (im, url) => { shown.push(url); im.src = 'original'; }, releaseImage() {}, resolve: async () => 'from-folder' },
+    document: { readyState: 'complete', body: { append(b) { w.badge = b; } }, createElement: element, addEventListener: (t, fn) => clicks.push(fn), querySelectorAll: s => s.startsWith('#paper') ? [frame] : images },
+  };
+  w.window = w; vm.runInNewContext(code, w);
+  const image = async url => { const im = element(); images.push(im); await w.CinefexSources.image(im, url); return im; };
+  const ask = async url => { let stopped = false; await listeners.message[0].fn({ data: { cinefexResolveMedia: 'i', urls: [url] }, source: frame.contentWindow, stopImmediatePropagation() { stopped = true; } }); return { stopped, blob: frame.contentWindow.replies.at(-1)?.entries[0].blob }; };
+  return { w, groups, calls, shown, blobs, released, listeners, clicks, image, ask, context, status };
+}
+
+test('without the parameter nothing happens', async () => {
+  const p = await page({ search: '?a=1' });
+  assert.deepEqual([p.calls.length, Object.keys(p.listeners).length, p.w.CinefexRD13Context], [0, 0, p.context]);
+});
+test('one request serves every image of a page, with the exact bytes, and the cache stays off', async () => {
+  const p = await page(), group = p.groups[1], ims = await Promise.all(group.files.map(f => p.image(f.url)));
+  assert.deepEqual(p.calls, ['index.json', group.page]); assert.equal(p.w.CinefexRD13Context.prototype, true);
+  for (const [i, f] of group.files.entries()) assert.deepEqual(Buffer.from(await p.blobs.get(ims[i].src).arrayBuffer()), fs.readFileSync(path.join(folder, f.name)));
+  ims[0].dispatchEvent(new Event('load')); assert.equal(p.released.length, 1);
+  assert.equal(p.shown.length, 0); assert.match(p.w.badge.textContent, /Cloudflare: 2 .*Archive\.org: 0 · Errori: 0/);
+});
+test('original pages receive the images before the original listener', async () => {
+  const p = await page(), file = p.groups[2].files[1];
+  assert.equal(p.listeners.message[0].options, true);
+  const covered = await p.ask(file.url); assert.equal(covered.stopped, true); assert.equal(covered.blob.size, file.size);
+  assert.equal((await p.ask('https://archive.org/other.jpg')).blob, null);
+  assert.match(p.w.badge.textContent, /Archive\.org: 1/);
+});
+test('missing, damaged or unreachable archive: Archive.org, without insisting', async () => {
+  for (const answer of [n => n.endsWith('.bin') && new Response('', { status: 404 }), n => { if (n.endsWith('.bin')) { const b = fs.readFileSync(path.join(folder, n)); b.fill(0, 100, 200); return new Response(b); } }, () => { throw new TypeError('offline'); }, n => n.endsWith('.bin') && new Response('short')]) {
+    const p = await page({ answer }), url = p.groups[1].files[0].url;
+    assert.equal((await p.image(url)).src, url); assert.equal((await p.image(url)).src, url);
+    assert.ok(p.calls.length <= 2, p.calls.join());
+  }
+});
+test('a picture that cannot be shown falls back once', async () => {
+  const p = await page(), url = p.groups[1].files[0].url, im = await p.image(url);
+  im.dispatchEvent(new Event('error')); assert.equal(im.src, url);
+  assert.match(p.w.badge.textContent, /Cloudflare: 0 .*Archive\.org: 1 · Errori: 1/);
+});
+test('the local folder always comes first', async () => {
+  for (const status of [{ connected: true }, { needsPermission: true }]) {
+    const p = await page({ status }), url = p.groups[1].files[0].url;
+    assert.equal((await p.image(url)).src, 'original'); assert.equal((await p.ask(url)).blob, 'from-folder');
+    assert.deepEqual(p.calls, ['index.json']);
+  }
+  const p = await page({ status: { connected: true } }), url = p.groups[1].files[0].url, im = await p.image(url);
+  p.status.connected = false; p.listeners.cinefexsourcechange[0].fn(); await wait();
+  assert.match(im.src, /^blob:/);
+});
+test('an image reused for another picture never shows the old one; two packs at most stay in memory', async () => {
+  const p = await page(), [a, b] = [p.groups[1].files[0].url, p.groups[2].files[0].url];
+  const target = Object.assign(new EventTarget(), { dataset: {} });
+  await Promise.all([p.w.CinefexSources.image(target, a), p.w.CinefexSources.image(target, b)]);
+  assert.equal(p.blobs.get(target.src).size, p.groups[2].files[0].size); assert.equal(target.dataset.readerSrc, b);
+  const gone = Object.assign(new EventTarget(), { dataset: {} }), job = p.w.CinefexSources.image(gone, a);
+  p.w.CinefexSources.releaseImage(gone); await job; assert.equal(gone.src, undefined);
+  for (const g of p.groups.slice(1, 5)) await p.image(g.files[0].url);
+  const before = p.calls.length; await p.image(p.groups[4].files[1].url); assert.equal(p.calls.length, before);
+  await p.image(p.groups[1].files[1].url); assert.equal(p.calls.length, before + 1);
+});
+test('links keep the prototype on its own pages only', async () => {
+  const p = await page(), go = href => { const link = { href }; p.clicks[0]({ target: { closest: () => link } }); return link.href; };
+  assert.equal(go('https://x.test/cinefex/issues/12/index.html#page=3'), 'https://x.test/cinefex/issues/12/index.html?rd17-prototype=1#page=3');
+  assert.match(go('https://x.test/cinefex/index.html'), /rd17/);
+  for (const h of ['https://x.test/cinefex/issues/13/index.html', 'https://x.test/cinefex/titles.html', 'https://archive.org/index.html']) assert.equal(go(h), h);
+});
+test('the Reader loads the prototype only behind its parameter, before the production cache', () => {
+  for (const f of ['index.html', 'issues/1/index.html', 'issues/12/index.html', 'issues/132/index.html']) {
+    const html = fs.readFileSync(path.join(root, f), 'utf8'), at = html.indexOf('rd17');
+    assert.equal(html.split('reader-archive.js').length, 2);
+    assert.match(html.slice(at - 40, at + 60), /<script>if\(.*rd17-prototype=1/);
+    assert.ok(html.indexOf('local-source.js') < at && at < html.indexOf('media-cache/loader.js'), f);
+  }
+  for (const f of ['titles.html', 'search.html', 'session.html', 'issues/13/index.html']) assert.ok(!fs.readFileSync(path.join(root, f), 'utf8').includes('rd17'), f);
+});

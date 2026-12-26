@@ -62,6 +62,3 @@ test('the test can be stopped, and only accepts test addresses', async () => {
   assert.equal(RD17.address(' prova.pages.dev/x '), 'https://prova.pages.dev/');
   for (const bad of ['', 'http://a.pages.dev', 'https://pages.dev.example.com', 'javascript:alert(1)', 'https://example.com']) assert.equal(RD17.address(bad), null, bad);
 });
-test('the Reader does not load anything of this test', () => {
-  for (const f of ['index.html', 'titles.html', 'search.html', 'session.html', 'issues/1/index.html', 'issues/12/index.html', 'issues/132/index.html']) assert.ok(!fs.readFileSync(path.join(root, f), 'utf8').includes('rd17'), f);
-});

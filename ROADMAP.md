@@ -22,7 +22,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
 
-| RD-17 | Valutare un archivio esterno gratuito e unico per immagini, font e video | IN CORSO | 🟠 MEDIA | Prova preliminare pronta; il resto dopo il suo esito | Prototipo: fascicoli 1, 12, 132 e home | Sito di prova creato dall'utente; costo zero (RL-29); diritti sui contenuti |
+| RD-17 | Valutare un archivio esterno gratuito e unico per immagini, font e video | IN CORSO | 🟠 MEDIA | Prove su Android e verifica del prototipo; il resto dopo il loro esito | Prototipo: fascicoli 1, 12, 132 e home | Sito di prova creato dall'utente; costo zero (RL-29); diritti sui contenuti |
 | RD-16 | Estendere la cache locale ai video | DA FARE | ⚪ MINIMA | Upgrade futuro, dopo la chiusura di RD-13 | Video e relativi poster dei fascicoli 1–172 | RD-13 completata; inventario e limiti di spazio/RAM da definire |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM integrata nel sito | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN nel sito | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 
@@ -400,20 +400,20 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 ### RD-17 · Valutare un archivio esterno gratuito per immagini, font e video
 
-**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** prova preliminare pronta; il resto dopo il suo esito · **Ambito:** prototipo sui fascicoli 1, 12, 132 e home · **Dipendenze:** sito di prova creato dall'utente; RL-29; diritti sui contenuti.
+**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** prove su Android e verifica del prototipo; il resto dopo il loro esito · **Ambito:** prototipo sui fascicoli 1, 12, 132 e home · **Dipendenze:** sito di prova creato dall'utente; RL-29; diritti sui contenuti.
 
 **Motivo:** Archive.org è lento. L'utente vuole un solo archivio in cloud, gratuito, con tutti i file già estratti e i video, al posto di Archive.org e della cache RD-13.
 
 **Vincoli dell'utente:** costo zero senza possibilità di addebito; un solo archivio; immagini con risoluzione e bitrate originali.
 
-**Candidato:** Cloudflare Pages gratuito con file raggruppati in pacchetti, circa 1.250 file sotto i 25 MiB per 14,4 GB. Da chiarire: ammissibilità dei video, spazio totale, letture parziali (`Range`) e velocità.
+**Candidato:** Cloudflare Pages gratuito con file raggruppati in pacchetti, un pacchetto per pagina. Il sito di prova ignora le letture parziali (`Range`), quindi i pacchetti grandi sono esclusi: servono circa 17.700 pacchetti di pagina, e il totale resta sotto i 20.000 file solo raggruppando anche i file senza pagina. Da chiarire: ammissibilità e riproduzione dei video, spazio totale, velocità sui dispositivi Android.
 
 **Decisione aperta:** l'utente vuole eliminare Archive.org, mentre RL-29 lo richiede come riserva. La regola resta valida finché l'utente non la modifica.
 
 **Fatto quando:**
 - [ ] La prova `diagnostics/rd17/` è eseguita su Lenovo TB-8705F e Pixel 10a e mostra un miglioramento ripetibile.
 - [ ] Ammissibilità dei video, spazio totale e diritti sui contenuti sono chiariti prima di caricare file della rivista.
-- [ ] Il prototipo legge dall'archivio con la cache RD-13 spenta soltanto lì.
+- [ ] Il prototipo `diagnostics/rd17/prototype.html`, con la cache RD-13 spenta soltanto lì, è verificato dall'utente nel browser.
 - [ ] L'utente approva o rifiuta l'estensione a tutto il Reader.
 
 ### RD-16 · Estendere la cache locale ai video
