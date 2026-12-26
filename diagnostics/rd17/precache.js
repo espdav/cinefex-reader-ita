@@ -144,14 +144,14 @@
     };
   }
 
-  // An option of its own, below «Download globale». `control` is null while Archive.org is in use.
+  // An option of its own, the first of the list. `control` is null while Archive.org is in use.
   function mount({ control, option, supported, blocked, italian, completed = () => false }) {
-    const above = document.querySelector('#readerInfo .media-cache [data-d="global"]')?.closest('.mc-option');
-    if (!above || document.querySelector('#rd17Precache')) return () => {};
+    const first = document.querySelector('#readerInfo .media-cache .mc-option');
+    if (!first || document.querySelector('#rd17Precache')) return () => {};
     const row = document.createElement('div');
     row.id = 'rd17Precache'; row.className = 'mc-option';
     row.innerHTML = '<label class="mc-toggle"><span></span><input type="checkbox"></label><p class="mc-note"></p>';
-    above.after(row);
+    first.before(row);
     const input = row.querySelector('input'), note = row.querySelector('p'), name = row.querySelector('span');
     input.onchange = () => { control?.set(input.checked); draw(); };
     function draw() {
