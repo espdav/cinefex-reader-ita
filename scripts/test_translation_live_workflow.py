@@ -7,9 +7,10 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
  def setUp(self):
   self.text=WORKFLOW.read_text(encoding="utf-8")
   self.client=CLIENT.read_text(encoding="utf-8")
- def test_main_push_schedule_manual_are_gated(self):
-  for value in ("workflow_dispatch:","schedule:","push:","branches: [main]","cron: \"10 * * * *\"","vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'"): self.assertIn(value,self.text)
+ def test_main_push_and_dispatch_are_gated(self):
+  for value in ("workflow_dispatch:","push:","branches: [main]","vars.CINEFEX_TRANSLATION_LIVE_ENABLED == 'true'"): self.assertIn(value,self.text)
   self.assertNotIn("pull_request:",self.text)
+  self.assertNotIn("schedule:",self.text); self.assertNotIn("cron:",self.text)
   self.assertIn("Honor persisted Gemini 429 cooldown",self.text)
   self.assertIn("steps.cooldown.outputs.ready == 'true'",self.text)
   self.assertIn("Validate the next roadmap phase after milestone synchronization",self.text)

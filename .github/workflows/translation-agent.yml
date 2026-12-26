@@ -25,10 +25,8 @@ on:
       - issues/**/index.html
       - .github/workflows/translation-agent.yml
       - .github/workflows/translation-agent-dry-run.yml
+  # Sent by the Cloudflare Worker cinefex-agent-clock; the saved cooldown controls when a Gemini request is allowed.
   workflow_dispatch:
-  schedule:
-    # Hourly wake-up; the saved cooldown controls when a Gemini request is allowed.
-    - cron: "10 * * * *"
 permissions:
   contents: write
   # Only to start the Pages deploy: commits made by this workflow do not start it by themselves.
