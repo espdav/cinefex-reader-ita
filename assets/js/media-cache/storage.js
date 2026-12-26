@@ -37,7 +37,7 @@
 
   function create(db, options) {
     const clock = options?.clock || Date.now;
-    let oldest = [];
+    let oldest = [], scannedAt = 0;
 
     // Runs `work(stores, set, abort)` in one transaction; resolves with the last value passed to `set`.
     function run(names, mode, work, onStart) {
@@ -99,7 +99,7 @@
           p.bytes = Math.max(0, p.bytes - (old ? old.size : 0)) + blob.size;
           const now = clock();
           meta.put(p);
-          assets.put({ url: item.url, type: item.type, size: blob.size, crc32: item.crc32 >>> 0, blob, complete: true, verifiedAt: now, lastUsed: now });
+          assets.put({ url: item.url, type: item.type, size: blob.size, crc32: item.crc32 >>> 0, blob, issues: item.issues || [], complete: true, verifiedAt: now, lastUsed: now });
           set(true);
         });
       };
@@ -128,40 +128,37 @@
       }
     }, onStart);
 
-    const touch = urls => run(['assets'], 'readwrite', ({ assets }) => {
-      const now = clock();
-      for (const url of urls) {
-        const request = assets.get(url);
-        request.onsuccess = () => {
-          const record = request.result;
-          if (record && now - (record.lastUsed || 0) > 60000) { record.lastUsed = now; assets.put(record); }
-        };
-      }
-    });
-
-    const scanOldest = protectedUrls => run(['assets'], 'readonly', ({ assets }, set) => {
-      let list = [];
-      const trim = () => { list.sort((a, b) => a.lastUsed - b.lastUsed); list.length = Math.min(list.length, LRU_WINDOW); };
+    // `rank(row)` returns [tier, time]; the lowest goes first. A row is { url, issues, lastUsed }.
+    const before = (a, b) => a.rank[0] - b.rank[0] || a.rank[1] - b.rank[1] || a.lastUsed - b.lastUsed;
+    const scanOldest = (keep, rank) => run(['assets'], 'readonly', ({ assets }, set) => {
+      const list = [];
+      const trim = () => { list.sort(before); list.length = Math.min(list.length, LRU_WINDOW); };
       const request = assets.openCursor();
       request.onsuccess = () => {
         const cursor = request.result;
         if (!cursor) { trim(); set(list); return; }
-        const { url, size, lastUsed } = cursor.value;
-        if (!protectedUrls.has(url)) list.push({ url, size, lastUsed: lastUsed || 0 });
+        const { url, size, issues, lastUsed = 0 } = cursor.value;
+        if (!keep.has(url)) list.push({ url, size, issues, lastUsed, rank: rank({ url, issues, lastUsed }) });
         if (list.length >= LRU_WINDOW * 2) trim();
         cursor.continue();
       };
     });
+    // Forgets the last scan, for example after storing files that should go before the ones it found.
+    const forget = () => { oldest = []; };
 
-    // Frees at least `bytes` in LRU order, skipping `protectedUrls`. Returns the bytes actually freed.
-    async function evict(bytes, protectedUrls, guard, onStart) {
+    // Frees at least `bytes`, lowest rank first, never touching `keep`. Returns the bytes actually freed.
+    async function evict(bytes, keep, rank, guard, onStart) {
       let freed = 0, scanned = false;
+      if (clock() - scannedAt > 300000) forget();
       while (freed < bytes) {
-        oldest = oldest.filter(row => !protectedUrls.has(row.url));
+        oldest = oldest.filter(row => !keep.has(row.url));
+        // An issue opened after the scan changes the order: scan again.
+        if (oldest.some(row => { const now = rank(row); return now[0] !== row.rank[0] || now[1] !== row.rank[1]; })) forget();
         if (!oldest.length) {
           if (scanned) break;
           scanned = true;
-          oldest = await scanOldest(protectedUrls);
+          oldest = await scanOldest(keep, rank);
+          scannedAt = clock();
           if (!oldest.length) break;
         }
         const batch = [];
@@ -213,7 +210,7 @@
       };
     }
 
-    return { generation, progress, get, present, commit, remove, touch, evict, clear, lease };
+    return { generation, progress, get, present, commit, remove, evict, forget, clear, lease };
   }
 
   return { open, create, matches, fail, LRU_WINDOW };

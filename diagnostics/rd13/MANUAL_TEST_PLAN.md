@@ -8,7 +8,7 @@ Il runtime di produzione è codice nuovo: i test 1–6, svolti sul prototipo, no
 
 1. Con tutte le opzioni spente, sfogliare un fascicolo: deve comportarsi come prima.
 2. In «Informazioni» → «Spazio di archiviazione» attivare «Prefetch dei fascicoli visitati» e aprire un fascicolo diverso da 1, 12 e 132, per esempio il 130: il conteggio delle risorse deve salire mentre si legge, in Page e in Reading Mode.
-3. Attivare «Download globale del catalogo» per circa un minuto, cambiare fascicolo, premere «Pausa» e poi «Riprendi». Non serve scaricare l'intero catalogo. Alla fine disattivarlo.
+3. Attivare «Download globale del catalogo» per circa un minuto, cambiare fascicolo, premere «Pausa» e poi «Riprendi». Non serve scaricare l'intero catalogo. In pausa, il fascicolo aperto deve continuare a salvarsi. Alla fine disattivarlo.
 4. Chiudere e riaprire il sito, tornare sullo stesso fascicolo e sfogliarlo: le pagine già scaricate devono apparire più rapidamente. Offline, le immagini scaricate devono essere visibili se la pagina è già aperta.
 5. In «Diagnostica download» annotare «Tempo medio per file»: Archive.org al passo 2, cache al passo 4. Ripetere una volta con un altro fascicolo.
 6. Verificare che un video parta come prima. Su PC collegare e poi rimuovere la cartella locale: con la cartella collegata le opzioni devono essere disattivate.

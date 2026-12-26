@@ -88,12 +88,12 @@
       text('statusTitle', s.error ? t('Si è verificato un problema', 'A problem occurred') : s.clearing ? t('Cancellazione in corso', 'Clearing cache') : t('Cartella collegata', 'Local folder connected'));
       text('statusText', s.error ? (message ? message[italian() ? 0 : 1] : s.error.code) : s.clearing ? t('Attendi qualche secondo.', 'Please wait a few seconds.') : t('I file locali sono pronti. I download automatici sono disattivati.', 'Local files are ready. Automatic downloads are disabled.'));
       find('v', 'covers').hidden = !s.covers || blocked;
-      text('covers', `${count(s.coversDone)}/172 ${t('copertine scaricate', 'covers downloaded')}`);
+      text('covers', `${count(s.coversDone)}/172 ${t('copertine scaricate', 'covers downloaded')}${s.coversLimited && s.coversDone < 172 ? t(' · spazio esaurito', ' · no space left') : ''}`);
       find('d', 'global').hidden = !s.global || blocked;
       if (document.activeElement !== number) number.value = s.budget;
       if (document.activeElement !== range) range.value = s.budget;
       const running = s.globalState === 'running', done = s.globalState === 'completed';
-      text('progress', s.budgetReached ? t('Limite raggiunto: download in pausa', 'Limit reached: download paused') : running ? t('Download in corso', 'Download in progress') : done ? t('Download completato', 'Download complete') : s.globalState === 'paused' ? t('Download in pausa', 'Download paused') : t('Download non avviato', 'Download not started'));
+      text('progress', s.globalState === 'paused' && s.limit ? (s.limit === 'browser' ? t('Spazio del browser esaurito: catalogo in pausa', 'Browser storage full: catalogue paused') : t('Limite raggiunto: catalogo in pausa', 'Limit reached: catalogue paused')) : running ? t('Download in corso', 'Download in progress') : done ? t('Download completato', 'Download complete') : s.globalState === 'paused' ? t('Download in pausa', 'Download paused') : t('Download non avviato', 'Download not started'));
       const run = find('b', 'run');
       run.hidden = done;
       run.textContent = running ? t('Pausa', 'Pause') : s.globalState === 'paused' ? t('Riprendi', 'Resume') : t('Avvia', 'Start');

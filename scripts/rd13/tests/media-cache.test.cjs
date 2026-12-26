@@ -123,7 +123,7 @@ test('changing issue drops the old prefetch', async () => {
   assert.deepEqual(await w.stored(), ['q1.jpg']);
 });
 
-test('pause, stop and restart: paused does not serve or download, resume continues from the checkpoint', async () => {
+test('pause, stop and restart: paused keeps serving stored files, resume continues from the checkpoint', async () => {
   const w = await browser(), e = await w.tab();
   w.hold = n => n === 'b1.jpg';
   e.setGlobal(true);
@@ -135,7 +135,7 @@ test('pause, stop and restart: paused does not serve or download, resume continu
   assert.equal(w.names().filter(n => n === 'a1.jpg').length, 1, 'stored files are not downloaded again');
   const w2 = await browser(), e2 = await w2.tab();
   e2.setGlobal(true); e2.pause(); await e2.settled();
-  assert.equal(e2.snapshot().globalState, 'paused'); assert.equal(w2.lookup, false);
+  assert.equal(e2.snapshot().globalState, 'paused'); assert.equal(w2.lookup, true);
   e2.resume(); await until(() => e2.snapshot().globalState === 'completed');
 });
 
@@ -211,34 +211,109 @@ test('an aborted write leaves neither the file nor its accounting', async () => 
   assert.deepEqual(await s.progress(), { completed: 1, bytes: item.size });
 });
 
-test('LRU evicts the oldest unprotected files and keeps the accounting exact', async () => {
+test('eviction order: never opened, then least recently opened, then covers; accounting stays exact', async () => {
   let now = 0; const db = await openDatabase(Storage), s = Storage.create(db, { clock: () => now });
-  const names = ['p1.jpg', 'p2.jpg', 'q1.jpg', 'a1.jpg'];
-  for (const n of names) { now += 100000; await s.commit(await asset(n), new Blob([bodyOf(n)]), 0); }
-  now += 100000; await s.touch([url('p2.jpg')]);
-  assert.equal(await s.evict(130, new Set([url('p1.jpg')])), 240);
-  assert.deepEqual([...await s.present(names.map(url))].sort(), [url('p1.jpg'), url('p2.jpg')].sort());
+  const names = { 'a1.jpg': 1, 'a2.jpg': 2, 'p1.jpg': 3, 'p2.jpg': 4, 'c1.jpg': 5 };
+  for (const [n, issue] of Object.entries(names)) { now += 1000; await s.commit({ ...await asset(n), issues: [issue] }, new Blob([bodyOf(n)]), 0); }
+  const use = { 1: 900, 2: 100 };
+  const rank = ({ url: u, issues }) => u === url('c1.jpg') ? [2, 0] : use[issues[0]] ? [1, use[issues[0]]] : [0, 0];
+  const left = async () => [...await s.present(Object.keys(names).map(url))].map(u => u.split('/').pop()).sort();
+  assert.equal(await s.evict(1, new Set([url('p1.jpg')]), rank), 120);
+  assert.deepEqual(await left(), ['a1.jpg', 'a2.jpg', 'c1.jpg', 'p1.jpg'], 'never opened first, protected kept');
+  use[2] = 1000; // Opened again after the scan.
+  await s.evict(1, new Set([url('p1.jpg')]), rank);
+  assert.deepEqual(await left(), ['a2.jpg', 'c1.jpg', 'p1.jpg']);
+  await s.evict(1, new Set([url('p1.jpg')]), rank);
+  assert.deepEqual(await left(), ['c1.jpg', 'p1.jpg']);
   assert.deepEqual(await s.progress(), { completed: 2, bytes: 240 });
-  assert.equal(await s.evict(1000, new Set(names.map(url))), 0);
+  assert.equal(await s.evict(1000, new Set(Object.keys(names).map(url)), rank), 0);
 });
 
-test('at the budget the global download pauses without evicting, while a visited issue may replace old files', async () => {
+// Fills the cache up to the limit with one large file of an issue never opened.
+const fill = (w, free, issues = [99]) => Storage.create(w.db, { clock: () => 1 }).commit({ url: url('old.jpg'), type: 'image', size: 1e9, crc32: 1, issues }, { size: 1e9 - free }, 0);
+const hasOld = async w => (await Storage.create(w.db).present([url('old.jpg')])).size === 1;
+
+for (const option of ['global', 'prefetch']) test(`at the limit, reading saves the page, then the whole issue, by replacing old files (${option} only)`, async () => {
+  const w = await browser({ prefs: { budget: 1, [option]: 1, globalState: option === 'global' ? 'paused' : 'not_started' } }), e = await w.tab();
+  await fill(w, 0);
+  e.setIssue(4, await local('p1.jpg', 'p2.jpg', 'q1.jpg')); e.setPage([url('q1.jpg'), url('p2.jpg')]);
+  await until(async () => (await w.stored()).length === 3); await e.settled();
+  assert.deepEqual(w.names(), ['q1.jpg', 'p2.jpg', 'p1.jpg']);
+  assert.equal(await hasOld(w), false);
+  assert.equal(w.lookup, true); assert.equal(e.snapshot().error, null);
+});
+
+test('at the limit bulk downloads stop before downloading anything and never delete', async () => {
   const w = await browser({ prefs: { budget: 1 } }), e = await w.tab();
-  const s = Storage.create(w.db, { clock: () => 1 });
-  await s.commit({ url: url('old.jpg'), type: 'image', size: 1e9, crc32: 1 }, { size: 1e9 - 200 }, 0);
-  e.setGlobal(true);
-  await until(() => e.snapshot().budgetReached); await e.settled();
-  assert.deepEqual([e.snapshot().globalState, e.snapshot().error, (await s.present([url('old.jpg')])).size], ['paused', null, 1]);
-  e.setPrefetch(true); e.setIssue(4, await local('p1.jpg', 'p2.jpg'));
-  await until(async () => (await w.stored()).includes('p2.jpg')); await e.settled();
-  assert.equal((await s.present([url('old.jpg')])).size, 0);
+  await fill(w, 0); e.setGlobal(true); e.setCovers(true);
+  await until(() => e.snapshot().limit === 'budget' && e.snapshot().coversLimited); await e.settled();
+  assert.deepEqual([e.snapshot().globalState, e.snapshot().error, w.requests, await hasOld(w)], ['paused', null, [], true]);
+  e.resume(); await e.settled(); await until(() => e.snapshot().globalState === 'paused');
+  assert.deepEqual([w.requests, e.snapshot().limit, await hasOld(w)], [[], 'budget', true]);
+  e.setBudget(2); assert.equal(e.snapshot().globalState, 'paused', 'a higher limit does not resume by itself');
+  await until(() => e.snapshot().coversDone === 2);
+  e.resume(); await until(() => e.snapshot().globalState === 'completed');
 });
 
-test('insufficient browser quota is reported and stops the download', async () => {
-  const w = await browser(), e = await w.tab();
-  w.space = { quota: 1000, usage: 999 }; e.setGlobal(true);
+test('a page reaching the limit while the global download runs is saved completely', async () => {
+  const w = await browser({ prefs: { budget: 1 } }), e = await w.tab();
+  await fill(w, 150);
+  w.hold = n => n === 'f.otf'; e.setGlobal(true);
+  await until(() => w.names().includes('f.otf'));
+  e.setIssue(4, await local('p1.jpg', 'p2.jpg', 'q1.jpg')); e.setPage([url('p1.jpg'), url('p2.jpg')]);
+  await until(async () => (await w.stored()).length === 3); await e.settled();
+  assert.deepEqual([e.snapshot().globalState, e.snapshot().limit, w.lookup], ['paused', 'budget', true]);
+});
+
+test('when the browser runs out of space first, reading frees it without over-deleting; bulk only pauses', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), e = await w.tab(), s = Storage.create(w.db);
+  for (let i = 0; i < 6; i++) await s.commit({ url: url(`big${i}.jpg`), type: 'image', size: 1, crc32: i, issues: [90 + i] }, { size: 20e6 }, 0);
+  w.space = { quota: 121e6, usage: 120e6 }; // `usage` never moves: the slowest possible browser.
+  e.setIssue(4, await local('p1.jpg', 'p2.jpg', 'q1.jpg')); e.setPage([url('p1.jpg')]);
+  await until(async () => (await w.stored()).length === 3); await e.settled();
+  assert.equal((await s.present([0, 1, 2, 3, 4, 5].map(i => url(`big${i}.jpg`)))).size, 5);
+  assert.equal(e.snapshot().error, null);
+  const n = w.requests.length; e.setGlobal(true);
+  await until(() => e.snapshot().limit === 'browser'); await e.settled();
+  assert.deepEqual([e.snapshot().globalState, e.snapshot().error, w.requests.length], ['paused', null, n]);
+});
+
+test('with nothing left to free, the quota problem is reported and the open issue is kept', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), e = await w.tab();
+  e.setIssue(4, await local('p1.jpg', 'p2.jpg')); e.setPage([url('p1.jpg')]);
+  await until(async () => (await w.stored()).length === 2); await e.settled();
+  w.space = { quota: 1000, usage: 1000 };
+  e.setIssue(4, await local('p1.jpg', 'p2.jpg', 'q1.jpg'));
   await until(() => e.snapshot().error?.code === 'QUOTA'); await e.settled();
-  assert.deepEqual([e.snapshot().globalState, await w.stored()], ['paused', []]);
+  assert.deepEqual(await w.stored(), ['p1.jpg', 'p2.jpg']);
+});
+
+test('the issue is saved outwards from the page being read, and follows it', async () => {
+  const page = n => `Cinefex-9-p${n}-img01.jpg`;
+  const w = await browser({ prefs: { prefetch: 1 } }), e = await w.tab();
+  const assets = await local(page(2), page(30), page(11), page(9), page(12), 'AD01.jpg', 'f.otf', page(10));
+  e.setIssue(9, assets); e.setPage([url(page(10))]);
+  await until(() => w.names().length === 8);
+  assert.deepEqual(w.names(), [page(10), 'f.otf', page(11), page(9), page(12), page(2), page(30), 'AD01.jpg']);
+});
+
+test('lowering the limit removes old files outside the Reader too, and is completed after an interruption', async () => {
+  const w = await browser({ prefs: { budget: 2 } }), e = await w.tab();
+  await fill(w, 0); await Storage.create(w.db).commit({ ...await asset('p1.jpg'), issues: [4] }, new Blob([bodyOf('p1.jpg')]), 0);
+  w.saved.set(Engine.PREFIX + 'issueUse', '{"4":5}');
+  w.saved.set(Engine.PREFIX + 'budget', '1'); // Closed right after the change.
+  e.suspend(); w.tabs.length = 0;
+  const next = await w.tab({ owner: 'next' });
+  await until(async () => !await hasOld(w)); await next.settled();
+  assert.deepEqual(await w.stored(), ['p1.jpg']); assert.equal(w.requests.length, 0);
+});
+
+test('an issue open in another tab is not the one replaced', async () => {
+  const w = await browser({ prefs: { budget: 1, prefetch: 1 } }), a = await w.tab(), b = await w.tab();
+  b.setIssue(5, await local('p1.jpg')); await until(async () => (await w.stored()).includes('p1.jpg')); await b.settled();
+  await fill(w, 120);
+  a.setIssue(6, await local('q1.jpg')); await until(async () => (await w.stored()).includes('q1.jpg')); await a.settled();
+  assert.ok((await w.stored()).includes('p1.jpg')); assert.equal(await hasOld(w), false);
 });
 
 test('a corrupt stored file is detected on its page and replaced', async () => {
@@ -280,7 +355,7 @@ test('clearing during a transfer rejects the late write', async () => {
 test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {
   const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
   for (const file of pages) {
-    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=1');
+    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=2');
     assert.ok(source > 0 && loader > source, file);
     assert.equal(html.split('media-cache/loader.js').length, 2, file);
   }

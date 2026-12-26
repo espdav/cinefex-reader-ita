@@ -2,7 +2,7 @@
    ENABLED=false restores the plain Archive.org path everywhere and keeps the files already stored. */
 (() => {
   'use strict';
-  const ENABLED = true, VERSION = '1';
+  const ENABLED = true, VERSION = '2';
   const context = window.CinefexRD13Context;
   if (!context || context.prototype) return; // The prototype has its own loader, database and flag.
   if (!ENABLED) { try { localStorage.removeItem(context.enabledKey); } catch {} return; }

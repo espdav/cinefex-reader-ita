@@ -41,6 +41,18 @@
     }
     return items;
   }
+  // Printed page in the file name; -1 when it has none (covers, advertising, icons).
+  const pageNumber = url => Number(/[-_]p(\d+)[^/]*$/i.exec(url)?.[1] ?? -1);
+  // Fonts, then the page being read, the following ones, the previous ones and finally files without a page.
+  function fromPage(items, current) {
+    const distance = item => {
+      if (item.type === 'font') return -1;
+      const n = pageNumber(item.url);
+      if (n < 0) return 1e6;
+      return n >= current ? (n - current) * 2 : (current - n) * 2 + 1;
+    };
+    return [...items].map(item => [distance(item), item]).sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
+  }
   function mimeAllowed(item, mime) {
     // Archive.org has no reliable type for fonts inside a ZIP: size and CRC32 identify them.
     if (item.type === 'font') return true;
@@ -77,10 +89,10 @@
     const tokens = { reader: 0, prefetch: 0, covers: 0, global: 0 };
     const built = new Set(), stopped = new Set(), failed = new Set(), checked = new Set();
     const listeners = new Set();
-    let ready = false, suspended = false, folderPending = false, clearing = false, trimNeeded = false, budgetReached = false;
+    let ready = false, suspended = false, folderPending = false, clearing = false, trimNeeded = false;
     let active = null, pumping = null, again = false, retryTimer = null, attempts = 0, lastError = null;
     let progress = { completed: 0, bytes: 0 }, index = null, covers = null, coversDone = new Set();
-    let issue = { number: 0, items: new Map() }, pageUrls = [], page = { total: 0, tracked: 0, verified: 0 };
+    let issue = { number: 0, items: new Map() }, pageUrls = [], position = 0, reclaimed = null, page = { total: 0, tracked: 0, verified: 0 };
     const metrics = readMetrics();
     // Session averages for the pilot: download from Archive.org against a full read from the cache.
     const speed = { remote: { files: 0, ms: 0 }, cache: { files: 0, ms: 0 } };
@@ -92,11 +104,13 @@
     const globalState = () => get('globalState', 'not_started');
     const setGlobalState = state => { if (globalState() !== state) put('globalState', state); };
     const budget = () => Math.max(1, Math.min(8, Number(get('budget', '6')) || 6)) * GB;
-    // The global session serves cached files while it runs and once it is complete, not while paused or off.
-    const cacheOn = () => on('prefetch') || (on('global') && ['running', 'completed'].includes(globalState()));
+    // Either option saves what is being read and serves stored files. Pausing stops only the catalogue download.
+    const cacheOn = () => on('prefetch') || on('global');
+    // Why the last bulk download stopped: '', 'budget' (chosen limit) or 'browser' (browser storage).
+    const setLimit = reason => { if (get('limit') !== reason) put('limit', reason); };
     const local = () => { const s = folderStatus(); return folderPending || !!(s.connected || s.needsPermission) || on('folder'); };
     const halted = () => !ready || suspended || clearing || local();
-    const enabled = lane => !stopped.has(lane) && (lane === 'reader' ? cacheOn() : lane === 'prefetch' ? on('prefetch') : lane === 'covers' ? on('covers') && !on('coversSuppressed') : on('global') && globalState() === 'running');
+    const enabled = lane => !stopped.has(lane) && (lane === 'reader' || lane === 'prefetch' ? cacheOn() : lane === 'covers' ? on('covers') && !on('coversSuppressed') : on('global') && globalState() === 'running');
 
     function readMetrics() {
       let saved = {};
@@ -155,7 +169,8 @@
         if (token !== tokens[lane] || halted() || !built.has(lane)) return;
         if (lane === 'covers') coversDone = new Set(stored);
         lanes[lane].clear();
-        for (const [url, item] of items) if (!stored.has(url) && !failed.has(url)) lanes[lane].set(url, item);
+        // Sorted here because the page may have changed while the files were being looked up.
+        for (const item of lane === 'prefetch' ? fromPage(items.values(), position) : items.values()) if (!stored.has(item.url) && !failed.has(item.url)) lanes[lane].set(item.url, item);
         metric(lane, 'cached', stored.size);
         emit();
         reconsider();
@@ -196,7 +211,6 @@
         metric('reader', 'cached', verified.length);
         emit();
         reconsider();
-        if (verified.length) await store.touch(verified.map(item => item.url));
         checkBytes(verified.filter(item => !checked.has(item.url)), token);
       } catch (error) { if (token === tokens.reader) failure(error, 'reader'); }
     }
@@ -229,7 +243,7 @@
         if (document?.schemaVersion !== 1 || !Array.isArray(document.assets)) throw fail('Invalid catalogue part', 'CATALOGUE');
         // Covers have their own lane and are not part of the global download.
         const items = new Map();
-        for (const a of document.assets) { const item = homeCovers.has(a.url) ? null : makeItem(a.url, a.size, a.crc32); if (item) items.set(a.url, item); }
+        for (const a of document.assets) { const item = homeCovers.has(a.url) ? null : makeItem(a.url, a.size, a.crc32); if (item) items.set(a.url, { ...item, issues: a.issues }); }
         const stored = await store.present([...items.keys()]);
         if (token !== tokens.global || halted() || !enabled('global')) return true;
         put('cursor', cursor);
@@ -245,12 +259,29 @@
     async function refreshProgress() { progress = await store.progress(); emit(); }
     const guard = () => !local() && !suspended;
 
-    async function makeRoom(needed, keep) {
-      const freed = await store.evict(needed, keep, guard, cancel => { cancelWrite = cancel; });
-      cancelWrite = null;
+    const issueUse = () => { try { return JSON.parse(get('issueUse', '{}')) || {}; } catch { return {}; } };
+    function markOpened() { if (issue.number) put('issueUse', JSON.stringify({ ...issueUse(), [issue.number]: Date.now() })); }
+    // Files of issues never opened go first, then issues by last opening, then covers and fonts.
+    function evictionRank() {
+      const use = issueUse();
+      return ({ url, issues, lastUsed }) => {
+        if (covers?.has(url) || assetType(url) === 'font') return [2, 0];
+        if (!issues?.length) return [1, lastUsed]; // Saved before issues were recorded.
+        const opened = Math.max(...issues.map(n => use[n] || 0));
+        return opened ? [1, opened] : [0, 0];
+      };
+    }
+    // Only the page and the issue being read may replace other files.
+    const mayReplace = url => ['reader', 'prefetch'].includes(laneOf(url));
+    const reading = () => new Set([...pageUrls, ...issue.items.keys()]);
+
+    async function makeRoom(needed, keep, reason = 'budget') {
+      await loadCovers().catch(() => {}); // Without the list covers only lose their precedence.
+      let freed = 0;
+      try { freed = await store.evict(needed, keep, evictionRank(), guard, cancel => { cancelWrite = cancel; }); } finally { cancelWrite = null; }
       if (freed) {
         put('cursor', 0);
-        if (['running', 'completed'].includes(globalState())) setGlobalState('paused');
+        if (['running', 'completed'].includes(globalState())) { setGlobalState('paused'); setLimit(reason); }
         if (covers) coversDone = await store.present([...covers.keys()]);
       }
       await refreshProgress();
@@ -258,9 +289,35 @@
     }
     let cancelWrite = null;
 
+    // Bytes missing for `size`, against the chosen limit and the space the browser grants.
+    async function shortage(size, reserve = RESERVE) {
+      const overBudget = (await store.progress()).bytes + size - budget();
+      const space = await estimate();
+      let overQuota = 0;
+      if (Number.isFinite(space?.quota) && Number.isFinite(space?.usage)) {
+        // Browsers update `usage` late: count what was just freed, or every file would evict again.
+        const late = reclaimed && Date.now() < reclaimed.until ? Math.max(0, reclaimed.bytes - Math.max(0, reclaimed.usage - space.usage)) : 0;
+        overQuota = size + reserve - (space.quota - space.usage + late);
+      }
+      return { bytes: Math.max(0, overBudget, overQuota), reason: overBudget > 0 ? 'budget' : 'browser', usage: space?.usage };
+    }
+    async function ensureRoom(item) {
+      const needed = await shortage(item.size);
+      if (!needed.bytes) return;
+      if (!mayReplace(item.url)) throw Object.assign(fail('No free space', 'LIMIT'), { reason: needed.reason });
+      const freed = await makeRoom(needed.bytes, new Set([item.url, ...reading()]), needed.reason);
+      if (needed.reason === 'browser' && freed) reclaimed = { bytes: freed, usage: needed.usage, until: Date.now() + 60000 };
+      if (freed < needed.bytes) throw Object.assign(fail('Not enough space', needed.reason === 'budget' ? 'LIMIT' : 'QUOTA'), { reason: needed.reason });
+    }
+
     async function transfer(job) {
       const { item, lane, controller } = job, { signal } = controller;
       const generation = await store.generation();
+      if (!mayReplace(item.url)) {
+        // Bulk downloads use free space only, and check before downloading.
+        const needed = await shortage(item.size, RESERVE * 2);
+        if (needed.bytes) throw Object.assign(fail('No free space', 'LIMIT'), { reason: needed.reason });
+      }
       if (signal.aborted) throw fail('Cancelled', 'STALE');
       let timer = null, stalledOut = false;
       const watch = () => { cancelLater(timer); timer = later(() => { stalledOut = true; controller.abort(); }, STALL); };
@@ -273,8 +330,6 @@
         if (!response.ok) throw fail(`HTTP ${response.status}`, response.status === 429 || response.status >= 500 ? 'NETWORK' : 'HTTP');
         const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
         if (!mimeAllowed(item, mime)) throw fail(`Unexpected type ${mime || 'none'}`, 'MIME');
-        const space = await estimate();
-        if (Number.isFinite(space?.quota) && Number.isFinite(space?.usage) && space.quota - space.usage < item.size + RESERVE) throw fail('Not enough browser storage', 'QUOTA');
         blob = await readBody(response, item, watch);
         timed('remote', since);
       } catch (error) {
@@ -284,21 +339,29 @@
       } finally { cancelLater(timer); }
       if (await crc32(blob) !== item.crc32) throw fail('CRC32 mismatch', 'CRC');
       if (signal.aborted || local()) throw fail('Cancelled', 'STALE');
-      const over = (await store.progress()).bytes + blob.size - budget();
-      if (over > 0) {
-        if (lane !== 'reader' && lane !== 'prefetch' && !job.shared) throw fail('Cache budget reached', 'BUDGET');
-        if (await makeRoom(over, new Set([item.url, ...pageUrls, ...issue.items.keys()])) < over) throw fail('Cache budget reached', 'BUDGET');
+      await ensureRoom(item);
+      if (signal.aborted || local()) throw fail('Cancelled', 'STALE');
+      const save = async () => {
+        const issues = item.issues || (issue.items.has(item.url) ? [issue.number] : []);
+        try { await store.commit({ ...item, issues }, blob, generation, () => guard() && !signal.aborted, cancel => { cancelWrite = cancel; }); } finally { cancelWrite = null; }
+      };
+      try { await save(); } catch (error) {
+        // The browser can refuse even when its estimate was fine: free some more once, only for what is being read.
+        if (error.name !== 'QuotaExceededError') throw error;
+        if (!mayReplace(item.url)) throw Object.assign(fail('No free space', 'LIMIT'), { reason: 'browser' });
+        if (!await makeRoom(Math.max(item.size * 2, RESERVE), new Set([item.url, ...reading()]), 'browser')) throw error;
         if (signal.aborted || local()) throw fail('Cancelled', 'STALE');
+        await save();
       }
-      try { await store.commit(item, blob, generation, () => guard() && !signal.aborted, cancel => { cancelWrite = cancel; }); }
-      finally { cancelWrite = null; }
+      if (lane === 'global') store.forget();
     }
 
     function failure(error, lane, item) {
       const code = error.name === 'QuotaExceededError' ? 'QUOTA' : typeof error.code === 'string' ? error.code : 'DB';
       if (code === 'STALE' || error.name === 'AbortError') return;
-      if (code === 'BUDGET') {
-        if (lane === 'global') { budgetReached = true; setGlobalState('paused'); lanes.global.clear(); } else stopped.add(lane);
+      if (code === 'LIMIT') {
+        // An expected state, not an error.
+        if (lane === 'global') { setLimit(error.reason); setGlobalState('paused'); lanes.global.clear(); } else stopped.add(lane);
         emit();
         return;
       }
@@ -344,7 +407,7 @@
           if (trimNeeded) {
             trimNeeded = false;
             const over = (await store.progress()).bytes - budget();
-            if (over > 0) await makeRoom(over, new Set(pageUrls));
+            if (over > 0) await makeRoom(over, reading());
             continue;
           }
           const next = peek();
@@ -377,12 +440,11 @@
         metric(lane, 'bytes', item.size);
         attempts = 0;
         lastError = null;
-        budgetReached = false;
         checked.add(item.url);
         completed(item.url);
         await refreshProgress();
       } catch (error) {
-        metric(lane, error.code === 'STALE' || error.name === 'AbortError' ? 'aborted' : error.code === 'BUDGET' ? 'aborted' : 'failed');
+        metric(lane, error.code === 'STALE' || error.name === 'AbortError' ? 'aborted' : error.code === 'LIMIT' ? 'aborted' : 'failed');
         failure(error, laneOf(item.url) || lane, item);
       } finally { active = null; }
     }
@@ -421,6 +483,7 @@
         // After a close, crash or reload the global download waits for an explicit resume.
         if (globalState() === 'running' && (!on('global') || (!resumed && !await lease.heldElsewhere()))) setGlobalState(on('global') ? 'paused' : 'stopped');
         progress = await store.progress();
+        trimNeeded = progress.bytes > budget(); // A reduction interrupted by closing the page.
         ready = true;
         apply();
       },
@@ -428,6 +491,8 @@
         issue = { number: number || 0, items: number ? issueItems(assets) : new Map() };
         pageUrls = [];
         page = { total: 0, tracked: 0, verified: 0 };
+        position = 0;
+        markOpened();
         stopped.delete('prefetch'); stopped.delete('reader');
         emptyLane('prefetch'); emptyLane('reader');
         apply();
@@ -435,6 +500,14 @@
       setPage(urls) {
         pageUrls = [...new Set([...(urls || [])].filter(url => typeof url === 'string'))];
         page = { total: pageUrls.length, tracked: 0, verified: 0 };
+        const next = pageUrls.map(pageNumber).find(n => n >= 0);
+        if (next !== undefined && next !== position) {
+          position = next;
+          const pending = fromPage(lanes.prefetch.values(), position);
+          lanes.prefetch.clear();
+          for (const item of pending) lanes.prefetch.set(item.url, item);
+        }
+        markOpened();
         stopped.delete('reader');
         emptyLane('reader');
         cancelRetry();
@@ -444,10 +517,10 @@
         put('covers', value ? 1 : 0); put('coversSuppressed', 0);
         stopped.delete('covers'); emptyLane('covers'); apply();
       },
-      setPrefetch(value) { put('prefetch', value ? 1 : 0); stopped.delete('prefetch'); emptyLane('prefetch'); apply(); },
+      setPrefetch(value) { put('prefetch', value ? 1 : 0); stopped.delete('prefetch'); apply(); },
       setGlobal(value) {
         put('global', value ? 1 : 0);
-        failed.clear(); budgetReached = false; put('cursor', 0);
+        failed.clear(); setLimit(''); stopped.delete('prefetch'); put('cursor', 0);
         lanes.global.clear();
         setGlobalState(value ? 'running' : 'stopped');
         if (value) lastError = null;
@@ -457,14 +530,14 @@
       resume() {
         if (!on('global') || local() || globalState() === 'running' || globalState() === 'completed') return;
         if (failed.size) put('cursor', 0);
-        failed.clear(); budgetReached = false; lastError = null;
+        failed.clear(); setLimit(''); lastError = null;
         setGlobalState('running');
         retryNow();
       },
       setBudget(value) {
         const before = budget();
         put('budget', Math.max(1, Math.min(8, Math.round(Number(value)) || 6)));
-        if (budget() < before) { if (progress.bytes > budget()) { if (globalState() === 'running') setGlobalState('paused'); trimNeeded = true; } } else { stopped.clear(); budgetReached = false; }
+        if (budget() < before) { if (progress.bytes > budget()) { if (globalState() === 'running') setGlobalState('paused'); trimNeeded = true; } } else if (budget() > before) { stopped.clear(); setLimit(''); }
         apply();
       },
       // `pending` covers the time between the click on «File locali» and the end of its scan.
@@ -479,7 +552,7 @@
         if (!key?.startsWith(PREFIX)) return;
         const name = key.slice(PREFIX.length);
         if (name === 'cleared') { LANES.forEach(emptyLane); coversDone.clear(); refreshProgress().catch(() => {}); }
-        if (['covers', 'coversSuppressed', 'prefetch', 'global', 'globalState', 'budget', 'folder'].includes(name)) apply();
+        if (['covers', 'coversSuppressed', 'prefetch', 'global', 'globalState', 'limit', 'budget', 'folder'].includes(name)) apply();
       },
       retryNow,
       total: async () => (await loadIndex()).uniqueAssetCount,
@@ -501,7 +574,7 @@
           for (let left = 50; left && !(held = await lease.acquire()); left--) await new Promise(resolve => later(resolve, 500));
           if (!held) { setError('BUSY'); return; }
           await store.clear(await store.generation());
-          coversDone.clear(); failed.clear(); checked.clear(); stopped.clear(); budgetReached = false; trimNeeded = false;
+          coversDone.clear(); failed.clear(); checked.clear(); stopped.clear(); setLimit(''); reclaimed = null; trimNeeded = false;
           for (const lane of LANES) for (const event of EVENTS) metrics[lane][event] = 0;
           put('diagnostics', JSON.stringify(metrics));
           put('cleared', Date.now());
@@ -518,7 +591,7 @@
       snapshot() {
         const s = folderStatus();
         return {
-          ready, clearing, budgetReached, error: lastError,
+          ready, clearing, limit: get('limit'), coversLimited: stopped.has('covers') && !lastError, error: lastError,
           folder: { connected: !!s.connected, blocked: local() },
           covers: on('covers'), prefetch: on('prefetch'), global: on('global'), globalState: globalState(), budget: budget() / GB,
           completed: progress.completed, bytes: progress.bytes, coversDone: coversDone.size,
@@ -531,5 +604,5 @@
     };
   }
 
-  return { createEngine, issueItems, makeItem, mimeAllowed, crc32, LANES, EVENTS, PREFIX, MAX_ASSET };
+  return { createEngine, issueItems, makeItem, fromPage, mimeAllowed, crc32, LANES, EVENTS, PREFIX, MAX_ASSET };
 });
