@@ -30,3 +30,18 @@ test('the page creates a long code, stores it here only and says what the archiv
   assert.ok(calls.every(u => u.startsWith(SITE))); nodes.forget.onclick(); assert.deepEqual(stored, {});
   nodes.code.value = 'short'; nodes.save.onclick(); assert.deepEqual(stored, {});
 });
+const VIDEO = { VIDEO_ENDPOINT: 's3.eu-central-003.backblazeb2.com', VIDEO_BUCKET: 'my-bucket', VIDEO_KEY_ID: 'id1', VIDEO_KEY: 'very-secret' };
+const clip = async (address, env = VIDEO) => (await worker).fetch(new Request(SITE + address), { READER_CODE: CODE, ASSETS, ...env });
+test('the signature is the one of the official AWS example', async () => {
+  const text = fs.readFileSync(path.join(__dirname, '../archive-worker.mjs'), 'utf8').replace(/export default[\s\S]*/, 'sign');
+  const url = await vm.runInNewContext(text, { crypto, TextEncoder, Uint8Array, Date, encodeURIComponent, Response, URL })({ host: 'examplebucket.s3.amazonaws.com', path: '/test.txt', region: 'us-east-1', id: 'AKIAIOSFODNN7EXAMPLE', key: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', now: new Date('2013-05-24T00:00:00Z'), seconds: 86400 });
+  assert.match(url, /X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404$/);
+});
+test('videos: only with the code, by a temporary address that does not hold the key; nothing is read from Cloudflare', async () => {
+  asked.length = 0; assert.equal((await clip('video/a.mp4')).status, 403);
+  const r = await clip('video/a.mp4?k=' + CODE), to = r.headers.get('location'); assert.deepEqual([r.status, r.headers.get('cache-control')], [302, 'no-store']);
+  assert.ok(to.startsWith('https://s3.eu-central-003.backblazeb2.com/my-bucket/a.mp4?X-Amz-Algorithm=')); assert.ok(!to.includes('very-secret') && !to.includes('abcd-efgh')); assert.match(to, /X-Amz-Expires=21600/);
+  assert.equal((await clip('video/a.mp4?k=' + CODE, {})).status, 503); assert.equal((await clip('video/a.mp4?k=' + CODE, { ...VIDEO, VIDEO_ENDPOINT: 'evil.test' })).status, 503);
+  for (const name of ['', 'x.txt', '../a.mp4', 'b/a.mp4', '%2e%2e%2fa.mp4']) assert.notEqual((await clip('video/' + name + '?k=' + CODE)).status, 302, name);
+  assert.ok(!asked.some(u => u.includes('/video/')));
+});

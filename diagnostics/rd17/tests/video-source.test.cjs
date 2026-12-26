@@ -16,6 +16,10 @@ test('two clips play directly from the release, the others are unchanged', () =>
   for (const name of ['BW-V1.mp4', 'CA-V1.mp4']) { assert.match(source(name).url, /^https:\/\/github\.com\/espdav\/cinefex-reader-ita\/releases\/download\//); assert.equal(source(name).inZip, false); }
   const changed = Object.entries(JSON.parse(before)).filter(([k, v]) => w.ISSUE.mediaSources[k].url !== v.url); assert.equal(changed.length, 2);
 });
+test('with the personal code they come from the private archive, then from Archive.org', () => {
+  const { w, video, source } = setup(); Object.assign(w.CinefexRD17, { code: () => 'c', address: p => 'https://a.test/' + p + '?k=c' });
+  assert.equal(source('BW-V1.mp4').url, 'https://a.test/video/neutral-10mb.mp4?k=c'); video.src = source('BW-V1.mp4').url; video.dispatchEvent(new Event('error')); assert.match(source('BW-V1.mp4').url, /archive\.org/);
+});
 test('the local folder comes first', () => { const { w, source } = setup(); w.folder = true; assert.match(source('BW-V1.mp4').url, /archive\.org/); });
 test('if the release fails the same clip opens again from Archive.org, once', () => {
   const { w, video, source } = setup(); video.src = source('CA-V1.mp4').url;

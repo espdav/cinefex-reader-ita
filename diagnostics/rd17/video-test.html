@@ -3,14 +3,16 @@
 <title>RD-17 · Prova video</title>
 <style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:1rem}video{width:100%;background:#000;border-radius:.5rem}button{font:inherit;padding:.6rem .8rem;border-radius:.5rem;border:1px solid #8888;cursor:pointer;margin:.6rem .4rem .6rem 0}.table{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.45rem;border-bottom:1px solid #8885}.note{opacity:.75;font-size:.9rem}</style></head><body>
 <h1>Prova video</h1>
-<p>Riproduce due video neutri da GitHub Releases, salta avanti e misura i tempi. Poi li confronta con un video vero preso da Archive.org, come fa oggi il Reader: prima lo scarica per intero, poi lo riproduce.</p>
-<p class="note">Scarica fino a circa 65 MB: meglio il Wi-Fi. Non salva nulla.</p>
+<p>Riproduce due video neutri dall’archivio privato (se hai salvato il codice) e da GitHub Releases, salta avanti e misura i tempi. Poi li confronta con un video vero preso da Archive.org, come fa oggi il Reader: prima lo scarica per intero, poi lo riproduce.</p>
+<p class="note">Scarica fino a circa 115 MB: meglio il Wi-Fi. Non salva nulla.</p>
 <button id="start">Avvia la prova</button><button id="copy" hidden>Copia il risultato</button>
 <p id="status" role="status"></p><video id="video" muted playsinline controls></video><div class="table" id="result"></div>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), video = $('video'), RELEASE = 'https://github.com/espdav/cinefex-reader-ita/releases/download/rd17-video-test/', LIMIT = 90000;
 const TESTS = [['GitHub, 10 MB', RELEASE + 'neutral-10mb.mp4'], ['GitHub, 41 MB', RELEASE + 'neutral-40mb-moov-end.mp4'], ['Archive.org, 9 MB (oggi)', 'https://archive.org/download/cinefex_2013/CineFex%20Magazine%202013%2C%20No.%20132-135/CineFex%202013%20No%20132.zip/videos%2FLP-V9.mp4', true]];
+const code = (() => { try { return localStorage.getItem('cinefex-rd17-code') || ''; } catch { return ''; } })(), PRIVATE = name => 'https://cinefex-reader-db.pages.dev/video/' + name + '?k=' + encodeURIComponent(code);
+if (code) TESTS.unshift(['Backblaze privato, 10 MB', PRIVATE('neutral-10mb.mp4')], ['Backblaze privato, 41 MB', PRIVATE('neutral-40mb-moov-end.mp4')]);
 let report = '';
 const seconds = ms => typeof ms === 'number' ? (ms / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' s' : ms;
 const event = name => new Promise((resolve, reject) => {
@@ -28,7 +30,7 @@ async function measure(url, whole) {
       address = URL.createObjectURL(new Blob([await response.arrayBuffer()], { type: 'video/mp4' }));
     }
     const ready = event('playing');
-    video.src = address || url + '?t=' + Date.now(); // A new address: never the browser's copy.
+    video.src = address || url + (url.includes('?') ? '&t=' : '?t=') + Date.now(); // A new address: never the browser's copy.
     video.play().catch(() => {});
     await ready; out.first = performance.now() - start;
     const target = video.duration * .8, jump = performance.now(), sought = event('seeked');
