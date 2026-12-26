@@ -54,7 +54,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 **Blocchi definitivi, verifica del 26 dicembre:** la simulazione senza modello dei fascicoli 4–172 ora arriva in fondo a 166 su 169; `test_translation_blocks.py` rilegge tutte le fonti a ogni run. Restano da decidere con l'utente:
 - **Fascicoli 55, 70 e 113:** quattro articoli hanno solo il testo indicizzato, che RL-09 ammette per i soli 11–40. Senza una deroga l'agente si ferma al 55.
 - **Pagina che non supera mai le revisioni:** ora aspetta in fondo al fascicolo e dal terzo tentativo la run avvisa. Le altre pagine escono, ma RL-10 e RL-13 vietano di passare al fascicolo successivo.
-- **Issue 4, pagine 20 e 33:** pubblicate con parti in inglese. Con il controllo della lingua l'agente le ritraduce, purché l'issue non sia già certificato; in quel caso va riaperto.
+- **Issue 4, pagine 20 e 33:** pubblicate con parti in inglese; issue riaperto, l'agente rifà soltanto queste due pagine.
 
 **Piano di verifica, approvazione e chiusura RD-14:** RD-14 è una task infrastrutturale di attivazione/collaudo, non il contenitore delle 172 traduzioni. Sarà chiusa soltanto quando l'agente dimostra continuità, correttezza editoriale e passaggio automatico al fascicolo successivo. Le verifiche si svolgono in quest'ordine:
 

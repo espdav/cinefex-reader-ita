@@ -56,7 +56,7 @@ class PipelineTests(unittest.TestCase):
   (self.root/"issues/11/reading.js").write_text('window.CINEFEX_READING={"articles":[{"id":"a"}]};',encoding="utf-8")
   (self.root/"issues/11/data.js").write_text('window.ISSUE={"stories":[{"title":"Story"}]};',encoding="utf-8")
   extract.return_value=[]
-  with self.assertRaisesRegex(ValueError,"no missing translatable"): translation_pipeline.prepare_issue(self.root)
+  with self.assertRaisesRegex(ValueError,"no translatable source pages"): translation_pipeline.prepare_issue(self.root)
   extract.assert_called_once_with(self.root,11)
  @patch("translation_pipeline.plan_related_translations",return_value={"names":[],"missing":[],"mapping":{},"prompt":""})
  @patch("translation_pipeline._footer_translations_complete",return_value=True)
@@ -124,15 +124,24 @@ class PipelineTests(unittest.TestCase):
   self.assertFalse(result["model_invoked"])
   self.assertFalse(result["writes_performed"])
 
- def test_completed_issue3_advances_pipeline_to_issue4(self):
+ def test_the_pipeline_prepares_the_first_incomplete_issue(self):
   root=Path(__file__).resolve().parents[1]
   result=translation_pipeline.prepare_issue(root)
   manifest=json.loads((root/"content/it/manifest.json").read_text(encoding="utf-8"))
   self.assertTrue(manifest["issues"]["3"]["translation_complete"])
   self.assertTrue(manifest["issues"]["3"]["editorial_review_complete"])
-  self.assertEqual(result["candidate_issue"],4)
+  # Whatever the issue is today: a fixed number here would stop the agent as soon as that issue is complete.
+  self.assertEqual(result["candidate_issue"],next((n for n in range(3,173) if not manifest["issues"][str(n)]["translation_complete"]),result["candidate_issue"]))
   self.assertFalse(result["source_coverage_blocked"])
   self.assertFalse(result["model_invoked"])
   self.assertFalse(result["writes_performed"])
+
+ def test_every_issue_passes_the_preflight_before_its_turn_comes(self):
+  from test_translation_blocks import WAITING_FOR_A_DECISION
+  root=Path(__file__).resolve().parents[1]
+  for issue in range(3,173):
+   if issue in WAITING_FOR_A_DECISION: continue
+   with self.subTest(issue=issue),patch("translation_pipeline.audit",return_value={"candidate_issue":issue}):
+    self.assertGreater(translation_pipeline.prepare_issue(root)["source_page_count"],0)
 
 if __name__=="__main__": unittest.main()

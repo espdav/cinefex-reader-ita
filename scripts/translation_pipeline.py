@@ -9,10 +9,10 @@ from translation_source import extract_issue_native_sources
 from indexed_translation_source import extract_issue_indexed_sources
 from translation_executor import (
     _validate_existing_record,_footer_translations_complete,_legacy_footer_split,
-    PREFIX_REPAIR_ALLOWLIST,
+    PREFIX_REPAIR_ALLOWLIST,_story_sources,
 )
 from translation_related import plan_related_translations
-from page_refs import canonical_page_ref,page_filename,page_from_filename,page_sort_key
+from page_refs import canonical_page_ref,issue_page_ref,page_filename,page_from_filename,page_sort_key
 
 def _assignment(path:Path,variable:str)->dict:
     source=path.read_text(encoding="utf-8"); marker=f"window.{variable}="
@@ -39,8 +39,10 @@ def prepare_issue(root:Path)->dict:
         if source_meta is None: raise ValueError(f"Issue {issue}: extracted article {article_id} is absent from reading.js")
         pages=[]; repair_pages=[]; footer_pages=[]
         article={"id":article_id,"title":source_meta.get("title",""),"author":source_meta.get("author","")}
+        # The same names as the executor: a page divided between articles or parts is not a duplicate.
         for page in item["pages"]:
-            ref=canonical_page_ref(page["page"])
+            ref=canonical_page_ref(issue_page_ref(list(metadata.values()),list(metadata).index(article_id),str(page["page"])))
+            page={**page,"page":ref}
             if ref in seen: raise ValueError(f"Issue {issue}: duplicate source page {ref} across articles")
             seen.add(ref)
             if ref in existing:
@@ -81,38 +83,37 @@ def prepare_issue(root:Path)->dict:
     if issue in (1,2):
         manifest=load_json(root/"content/it/manifest.json")
         retroactive_review=manifest.get("issues",{}).get(str(issue),{}).get("editorial_review_complete") is False
-    retro_review_only=retroactive_review and not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages
-    if not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages and not retro_review_only:
-        raise ValueError(f"Issue {issue}: no missing translatable source pages or checkpoint repairs remain but translation_complete is false; manual reconciliation is required")
+    if not seen: raise ValueError(f"Issue {issue}: no translatable source pages")
+    # Every page can already be published while reviews, titles or the final checks are still missing: the executor completes them.
+    review_only=not pending_count and not paragraph_repair_count and not pending_footer_count and not legacy_footer_migration_pages
+    retro_review_only=retroactive_review and review_only
+    def chunks(item):
+        # Only an estimate: the executor divides a page that is too long for one request.
+        try: return chunk_translation_pages(issue,item["article"],item["pages"])
+        except ValueError: return [[page] for page in item["pages"]]
     work_units=[]; paragraph_repair_work_units=[]; footer_work_units=[]
     for item in pending_by_article:
-        for index,chunk in enumerate(chunk_translation_pages(issue,item["article"],item["pages"]),1):
+        for index,chunk in enumerate(chunks(item),1):
             prompt=build_translation_prompt(issue,item["article"],chunk)
             work_units.append({"kind":"new_pages","article_id":item["article"]["id"],"chunk":index,
                                "pages":[p["page"] for p in chunk],"prompt_characters":len(prompt)})
     for item in paragraph_repairs_by_article:
-        for index,chunk in enumerate(chunk_translation_pages(issue,item["article"],item["pages"]),1):
+        for index,chunk in enumerate(chunks(item),1):
             prompt=build_translation_prompt(issue,item["article"],chunk)
             paragraph_repair_work_units.append({"article_id":item["article"]["id"],"chunk":index,
                                                 "pages":[p["page"] for p in chunk],"prompt_characters":len(prompt)})
     for item in footer_pending_by_article:
-        for index,chunk in enumerate(chunk_translation_pages(issue,item["article"],item["pages"]),1):
+        for index,chunk in enumerate(chunks(item),1):
             prompt=build_translation_prompt(issue,item["article"],chunk)
             footer_work_units.append({"article_id":item["article"]["id"],"chunk":index,
                                       "pages":[p["page"] for p in chunk],"prompt_characters":len(prompt)})
-    issue_data=_assignment(root/"issues"/str(issue)/"data.js","ISSUE"); stories=issue_data.get("stories")
-    if not isinstance(stories,list) or any(not isinstance(s,dict) or not isinstance(s.get("title"),str) for s in stories):
-        raise ValueError(f"Issue {issue}: invalid sidebar story metadata")
-    story_titles=[s["title"] for s in stories]
-    catalog=_assignment(root/"assets/data/catalog.js","CATALOG")
-    matches=[x for x in catalog if isinstance(x,dict) and x.get("issue")==issue]
-    if len(matches)!=1 or matches[0].get("stories")!=story_titles: raise ValueError(f"Issue {issue}: home and sidebar source story inventories differ")
+    story_titles,_=_story_sources(root,issue)
     titles_prompt=build_story_titles_prompt(issue,story_titles)
     article_titles=[article.get("title","") for article in config.get("articles",[])]
     article_titles_prompt=build_article_titles_prompt(issue,article_titles)
     related_plan=plan_related_translations(root,issue)
     return {
-      "mode":"prepare-dry-run","candidate_issue":issue,"retroactive_review":retroactive_review,"retroactive_review_only":retro_review_only,"retro_review_blockers":report.get("retro_review_blockers",[]),"source_coverage_blocked":False,"article_count":len(extracted),
+      "mode":"prepare-dry-run","candidate_issue":issue,"retroactive_review":retroactive_review,"retroactive_review_only":retro_review_only,"review_only":review_only,"retro_review_blockers":report.get("retro_review_blockers",[]),"source_coverage_blocked":False,"article_count":len(extracted),
       "source_page_count":len(seen),"existing_page_count":len(existing),
       "pending_page_count":pending_count,
       "pending_pages":[{"article_id":x["article"]["id"],"page":p["page"]} for x in pending_by_article for p in x["pages"]],
