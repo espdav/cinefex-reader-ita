@@ -86,11 +86,14 @@
     const estimate = deps.estimate || (async () => null);
     const later = deps.setTimeout || setTimeout, cancelLater = deps.clearTimeout || clearTimeout;
     const idle = deps.idle || (work => later(work, 0));
+    // Optional, unused by the production Reader: files that something else is already downloading, and the pack a file
+    // comes in (a missing pack is one error, however many images it holds).
+    const deferred = (url, lane) => !!deps.deferred?.(url, lane), groupOf = url => deps.groupOf?.(url);
     const lease = store.lease(deps.owner);
     const lanes = Object.fromEntries(LANES.map(name => [name, new Map()]));
     const tokens = { reader: 0, seen: 0, prefetch: 0, covers: 0, global: 0 };
     const built = new Set(), stopped = new Set(), failed = new Set(), checked = new Set(), distrusted = new Set();
-    const troubles = new Map(), resting = new Set(); let skippedInRow = 0; // Files that keep failing wait aside while the others go on.
+    const troubles = new Map(), resting = new Set(); let skippedInRow = 0, skippedGroup; // Files that keep failing wait aside while the others go on.
     const listeners = new Set();
     let ready = false, suspended = false, folderPending = false, clearing = false, trimNeeded = false;
     let active = null, pumping = null, again = false, retryTimer = null, attempts = 0, lastError = null;
@@ -138,7 +141,7 @@
     function setError(code, detail) { lastError = code ? { code, detail: String(detail || '') } : null; emit(); }
 
     function peek() {
-      for (const lane of LANES) if (enabled(lane)) for (const item of lanes[lane].values()) if (!resting.has(item.url)) return { lane, item };
+      for (const lane of LANES) if (enabled(lane)) for (const item of lanes[lane].values()) if (!resting.has(item.url) && !deferred(item.url, lane)) return { lane, item };
       return null;
     }
     const rank = lane => LANES.indexOf(lane);
@@ -415,7 +418,9 @@
         return;
       }
       const damaged = !!item && ['MIME', 'SIZE', 'CRC', 'HTTP', 'OPAQUE'].includes(code);
-      if (damaged && lane === 'global' && ++skippedInRow < SKIP_LIMIT) {
+      const group = damaged ? groupOf(item.url) : undefined;
+      if (damaged && lane === 'global' && ((group !== undefined && group === skippedGroup) || ++skippedInRow < SKIP_LIMIT)) {
+        skippedGroup = group;
         // One bad file is skipped and counted. Many in a row mean Archive.org is not answering properly: stop below.
         failed.add(item.url);
         drop(item.url);
@@ -431,7 +436,7 @@
         return;
       }
       if (damaged) { failed.add(item.url); drop(item.url); } else if (lane !== 'global') stopped.add(lane);
-      if (lane === 'global') { skippedInRow = 0; setGlobalState('paused'); lanes.global.clear(); }
+      if (lane === 'global') { skippedInRow = 0; skippedGroup = undefined; setGlobalState('paused'); lanes.global.clear(); }
       emit();
     }
     function rest(url) {
@@ -508,7 +513,7 @@
           if (!retry || !['HTTP', 'MIME', 'SIZE', 'CRC'].includes(error.code)) throw error;
           await transfer(job); // The browser's copy may be the damaged one.
         }
-        skippedInRow = 0;
+        skippedInRow = 0; skippedGroup = undefined;
         distrusted.delete(item.url); troubles.delete(item.url);
         metric(kind, 'completed');
         metric(kind, 'bytes', item.size);

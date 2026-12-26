@@ -11,11 +11,8 @@
   // without «index.html» are not sent to the shell.
   const direct = href => href.replace(/\/index\.html(?=[?#]|$)/, '/');
   if (parent !== window) { parent.location.replace(direct(location.href)); return; }
-  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', VERSION = 'rd17-2', TIMEOUT = 15000, PAUSE = 60000, KEEP = 2, LIMIT = 25 * 1048576;
-  // The RD-13 production cache does not start on this page. Its settings and files are not touched.
+  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', VERSION = 'rd17-3', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
   const cache = { database: 'cinefex-rd17-prototype-v1', enabledKey: 'cinefex-rd17-cache-enabled' };
-  window.CinefexRD13Context = Object.freeze({ ...cache, prototype: true });
-
   const original = { image: sources.image, release: sources.releaseImage };
   const table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0; });
   const crc32 = bytes => { let c = 0xffffffff; for (const b of bytes) c = table[(c ^ b) & 255] ^ c >>> 8; return (c ^ 0xffffffff) >>> 0; };
@@ -24,12 +21,14 @@
   let source = 'cloudflare';
   try { if (localStorage.getItem(SOURCE) === 'archive') source = 'archive'; } catch {}
   const cloudflare = () => source === 'cloudflare';
+  // With Cloudflare the RD-13 production cache does not start on this page: its settings and files are not touched.
+  // With Archive.org the page is the normal Reader, with its own cache and options.
+  if (cloudflare()) window.CinefexRD13Context = Object.freeze({ ...cache, prototype: true });
   const fail = (message, code) => Object.assign(Error(message), { code });
   const stats = { archive: new Set(), external: new Set(), stored: new Set(), errors: 0, times: [] };
 
   // The limit is on silence, not on the whole download: a slow line may take longer.
-  async function get(url, options, read) {
-    const control = new AbortController();
+  async function get(url, options, read, control = new AbortController()) {
     let timer;
     const alive = () => { clearTimeout(timer); timer = setTimeout(() => control.abort(), TIMEOUT); };
     try {
@@ -63,26 +62,53 @@
     }).catch(() => { index = null; indexRetry = Date.now() + PAUSE; stats.errors++; return new Map(); });
   };
 
-  const packs = new Map(), retry = new Map(); // Only the last packs stay in memory; the browser keeps its own copy.
-  function pack(group, fresh) {
-    let job = !fresh && packs.get(group.page);
-    if (job) { packs.delete(group.page); packs.set(group.page, job); return job; }
-    const waiting = !fresh && retry.get(group.page);
-    if (waiting && Date.now() < waiting.until) return Promise.reject(waiting.error);
-    const size = group.files.reduce((n, f) => n + f.size, 0), start = performance.now();
-    if (size > LIMIT) return Promise.reject(fail('Pack too large', 'SIZE'));
-    job = get(BASE + group.page, fresh ? { cache: 'reload' } : {}, (response, alive) => body(response, size, alive)).then(bytes => {
-      stats.times.push(performance.now() - start);
-      if (stats.times.length > 50) stats.times.shift();
-      retry.delete(group.page);
-      return bytes;
-    });
-    packs.set(group.page, job);
-    job.catch(error => { if (packs.get(group.page) === job) packs.delete(group.page); retry.set(group.page, { until: Date.now() + PAUSE, error }); stats.errors++; });
-    while (packs.size > KEEP) packs.delete(packs.keys().next().value);
-    return job;
+  // One request per page. In memory: the packs being downloaded and, for a few seconds, the last one received.
+  const packs = new Map(), retry = new Map();
+  let last = null, forget = null;
+  function keep(page) {
+    if (last && last !== page) packs.delete(last);
+    last = page;
+    clearTimeout(forget);
+    forget = setTimeout(() => { packs.delete(last); last = null; }, 5000);
   }
-  const part = async (file, fresh) => (await pack(file.group, fresh)).subarray(file.inside, file.inside + file.size);
+  function pack(group, { fresh, signal } = {}) {
+    if (signal?.aborted) return Promise.reject(new DOMException('Cancelled', 'AbortError'));
+    let job = !fresh && packs.get(group.page);
+    const waiting = !fresh && retry.get(group.page);
+    if (!job && waiting && Date.now() < waiting.until) return Promise.reject(waiting.error);
+    if (!job) {
+      const size = group.files.reduce((n, f) => n + f.size, 0), start = performance.now(), control = new AbortController();
+      if (size > LIMIT) return Promise.reject(fail('Pack too large', 'SIZE'));
+      job = { users: 0, done: false, control };
+      job.promise = get(BASE + group.page, fresh ? { cache: 'reload' } : {}, (response, alive) => body(response, size, alive), control).then(bytes => {
+        job.done = true;
+        stats.times.push(performance.now() - start);
+        if (stats.times.length > 50) stats.times.shift();
+        retry.delete(group.page);
+        if (packs.get(group.page) === job) keep(group.page);
+        return bytes;
+      }, error => {
+        if (packs.get(group.page) === job) packs.delete(group.page);
+        if (!job.dropped) { retry.set(group.page, { until: Date.now() + PAUSE, error }); stats.errors++; }
+        throw error;
+      });
+      job.promise.catch(() => {});
+      packs.set(group.page, job);
+    } else if (job.done) keep(group.page);
+    // The cache can give a download up; it really stops only if no image on screen is waiting for it.
+    job.users++;
+    return new Promise((resolve, reject) => {
+      const leave = () => { signal?.removeEventListener('abort', cancel); job.users--; };
+      const cancel = () => {
+        leave();
+        if (!job.users && !job.done) { job.dropped = true; if (packs.get(group.page) === job) packs.delete(group.page); job.control.abort(); }
+        reject(new DOMException('Cancelled', 'AbortError'));
+      };
+      signal?.addEventListener('abort', cancel, { once: true });
+      job.promise.then(bytes => { if (!signal?.aborted) { leave(); resolve(bytes); } }, error => { if (!signal?.aborted) { leave(); reject(error); } });
+    });
+  }
+  const part = async (file, options) => (await pack(file.group, options)).subarray(file.inside, file.inside + file.size);
   // Where an image comes from while Cloudflare is chosen: the stored copy, then the pack of its page.
   async function find(url) {
     const file = (await files()).get(url);
@@ -117,7 +143,7 @@
     await sources.ready;
     if (tokens.get(target) !== token) return;
     if (folder()) { show(); return original.image(target, url); }
-    const found = cloudflare() ? await find(url) : null;
+    const found = await find(url);
     if (tokens.get(target) !== token) return;
     count(url, found?.from || 'archive');
     if (!found) { target.src = url; return; }
@@ -135,18 +161,21 @@
     target.addEventListener('load', end); target.addEventListener('error', end);
     target.src = address;
   }
-  sources.image = image;
-  sources.releaseImage = target => { drop(target); return original.release(target); };
+  if (cloudflare()) {
+    sources.image = image;
+    sources.releaseImage = target => { drop(target); return original.release(target); };
+  }
   // Folder or source changed: the original code has just updated every image through its own path.
   addEventListener('cinefexsourcechange', () => {
-    if (leaving && !folder()) choose('archive'); // «Usa archive.org» does what it says.
+    const left = leaving && !folder();
     leaving = false;
+    if (left && cloudflare()) { choose('archive'); return; } // «Usa archive.org» does what it says.
     controls(); show();
-    if (!folder()) for (const target of document.querySelectorAll('img[data-reader-src]')) image(target, target.dataset.readerSrc);
+    if (cloudflare() && !folder()) for (const target of document.querySelectorAll('img[data-reader-src]')) image(target, target.dataset.readerSrc);
   });
 
   // Images and fonts requested by the original pages. Capture: answers before the original listener.
-  addEventListener('message', async event => {
+  if (cloudflare()) addEventListener('message', async event => {
     const id = event.data?.cinefexResolveMedia, url = event.data?.urls?.[0];
     if (!id || typeof url !== 'string') return;
     const frame = [...document.querySelectorAll('#paper iframe')].find(item => item.contentWindow === event.source);
@@ -157,7 +186,7 @@
       await sources.ready;
       if (folder()) blob = await sources.resolve(url, (window.ISSUE?.localAssets || window.BROWSE_SOURCES)?.[url]);
       else if (/^https:/i.test(url)) {
-        const found = cloudflare() ? await find(url) : null;
+        const found = await find(url);
         blob = found?.blob || null;
         if (/\.(png|jpe?g)$/i.test(url)) count(url, found?.from || 'archive');
       }
@@ -180,35 +209,34 @@
   // «File locali»: one new button after the existing ones, which keep their look, words and behaviour.
   // The line above the buttons names the source in use.
   let button = null, line = null, leaving = false;
-  function choose(next) {
-    source = next;
-    try { localStorage.setItem(SOURCE, source); } catch {}
-    for (const name of ['archive', 'external', 'stored']) stats[name].clear();
-    stats.errors = 0; retry.clear(); indexRetry = 0;
+  // Each source has its own cache and catalogue: the page starts again with the other one, with this dialog open.
+  // Transfers in progress stop; a global download waits for «Riprendi».
+  async function choose(next) {
+    if (next === source) return;
+    await Promise.race([window.CinefexRD17Cache?.leave(), new Promise(done => setTimeout(done, 3000))]).catch(() => {});
+    try { localStorage.setItem(SOURCE, next); sessionStorage.setItem(REOPEN, '1'); } catch { return; }
+    location.reload();
   }
   function controls() {
-    const forget = document.querySelector('#readerInfo #forgetLocalFolder');
-    if (!forget) return;
+    const forgetFolder = document.querySelector('#readerInfo #forgetLocalFolder');
+    if (!forgetFolder) return;
     if (!button) {
       button = document.createElement('button');
       button.type = 'button'; button.id = 'rd17Source';
       button.onclick = async () => {
-        if (forget.disabled) return; // The folder is being checked.
-        if (folder()) { choose('cloudflare'); await sources.forget(); return; } // Like «Usa archive.org», then Cloudflare.
-        choose(cloudflare() ? 'archive' : 'cloudflare');
-        dispatchEvent(new Event('cinefexsourcechange')); // The Reader's own way to show everything again.
+        if (forgetFolder.disabled) return; // The folder is being checked.
+        if (folder()) { await sources.forget(); choose('cloudflare'); } else choose(cloudflare() ? 'archive' : 'cloudflare'); // First like «Usa archive.org».
       };
-      forget.after(button);
-      forget.addEventListener('click', () => { leaving = true; }, { capture: true }); // Only observed.
+      forgetFolder.after(button);
+      forgetFolder.addEventListener('click', () => { leaving = true; }, { capture: true }); // Only observed.
       line = document.querySelector('#readerInfo .folder-status');
       new MutationObserver(controls).observe(line, { childList: true, characterData: true, subtree: true });
       new MutationObserver(controls).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      try { if (sessionStorage.getItem(REOPEN)) { sessionStorage.removeItem(REOPEN); window.CinefexInfo?.open(); } } catch {}
     }
     const local = folder(), set = (element, value) => { if (element.textContent !== value) element.textContent = value; };
     set(button, local ? (italian() ? 'Usa Cloudflare' : 'Use Cloudflare') : (italian() ? 'Utilizza ' : 'Use ') + (cloudflare() ? 'Archive.org' : 'Cloudflare'));
-    if (!local && /^(Using|Utilizzo di) /.test(line.textContent)) set(line, (italian() ? 'Utilizzo di ' : 'Using ') + (cloudflare() ? 'Cloudflare' : 'Archive.org'));
-    const panel = document.querySelector('#readerInfo .media-cache');
-    if (panel) panel.hidden = !local && !cloudflare(); // The cache works with Cloudflare only.
+    if (!local && /^(Using|Utilizzo di) /.test(line.textContent)) set(line, cloudflare() ? (italian() ? 'Utilizzo di Cloudflare.' : 'Using Cloudflare.') : italian() ? 'Utilizzo di Archive.org. Pre-caching non disponibile.' : 'Using Archive.org. Pre-caching unavailable.');
   }
 
   let badge = null;
@@ -222,25 +250,29 @@
     }
     const sorted = [...stats.times].sort((a, b) => a - b), middle = sorted[sorted.length >> 1];
     badge.textContent = folder() ? 'Prova archivio: sospesa, è collegata la cartella locale'
-      : !cloudflare() ? `Prova archivio: in uso Archive.org (${stats.archive.size} immagini)`
+      : !cloudflare() ? 'Prova archivio: in uso Archive.org'
       : `Prova archivio · Cloudflare: ${stats.external.size}${middle === undefined ? '' : ` (${(middle / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 })} s)`} · Cache: ${stats.stored.size} · Archive.org: ${stats.archive.size} · Errori: ${stats.errors}`;
   }
   const start = () => { show(); setTimeout(controls, 0); }; // The dialog is created on DOMContentLoaded.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
-  files();
 
-  // The production cache engine and its panel, unchanged, with their own database and preferences.
-  window.CinefexRD17 = { cache, files, known: () => known, groups: () => groups, part, folder, cloudflare, controls };
-  const here = new URL('.', document.currentScript.src), engine = new URL('../../assets/js/media-cache/', here);
+  // With Cloudflare: the production cache engine and its panel, with their own database and preferences.
+  // With Archive.org the page loads them by itself, as in the normal Reader; here only the sub-option is explained.
+  const here = new URL('.', document.currentScript.src), scriptAt = (name, from) => new URL(name, from || here);
+  const load = urls => { for (const url of urls) { const script = document.createElement('script'); script.async = false; script.src = url.href + '?v=' + VERSION; document.head.append(script); } };
+  if (!cloudflare()) {
+    addEventListener('cinefexmediacacheready', () => window.CinefexRD17Precache?.mount({ control: null, supported: false, blocked: folder, italian }), { once: true });
+    load([scriptAt('precache-core.js'), scriptAt('precache.js')]);
+    return;
+  }
+  files();
+  window.CinefexRD17 = { base: BASE, cache, files, known: () => known, groups: () => groups, part, folder, italian };
+  const engine = new URL('../../assets/js/media-cache/', here);
   window.CinefexMediaCacheConfig = Object.freeze({ embedded: false, version: VERSION, catalogue: here.href, source: 'Cloudflare' });
   const style = document.createElement('link');
   style.rel = 'stylesheet'; style.href = new URL('../../assets/css/media-cache.css?v=' + VERSION, here).href;
   document.head.append(style);
-  const scripts = [new URL('storage.js', engine), new URL('engine.js', engine), new URL('archive-cache.js', here), new URL('ui.js', engine)];
-  if (/\/issues\/\d+\//.test(location.pathname)) scripts.push(new URL('page-bridge.js', engine));
-  for (const url of scripts) {
-    const script = document.createElement('script');
-    script.async = false; script.src = url.href + '?v=' + VERSION;
-    document.head.append(script);
-  }
+  const scripts = [scriptAt('storage.js', engine), scriptAt('engine.js', engine), scriptAt('precache-core.js'), scriptAt('precache.js'), scriptAt('archive-cache.js'), scriptAt('ui.js', engine)];
+  if (/\/issues\/\d+\//.test(location.pathname)) scripts.push(scriptAt('page-bridge.js', engine));
+  load(scripts);
 })();

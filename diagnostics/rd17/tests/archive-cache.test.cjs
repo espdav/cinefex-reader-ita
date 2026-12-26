@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '../../..'), Engine = require(path.join(roo
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'rd17-cache-'));
 test.after(() => fs.rmSync(folder, { recursive: true, force: true }));
 const built = import('../build-neutral-files.mjs').then(m => { m.build(folder); return JSON.parse(fs.readFileSync(path.join(folder, 'index.json'))).groups; });
-const code = fs.readFileSync(path.join(root, 'diagnostics/rd17/archive-cache.js'), 'utf8');
+const code = fs.readFileSync(path.join(root, 'diagnostics/rd17/archive-cache.js'), 'utf8'), Precache = require('../precache.js'), Core = require('../precache-core.js');
 
 function memory() {
   const assets = new Map(); let generation = 0;
@@ -14,16 +14,17 @@ function memory() {
     commit: async (item, blob) => { assets.set(item.url, { ...item, blob, complete: true }); return true; }, remove: async urls => { urls.forEach(u => assets.delete(u)); return { urls, bytes: 0 }; },
     evict: async () => 0, forget() {}, clear: async () => { assets.clear(); generation++; }, lease: () => ({ acquire: async () => true, renew: async () => true, release: async () => true, heldElsewhere: async () => false }) };
 }
-async function setup({ source = 'cloudflare', prefs = {}, break: broken } = {}) {
-  const groups = await built, known = new Map(groups.flatMap(g => g.files.map(f => [f.url, { ...f, group: g }]))), store = memory(), values = new Map(Object.entries(prefs)), packs = [], memoryPacks = new Map(), flags = new Map(), state = { source };
-  const w = { Response, DOMException, Promise, Map, Set, CinefexMediaCacheEngine: Engine, CinefexMediaCacheStorage: Storage, addEventListener() {}, localStorage: { getItem: k => flags.get(k) ?? null },
-    CinefexRD17: { cache: { enabledKey: 'flag' }, files: async () => known, known: () => known, groups: () => groups, cloudflare: () => state.source === 'cloudflare', controls() {},
-      async part(file, fresh) {
+async function setup({ prefs = {}, break: broken } = {}) {
+  const groups = await built, known = new Map(groups.flatMap(g => g.files.map(f => [f.url, { ...f, group: g }]))), store = memory(), values = new Map(Object.entries(prefs)), packs = [], memoryPacks = new Map(), flags = new Map(), state = { folder: false };
+  const w = { Response, DOMException, Promise, Map, Set, CinefexMediaCacheEngine: Engine, CinefexMediaCacheStorage: Storage, addEventListener() {}, URL, navigator: {}, document: { currentScript: { src: 'https://x.test/rd17/archive-cache.js' } }, CinefexMediaCacheConfig: { version: '1' }, CinefexRD17PrecacheCore: Core,
+    CinefexRD17Precache: { ...Precache, browser: () => ({ supported: false }) }, localStorage: { getItem: k => flags.get(k) ?? null },
+    CinefexRD17: { cache: { enabledKey: 'flag' }, files: async () => known, known: () => known, groups: () => groups, folder: () => state.folder,
+      async part(file, { fresh } = {}) {
         if (fresh || !memoryPacks.has(file.group.page)) { packs.push(file.group.page); if (broken?.(file.group.page)) throw Object.assign(Error('HTTP 404'), { code: 'HTTP', status: 404 }); memoryPacks.clear(); memoryPacks.set(file.group.page, fs.readFileSync(path.join(folder, file.group.page))); }
         return memoryPacks.get(file.group.page).subarray(file.inside, file.inside + file.size);
       } } };
   w.window = w; vm.runInNewContext(code, w);
-  const engine = w.CinefexMediaCacheEngine.createEngine({ store, owner: 'a', folderStatus: () => ({ connected: false }), prefs: { get: k => values.get(k) ?? null, set: (k, v) => values.set(k, v) },
+  const engine = w.CinefexMediaCacheEngine.createEngine({ store, owner: 'a', folderStatus: () => ({ connected: state.folder }), prefs: { get: k => values.get(k) ?? null, set: (k, v) => values.set(k, v) },
     setLookup: on => on ? flags.set('flag', '1') : flags.delete('flag'), idle: () => {}, estimate: async () => null });
   await engine.start();
   const settle = async () => { for (let i = 0; i < 400; i++) { await new Promise(r => setTimeout(r, 5)); if (!engine.snapshot().active && i > 10) { await engine.settled(); if (!Object.values(engine.snapshot().queued).some(Boolean)) return; } } throw Error('not settled: ' + JSON.stringify(engine.snapshot().queued)); };
@@ -55,17 +56,26 @@ test('covers only stores the covers', async () => {
   const s = await setup(); s.engine.setCovers(true); await s.settle();
   assert.deepEqual([s.packs, s.store.assets.size], [['page/home.bin'], 12]);
 });
-test('with Archive.org in use the cache rests and is kept', async () => {
+test('with the local folder in use the cache rests and is kept', async () => {
   const s = await setup(); s.engine.setCovers(true); await s.settle();
-  s.state.source = 'archive'; s.engine.folderChanged(false); s.engine.setPrefetch(true); s.engine.setIssue(1, s.real(1)); await s.settle();
+  s.state.folder = true; s.engine.folderChanged(false); s.engine.setPrefetch(true); s.engine.setIssue(1, s.real(1)); await s.settle();
   const [url, file] = [...s.known][0];
   assert.deepEqual([s.packs.length, s.store.assets.size, await s.w.CinefexRD17Cache.lookup(url, file)], [1, 12, null]);
-  s.state.source = 'cloudflare'; s.engine.folderChanged(false); await s.settle();
+  s.state.folder = false; s.engine.folderChanged(false); await s.settle();
   assert.ok(s.packs.length > 1); assert.ok(await s.w.CinefexRD17Cache.lookup(url, file));
 });
 test('a missing pack is skipped without stopping the rest', async () => {
   const s = await setup({ break: p => p === 'page/12-19.bin' }); s.engine.setGlobal(true); await s.settle();
   assert.deepEqual([s.store.assets.size, s.engine.snapshot().skipped], [52, 3]);
+});
+test('a missing pack with many images is one error and does not stop the global download', async () => {
+  const s = await setup({ break: p => p === 'page/132-19.bin' }); s.engine.setGlobal(true); await s.settle();
+  assert.deepEqual([s.store.assets.size, s.engine.snapshot().skipped, s.engine.snapshot().globalState, s.engine.snapshot().error], [48, 7, 'completed', null]);
+});
+test('an archive that answers badly still stops the global download after five packs', async () => {
+  const s = await setup({ break: () => true }); s.engine.setGlobal(true);
+  for (let i = 0; i < 300 && s.engine.snapshot().globalState === 'running'; i++) await new Promise(r => setTimeout(r, 5));
+  assert.deepEqual([s.engine.snapshot().globalState, s.engine.snapshot().error?.code], ['paused', 'HTTP']);
 });
 test('preferences never mix with those of the normal Reader', async () => {
   const s = await setup({ prefs: { 'cinefex-media-cache-global': '1', 'cinefex-media-cache-globalState': 'running' } });

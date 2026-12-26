@@ -6,7 +6,7 @@ test.after(() => fs.rmSync(folder, { recursive: true, force: true }));
 const built = import('../build-neutral-files.mjs').then(m => { m.build(folder); return JSON.parse(fs.readFileSync(path.join(folder, 'index.json'))).groups; });
 const wait = (ms = 25) => new Promise(r => setTimeout(r, ms));
 
-async function page({ search = '?rd17-prototype=1', status = { connected: false, needsPermission: false }, answer } = {}) {
+async function page({ search = '?rd17-prototype=1', status = { connected: false, needsPermission: false }, answer, stored = {} } = {}) {
   const groups = await built, calls = [], shown = [], released = [], blobs = new Map(), listeners = {}, clicks = [], frame = { isConnected: true, contentWindow: { replies: [], postMessage(m) { this.replies.push(m); } } }, images = [];
   const fetch = async (url, options) => {
     const name = url.replace('https://cinefex-reader-db.pages.dev/', ''); calls.push(name);
@@ -16,6 +16,7 @@ async function page({ search = '?rd17-prototype=1', status = { connected: false,
   const element = () => Object.assign(new EventTarget(), { dataset: {}, style: {}, setAttribute() {}, textContent: '' });
   const context = { prototype: false, database: 'd', enabledKey: 'k' };
   const w = {
+    localStorage: { getItem: k => stored[k] ?? null, setItem() {} }, DOMException, Promise,
     location: new URL('https://x.test/cinefex/issues/1/index.html' + search), fetch, performance, setTimeout, clearTimeout, AbortController, URLSearchParams, Blob, Uint8Array, Uint32Array, Error, Date,
     URL: Object.assign(function (...a) { return new URL(...a); }, { createObjectURL: b => { const u = 'blob:' + blobs.size; blobs.set(u, b); return u; }, revokeObjectURL: u => released.push(u) }),
     addEventListener: (type, fn, options) => (listeners[type] ??= []).push({ fn, options }), CinefexRD13Context: context,
@@ -93,4 +94,17 @@ test('the Reader loads the prototype only behind its parameter, before the produ
     assert.ok(html.indexOf('local-source.js') < at && at < html.indexOf('media-cache/loader.js'), f);
   }
   for (const f of ['titles.html', 'search.html', 'session.html', 'issues/13/index.html']) assert.ok(!fs.readFileSync(path.join(root, f), 'utf8').includes('rd17'), f);
+});
+test('with Archive.org chosen the page is the normal Reader, with its own cache', async () => {
+  const p = await page({ stored: { 'cinefex-rd17-source': 'archive' } }), url = p.groups[1].files[0].url;
+  assert.equal(p.w.CinefexRD13Context, p.context); assert.equal((await p.image(url)).src, 'original');
+  assert.deepEqual([p.calls.length, p.listeners.message, p.w.CinefexMediaCacheConfig], [0, undefined, undefined]);
+  assert.deepEqual(p.w.loaded.map(u => u.split('/').pop().split('?')[0]), ['precache-core.js', 'precache.js']);
+});
+test('a download given up by the cache stops, unless an image on screen needs it', async () => {
+  const signals = [], p = await page({ answer: (n, o) => n.endsWith('.bin') && new Promise((ok, no) => { signals.push(o.signal); o.signal.addEventListener('abort', () => no(new DOMException('x', 'AbortError'))); setTimeout(() => ok(new Response(fs.readFileSync(path.join(folder, n)))), 40); }) });
+  const file = (await p.w.CinefexRD17.files()).get(p.groups[1].files[0].url), a = new AbortController(), b = new AbortController();
+  const alone = p.w.CinefexRD17.part(file, { signal: a.signal }); a.abort(); await assert.rejects(alone, { name: 'AbortError' }); assert.equal(signals[0].aborted, true);
+  const shown = p.image(file.url); await wait(5); const shared = p.w.CinefexRD17.part(file, { signal: b.signal }); b.abort(); await assert.rejects(shared); await shown;
+  assert.deepEqual([signals.length, signals[1].aborted], [2, false]); assert.match(p.w.badge.textContent, /Errori: 0/);
 });

@@ -1,26 +1,23 @@
 /* RD-17 prototype: connects the RD-13 cache engine to the external archive. Loaded between engine.js and ui.js.
    The engine keeps its rules (options, order, limits, checks). Only its surroundings change: files come from the
-   pack of their page, the catalogue is the archive index, and database and preferences are separate. */
+   pack of their page, the catalogue is the archive index, database and preferences are separate, and the global
+   download can be handed to the browser («Pre-caching»). */
 (() => {
   'use strict';
   const archive = window.CinefexRD17, Engine = window.CinefexMediaCacheEngine, Storage = window.CinefexMediaCacheStorage;
   if (!archive || !Engine || !Storage) return;
   const PREFIX = 'cinefex-rd17-cache-', own = key => key.replace(Engine.PREFIX, PREFIX);
   const NEVER = { schemaVersion: 1, assets: [] };
-  let store = null, engine = null;
+  let store = null, engine = null, precache = null, draw = () => {}, pending = false;
+  const Precache = window.CinefexRD17Precache, Core = window.CinefexRD17PrecacheCore, worker = Precache.browser(new URL('.', document.currentScript.src).href, window.CinefexMediaCacheConfig.version);
   const enabled = () => { try { return localStorage.getItem(archive.cache.enabledKey) === '1'; } catch { return false; } };
 
   // One request per page: the other images of the same page are already in the pack.
   async function request(url, { signal, cache } = {}) {
     const file = (await archive.files()).get(url);
     if (!file) return new Response('', { status: 404 });
-    const cancelled = new Promise((_, reject) => {
-      const stop = () => reject(new DOMException('Cancelled', 'AbortError'));
-      if (signal?.aborted) stop(); else signal?.addEventListener('abort', stop, { once: true });
-    });
     try {
-      const bytes = await Promise.race([archive.part(file, cache === 'reload'), cancelled]);
-      return new Response(bytes, { headers: { 'content-type': /\.png$/i.test(url) ? 'image/png' : 'image/jpeg' } });
+      return new Response(await archive.part(file, { fresh: cache === 'reload', signal }), { headers: { 'content-type': /\.png$/i.test(url) ? 'image/png' : 'image/jpeg' } });
     } catch (error) {
       if (error.status) return new Response('', { status: error.status });
       throw error;
@@ -46,22 +43,61 @@
     PREFIX,
     createEngine(deps) {
       store = deps.store;
+      const prefs = { get: key => deps.prefs.get(own(key)), set: (key, value) => deps.prefs.set(own(key), value) };
+      const read = (name, fallback) => deps.prefs.get(PREFIX + name) ?? fallback;
+      const option = { get: () => read('background') === '1', set: value => deps.prefs.set(PREFIX + 'background', value ? '1' : '0') };
+      const blocked = () => pending || archive.folder(), continues = () => worker.supported && option.get();
       const real = Engine.createEngine({
-        ...deps, fetch: request, loadJSON: catalogue,
-        prefs: { get: key => deps.prefs.get(own(key)), set: (key, value) => deps.prefs.set(own(key), value) },
-        // With Archive.org in use the cache rests, exactly as it does for a local folder.
-        folderStatus: () => archive.cloudflare() ? deps.folderStatus() : { connected: true, needsPermission: false },
+        ...deps, prefs, fetch: request, loadJSON: catalogue,
+        groupOf: url => archive.known().get(url)?.group.page,
+        deferred: (url, lane) => !!precache?.deferred(archive.known().get(url)?.group.page, lane),
       });
-      return engine = {
+      async function background() {
+        const db = await Storage.open(archive.cache.database), records = Core.records(db);
+        precache = Precache.create({
+          records, store, option, blocked, base: archive.base, groups: archive.groups,
+          wanted: () => continues() && read('global') === '1' && read('globalState') === 'running',
+          budget: () => Math.max(1, Math.min(8, Number(read('budget', '6')) || 6)) * real.GB, from: () => Number(read('from', '1')) || 1,
+          estimate: () => navigator.storage.estimate(), manager: worker.manager, remove: worker.remove,
+          lock: navigator.locks ? work => navigator.locks.request('cinefex-rd17-precache', work) : undefined,
+          pause: () => real.pause(), taken: () => real.retryNow(), released: () => { real.refresh(); real.retryNow(); }, changed: () => draw(),
+        });
+        // Cancelled from the browser while the Reader was closed: the catalogue does not start again by itself.
+        return (await records.get(Core.STATE))?.result === 'aborted';
+      }
+      engine = {
         ...real,
-        async start(options) { await archive.files(); await real.start(options); },
+        async start(options) {
+          await archive.files();
+          let refused = true;
+          if (worker.supported) refused = await background().catch(() => true);
+          // The user chose to go on with the Reader closed: opening it again is not a new start.
+          await real.start({ ...options, resumed: options?.resumed || (continues() && !refused) });
+          if (!precache) return;
+          real.subscribe(() => { precache.check(); draw(); });
+          precache.check();
+          navigator.serviceWorker.addEventListener('message', event => { if (event.data?.cinefexPrecache) precache.apply(); });
+          navigator.serviceWorker.startMessages?.();
+        },
         // Only files the archive holds, with the size and checksum it declares.
         setIssue(number, assets) {
           const known = archive.known();
           real.setIssue(number, Object.fromEntries(Object.keys(assets || {}).filter(url => known.has(url)).map(url => [url, { size: known.get(url).size, crc: known.get(url).crc32 }])));
         },
-        sync: key => real.sync(key?.startsWith(PREFIX) ? key.replace(PREFIX, Engine.PREFIX) : null),
+        setGlobal(value) { precache?.forgetFailures(); real.setGlobal(value); },
+        resume() { precache?.forgetFailures(); real.resume(); },
+        setBudget(value) { real.setBudget(value); precache?.setBudget(); },
+        folderChanged(value = false) { pending = value; real.folderChanged(value); precache?.check(); },
+        async clear() { await precache?.withdraw(); await real.clear(); await precache?.apply(); },
+        suspend() { precache?.stop(); real.suspend(); },
+        sync(key) {
+          if (!key?.startsWith(PREFIX)) return;
+          real.sync(key.replace(PREFIX, Engine.PREFIX));
+          precache?.check(); draw();
+        },
       };
+      addEventListener('cinefexmediacacheready', () => { draw = Precache.mount({ control: worker.supported ? precache : {}, option, supported: worker.supported && !!precache, blocked, italian: archive.italian, completed: () => read('globalState') === 'completed' }); }, { once: true });
+      return engine;
     },
   });
 
@@ -74,7 +110,8 @@
       } catch { return null; }
     },
     seen: (url, file) => { if (file) engine?.seen(url, { size: file.size, crc: file.crc32 }); },
+    // Before changing source: the global download is paused, and with it the one handed to the browser.
+    async leave() { engine?.pause(); precache?.check(); await precache?.settled(); },
     recheck: url => engine?.recheck(url).catch(() => {}),
   };
-  addEventListener('cinefexmediacacheready', () => archive.controls(), { once: true });
 })();

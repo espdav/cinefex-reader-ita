@@ -1,0 +1,91 @@
+/* RD-17 prototype, «Pre-caching»: what the page and its Service Worker share. No DOM. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.CinefexRD17PrecacheCore = factory();
+})(typeof globalThis === 'undefined' ? this : globalThis, () => {
+  'use strict';
+  const ID = 'cinefex-rd17-precache', PLAN = 'precachePlan', STATE = 'precacheState';
+  const MAX_BYTES = 500e6, MAX_PACKS = 1500, RESERVE = 32 * 1048576;
+
+  // Records kept next to the cache accounting: «Cancella cache» deletes them with everything else.
+  function records(db) {
+    const run = (mode, work) => new Promise((resolve, reject) => {
+      const tx = db.transaction('meta', mode); let value;
+      tx.oncomplete = () => resolve(value);
+      tx.onabort = tx.onerror = () => reject(tx.error);
+      work(tx.objectStore('meta'), next => { value = next; });
+    });
+    return {
+      get: key => run('readonly', (meta, set) => { const r = meta.get(key); r.onsuccess = () => set(r.result || null); }),
+      put: record => run('readwrite', meta => { meta.put(record); }),
+      remove: key => run('readwrite', meta => { meta.delete(key); }),
+      // Changes a record only if it still is the one expected.
+      edit: (key, at, change) => run('readwrite', (meta, set) => { const r = meta.get(key); r.onsuccess = () => { if (r.result?.at !== at) return; const next = change(r.result); next ? meta.put(next) : meta.delete(key); set(true); }; }),
+    };
+  }
+
+  const issueOf = group => Number(/^(\d+)-/.exec(group.id)?.[1]) || 0;
+  // The order of the global download: files used everywhere, the issues from the last opened one on, then the earlier ones.
+  function inOrder(groups, from) {
+    const place = group => { const n = issueOf(group); return !n ? -1 : n >= from ? n : 1000 + n; };
+    return [...groups].sort((a, b) => place(a) - place(b)); // Stable: the pages keep their order.
+  }
+  // The next packs to download, as long as they fit in the free space and in one group.
+  function choose({ groups, from, stored, skip = [], free }) {
+    const packs = [];
+    let bytes = 0, full = false;
+    for (const group of inOrder(groups, from)) {
+      if (skip.includes(group.page) || group.files.every(f => stored.has(f.url))) continue;
+      const size = group.files.reduce((sum, f) => sum + f.size, 0);
+      if (bytes + size > free) { full = true; break; }
+      if (packs.length && (bytes + size > MAX_BYTES || packs.length >= MAX_PACKS)) break;
+      bytes += size;
+      packs.push({ page: group.page, issue: issueOf(group), size, files: group.files.map(({ url, size: length, crc32, inside }) => ({ url, size: length, crc32, inside })) });
+    }
+    return { packs, bytes, full };
+  }
+
+  // Runs in the Service Worker when the browser has finished, failed or been stopped, with the Reader open or closed.
+  // No plan means that the page has withdrawn it (local folder, clear): nothing is stored.
+  async function settle({ registration, result, records: meta, store, crc32, clock = Date.now }) {
+    const plan = await meta.get(PLAN);
+    if (!plan) return null;
+    // A stop asked by the page (pause, option off) keeps what has arrived and is not a refusal by the user.
+    if (plan.stop) result = 'stopped';
+    const out = { key: STATE, at: clock(), result, saved: 0, failed: [...(plan.skip || [])], full: false, tries: result === 'failed' ? (plan.tries || 0) + 1 : 0 };
+    const current = async () => (await meta.get(PLAN))?.at === plan.at;
+    const bad = pack => { if (!out.failed.includes(pack.page)) out.failed.push(pack.page); };
+    let withdrawn = false;
+    try {
+      for (const record of await registration.matchAll()) {
+        const pack = plan.packs.find(p => record.request.url.endsWith('/' + p.page));
+        if (!pack) continue;
+        let blob;
+        try {
+          const response = await record.responseReady;
+          if (!response.ok) { if (response.status >= 400 && response.status < 500 && response.status !== 429) bad(pack); continue; }
+          blob = await response.blob();
+        } catch { continue; } // Not arrived: a later plan asks for it again.
+        if (blob.size !== pack.size) { bad(pack); continue; }
+        for (const file of pack.files) {
+          const type = /\.png$/i.test(file.url) ? 'image/png' : 'image/jpeg', part = blob.slice(file.inside, file.inside + file.size, type);
+          if (await crc32(part) !== file.crc32) { bad(pack); continue; }
+          const now = await meta.get(PLAN); // The limit or the plan may have changed meanwhile.
+          if (now?.at !== plan.at) { withdrawn = true; return null; }
+          if ((await store.progress()).bytes + file.size > now.budget) { out.full = true; break; }
+          // A copy of its own: a slice would keep the whole pack on disk.
+          await store.commit({ url: file.url, type: 'image', size: file.size, crc32: file.crc32, issues: pack.issue ? [pack.issue] : [] }, new Blob([await part.arrayBuffer()], { type }), plan.generation);
+          out.saved++;
+        }
+        if (out.full) break;
+      }
+    } catch (error) {
+      if (error.code === 'STALE') { withdrawn = true; return null; } // The cache was cleared.
+      if (error.name === 'QuotaExceededError') out.full = true; else out.error = String(error.message || error);
+    } finally {
+      if (!withdrawn && await current().catch(() => false)) { await meta.put(out); await meta.edit(PLAN, plan.at, () => null); }
+    }
+    return out;
+  }
+  return { ID, PLAN, STATE, RESERVE, records, choose, inOrder, settle };
+});

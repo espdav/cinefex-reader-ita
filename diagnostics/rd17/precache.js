@@ -1,0 +1,174 @@
+/* RD-17 prototype, «Pre-caching»: hands packs to the browser, which goes on downloading with the Reader closed. */
+(function (root, factory) {
+  const api = factory(typeof module === 'object' && module.exports ? require('./precache-core.js') : root.CinefexRD17PrecacheCore);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.CinefexRD17Precache = api;
+})(typeof globalThis === 'undefined' ? this : globalThis, Core => {
+  'use strict';
+  const { ID, PLAN, STATE, RESERVE } = Core, WAIT = 60000, POLL = 2000;
+
+  // `wanted`: the option and the global download are both on and running. `blocked`: the local folder is in use.
+  function create(deps) {
+    const { records, store, groups, option, base, wanted, blocked, budget, from, changed = () => {}, clock = Date.now } = deps;
+    const later = deps.setTimeout || setTimeout, cancelLater = deps.clearTimeout || clearTimeout, lock = deps.lock || (work => work());
+    let active = new Set(), registration = null, queue = Promise.resolve(), timer = null, orphan = 0, asked = null, stopped = false;
+    let status = { state: 'idle', done: 0, total: 0 };
+    const show = next => { status = { done: 0, total: 0, ...next }; changed(); };
+    const again = ms => { cancelLater(timer); if (!stopped) timer = later(() => apply(), ms); };
+    function release() { const had = active.size; active = new Set(); registration = null; orphan = 0; if (had) deps.released?.(); }
+    const current = async manager => registration || await manager?.get(ID).catch(() => null) || null;
+
+    // Drops everything: with the plan gone the Service Worker stores nothing more.
+    async function withdraw() {
+      cancelLater(timer);
+      await records.remove(PLAN);
+      await (await current(await deps.manager(false).catch(() => null)))?.abort?.().catch(() => {});
+      release();
+    }
+    // True when the browser has finished but nobody has stored the files for a while: the plan was lost with a crash.
+    function lost() { orphan ||= clock(); return clock() - orphan > WAIT; }
+
+    async function rest() {
+      const plan = await records.get(PLAN);
+      if (blocked()) { if (plan) await withdraw(); release(); show({ state: 'blocked' }); return; }
+      const manager = await deps.manager(false).catch(() => null), running = await current(manager);
+      if (plan && manager && !(!running && lost())) {
+        if (!plan.stop) await records.edit(PLAN, plan.at, p => ({ ...p, stop: true }));
+        if (running) await running.abort().catch(() => {});
+        registration = null;
+        show({ state: 'stopping' }); again(POLL);
+        return;
+      }
+      if (plan) await records.edit(PLAN, plan.at, () => null);
+      release();
+      if (!option.get()) await deps.remove?.().catch(() => {});
+      if (status.state !== 'cancelled') show({ state: 'idle' });
+    }
+
+    async function step() {
+      cancelLater(timer);
+      if (blocked() || !wanted()) return rest();
+      const manager = await deps.manager(true);
+      let plan = await records.get(PLAN);
+      const last = await records.get(STATE);
+      if (last?.result === 'aborted') { // Stopped from the browser's own controls: the catalogue waits for «Riprendi».
+        await records.remove(STATE);
+        release(); show({ state: 'cancelled' }); deps.pause();
+        return;
+      }
+      const running = await manager.get(ID).catch(() => null);
+      if (plan) {
+        if (running && !running.result) { registration = running; orphan = 0; if (plan.stop) await running.abort().catch(() => {}); } else if (lost()) {
+          await records.edit(PLAN, plan.at, () => null);
+          await running?.abort?.().catch(() => {});
+          plan = null;
+        }
+        if (plan) {
+          active = new Set(plan.packs.map(p => p.page));
+          show({ state: 'running', done: running?.downloaded || 0, total: plan.bytes }); again(POLL);
+          return;
+        }
+      } else if (running && !running.result) await running.abort().catch(() => {}); // Nobody would store its files.
+      release();
+      if (last?.result === 'failed') {
+        const left = last.at + Math.min(3600000, WAIT * 2 ** (last.tries - 1)) - clock();
+        if (left > 0) { show({ state: 'waiting' }); again(Math.min(left, WAIT)); return; }
+      }
+      const list = groups(), files = list.flatMap(g => g.files.map(f => f.url));
+      if (!files.length) { show({ state: 'waiting' }); again(WAIT); return; }
+      // Free space only, and twice the size: the browser keeps its download until the files have been copied.
+      const space = await deps.estimate().catch(() => null), room = Number.isFinite(space?.quota) && Number.isFinite(space?.usage) ? (space.quota - space.usage - RESERVE) / 2 : Infinity;
+      const skip = last?.failed || [], next = Core.choose({ groups: list, from: from(), stored: await store.present(files), skip, free: Math.min(room, budget() - (await store.progress()).bytes) });
+      // What is left (too little space, unavailable files, or nothing) is up to the global download itself.
+      if (!next.packs.length) { show({ state: 'foreground' }); again(WAIT); return; }
+      if (blocked() || !wanted()) return rest(); // Changed while reading.
+      plan = { key: PLAN, at: clock(), packs: next.packs, bytes: next.bytes, skip, budget: budget(), generation: await store.generation(), tries: last?.tries || 0 };
+      await records.put(plan);
+      try {
+        registration = await manager.fetch(ID, next.packs.map(p => base + p.page), { title: 'Cinefex Reader', downloadTotal: next.bytes });
+      } catch (error) {
+        await records.edit(PLAN, plan.at, () => null);
+        if (error.name !== 'QuotaExceededError') await records.put({ key: STATE, at: clock(), result: 'failed', failed: skip, tries: plan.tries + 1 });
+        release(); show({ state: 'waiting' }); again(WAIT);
+        return;
+      }
+      active = new Set(next.packs.map(p => p.page));
+      deps.taken?.();
+      show({ state: 'running', total: next.bytes }); again(POLL);
+    }
+    const run = work => queue = queue.then(() => lock(work)).catch(error => { release(); show({ state: 'error', detail: error.message }); });
+    const apply = () => run(step);
+    return {
+      apply,
+      status: () => status,
+      // The global download waits while the browser is working; the other options only leave it the files it has.
+      deferred: (page, lane) => active.size > 0 && lane !== 'reader' && lane !== 'seen' && (lane === 'global' || active.has(page)),
+      // Called at every change of the engine: acts only when the answer is different.
+      check() { const now = `${wanted()} ${blocked()}`; if (now !== asked) { asked = now; if (wanted() && status.state === 'cancelled') status = { ...status, state: 'idle' }; apply(); } },
+      set(value) { option.set(value); if (value) run(() => records.remove(STATE)); asked = null; this.check(); return queue; },
+      forgetFailures: () => run(() => records.remove(STATE)),
+      setBudget: () => run(async () => { const plan = await records.get(PLAN); if (plan) await records.edit(PLAN, plan.at, p => ({ ...p, budget: budget() })); }),
+      withdraw: () => run(withdraw),
+      settled: () => queue,
+      stop() { stopped = true; cancelLater(timer); },
+    };
+  }
+
+  // The browser side: a worker of its own, registered only while the option is on.
+  function browser(folder, version) {
+    const supported = 'serviceWorker' in navigator && 'BackgroundFetchManager' in self;
+    const find = () => navigator.serviceWorker.getRegistration(folder);
+    return {
+      supported,
+      async manager(create) {
+        let worker = await find();
+        if (worker && worker.scope !== folder) worker = null;
+        if (!create) return worker?.backgroundFetch || null;
+        worker = await navigator.serviceWorker.register(folder + 'precache-sw.js?v=' + version, { scope: folder, updateViaCache: 'none' });
+        const pending = worker.installing || worker.waiting;
+        if (!worker.active && pending) await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(Error('Service Worker timeout')), 15000);
+          pending.addEventListener('statechange', () => { if (pending.state === 'activated') { clearTimeout(timer); resolve(); } else if (pending.state === 'redundant') { clearTimeout(timer); reject(Error('Service Worker not installed')); } });
+        });
+        return worker.backgroundFetch;
+      },
+      async remove() { const worker = await find(); if (worker?.scope === folder) await worker.unregister(); },
+    };
+  }
+
+  // A sub-option of «Download globale», shown with it. `control` is null while Archive.org is in use.
+  function mount({ control, option, supported, blocked, italian, completed = () => false }) {
+    const detail = document.querySelector('#readerInfo .media-cache [data-d="global"]');
+    if (!detail || document.querySelector('#rd17Precache')) return () => {};
+    const row = document.createElement('div');
+    row.id = 'rd17Precache';
+    row.innerHTML = '<label class="mc-toggle"><span></span><input type="checkbox"></label><p class="mc-note"></p>';
+    // With Archive.org it stays in view, disabled, also while the global download is off.
+    if (control) detail.append(row); else detail.before(row);
+    const input = row.querySelector('input'), note = row.querySelector('p'), name = row.querySelector('span');
+    input.onchange = () => { control?.set(input.checked); draw(); };
+    function draw() {
+      const t = (it, en) => italian() ? it : en, s = control?.status?.(), mb = n => (n / 1e6).toLocaleString(italian() ? 'it-IT' : 'en-US', { maximumFractionDigits: 1 });
+      const words = {
+        idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : t('In attesa del download globale.', 'Waiting for the global download.'),
+        running: `${mb(s?.done || 0)} / ${mb(s?.total || 0)} MB. ${t('Puoi chiudere il Reader.', 'You can close the Reader.')}`,
+        stopping: t('Interruzione in corso…', 'Stopping…'),
+        foreground: t('Nessun altro file da affidare al browser.', 'Nothing else to hand to the browser.'),
+        waiting: t('Interrotto: riprova da solo più tardi. Intanto il download continua a Reader aperto.', 'Interrupted: it retries later. Meanwhile the download goes on with the Reader open.'),
+        cancelled: t('Annullato dal browser. Premi «Riprendi» per continuare.', 'Cancelled from the browser. Press “Resume” to go on.'),
+        blocked: t('In attesa: è in uso la cartella locale.', 'Waiting: the local folder is in use.'),
+        error: t('Il browser non ha avviato il download a Reader chiuso.', 'The browser did not start the download.'),
+      };
+      const text = !control ? t('Disponibile solo con Cloudflare.', 'Available with Cloudflare only.') : !supported ? t('Questo browser non può scaricare a Reader chiuso.', 'This browser cannot download with the Reader closed.')
+        : !option.get() ? t('Continua il download anche a Reader chiuso. Può usare i dati mobili.', 'Goes on downloading with the Reader closed. It may use mobile data.') : words[s.state];
+      if (note.textContent !== text) note.textContent = text;
+      if (!name.textContent) name.textContent = 'Pre-caching';
+      input.checked = !!control && supported && option.get();
+      input.disabled = !control || !supported || blocked();
+    }
+    draw();
+    new MutationObserver(draw).observe(document.querySelector('#readerInfo'), { attributes: true, attributeFilter: ['open'] });
+    return draw;
+  }
+  return { create, browser, mount };
+});
