@@ -31,7 +31,7 @@ async function browser(options = {}) {
       setLookup: v => { world.lookup = v; },
       loadJSON: async f => { world.loaded.push(f); if (!parts[f]) throw Storage.fail('missing', 'CATALOGUE'); return parts[f]; },
       estimate: async () => world.space || null,
-      setTimeout: (f, ms) => setTimeout(f, ms > 1000 && ms !== 60000 ? 5 : ms),
+      setTimeout: (f, ms) => setTimeout(f, ms > 1000 && ms !== 60000 ? ms / 600 : ms),
       fetch: async (u, { signal, cache }) => {
         const name = u.split('/').pop();
         (world.modes ||= []).push(cache);
@@ -485,6 +485,75 @@ test('after «Clear cache» every option that is on starts again at once, from a
   assert.deepEqual(await run({ global: 1, globalState: 'paused' }), ['', 'paused'], 'a pause by the user is kept');
   const [stored, state] = await run({ global: 1, globalState: 'paused', limit: 'budget' });
   assert.deepEqual([stored.split(',').length, state], [8, 'completed'], 'stopped for space: there is room again');
+});
+
+test('a sound file is never written twice; a changed one is replaced with exact accounting', async () => {
+  let now = 1; const s = Storage.create(await openDatabase(Storage), { clock: () => now }), item = await asset('p1.jpg'), blob = new Blob([bodyOf('p1.jpg')]);
+  await s.commit(item, blob, 0); now = 99; await s.commit(item, blob, 0);
+  assert.equal((await s.get(item.url)).verifiedAt, 1); assert.deepEqual(await s.progress(), { completed: 1, bytes: 120 });
+  await s.commit({ ...item, crc32: 7 }, blob, 0);
+  assert.equal((await s.get(item.url)).crc32, 7); assert.deepEqual(await s.progress(), { completed: 1, bytes: 120 });
+});
+
+test('«Clear cache» stops the other tabs, nothing old is written, then every tab goes on', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), a = await w.tab(), b = await w.tab();
+  w.hold = n => n === 'p2.jpg';
+  b.setIssue(5, await local('p1.jpg', 'p2.jpg')); b.setPage([url('p1.jpg'), url('p2.jpg')]);
+  await until(() => w.names().includes('p2.jpg'));
+  const started = Date.now(); await a.clear();
+  assert.ok(Date.now() - started < 2000, 'does not wait for the other tab to finish'); assert.equal(a.snapshot().error, null);
+  w.hold = null;
+  await until(async () => (await w.stored()).includes('p2.jpg')); await b.settled(); await a.settled();
+  await a.refresh(); assert.equal(a.snapshot().completed, (await w.stored()).length);
+  assert.equal(w.peak, 1);
+});
+
+test('closing the site while clearing leaves the global option ready to resume', async () => {
+  const w = await browser({ prefs: { global: 1, globalState: 'running' } }), e = await w.tab({ resumed: true });
+  const clearing = e.clear(); e.suspend(); await clearing; w.tabs.length = 0;
+  const next = await w.tab({ owner: 'next' });
+  assert.equal(next.snapshot().globalState, 'paused');
+  next.resume(); await until(() => next.snapshot().globalState === 'completed');
+});
+
+test('a file that keeps failing never holds up the others, in any lane', async () => {
+  const w = await browser({ prefs: { prefetch: 1, covers: 1 } }), e = await w.tab();
+  w.reply['p1.jpg'] = () => new Response('', { status: 503 });
+  e.setIssue(4, await local('p1.jpg', 'p2.jpg', 'q1.jpg')); e.setPage([url('p1.jpg')]);
+  await until(async () => (await w.stored()).length === 4);
+  delete w.reply['p1.jpg'];
+  await until(async () => (await w.stored()).includes('p1.jpg'), 'it is retried later');
+});
+
+test('a damaged stored copy that cannot be shown is removed; a sound one is kept', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), s = Storage.create(w.db);
+  await s.commit(await asset('c1.jpg'), new Blob([Buffer.alloc(120, 88)]), 0);
+  await s.commit(await asset('c2.jpg'), new Blob([bodyOf('c2.jpg')]), 0);
+  const e = await w.tab(); await e.recheck(url('c1.jpg')); await e.recheck(url('c2.jpg'));
+  assert.deepEqual(await w.stored(), ['c2.jpg']); assert.equal(e.snapshot().completed, 1);
+});
+
+test('stress: two tabs, random failures, clears and pauses keep every stored file sound and the accounting exact', async () => {
+  let seed = 7; const random = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff, nap = ms => new Promise(r => setTimeout(r, ms));
+  const jpeg = { headers: { 'content-type': 'image/jpeg' } };
+  for (let round = 0; round < 10; round++) {
+    const w = await browser({ prefs: { prefetch: 1, covers: 1, global: 1, globalState: 'running' } });
+    const tabs = [await w.tab({ resumed: true }), await w.tab({ resumed: true })];
+    for (const n of ['a1.jpg', 'c1.jpg', 'p1.jpg', 'q1.jpg', 'b1.jpg']) w.reply[n] = () => { const r = random(); return r < .15 ? new Response('x', jpeg) : r < .3 ? new Response(Buffer.alloc(120, 65), jpeg) : r < .4 ? Error('net') : null; };
+    for (let i = 0; i < 25; i++) {
+      const e = tabs[Math.floor(random() * 2)], r = random();
+      if (r < .2) e.setIssue(4, await local('p1.jpg', 'p2.jpg', 'q1.jpg')); else if (r < .4) e.setPage([url(random() < .5 ? 'p1.jpg' : 'q1.jpg')]);
+      else if (r < .5) e.pause(); else if (r < .6) e.resume(); else if (r < .7) e.clear(); else if (r < .8) e.setCovers(random() < .5);
+      else if (r < .9) e.setPrefetch(random() < .5); else await e.seen(url('c2.jpg'), await metaOf('c2.jpg'));
+      await nap(random() * 4);
+    }
+    for (const e of tabs) { e.setPrefetch(false); e.setCovers(false); e.setGlobal(false); }
+    await nap(30); for (const e of tabs) await Promise.race([e.settled(), nap(2000)]);
+    const s = Storage.create(w.db), names = await w.stored(); let bytes = 0;
+    for (const n of names) { const record = await s.get(url(n)); bytes += record.size; assert.equal(await Engine.crc32(record.blob), (await asset(n)).crc32, n); }
+    assert.deepEqual(await s.progress(), { completed: names.length, bytes }); assert.equal(w.peak, 1);
+    for (const e of tabs) e.suspend();
+  }
 });
 
 test('covers stopped by an older «Clear cache» start again when the site opens', async () => {

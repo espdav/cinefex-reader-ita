@@ -10,8 +10,8 @@
 
   const memory = new Map();
   const prefs = {
-    get(key) { try { return localStorage.getItem(key); } catch { return memory.get(key) ?? null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch { memory.set(key, value); } },
+    get(key) { if (memory.has(key)) return memory.get(key); try { return localStorage.getItem(key); } catch { return null; } },
+    set(key, value) { try { localStorage.setItem(key, value); memory.delete(key); } catch { memory.set(key, value); } },
   };
   // Resumes the global download only across a navigation of this same tab, not after a reload, close or crash.
   function takeNavigation() {

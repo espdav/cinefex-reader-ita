@@ -26,13 +26,16 @@
       image.src = src;
     }, { capture: true });
   }
-  const seen = (url, meta) => { try { (embedded ? parent : window).CinefexMediaCache?.seen(url, meta); } catch {} };
+  const tell = (method, ...args) => { try { (embedded ? parent : window).CinefexMediaCache?.[method](...args)?.catch?.(() => {}); } catch {} };
   const sources = window.CinefexSources, showImage = sources?.image;
   if (showImage) sources.image = (image, url) => {
     if (/^https:/i.test(url)) {
       prepare(image);
-      const loaded = () => { if (image.dataset.readerSrc === url && /^https:/i.test(image.src) && cacheOn()) seen(url, (window.ISSUE?.localAssets || window.BROWSE_SOURCES)?.[url]); };
+      const loaded = () => { if (image.dataset.readerSrc === url && /^https:/i.test(image.src) && cacheOn()) tell('seen', url, (window.ISSUE?.localAssets || window.BROWSE_SOURCES)?.[url]); };
       image.addEventListener('load', loaded, { once: true });
+      // A stored copy that cannot be shown: check it, and use Archive.org meanwhile.
+      const broken = () => { if (image.dataset.readerSrc === url && image.src.startsWith('blob:') && cacheOn()) { tell('recheck', url); image.src = url; } };
+      image.addEventListener('error', broken, { once: true });
     }
     return showImage(image, url);
   };

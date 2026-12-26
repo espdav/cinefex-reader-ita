@@ -5,7 +5,7 @@
   if (root) root.CinefexMediaCacheEngine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Storage) {
   'use strict';
-  const MAX_ASSET = 10 * 1024 * 1024, RESERVE = 16 * 1024 * 1024, GB = 1e9, STALL = 60000;
+  const MAX_ASSET = 10 * 1024 * 1024, RESERVE = 16 * 1024 * 1024, GB = 1e9, STALL = 60000, CLEAR_WAIT = 30000;
   const PREFIX = 'cinefex-media-cache-';
   // Strict priority: a lane gets the single slot only when every lane before it is empty.
   const LANES = ['reader', 'seen', 'prefetch', 'covers', 'global'];
@@ -90,6 +90,7 @@
     const lanes = Object.fromEntries(LANES.map(name => [name, new Map()]));
     const tokens = { reader: 0, seen: 0, prefetch: 0, covers: 0, global: 0 };
     const built = new Set(), stopped = new Set(), failed = new Set(), checked = new Set(), distrusted = new Set();
+    const troubles = new Map(), resting = new Set(); // Files that keep failing wait aside while the others go on.
     const listeners = new Set();
     let ready = false, suspended = false, folderPending = false, clearing = false, trimNeeded = false;
     let active = null, pumping = null, again = false, retryTimer = null, attempts = 0, lastError = null;
@@ -112,7 +113,14 @@
     // Why the last bulk download stopped: '', 'budget' (chosen limit) or 'browser' (browser storage).
     const setLimit = reason => { if (get('limit') !== reason) put('limit', reason); };
     const local = () => { const s = folderStatus(); return folderPending || !!(s.connected || s.needsPermission) || on('folder'); };
-    const halted = () => !ready || suspended || clearing || local();
+    // Another tab is emptying the cache: nothing may be written until it has finished (or was closed halfway).
+    const clearedElsewhere = () => !clearing && Date.now() - (Number(get('clearing', '0')) || 0) < CLEAR_WAIT;
+    const halted = () => !ready || suspended || clearing || clearedElsewhere() || local();
+    function waitForClear() {
+      if (!clearedElsewhere()) return;
+      abort('clear');
+      later(() => apply(), CLEAR_WAIT + 100);
+    }
     const enabled = lane => !stopped.has(lane) && (lane === 'reader' || lane === 'prefetch' ? cacheOn() : lane === 'seen' ? cacheOn() || enabled('covers') : lane === 'covers' ? on('covers') : on('global') && globalState() === 'running');
 
     function readMetrics() {
@@ -130,7 +138,7 @@
     function setError(code, detail) { lastError = code ? { code, detail: String(detail || '') } : null; emit(); }
 
     function peek() {
-      for (const lane of LANES) if (enabled(lane) && lanes[lane].size) return { lane, item: lanes[lane].values().next().value };
+      for (const lane of LANES) if (enabled(lane)) for (const item of lanes[lane].values()) if (!resting.has(item.url)) return { lane, item };
       return null;
     }
     const rank = lane => LANES.indexOf(lane);
@@ -391,12 +399,19 @@
       if (code === 'NETWORK') {
         // To the back of its own lane, so one unavailable file cannot hold up the others.
         if (item && lanes[lane].delete(item.url)) lanes[lane].set(item.url, item);
+        if (item) rest(item.url);
         scheduleRetry();
         return;
       }
       if (item && ['MIME', 'SIZE', 'CRC', 'HTTP', 'OPAQUE'].includes(code)) { failed.add(item.url); drop(item.url); } else if (lane !== 'global') stopped.add(lane);
       if (lane === 'global') { setGlobalState('paused'); lanes.global.clear(); }
       emit();
+    }
+    function rest(url) {
+      const times = (troubles.get(url) || 0) + 1;
+      troubles.set(url, times);
+      resting.add(url);
+      later(() => { if (resting.delete(url)) pump(); }, Math.min(600000, 10000 * 2 ** times));
     }
     function scheduleRetry(delay) {
       if (retryTimer !== null) return;
@@ -406,13 +421,14 @@
     function cancelRetry() { if (retryTimer !== null) { cancelLater(retryTimer); retryTimer = null; } }
     function retryNow() {
       cancelRetry();
+      resting.clear();
       attempts = 0;
       if (!halted()) apply();
     }
 
     // Space is never freed while every option is off; a pending reduction waits for one to be turned on.
     const trimDue = () => trimNeeded && ['covers', 'prefetch', 'global'].some(on);
-    const hasWork = () => trimDue() || !!peek() || enabled('global');
+    const hasWork = () => trimDue() || !!peek() || (enabled('global') && !lanes.global.size);
     function pump() {
       if (halted() || retryTimer !== null || !hasWork()) return;
       if (pumping) { again = true; return; }
@@ -436,7 +452,7 @@
           }
           const next = peek();
           if (!next) {
-            if (!enabled('global')) break;
+            if (!enabled('global') || lanes.global.size) break; // Resting files resume by themselves.
             if (await advanceGlobal()) continue;
             // A pass that skipped damaged files is not a complete download.
             put('cursor', 0);
@@ -466,7 +482,7 @@
           if (!retry || !['HTTP', 'MIME', 'SIZE', 'CRC'].includes(error.code)) throw error;
           await transfer(job); // The browser's copy may be the damaged one.
         }
-        distrusted.delete(item.url);
+        distrusted.delete(item.url); troubles.delete(item.url);
         metric(kind, 'completed');
         metric(kind, 'bytes', item.size);
         attempts = 0;
@@ -523,6 +539,7 @@
           if (globalState() === 'completed') setGlobalState('paused');
         }
         ready = true;
+        waitForClear();
         apply();
       },
       setIssue(number, assets) {
@@ -548,6 +565,7 @@
         markOpened();
         stopped.delete('reader');
         emptyLane('reader');
+        for (const url of pageUrls) resting.delete(url); // Opening the page again is a new attempt.
         cancelRetry();
         apply();
       },
@@ -589,8 +607,20 @@
       sync(key) {
         if (!key?.startsWith(PREFIX)) return;
         const name = key.slice(PREFIX.length);
+        if (name === 'clearing') waitForClear();
         if (name === 'cleared') { LANES.forEach(emptyLane); coversDone.clear(); refreshProgress().catch(() => {}); }
-        if (['covers', 'prefetch', 'global', 'globalState', 'limit', 'budget', 'folder'].includes(name)) apply();
+        if (['covers', 'prefetch', 'global', 'globalState', 'limit', 'budget', 'folder', 'clearing'].includes(name)) apply();
+      },
+      // The page could not show a stored copy: remove it if it is damaged.
+      async recheck(url) {
+        const record = await store.get(url);
+        if (!record || halted()) return;
+        let sound = false;
+        try { sound = await crc32(record.blob) === record.crc32; } catch {}
+        if (sound || halted()) return;
+        await store.remove([url], guard);
+        coversDone.delete(url);
+        await refreshProgress();
       },
       seen: (url, meta) => seen(url, meta).catch(() => {}),
       retryNow,
@@ -602,26 +632,26 @@
         emit();
       },
       refresh: () => refreshProgress().catch(() => {}),
-      suspend() { suspended = true; abort('navigation'); },
+      suspend() { suspended = true; abort('navigation'); if (clearing) put('clearing', 0); },
       wake() { if (!suspended) return; suspended = false; apply(); },
       async clear() {
         if (clearing) return;
         clearing = true;
         lastError = null;
         // Every option that is on starts again right after; a catalogue paused by the user stays paused.
-        const before = globalState(), stoppedByLimit = before === 'paused' && get('limit') !== '';
-        const after = !on('global') ? 'not_started' : before === 'paused' && !stoppedByLimit ? 'paused' : 'running';
-        setGlobalState('not_started');
+        const pausedByUser = globalState() === 'paused' && get('limit') === '';
+        put('clearing', Date.now());
         LANES.forEach(emptyLane);
         abort('clear');
         emit();
-        let held = false;
+        let held = false, emptied = false;
         try {
           await pumping;
           for (let left = 50; left && !(held = await lease.acquire()); left--) await new Promise(resolve => later(resolve, 500));
           if (!held) { setError('BUSY'); return; }
           await store.clear(await store.generation());
-          coversDone.clear(); failed.clear(); checked.clear(); stopped.clear(); setLimit(''); reclaimed = null; trimNeeded = false;
+          emptied = true;
+          coversDone.clear(); failed.clear(); checked.clear(); stopped.clear(); resting.clear(); troubles.clear(); setLimit(''); reclaimed = null; trimNeeded = false;
           for (const lane of CATEGORIES) for (const event of EVENTS) metrics[lane][event] = 0;
           put('diagnostics', JSON.stringify(metrics));
           put('cursor', 0);
@@ -630,7 +660,8 @@
         } catch (error) { failure(error, 'covers'); } finally {
           if (held) await lease.release().catch(() => {});
           clearing = false;
-          setGlobalState(after);
+          if (emptied) setGlobalState(!on('global') ? 'not_started' : pausedByUser ? 'paused' : 'running');
+          put('clearing', 0);
           await refreshProgress().catch(() => {});
           cancelRetry();
           apply();

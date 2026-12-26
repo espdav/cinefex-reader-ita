@@ -95,6 +95,8 @@
         previous.onsuccess = () => readProgress(meta, p => {
           if (guard && !guard()) return abort(fail('Cache write blocked', 'STALE', 'AbortError'));
           const old = previous.result;
+          // A sound copy is never written again, whichever option or tab downloaded it.
+          if (matches(old, item)) { set(false); return; }
           p.completed = Math.max(0, p.completed - (old ? 1 : 0)) + 1;
           p.bytes = Math.max(0, p.bytes - (old ? old.size : 0)) + blob.size;
           const now = clock();
