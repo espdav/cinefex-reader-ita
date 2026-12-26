@@ -40,3 +40,13 @@ test('a file missing or different leaves no index, and the next run asks for tha
   const t = small(); t.net[t.u('C-1-p3-a.jpg')] = text('ONE'); const out = await t.run(); assert.deepEqual([out.complete, out.failed[0].reason], [false, 'DIFFERENT']); assert.equal(t.disk.has('cloudflare/real/1-3.bin'), false);
 });
 test('interrupted: it stops without an index', async () => { const s = small(); let n = 0; const out = await s.run({ workers: 1, stopped: () => ++n > 3 }); assert.equal(out.complete, false); assert.equal(s.disk.has('cloudflare/index.json'), false); });
+test('a slow file is waited for as long as it moves; a silent one is given up and asked for again', async () => {
+  const s = small(), film = s.u('v.mp4'); let asked = 0;
+  const drip = (parts, end) => new Response(new ReadableStream({ async start(c) { for (const p of parts) { await new Promise(r => setTimeout(r, 30)); c.enqueue(text(p)); } if (end) c.close(); } }));
+  const seen = [], out = await s.run({ stall: 60, onFile: (f, at) => { if (f.url === film) seen.push(at); }, fetch: async url => url !== film ? new Response(s.net[url]) : drip(['f', 'i', 'l', 'm'].slice(0, ++asked === 1 ? 2 : 4), asked > 1) });
+  assert.equal(out.complete, true); assert.equal(asked, 2); assert.deepEqual(seen, [1, 2, null, 1, 2, 3, 4, null]); assert.equal(say(s.disk.get('backblaze/132-V.mp4')), 'film');
+});
+test('«Interrompi» stops also a file that never arrives', async () => {
+  const s = small(); let halt = false; setTimeout(() => { halt = true; }, 50);
+  const out = await s.run({ stopped: () => halt, fetch: () => new Promise(() => {}) }); assert.equal(out.complete, false); assert.equal(out.failed[0].reason, 'STOPPED');
+});

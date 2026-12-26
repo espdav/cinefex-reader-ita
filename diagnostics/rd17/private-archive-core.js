@@ -44,7 +44,7 @@
     .map(([key, meta]) => { const name = key.split('/').pop(); return { issue, name, file: `${issue}-${name}`, url: meta.url, size: meta.bytes }; }));
 
   // `folder`: { read(path) → bytes or null, write(path, bytes) }. What is already there and correct is not downloaded again.
-  async function prepare({ sources, worker, folder, fetch, onProgress = () => {}, stopped = () => false, workers = 4, wait = ms => new Promise(done => setTimeout(done, ms)) }) {
+  async function prepare({ sources, worker, folder, fetch, onProgress = () => {}, onFile = () => {}, stall = 90000, stopped = () => false, workers = 4, wait = ms => new Promise(done => setTimeout(done, ms)) }) {
     // First of all the check of the code: without it the archive would be public.
     if (!/READER_CODE/.test(worker)) throw Error('WORKER');
     const text = value => new TextEncoder().encode(value), same = (a, b) => !!a && a.length === b.length && a.every((v, i) => v === b[i]);
@@ -53,13 +53,35 @@
       try { await folder.write('cloudflare/' + name, text(value)); } catch { throw Error('WORKER'); }
       if (!same(await folder.read('cloudflare/' + name), text(value))) throw Error('WORKER');
     }
+    // The limit is on silence, not on the whole file: Archive.org can be very slow with the large videos.
+    async function body(file) {
+      const control = new AbortController();
+      let timer, give, at = 0;
+      const silence = new Promise((_, reject) => { give = reject; });
+      silence.catch(() => {});
+      const quit = reason => { give(Error(reason)); control.abort(); };
+      const alive = () => { clearTimeout(timer); timer = setTimeout(() => quit('SILENT'), stall); };
+      const watch = setInterval(() => { if (stopped()) quit('STOPPED'); }, 500), or = work => Promise.race([work, silence]);
+      try {
+        alive();
+        const response = await or(fetch(file.url, { signal: control.signal }));
+        if (!response.ok) throw Error('HTTP ' + response.status);
+        const reader = response.body.getReader(), bytes = new Uint8Array(file.size);
+        for (;;) {
+          const { done, value } = await or(reader.read());
+          if (done) return at === file.size ? bytes : null;
+          alive();
+          if (at + value.length > file.size) { control.abort(); return null; }
+          bytes.set(value, at); at += value.length;
+          onFile(file, at);
+        }
+      } finally { clearTimeout(timer); clearInterval(watch); onFile(file, null); }
+    }
     async function get(file) {
       for (let attempt = 1; ; attempt++) {
         try {
-          const response = await fetch(file.url);
-          if (!response.ok) throw Error('HTTP ' + response.status);
-          const bytes = new Uint8Array(await response.arrayBuffer());
-          if (bytes.length !== file.size || (file.crc32 !== undefined && crc32(bytes) !== file.crc32)) throw Error('DIFFERENT');
+          const bytes = await body(file);
+          if (!bytes || (file.crc32 !== undefined && crc32(bytes) !== file.crc32)) throw Error('DIFFERENT');
           return bytes;
         } catch (error) { if (attempt === 4 || stopped()) throw error; await wait(3000 * attempt); }
       }
