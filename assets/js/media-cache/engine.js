@@ -51,7 +51,7 @@
       if (item.type === 'font') return -1;
       const n = pageNumber(item.url);
       if (n < 0) return 1e6;
-      return n >= current ? (n - current) * 2 : (current - n) * 2 + 1;
+      return n >= current ? n - current : 1e5 + current - n;
     };
     return [...items].map(item => [distance(item), item]).sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
   }
@@ -193,6 +193,12 @@
       }
     }
     function emptyLane(lane) { tokens[lane]++; built.delete(lane); lanes[lane].clear(); }
+    // Another issue was opened: the catalogue goes on from there. The file being downloaded keeps its place.
+    function reorderGlobal() {
+      const current = active && lanes.global.get(active.item.url);
+      emptyLane('global');
+      if (current) lanes.global.set(current.url, current);
+    }
 
     const prefetchItems = async () => {
       const items = new Map(issue.items);
@@ -246,22 +252,35 @@
     }
 
     // Loads one catalogue part at a time; false when nothing is left to download.
+    // The issues after the last one opened come first, up to the end, then the catalogue starts again from issue 1.
     async function advanceGlobal() {
-      const data = await loadIndex(), parts = [data.sharedAssets, ...data.shards.map(shard => shard.path)];
-      for (let cursor = Math.max(0, Number(get('cursor', '0')) || 0); cursor < parts.length; cursor++) {
+      const data = await loadIndex(), from = Number(get('from', '1')) || 1;
+      const first = Math.max(0, data.shards.findIndex(shard => from >= shard.issueStart && from <= shard.issueEnd));
+      const split = data.shards[first]?.issueStart < from; // The first part also holds earlier issues: they are read last.
+      const order = [data.sharedAssets, ...data.shards.slice(first), ...data.shards.slice(0, first)].map(part => part.path || part);
+      if (split) order.push(data.shards[first].path);
+      const done = new Set(get('done').split(',').filter(Boolean));
+      const finished = path => { done.add(path); put('done', [...done].join(',')); };
+      for (const [index, path] of order.entries()) {
+        if (done.has(path)) continue;
         const token = ++tokens.global;
-        const document = await loadJSON(parts[cursor]);
+        const document = await loadJSON(path);
         if (document?.schemaVersion !== 1 || !Array.isArray(document.assets)) throw fail('Invalid catalogue part', 'CATALOGUE');
         const items = new Map();
         for (const a of document.assets) { const item = makeItem(a.url, a.size, a.crc32); if (item) items.set(a.url, { ...item, issues: a.issues }); }
         const stored = await store.present([...items.keys()]);
         if (token !== tokens.global || halted() || !enabled('global')) return true;
-        put('cursor', cursor);
         metric('global', 'cached', stored.size);
+        let pending = [...items.values()].filter(item => !stored.has(item.url) && !failed.has(item.url));
+        if (!pending.length) { finished(path); continue; }
+        const issueOf = item => Math.min(...(item.issues || []).filter(n => !split || index !== 1 || n >= from));
+        if (split && index === 1) pending = pending.filter(item => issueOf(item) !== Infinity);
+        if (!pending.length) continue;
+        const pages = new Map(fromPage(pending, 0).map((item, place) => [item, place]));
+        pending.sort((a, b) => (issueOf(a) - issueOf(b) || 0) || pages.get(a) - pages.get(b));
         lanes.global.clear();
-        for (const [url, item] of items) if (!stored.has(url) && !failed.has(url)) lanes.global.set(url, item);
-        if (lanes.global.size) return true;
-        put('cursor', cursor + 1);
+        for (const item of pending) lanes.global.set(item.url, item);
+        return true;
       }
       return false;
     }
@@ -290,7 +309,7 @@
       let freed = 0;
       try { freed = await store.evict(needed, keep, evictionRank(), guard, cancel => { cancelWrite = cancel; }); } finally { cancelWrite = null; }
       if (freed) {
-        put('cursor', 0);
+        put('done', '');
         if (['running', 'completed'].includes(globalState())) { setLimit(reason); setGlobalState('paused'); }
         if (covers) coversDone = await store.present([...covers.keys()]);
       }
@@ -462,7 +481,7 @@
           if (!next) {
             if (!enabled('global') || lanes.global.size) break; // Resting files resume by themselves.
             if (await advanceGlobal()) continue;
-            put('cursor', 0);
+            put('done', '');
             setGlobalState('completed');
             break;
           }
@@ -543,7 +562,7 @@
         trimNeeded = progress.bytes > budget(); // A reduction interrupted by closing the page.
         // The global download used to skip the covers: check the whole catalogue again once.
         if (get('catalogue') !== '2') {
-          put('catalogue', '2'); put('cursor', 0);
+          put('catalogue', '2'); put('done', '');
           if (globalState() === 'completed') setGlobalState('paused');
         }
         ready = true;
@@ -558,6 +577,7 @@
         markOpened();
         stopped.delete('prefetch'); stopped.delete('reader');
         emptyLane('prefetch'); emptyLane('reader');
+        if (number && String(number) !== get('from', '1')) { put('from', number); reorderGlobal(); }
         apply();
       },
       setPage(urls) {
@@ -584,7 +604,7 @@
       setPrefetch(value) { put('prefetch', value ? 1 : 0); stopped.delete('prefetch'); apply(); },
       setGlobal(value) {
         put('global', value ? 1 : 0);
-        failed.clear(); setLimit(''); stopped.delete('prefetch'); put('cursor', 0);
+        failed.clear(); setLimit(''); stopped.delete('prefetch'); put('done', '');
         lanes.global.clear();
         setGlobalState(value ? 'running' : 'stopped');
         if (value) lastError = null;
@@ -593,7 +613,7 @@
       pause() { if (globalState() === 'running') setGlobalState('paused'); apply(); },
       resume() {
         if (!on('global') || local() || globalState() === 'running' || globalState() === 'completed') return;
-        if (failed.size) put('cursor', 0);
+        if (failed.size) put('done', '');
         failed.clear(); setLimit(''); lastError = null;
         setGlobalState('running');
         retryNow();
@@ -616,8 +636,9 @@
         if (!key?.startsWith(PREFIX)) return;
         const name = key.slice(PREFIX.length);
         if (name === 'clearing') waitForClear();
+        if (name === 'from') reorderGlobal();
         if (name === 'cleared') { LANES.forEach(emptyLane); coversDone.clear(); refreshProgress().catch(() => {}); }
-        if (['covers', 'prefetch', 'global', 'globalState', 'limit', 'budget', 'folder', 'clearing'].includes(name)) apply();
+        if (['covers', 'prefetch', 'global', 'globalState', 'limit', 'budget', 'folder', 'clearing', 'from'].includes(name)) apply();
       },
       // The page could not show a stored copy: remove it if it is damaged.
       async recheck(url) {
@@ -662,7 +683,7 @@
           coversDone.clear(); failed.clear(); checked.clear(); stopped.clear(); resting.clear(); troubles.clear(); setLimit(''); reclaimed = null; trimNeeded = false;
           for (const lane of CATEGORIES) for (const event of EVENTS) metrics[lane][event] = 0;
           put('diagnostics', JSON.stringify(metrics));
-          put('cursor', 0);
+          put('done', '');
           put('cleared', Date.now());
           page = { ...page, verified: 0 };
         } catch (error) { failure(error, 'covers'); } finally {

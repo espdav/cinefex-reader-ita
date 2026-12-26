@@ -428,13 +428,43 @@ test('with nothing left to free, the quota problem is reported and the open issu
   assert.deepEqual(await w.stored(), ['p1.jpg', 'p2.jpg']);
 });
 
-test('the issue is saved outwards from the page being read, and follows it', async () => {
+test('after the page being read come the following ones, then the previous ones, and the order follows the reader', async () => {
   const page = n => `Cinefex-9-p${n}-img01.jpg`;
   const w = await browser({ prefs: { prefetch: 1 } }), e = await w.tab();
   const assets = await local(page(2), page(30), page(11), page(9), page(12), 'AD01.jpg', 'f.otf', page(10));
   e.setIssue(9, assets); e.setPage([url(page(10))]);
   await until(() => w.names().length === 8);
-  assert.deepEqual(w.names(), [page(10), 'f.otf', page(11), page(9), page(12), page(2), page(30), 'AD01.jpg']);
+  assert.deepEqual(w.names(), [page(10), 'f.otf', page(11), page(12), page(30), page(9), page(2), 'AD01.jpg']);
+});
+
+test('the global download goes on with the issues after the one being read, then starts again from issue 1', async () => {
+  const world = async (prefs = {}) => {
+    const w = await browser({ prefs });
+    const part = async (...list) => ({ schemaVersion: 1, assets: await Promise.all(list.map(([n, p]) => asset(`Cinefex-${n}-p${p}.jpg`, [n]))) });
+    w.parts['s1.json'] = await part([2, 5], [1, 9], [1, 3], [2, 1]);
+    w.parts['s2.json'] = await part([5, 2], [3, 4], [4, 8], [4, 1], [5, 1], [6, 1]);
+    w.parts['s3.json'] = await part([8, 1], [7, 2]);
+    w.parts['manifest-index.json'].shards = [['s1', 1, 2], ['s2', 3, 6], ['s3', 7, 8]].map(([n, issueStart, issueEnd]) => ({ path: n + '.json', issueStart, issueEnd }));
+    w.order = () => w.names().filter(n => /^Cinefex/.test(n)).map(n => /-(\d+)-p(\d+)/.exec(n).slice(1).join('.'));
+    return w;
+  };
+  const w = await world(), e = await w.tab();
+  e.setIssue(5, await local('Cinefex-5-p1.jpg', 'Cinefex-5-p2.jpg')); e.setPage([url('Cinefex-5-p2.jpg')]);
+  e.setGlobal(true); await until(() => e.snapshot().globalState === 'completed'); await e.settled();
+  assert.deepEqual(w.order(), ['5.2', '5.1', '6.1', '7.2', '8.1', '1.3', '1.9', '2.1', '2.5', '3.4', '4.1', '4.8']);
+  // Without an open issue it starts from the last one opened; opening another moves the rest of the download there,
+  // after the single file that was interrupted.
+  const v = await world({ from: 7 }), f = await v.tab();
+  v.hold = n => n === 'Cinefex-8-p1.jpg';
+  f.setGlobal(true); await until(() => v.order().includes('8.1'));
+  f.setIssue(4, await local('Cinefex-4-p1.jpg', 'Cinefex-4-p8.jpg')); v.hold = null; f.setPage([url('Cinefex-4-p1.jpg')]);
+  await until(() => f.snapshot().globalState === 'completed'); await f.settled();
+  assert.deepEqual(v.order(), ['7.2', '8.1', '4.1', '4.8', '8.1', '5.1', '5.2', '6.1', '1.3', '1.9', '2.1', '2.5', '3.4']);
+  // Pause and resume keep the order and never repeat a stored file.
+  const u = await world({ from: 6 }), g = await u.tab();
+  g.setGlobal(true); await until(() => u.order().includes('1.3')); g.pause(); await g.settled(); g.resume();
+  await until(() => g.snapshot().globalState === 'completed'); await g.settled();
+  assert.deepEqual(u.order(), ['6.1', '7.2', '8.1', '1.3', '1.9', '2.1', '2.5', '3.4', '4.1', '4.8', '5.1', '5.2']);
 });
 
 test('lowering the limit removes old files outside the Reader too, and is completed after an interruption', async () => {
@@ -583,7 +613,7 @@ test('clearing during a transfer rejects the late write', async () => {
 test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {
   const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
   for (const file of pages) {
-    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=8');
+    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=9');
     assert.ok(source > 0 && loader > source, file);
     assert.equal(html.split('media-cache/loader.js').length, 2, file);
   }
