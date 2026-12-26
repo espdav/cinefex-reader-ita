@@ -85,6 +85,18 @@ class EditorialSelfReviewTests(unittest.TestCase):
   with self.assertRaises(json.JSONDecodeError): json.loads(loose)
   responses=[review(draft,3,["Nome"],corrected=loose),review(draft),review(draft)]
   self.assertEqual(json.loads(iteratively_self_review(self.source,draft,lambda p:responses.pop(0))),fixed)
+ def test_faults_without_a_correction_go_to_the_translator_and_are_reviewed_again(self):
+  bad=review(self.draft,3,["Omission"]); responses=[bad,bad,review(self.fixed),review(self.fixed)]; asked=[]
+  self.assertEqual(json.loads(iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0),lambda p:asked.append(p) or self.fixed)),json.loads(self.fixed))
+  self.assertEqual((responses,len(asked)),([],1)); self.assertIn("Omission",asked[0]); self.assertIn(self.source,asked[0])
+ def test_direct_correction_never_lowers_the_gate(self):
+  bad=review(self.draft,3,["Segreto"])
+  for answer,message in ((self.draft,"bilingual: critical 0, issues 1, below 4: 8"),("no","not valid JSON"),('{"pages":[]}',"changed the structured")):
+   with self.assertRaisesRegex(EditorialReviewError,message) as caught: iteratively_self_review(self.source,self.draft,lambda p:bad,lambda p:answer)
+   self.assertNotIn("Segreto",str(caught.exception))
+ def test_monolingual_correction_does_not_receive_the_source(self):
+  bad=review(self.draft,3,["Italiano"]); responses=[review(self.draft),bad,bad,review(self.fixed),review(self.fixed)]; asked=[]
+  iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0),lambda p:asked.append(p) or self.fixed); self.assertNotIn(self.source,asked[0])
  def test_same_content_with_another_layout_is_not_a_correction(self):
   responses=[review(self.draft,corrected=json.dumps(json.loads(self.draft),indent=1)),review(self.draft)]
   self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:responses.pop(0)),self.draft)

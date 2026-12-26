@@ -493,18 +493,19 @@ def _chunk_review_entries(entries:list[tuple[dict,dict]],max_characters:int=MAX_
     return batches
 
 
-def _review_page_batch(article:dict,entries:list[tuple[dict,dict]],reviewer_call:Callable[[str],str])->list[dict]:
+def _review_page_batch(article:dict,entries:list[tuple[dict,dict]],reviewer_call:Callable[[str],str],
+                       corrector_call:Callable[[str],str]|None=None)->list[dict]:
     """Run the two independent editorial passes over a bounded batch of complete pages."""
     from translation_self_review import iteratively_self_review
     source_context=json.dumps({"article":article,"pages":[source for source,_ in entries]},ensure_ascii=False)
     candidate=json.dumps([record for _,record in entries],ensure_ascii=False)
     try:
-        reviewed=iteratively_self_review(source_context,candidate,reviewer_call)
+        reviewed=iteratively_self_review(source_context,candidate,reviewer_call,corrector_call)
     except RuntimeError as exc:
         if "max_completion_tokens" in str(exc) and len(entries)>1:
             middle=len(entries)//2
-            return (_review_page_batch(article,entries[:middle],reviewer_call)
-                    +_review_page_batch(article,entries[middle:],reviewer_call))
+            return (_review_page_batch(article,entries[:middle],reviewer_call,corrector_call)
+                    +_review_page_batch(article,entries[middle:],reviewer_call,corrector_call))
         raise
     result=json.loads(reviewed)
     if not isinstance(result,list) or len(result)!=len(entries) or any(not isinstance(item,dict) for item in result):
@@ -702,7 +703,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                     write_checkpoint(page_id,source_page,current,"translated")
                 if reviewer is not None:
                     reviewed=_review_page_batch(item["article"],[(source_page,current)],
-                        lambda prompt: counted_reviewer(prompt))[0]
+                        lambda prompt: counted_reviewer(prompt),counted_translator)[0]
                     _validate_existing_record(reviewed,issue,item["source_file"],source_page,
                         allow_prefix_repair=(issue,page_id) in PREFIX_REPAIR_ALLOWLIST)
                     if not _footer_translations_complete(reviewed,source_page):
@@ -772,7 +773,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         else:
             metadata_source=json.dumps(metadata_source_value,ensure_ascii=False)
             metadata_candidate=json.dumps(metadata_candidate_value,ensure_ascii=False)
-            reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer)
+            reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer,counted_translator)
             reviewed=json.loads(reviewed_metadata)
             write_metadata_checkpoint("reviewed-metadata",metadata_review_fingerprint,reviewed,"reviewed")
         titles=reviewed["story_titles"]
