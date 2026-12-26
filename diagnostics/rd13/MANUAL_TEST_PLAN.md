@@ -2,7 +2,20 @@
 
 Questo documento traduce in una procedura unica i gate manuali già definiti nella sezione RD-13 della [ROADMAP](../../ROADMAP.md), negli aggiornamenti del 23 dicembre 2026 e nel requisito Android RL-30 di [AGENTS.md](../../AGENTS.md). Non introduce nuovi requisiti di prodotto e non sostituisce la ROADMAP.
 
-## Regole comuni
+## Verifica della versione di produzione — DA ESEGUIRE
+
+Il runtime di produzione è codice nuovo: i test 1–6, svolti sul prototipo, non lo coprono. Una sola sessione breve, dopo la pubblicazione, su PC e sui due Android. Aprire il sito **senza** `?rd13-prototype=1`.
+
+1. Con tutte le opzioni spente, sfogliare un fascicolo: deve comportarsi come prima.
+2. In «Informazioni» → «Spazio di archiviazione» attivare «Prefetch dei fascicoli visitati» e aprire un fascicolo diverso da 1, 12 e 132, per esempio il 130: il conteggio delle risorse deve salire mentre si legge, in Page e in Reading Mode.
+3. Attivare «Download globale del catalogo» per circa un minuto, cambiare fascicolo, premere «Pausa» e poi «Riprendi». Non serve scaricare l'intero catalogo. Alla fine disattivarlo.
+4. Chiudere e riaprire il sito, tornare sullo stesso fascicolo e sfogliarlo: le pagine già scaricate devono apparire più rapidamente. Offline, le immagini scaricate devono essere visibili se la pagina è già aperta.
+5. In «Diagnostica download» annotare «Tempo medio per file»: Archive.org al passo 2, cache al passo 4. Ripetere una volta con un altro fascicolo.
+6. Verificare che un video parta come prima. Su PC collegare e poi rimuovere la cartella locale: con la cartella collegata le opzioni devono essere disattivate.
+
+**Esito atteso:** tempi della cache nettamente inferiori in entrambe le misure, nessuna regressione. Questi valori chiudono il pilota prestazionale RD-13.
+
+## Regole comuni (test 1–6 sul prototipo)
 
 - **STATO: COMPLETATI.** Il 26 dicembre 2026 l'utente ha comunicato «Sì» per tutti i test PC 1–5, senza note; il test Android 6 era già stato completato su Lenovo TB-8705F e Pixel 10a. Le procedure seguenti sono conservate come riferimento storico: non ripetere questi test.
 - Per ciascun test registrare uno dei tre esiti: **Sì — nessun problema**, **Problemi**, **Non eseguito**.

@@ -39,7 +39,7 @@ async function browser(options = {}) {
           if (world.hold?.(name)) await new Promise((_, no) => signal.addEventListener('abort', () => no(Object.assign(Error('x'), { name: 'AbortError' }))));
           const custom = world.reply[name]?.();
           if (custom instanceof Error) throw custom;
-          return custom || new Response(bodyOf(name), { headers: { 'content-type': /png$/.test(name) ? 'image/png' : /otf$/.test(name) ? 'application/octet-stream' : 'image/jpeg' } });
+          return custom || new Response(bodyOf(name), { headers: { 'content-type': /png$/.test(name) ? 'image/png' : /otf$/.test(name) ? 'text/html' : 'image/jpeg' } });
         } finally { world.active--; }
       },
     });
@@ -68,6 +68,7 @@ test('prefetch stores the visited issue, its ReadingView extras and fonts, page 
   assert.equal(w.peak, 1);
   assert.equal(w.requests.length, 5);
   assert.equal(w.lookup, true);
+  assert.equal(e.snapshot().speed.remote.files, 5);
   assert.deepEqual({ ...e.snapshot().page }, { total: 2, tracked: 1, verified: 1, queued: 0, active: false });
   assert.ok(!w.loaded.includes('a.json'), 'a visited issue needs no catalogue part');
 });
@@ -296,6 +297,18 @@ test('issue data yields only Archive.org images and fonts within the size limit'
   const items = [...Engine.issueItems(issue.localAssets).values()];
   assert.equal(items.filter(i => i.type === 'font').length, 4);
   assert.ok(items.length > 800 && items.every(i => i.url.startsWith('https://archive.org/') && i.size <= Engine.MAX_ASSET && !/\.(mp4|m4v)/i.test(i.url)));
+});
+
+test('no video or video poster can enter the cache, in any issue or catalogue source', () => {
+  const video = /\.(mp4|m4v|mov|webm)|^local-media:/i;
+  let skipped = 0;
+  for (let n = 1; n <= 172; n++) {
+    const data = read(`issues/${n}/data.js`), { localAssets } = JSON.parse(data.slice(data.indexOf('=') + 1).trim().replace(/;$/, ''));
+    skipped += Object.keys(localAssets).filter(u => video.test(u)).length;
+    assert.ok([...Engine.issueItems(localAssets).keys()].every(u => !video.test(u)), `issue ${n}`);
+  }
+  assert.ok(skipped > 1000);
+  assert.equal(Engine.makeItem('https://archive.org/download/x/clip.mp4', 10, 1), null);
 });
 
 test('embedded magazine fonts are requested one per message, as the resolver answers', () => {

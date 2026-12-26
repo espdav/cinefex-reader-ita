@@ -54,7 +54,7 @@
         <input type="range" min="1" max="8" step="1"><div class="mc-ends"><span>1 GB</span><span>8 GB</span></div>
         <p class="mc-note" data-v="progress"></p><button type="button" data-b="run"></button></div></div>
       <div class="mc-option"><label class="mc-toggle"><span data-t="diagnostics"></span><input type="checkbox" data-c="diagnostics"></label>
-        <div class="mc-detail" data-d="diagnostics"><p class="mc-note" data-v="page"></p><table></table></div></div>
+        <div class="mc-detail" data-d="diagnostics"><p class="mc-note" data-v="page"></p><p class="mc-note" data-v="speed"></p><table></table></div></div>
       <div class="mc-line mc-total"><span data-t="downloaded"></span><strong data-v="count"></strong></div><div class="mc-meter"><span data-w="count"></span></div>
       <button type="button" data-b="clear" data-t="clear"></button>`;
     files.insertAdjacentElement('afterend', box);
@@ -107,6 +107,8 @@
     }
     function drawDiagnostics(s, count) {
       text('page', s.page.total ? `${t('Pagina corrente', 'Current page')}: ${s.page.total} ${t('immagini', 'images')} · ${s.page.verified} ${t('in cache', 'cached')} · ${s.page.queued} ${t('in coda', 'queued')}` : t('Nessuna immagine della pagina corrente individuata.', 'No current-page images detected.'));
+      const mean = source => source.files ? `${Math.round(source.ms / source.files)} ms (${count(source.files)})` : '–';
+      text('speed', `${t('Tempo medio per file in questa sessione', 'Average time per file in this session')}: Archive.org ${mean(s.speed.remote)} · cache ${mean(s.speed.cache)}`);
       const rows = { cached: t('Già in cache', 'Already cached'), transfers: t('Avviati', 'Started'), shared: t('Condivisi', 'Shared'), completed: t('Verificati', 'Verified'), aborted: t('Interrotti', 'Interrupted'), failed: t('Errori', 'Errors'), bytes: 'MB' };
       const heads = { reader: 'Reader', prefetch: 'Prefetch', covers: t('Copertine', 'Covers'), global: t('Globale', 'Global') };
       const cell = (tag, value) => { const el = document.createElement(tag); el.textContent = value; return el; };

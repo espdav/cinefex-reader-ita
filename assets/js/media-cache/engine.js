@@ -42,11 +42,13 @@
     return items;
   }
   function mimeAllowed(item, mime) {
-    if (item.type === 'font') return /^(font\/|application\/(x-)?font|application\/(vnd\.ms-opentype|octet-stream|x-opentype|x-truetype))/.test(mime);
+    // Archive.org has no reliable type for fonts inside a ZIP: size and CRC32 identify them.
+    if (item.type === 'font') return true;
     return /\.png(?:[?#]|$)/i.test(item.url) ? mime === 'image/png' : mime === 'image/jpeg' || mime === 'image/jpg';
   }
 
-  async function readBody(response, expected, stalled) {
+  async function readBody(response, item, stalled) {
+    const expected = item.size;
     if (typeof response.body?.getReader !== 'function') throw fail('Streaming unavailable', 'STREAM');
     const reader = response.body.getReader(), chunks = [];
     let received = 0;
@@ -61,7 +63,7 @@
       }
     } catch (error) { try { await reader.cancel(); } catch {} throw error; }
     if (received !== expected) throw fail(`Received ${received} of ${expected} bytes`, 'SIZE');
-    return new Blob(chunks, { type: response.headers.get('content-type') || '' });
+    return new Blob(chunks, { type: item.type === 'font' ? 'font/otf' : response.headers.get('content-type') || '' });
   }
 
   function createEngine(deps) {
@@ -80,6 +82,9 @@
     let progress = { completed: 0, bytes: 0 }, index = null, covers = null, coversDone = new Set();
     let issue = { number: 0, items: new Map() }, pageUrls = [], page = { total: 0, tracked: 0, verified: 0 };
     const metrics = readMetrics();
+    // Session averages for the pilot: download from Archive.org against a full read from the cache.
+    const speed = { remote: { files: 0, ms: 0 }, cache: { files: 0, ms: 0 } };
+    const timed = (source, since) => { speed[source].files++; speed[source].ms += performance.now() - since; };
 
     const get = (key, fallback = '') => prefs.get(PREFIX + key) ?? fallback;
     const put = (key, value) => prefs.set(PREFIX + key, String(value));
@@ -202,11 +207,12 @@
       idle(async () => {
         if (token !== tokens.reader || halted()) return;
         try {
-          const record = await store.get(item.url);
+          const since = performance.now(), record = await store.get(item.url);
           let sound = false;
           try { sound = !!record && await crc32(record.blob) === item.crc32; } catch {}
           if (token !== tokens.reader || halted()) return;
           checked.add(item.url);
+          if (sound) timed('cache', since);
           if (record && !sound) { await store.remove([item.url], () => !local()); await refreshProgress(); fillReader(); return; }
         } catch { return; }
         checkBytes(items, token);
@@ -259,6 +265,7 @@
       let timer = null, stalledOut = false;
       const watch = () => { cancelLater(timer); timer = later(() => { stalledOut = true; controller.abort(); }, STALL); };
       let blob;
+      const since = performance.now();
       try {
         watch();
         const response = await request(item.url, { mode: 'cors', credentials: 'omit', signal });
@@ -268,7 +275,8 @@
         if (!mimeAllowed(item, mime)) throw fail(`Unexpected type ${mime || 'none'}`, 'MIME');
         const space = await estimate();
         if (Number.isFinite(space?.quota) && Number.isFinite(space?.usage) && space.quota - space.usage < item.size + RESERVE) throw fail('Not enough browser storage', 'QUOTA');
-        blob = await readBody(response, item.size, watch);
+        blob = await readBody(response, item, watch);
+        timed('remote', since);
       } catch (error) {
         if (stalledOut) throw fail('Transfer stalled', 'NETWORK');
         if (signal.aborted) throw fail('Cancelled', 'STALE');
@@ -516,7 +524,7 @@
           completed: progress.completed, bytes: progress.bytes, coversDone: coversDone.size,
           page: { ...page, queued: lanes.reader.size, active: !!active && pageUrls.includes(active.item.url) },
           queued: Object.fromEntries(LANES.map(lane => [lane, lanes[lane].size])),
-          active: active && { lane: active.lane, url: active.item.url }, metrics,
+          active: active && { lane: active.lane, url: active.item.url }, metrics, speed,
         };
       },
       settled: async () => { while (pumping) await pumping; },
