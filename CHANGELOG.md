@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **26 dicembre 2026 alle ore 13:59:01 CET:** RD-17, chiarimento utente: Archive.org non va eliminato, resta la fonte di riserva selezionabile con il pulsante. Rimossa dalla ROADMAP la decisione aperta, che era errata; RL-29 resta invariata.
+
 - **26 dicembre 2026 alle ore 13:56:33 CET:** RD-17, decisione utente: «Pre-caching» è la prima opzione dell'elenco, con entrambe le fonti. Cambia solo la posizione.
 
 - **26 dicembre 2026 alle ore 13:48:32 CET:** RD-17: a scheda aperta ma non selezionata il download continua, per decisione utente, anche con «Pre-caching» spento; a Reader chiuso no. Corretto nel solo prototipo il rallentamento a circa un file al secondo: la pausa dopo ogni file usa `MessageChannel` invece di un timer da 0 ms, che i browser rallentano nelle schede nascoste. Il motore condiviso e il Reader normale, con la stessa pausa, restano invariati.

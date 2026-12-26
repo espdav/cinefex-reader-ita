@@ -402,13 +402,13 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 **Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** prove su Android e verifica del prototipo; il resto dopo il loro esito · **Ambito:** prototipo sui fascicoli 1, 12, 132 e home · **Dipendenze:** sito di prova creato dall'utente; RL-29; diritti sui contenuti.
 
-**Motivo:** Archive.org è lento. L'utente vuole un solo archivio in cloud, gratuito, con tutti i file già estratti e i video, al posto di Archive.org e della cache RD-13.
+**Motivo:** Archive.org è lento. L'utente vuole un solo archivio in cloud, gratuito, con tutti i file già estratti e i video, come fonte principale al posto di Archive.org.
 
 **Vincoli dell'utente:** costo zero senza possibilità di addebito; un solo archivio; immagini con risoluzione e bitrate originali.
 
 **Candidato:** Cloudflare Pages gratuito con file raggruppati in pacchetti, un pacchetto per pagina. Il sito di prova ignora le letture parziali (`Range`), quindi i pacchetti grandi sono esclusi: servono circa 17.700 pacchetti di pagina, e il totale resta sotto i 20.000 file solo raggruppando anche i file senza pagina. Da chiarire: ammissibilità e riproduzione dei video, spazio totale, velocità sui dispositivi Android.
 
-**Decisione aperta:** l'utente vuole eliminare Archive.org, mentre RL-29 lo richiede come riserva. La regola resta valida finché l'utente non la modifica.
+**Archive.org:** resta come riserva, per decisione dell'utente e secondo RL-29. Si sceglie con il pulsante della fonte e subentra da solo se un file manca nel nuovo archivio.
 
 **Fatto quando:**
 - [ ] La prova `diagnostics/rd17/` è eseguita su Lenovo TB-8705F e Pixel 10a e mostra un miglioramento ripetibile.
