@@ -864,7 +864,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
     repair_by_id={str(task["page"]["page"]):task for task in repair_tasks}
     footer_by_id={str(task["page"]["page"]):task for task in footer_repair_tasks}
     certified=load_json(root/"content/it/manifest.json")["issues"].get(str(issue),{}).get("reviewed_pages",{})
-    known_terms=[]; briefs={}; finished={}
+    known_terms=[]; briefs={}; finished={}; article_titles_of={}
     failures_path=checkpoint_root/f"issue-{issue}"/"failures.json" if checkpoint_root else None
     try: failures={str(key):int(value) for key,value in load_json(failures_path).items()} if failures_path and failures_path.is_file() else {}
     except (ValueError,TypeError,AttributeError): failures={}
@@ -893,7 +893,9 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         brief=briefs.get(position)
         if brief is None: return None
         # The list checked by hand prevails over what the model remembers.
-        titles=glossary([articles[position]["article"].get("title",""),*_story_sources(root,issue)[0]],article_text(articles[position]["pages"]))
+        if position not in article_titles_of:
+            article_titles_of[position]=glossary([articles[position]["article"].get("title",""),*_story_sources(root,issue)[0]],article_text(articles[position]["pages"]))
+        titles=article_titles_of[position]
         if not titles: return brief
         return {**brief,"works":[work for work in brief["works"] if official(work["original"]) is None],"official_titles":titles,
                 "official_titles_rule":"Titoli italiani ufficiali verificati: quando il testo parla di queste opere citale con il titolo italiano, mai con quello originale o con un altro. Le stesse parole usate in senso comune e le opere omonime di altri anni non c'entrano."}

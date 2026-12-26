@@ -52,7 +52,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - **Backoff corretto** (commit `8f9ea101`): i 429 non classificabili attendono 1/2/4/8/11 ore; le attese indicate da Google non vengono moltiplicate.
 
 **Blocchi definitivi, verifica del 26 dicembre:** la simulazione senza modello dei fascicoli 4–172 ora arriva in fondo a tutti i 169; `test_translation_blocks.py` rilegge tutte le fonti a ogni run. Decisioni ed esiti:
-- **Fascicoli 55, 70 e 113:** risolto. L'utente ha autorizzato il testo già ricostruito per i loro quattro articoli senza fonte nativa (RL-09).
+- **Fascicoli 55, 70 e 113:** risolto. L'utente ha autorizzato il testo già ricostruito per i loro quattro articoli: i file nativi trovati sono vuoti o difettosi (RL-09).
 - **Pagina che non supera mai le revisioni:** risolto. Dopo 5 run resta in sospeso e l'agente prosegue, come deciso dall'utente (RL-13).
 - **Issue 4, pagine 20 e 33:** risolto. Rifatte dalla run #155, che ha completato l'issue.
 

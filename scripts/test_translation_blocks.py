@@ -48,6 +48,11 @@ class SourceTests(unittest.TestCase):
   self.assertEqual(split_story_titles(sidebar,home,["a","b lungo","c","b"]),(["a","b lungo","c"],["a","b","c"]))
 
 class IndexedArticleTests(unittest.TestCase):
+ def test_no_source_has_damaged_characters(self):
+  for issue in (50,55,70,113,126):
+   for item in _load_extracted(ROOT,issue):
+    for page in item["pages"]: self.assertNotIn("\ufffd"," ".join([page["source_heading"],*page["paragraphs"],*page["captions"],*page.get("footers",[])]),f"{issue} {page['page']}")
+
  def test_only_the_authorized_articles_use_the_indexed_text_outside_11_40(self):
   found={}
   for issue in (*range(1,11),*range(41,173)):

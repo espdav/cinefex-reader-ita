@@ -74,7 +74,7 @@ def glossary(titles:list[str],text:str="")->list[dict[str,str]]:
     keys={key for title in titles for key,_ in works_in(title,True)}
     return [{"original":original,"italian":italian} for original,italian in WORKS.items()
             if words(original) in keys or original!=italian and original not in ONLY_IN_TITLES and re.search(r"[ .]",original)
-            and re.search(r"(?<!\w)"+re.escape(original)+r"(?!\w)",text)]
+            and original in text and re.search(r"(?<!\w)"+re.escape(original)+r"(?!\w)",text)]
 
 
 def left_in_english(source:str,translated:str,entries:list[dict[str,str]])->list[str]:

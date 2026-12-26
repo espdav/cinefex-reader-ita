@@ -248,6 +248,8 @@ def _verified_tree(root:Path,issue:int,article:dict):
         raise ValueError(f"{relative}: source integrity mismatch (bytes {len(data)}/{expected_bytes}, CRC32 {actual_crc}/{expected_crc})")
     try: document=data.decode("utf-8-sig")
     except UnicodeDecodeError as exc: raise ValueError(f"{relative}: native source is not valid UTF-8") from exc
+    if article.get("format")=="native": # The same corrections of damaged characters that the Reader applies.
+        for before,after in (article.get("replacements") or {}).items(): document=document.replace(before,after)
     parser=TreeParser(); parser.feed(document); parser.close()
     return relative,refs,parser
 
