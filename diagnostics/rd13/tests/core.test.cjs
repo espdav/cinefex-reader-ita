@@ -45,3 +45,31 @@ test('preempted Prefetch resource is requeued at the head without duplication',(
 test('manifest shards append incrementally and deduplicate shared URLs',()=>{const s=createScheduler([{url:'a',issues:[1]}]);assert.equal(s.appendAssets([{url:'b',issues:[2]},{url:'a',issues:[3]}]),1);s.startGlobal();assert.equal(s.snapshot().globalPending,2);assert.equal(s.nextItem().item.url,'a');s.finish('a');assert.equal(s.nextItem().item.url,'b');});
 test('manifest append rejects conflicting metadata without mutating the catalogue',()=>{const s=createScheduler([{url:'a',type:'image',size:10,crc32:1,issues:[1]}]);assert.throws(()=>s.appendAssets([{url:'a',type:'image',size:11,crc32:1,issues:[2]}]),/Conflicting/);s.startGlobal();assert.equal(s.snapshot().globalPending,1);});
 test('new shards join a running global queue without duplicating prior assets',()=>{const s=createScheduler([{url:'a',issues:[1]}]);s.startGlobal();assert.equal(s.snapshot().globalPending,1);assert.equal(s.appendAssets([{url:'b',issues:[2]},{url:'b',issues:[3]}]),1);assert.equal(s.snapshot().globalPending,2);});
+
+test('pruning removes inactive shard entries from every queue but preserves completion checkpoints',()=>{
+  const s=createScheduler([{url:'a',issues:[1]},{url:'b',issues:[2]},{url:'c',issues:[3],home:true}]);
+  s.startGlobal();
+  assert.equal(s.snapshot().globalPending,2);
+  assert.equal(s.removeAssets(['a','c']),2);
+  assert.equal(s.snapshot().globalPending,1);
+  assert.equal(s.snapshot().homeCoverPending,0);
+  assert.equal(s.nextItem().item.url,'b');
+  s.markCompleted('b');
+  s.finish('b');
+  assert.equal(s.removeAssets(['b']),1);
+  assert.equal(s.appendAssets([{url:'b',issues:[2]}]),1);
+  assert.equal(s.snapshot().globalPending,0);
+  assert.equal(s.snapshot().completed,1);
+});
+
+test('pruning never removes an asset while its transfer slot is active',()=>{
+  const s=createScheduler([{url:'active',issues:[1]},{url:'queued',issues:[1]}]);
+  s.startGlobal();
+  const active=s.nextItem();
+  assert.equal(active.item.url,'active');
+  assert.equal(s.removeAssets(['active','queued']),1);
+  assert.equal(s.snapshot().active,1);
+  assert.equal(s.snapshot().globalPending,0);
+  s.finish('active');
+  assert.equal(s.removeAssets(['active']),1);
+});
