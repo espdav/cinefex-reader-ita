@@ -48,6 +48,16 @@ class ContextTests(unittest.TestCase):
  def test_a_very_long_article_is_read_in_parts_that_continue(self):
   calls=[]; read_article(4,{"title":"T"},[{"paragraphs":["a"*(MAX_SOURCE_CHARACTERS+10)]}],[],lambda p:calls.append(p) or json.dumps(BRIEF))
   self.assertEqual(len(calls),2); self.assertIn("PARTE PRECEDENTE",calls[1])
+ def test_a_stopped_long_reading_continues_from_the_next_part(self):
+  pages=[{"paragraphs":["a"*(MAX_SOURCE_CHARACTERS*2+10)]}]; saved=[]; calls=[]
+  def stops(prompt):
+   calls.append(prompt)
+   if len(calls)==2: raise RuntimeError("quota")
+   return json.dumps(BRIEF)
+  with self.assertRaisesRegex(RuntimeError,"quota"): read_article(4,{"title":"T"},pages,[],stops,None,saved.append)
+  self.assertEqual(len(saved),1); rest=[]
+  self.assertEqual(read_article(4,{"title":"T"},pages,[],lambda p:rest.append(p) or json.dumps(BRIEF),saved[-1],saved.append),BRIEF)
+  self.assertEqual(len(rest),2,"three parts: the first is not read again")
  def test_without_context_the_prompt_does_not_change(self):
   self.assertEqual(with_context("x MATERIALE SORGENTE JSON:\n{}",None),"x MATERIALE SORGENTE JSON:\n{}")
 if __name__=="__main__": unittest.main()

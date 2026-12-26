@@ -7,6 +7,11 @@ from typing import Callable
 DIMENSIONS=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
 class EditorialReviewError(RuntimeError):
     """Fail-closed review error; messages never include source or translation text."""
+    result=None # The valid evaluation that came with an unusable correction: the next run starts from it.
+def _unusable_correction(message:str,result:dict)->EditorialReviewError:
+    error=EditorialReviewError(message)
+    error.result={**result,"issues":result["issues"] or ["La correzione proposta non era utilizzabile: controllare e correggere il testo mantenendo la struttura."]}
+    return error
 def _same_shape(original,corrected):
     if type(original) is not type(corrected): return False
     if isinstance(original,dict): return original.keys()==corrected.keys() and all(_same_shape(original[k],corrected[k]) for k in original)
@@ -69,8 +74,8 @@ def _parse_review(raw,candidate):
         try: json.loads(corrected_text)
         except json.JSONDecodeError: corrected_text=json.dumps(after,ensure_ascii=False)
     except (TypeError,json.JSONDecodeError,EditorialReviewError):
-        raise EditorialReviewError("Editorial correction is not valid JSON") from None
-    if not _same_shape(before,after): raise EditorialReviewError("Editorial correction changed the structured output schema")
+        raise _unusable_correction("Editorial correction is not valid JSON",result) from None
+    if not _same_shape(before,after): raise _unusable_correction("Editorial correction changed the structured output schema",result)
     # The same content with another layout is not a correction.
     return result,candidate if after==before else corrected_text
 def _passed(result):
@@ -96,62 +101,90 @@ def _correct_directly(context:str,candidate:str,details:dict,corrector_call:Call
     if not _same_shape(before,after): raise EditorialReviewError("Editorial direct correction changed the structured output schema")
     return candidate if after==before else json.dumps(after,ensure_ascii=False)
 def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callable[[str],str],
-                                  corrector_call:Callable[[str],str]|None=None,context:str="",label:str="")->str:
+                                  corrector_call:Callable[[str],str]|None=None,context:str="",label:str="",
+                                  findings:dict|None=None,keep_findings:Callable[[dict|None],None]=lambda value:None)->str:
+    if findings is not None and corrector_call is not None:
+        # An earlier run evaluated this same text and stopped before correcting it: correct it now, without asking again.
+        repaired=_correct_directly(context,candidate,findings,corrector_call)
+        keep_findings(None)
+        if repaired!=candidate: return repaired
     # A malformed or schema-invalid provider response stops this run immediately.
     # The translated candidate remains checkpointed and will be reviewed again later.
-    result,corrected=_parse_review(reviewer_call(prompt),candidate)
+    def summary(result):
+        return {"scores":result["scores"],"critical_errors":result["critical_errors"],"issues":result["issues"],
+                "failed_dimensions":[key for key in DIMENSIONS if result["scores"][key]<4]}
+    def review(text):
+        try: return _parse_review(reviewer_call(text),candidate)
+        except EditorialReviewError as error:
+            if error.result is not None: keep_findings(summary(error.result))
+            raise
+    result,corrected=review(prompt)
     if _passed(result) and corrected==candidate:
         return candidate
     if corrected!=candidate:
         return corrected
-    failed_dimensions=[key for key in DIMENSIONS if result["scores"][key]<4]
-    details={"scores":result["scores"],"critical_errors":result["critical_errors"],"issues":result["issues"],
-             "failed_dimensions":failed_dimensions}
+    details=summary(result); keep_findings(details)
     correction_prompt=(prompt+"\n\nCORREZIONE OBBLIGATORIA — La valutazione precedente non ha superato il gate. "
         "Non restituire il candidato invariato e non dichiarare il lavoro superato senza correggerlo. "
         "Risolvi tutti i problemi indicati, mantieni esattamente lo schema JSON e inserisci in corrected_output "
         "l'intero JSON corretto come stringa. La risposta di correzione non sostituisce la nuova revisione: "
         "il contenuto corretto sarà sottoposto di nuovo a entrambi i controlli.\nESITO PRECEDENTE: "
         +json.dumps(details,ensure_ascii=False))
-    second,repaired=_parse_review(reviewer_call(correction_prompt),candidate)
+    second,repaired=review(correction_prompt)
     if repaired==candidate and corrector_call is not None:
         repaired=_correct_directly(context,candidate,details,corrector_call)
     if repaired==candidate:
+        keep_findings(None) # Nothing left to try with these: the next run evaluates the text again.
         # Counts only: never the findings, which quote the text.
         numbers="; ".join(f"critical {len(r['critical_errors'])}, issues {len(r['issues'])}, below 4: {sum(r['scores'][k]<4 for k in DIMENSIONS)}" for r in (result,second))
         raise EditorialReviewError(f"Editorial review failed after an explicit correction request; checkpoint not certified ({label or 'review'}: {numbers})")
     return repaired
 def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:Callable[[str],str],
-                            corrector_call:Callable[[str],str]|None=None)->str:
-    """Run a bilingual pass and a separate Italian-only pass until both pass."""
+                            corrector_call:Callable[[str],str]|None=None,
+                            resume:dict|None=None,save:Callable[[dict],None]|None=None)->str:
+    """Run a bilingual pass and a separate Italian-only pass until both pass.
+
+    After every step save receives the current text and whether it has passed the bilingual pass, so that an interrupted
+    review continues from there. A corrected text always restarts from the bilingual pass."""
     if not isinstance(source_prompt,str) or not source_prompt.strip(): raise EditorialReviewError("Editorial review requires the original source prompt")
     try: json.loads(initial_output)
     except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Initial translation response is not valid JSON") from None
-    candidate=initial_output
+    candidate=initial_output; bilingual_passed=False; findings=None
+    review_id=hashlib.sha256((source_prompt+"\0"+initial_output).encode("utf-8")).hexdigest()
+    if isinstance(resume,dict) and resume.get("review_id")==review_id and isinstance(resume.get("candidate"),str):
+        try: same=_same_shape(json.loads(initial_output),json.loads(resume["candidate"]))
+        except json.JSONDecodeError: same=False
+        if same: candidate=resume["candidate"]; bilingual_passed=resume.get("bilingual_passed") is True; findings=resume.get("findings") if isinstance(resume.get("findings"),dict) else None
+    def keep():
+        if save is not None: save({"review_id":review_id,"candidate":candidate,"bilingual_passed":bilingual_passed,"findings":findings})
+    def keep_findings(value):
+        nonlocal findings
+        findings=value; keep()
     seen_candidates={hashlib.sha256(candidate.encode('utf-8')).digest()}
     while True:
         bilingual=("REVISIONE BILINGUE — Sei un revisore editoriale italiano. Confronta integralmente la fonte autorizzata "
         "e l'output candidato. Verifica omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, misure, citazioni, "
         "terminologia VFX, titoli, didascalie, associazioni figura/testo e struttura. Non inventare contenuti. "
         +_schema_instruction()+"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt+"\n\nOUTPUT CANDIDATO:\n"+candidate)
-        corrected=_review_or_request_correction(bilingual,candidate,reviewer_call,corrector_call,"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt,"bilingual")
+        corrected=candidate if bilingual_passed else _review_or_request_correction(bilingual,candidate,reviewer_call,corrector_call,"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt,"bilingual",findings,keep_findings)
         if corrected!=candidate:
             fingerprint=hashlib.sha256(corrected.encode('utf-8')).digest()
             if fingerprint in seen_candidates:
                 raise EditorialReviewError("Bilingual editorial review correction cycle detected; checkpoint not certified")
             seen_candidates.add(fingerprint)
-            candidate=corrected
+            candidate=corrected; findings=None; keep()
             continue
+        if not bilingual_passed: bilingual_passed=True; keep()
         monolingual=("REVISIONE MONOLINGUE ITALIANA — Esamina soltanto il testo italiano qui sotto, senza consultare o "
         "ricostruire il testo sorgente. Controlla naturalezza, grammatica, sintassi, scorrevolezza, registro editoriale, "
         "coerenza terminologica VFX e uniformità interna. Mantieni invariati fatti, nomi propri, numeri, misure e struttura; "
         "non aggiungere informazioni. "+_schema_instruction()+"\n\nTESTO ITALIANO CANDIDATO:\n"+candidate)
-        corrected=_review_or_request_correction(monolingual,candidate,reviewer_call,corrector_call,"","monolingual")
+        corrected=_review_or_request_correction(monolingual,candidate,reviewer_call,corrector_call,"","monolingual",findings,keep_findings)
         if corrected!=candidate:
             fingerprint=hashlib.sha256(corrected.encode('utf-8')).digest()
             if fingerprint in seen_candidates:
                 raise EditorialReviewError("Monolingual Italian review correction cycle detected; checkpoint not certified")
             seen_candidates.add(fingerprint)
-            candidate=corrected
+            candidate=corrected; bilingual_passed=False; findings=None; keep()
             continue
         return candidate

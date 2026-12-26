@@ -4,7 +4,7 @@
 The provider client is isolated in gemini_translation.py; production is fail-closed.
 """
 from __future__ import annotations
-import json,os,tempfile,re
+import hashlib,json,os,tempfile,re
 from pathlib import Path
 from typing import Callable
 from translation_agent import audit,load_json
@@ -217,6 +217,7 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     content_changed=bool(new_ids) or any(path!="scripts/indexing/data/franchise-translations-it.json" and (not (root/path).is_file() or (root/path).read_bytes()!=payload) for path,payload in changes.items())
     entry["translated_pages"]=sorted(existing_ids|set(new_ids),key=page_sort_key)
     entry["translation_complete"]=True
+    entry.pop("reviewed_pages",None) # Needed only while the issue is incomplete.
     entry["editorial_review_complete"]=True
     if entry.get("verified") is True and content_changed:
         entry["verified"]=False
@@ -363,12 +364,26 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
     heading_done=bool(initial.get("heading_done",not bool(page.get("source_heading","").strip())))
     heading_pending=bool(page.get("source_heading","").strip()) and not heading_done
 
+    # Answers already received for the parts of a group that had to be divided.
+    pieces=dict(initial["pieces"]) if isinstance(initial.get("pieces"),dict) else {}
+    divided=set(initial["divided"]) if isinstance(initial.get("divided"),list) else set()
+
     def save_progress():
         if progress is not None:
             progress({"result":result,"done":{field:sorted(indices) for field,indices in done.items()},
-                      "heading_done":heading_done})
+                      "heading_done":heading_done,"pieces":pieces,"divided":sorted(divided)})
+
+    def piece_id(unit:dict)->str:
+        return hashlib.sha256(json.dumps(unit,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
+
+    def translate_piece(unit:dict)->dict:
+        key=piece_id(unit)
+        if key not in pieces:
+            answer=translate(unit); pieces[key]=answer; save_progress()
+        return pieces[key]
 
     def split_unit(unit:dict)->dict:
+        if piece_id(unit) not in divided: divided.add(piece_id(unit)); save_progress()
         for field in ("paragraphs","captions","footers"):
             values=unit.get(field,[])
             if len(values)>1:
@@ -380,7 +395,7 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
                 if field=="paragraphs" and "paragraph_types" in unit:
                     left["paragraph_types"]=unit["paragraph_types"][:middle]
                     right["paragraph_types"]=unit["paragraph_types"][middle:]
-                first=translate(left); second=translate(right)
+                first=translate_piece(left); second=translate_piece(right)
                 return {"page":page_id,"heading":first["heading"] or second["heading"],
                         "paragraphs":first["paragraphs"]+second["paragraphs"],
                         "captions":first["captions"]+second["captions"],
@@ -395,7 +410,7 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
                         child[field]=[segment]
                         if field=="paragraphs" and "paragraph_types" in unit:
                             child["paragraph_types"]=[unit["paragraph_types"][0]]
-                        translated=translate(child)
+                        translated=translate_piece(child)
                         translated_segments.append(translated[field][0])
                         if index==0: heading=translated["heading"]
                     return {"page":page_id,"heading":heading,"paragraphs":
@@ -408,11 +423,13 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
             translated=[]
             for segment in segments:
                 child={"page":page_id,"source_heading":segment,"paragraphs":[],"captions":[],"footers":[]}
-                translated.append(translate(child)["heading"])
+                translated.append(translate_piece(child)["heading"])
             return {"page":page_id,"heading":" ".join(translated),"paragraphs":[],"captions":[],"footers":[]}
         raise RuntimeError(f"Issue {issue} page {page_id}: output limit reached for an indivisible editorial block")
 
     def translate(unit:dict)->dict:
+        # The group was already divided by an earlier run: continue with its parts instead of asking for the whole again.
+        if piece_id(unit) in divided: return split_unit(unit)
         prompt=build_translation_prompt(issue,article,[unit])
         if len(prompt)>MAX_TRANSLATION_PROMPT_CHARACTERS:
             raise ValueError(f"Issue {issue} page {page_id}: one editorial unit exceeds the prompt safety limit")
@@ -476,12 +493,13 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
                 result["heading"]=translated["heading"]; heading_pending=False; heading_done=True
             # An empty line separates paragraphs in the record: inside one block it would count as another paragraph.
             for index,value in zip(indices,translated[field],strict=True): result[field][index]=re.sub(r"\n\s*\n","\n",value)
+            pieces.clear(); divided.clear()
             done[field].update(indices); save_progress()
 
     if heading_pending:
         unit={"page":page_id,"source_heading":page["source_heading"],"paragraphs":[],"captions":[],"footers":[]}
         result["heading"]=translate(unit)["heading"]
-        heading_pending=False; heading_done=True; save_progress()
+        heading_pending=False; heading_done=True; pieces.clear(); divided.clear(); save_progress()
     return result
 
 def _chunk_review_entries(entries:list[tuple[dict,dict]],max_characters:int=MAX_REVIEW_BATCH_CHARACTERS)->list[list[tuple[dict,dict]]]:
@@ -498,14 +516,15 @@ def _chunk_review_entries(entries:list[tuple[dict,dict]],max_characters:int=MAX_
 
 
 def _review_page_batch(article:dict,entries:list[tuple[dict,dict]],reviewer_call:Callable[[str],str],
-                       corrector_call:Callable[[str],str]|None=None,context:dict|None=None)->list[dict]:
+                       corrector_call:Callable[[str],str]|None=None,context:dict|None=None,
+                       resume:dict|None=None,save:Callable[[dict],None]|None=None)->list[dict]:
     """Run the two independent editorial passes over a bounded batch of complete pages."""
     from translation_self_review import iteratively_self_review
     source_context=json.dumps({"article":article,"pages":[source for source,_ in entries]},ensure_ascii=False)
     if context: source_context=NOTE+json.dumps(context,ensure_ascii=False)+"\n\nFONTE DELLE PAGINE:\n"+source_context
     candidate=json.dumps([record for _,record in entries],ensure_ascii=False)
     try:
-        reviewed=iteratively_self_review(source_context,candidate,reviewer_call,corrector_call)
+        reviewed=iteratively_self_review(source_context,candidate,reviewer_call,corrector_call,resume,save)
     except RuntimeError as exc:
         if "max_completion_tokens" in str(exc) and len(entries)>1:
             middle=len(entries)//2
@@ -521,7 +540,6 @@ def _review_page_batch(article:dict,entries:list[tuple[dict,dict]],reviewer_call
 def _load_page_checkpoint(path:Path|None,issue:int,page_id:str,source_page:dict,source_file:str)->dict|None:
     if path is None or not path.is_file(): return None
     payload=load_json(path)
-    import hashlib
     fingerprint=hashlib.sha256(json.dumps(source_page,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
     if (not isinstance(payload,dict) or payload.get("issue")!=issue or
         str(payload.get("page"))!=str(page_id) or payload.get("source_fingerprint")!=fingerprint or
@@ -529,6 +547,11 @@ def _load_page_checkpoint(path:Path|None,issue:int,page_id:str,source_page:dict,
         raise ValueError(f"Issue {issue} page {page_id}: persisted checkpoint identity or source fingerprint mismatch")
     _validate_existing_record(payload["record"],issue,source_file,source_page,allow_prefix_repair=(issue,str(page_id)) in PREFIX_REPAIR_ALLOWLIST)
     return payload
+
+
+def _certificate(source_page:dict,record:dict)->str:
+    """Identifies a page that passed both reviews: it is valid only for exactly this source and this translation."""
+    return hashlib.sha256(json.dumps([source_page,record],ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def publish_reviewed_pages(root:Path,checkpoint_root:Path)->dict:
@@ -541,7 +564,7 @@ def publish_reviewed_pages(root:Path,checkpoint_root:Path)->dict:
     entry=manifest["issues"].get(str(issue)) if issue is not None else None
     # Issues 1 and 2 are already complete: their second review is published only as a whole.
     if report.get("source_coverage_blocked") or not isinstance(entry,dict) or entry.get("verified") is not False or entry.get("translation_complete") is True: return result
-    changes={}; updated=set(); available=[]; total=0
+    changes={}; updated=set(); available=[]; total=0; certified=dict(entry.get("reviewed_pages",{}))
     for item in _load_extracted(root,issue):
         for source_page in item["pages"]:
             total+=1; page_id=canonical_page_ref(source_page["page"]); path=_record_path(root,issue,page_id)
@@ -552,9 +575,10 @@ def publish_reviewed_pages(root:Path,checkpoint_root:Path)->dict:
                     changes[f"content/it/issues/{issue}/pages/{page_filename(page_id)}.json"]=payload
                     if path.is_file(): updated.add(page_id)
                 available.append(page_id)
+                if saved.get("context"): certified[page_id]=_certificate(source_page,saved["record"])
             elif path.is_file(): available.append(page_id)
     result.update({"available_pages":len(available),"source_pages":total})
-    if not changes: return result
+    if not changes and certified==entry.get("reviewed_pages",{}): return result
     result["published_pages"]=len(changes)
     index=root/"issues"/str(issue)/"index.html"
     from translation_metadata import apply_reader_localization_scripts
@@ -562,6 +586,7 @@ def publish_reviewed_pages(root:Path,checkpoint_root:Path)->dict:
         copy=Path(directory)/"index.html"; copy.write_bytes(index.read_bytes()); apply_reader_localization_scripts(copy)
         if copy.read_bytes()!=index.read_bytes(): changes[f"issues/{issue}/index.html"]=copy.read_bytes()
     entry["translated_pages"]=sorted(available,key=page_sort_key); entry["status"]="in_progress"
+    if certified: entry["reviewed_pages"]={key:certified[key] for key in sorted(certified,key=page_sort_key)}
     changes["content/it/manifest.json"]=(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     apply_issue_changes(root,changes,allow_existing_page_updates=updated)
     result["writes_performed"]=True
@@ -618,23 +643,21 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
     checkpoint_root=Path(os.environ.get("CINEFEX_CHECKPOINT_DIR","")) if os.environ.get("CINEFEX_CHECKPOINT_DIR") else None
     def checkpoint_path(page_id):
         return checkpoint_root/f"issue-{issue}"/"pages"/f"{page_filename(page_id)}.json" if checkpoint_root else None
-    def progress_path(page_id):
-        return checkpoint_root/f"issue-{issue}"/"pages"/f"{page_filename(page_id)}.progress.json" if checkpoint_root else None
-    def read_progress(page_id,source_page):
-        path=progress_path(page_id)
+    def progress_path(page_id,kind="progress"):
+        return checkpoint_root/f"issue-{issue}"/"pages"/f"{page_filename(page_id)}.{kind}.json" if checkpoint_root else None
+    def read_progress(page_id,source_page,kind="progress"):
+        path=progress_path(page_id,kind)
         if path is None or not path.is_file(): return None
         payload=load_json(path)
-        import hashlib
         fingerprint=hashlib.sha256(json.dumps(source_page,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
         if (not isinstance(payload,dict) or payload.get("schema")!=1 or payload.get("issue")!=issue or
             str(payload.get("page"))!=str(page_id) or payload.get("source_fingerprint")!=fingerprint or
             not isinstance(payload.get("progress"),dict)):
             raise ValueError(f"Issue {issue} page {page_id}: persisted partial translation checkpoint is invalid")
         return payload["progress"]
-    def write_progress(page_id,source_page,state):
-        path=progress_path(page_id)
+    def write_progress(page_id,source_page,state,kind="progress"):
+        path=progress_path(page_id,kind)
         if path is None: return
-        import hashlib
         fingerprint=hashlib.sha256(json.dumps(source_page,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
         payload={"schema":1,"issue":issue,"page":str(page_id),"source_fingerprint":fingerprint,"progress":state}
         path.parent.mkdir(parents=True,exist_ok=True)
@@ -648,17 +671,17 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             except FileNotFoundError: pass
             raise
     def clear_progress(page_id):
-        path=progress_path(page_id)
-        if path is not None:
-            try: path.unlink()
-            except FileNotFoundError: pass
+        for kind in ("progress","repair","footers","review"):
+            path=progress_path(page_id,kind)
+            if path is not None: path.unlink(missing_ok=True)
+    def resumable(page_id,source_page,kind):
+        return {"resume":read_progress(page_id,source_page,kind),"progress":lambda state: write_progress(page_id,source_page,state,kind)}
     def read_checkpoint(page_id,source_page):
         source_file=next(item["source_file"] for item in articles if any(str(p["page"])==str(page_id) for p in item["pages"]))
         return _load_page_checkpoint(checkpoint_path(page_id),issue,page_id,source_page,source_file)
     def write_checkpoint(page_id,source_page,record,stage):
         path=checkpoint_path(page_id)
         if path is None: return
-        import hashlib
         fingerprint=hashlib.sha256(json.dumps(source_page,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
         payload={"schema":1,"issue":issue,"page":str(page_id),"source_fingerprint":fingerprint,
                  "stage":stage,"record":record,"context":True}
@@ -678,7 +701,6 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         path=metadata_checkpoint_path(key)
         if path is None or not path.is_file(): return None
         payload=load_json(path)
-        import hashlib
         fingerprint=hashlib.sha256(json.dumps(source,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
         if (not isinstance(payload,dict) or payload.get("schema")!=1 or payload.get("issue")!=issue or
             payload.get("key")!=key or payload.get("source_fingerprint")!=fingerprint or
@@ -688,7 +710,6 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
     def write_metadata_checkpoint(key,source,value,stage):
         path=metadata_checkpoint_path(key)
         if path is None: return
-        import hashlib
         fingerprint=hashlib.sha256(json.dumps(source,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
         payload={"schema":1,"issue":issue,"key":key,"source_fingerprint":fingerprint,"stage":stage,"value":value}
         path.parent.mkdir(parents=True,exist_ok=True)
@@ -711,6 +732,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         return reviewer(prompt) if reviewer is not None else ""
     repair_by_id={str(task["page"]["page"]):task for task in repair_tasks}
     footer_by_id={str(task["page"]["page"]):task for task in footer_repair_tasks}
+    certified=load_json(root/"content/it/manifest.json")["issues"].get(str(issue),{}).get("reviewed_pages",{})
     known_terms=[]
     for position,item in enumerate(articles):
         # The whole article is read once, before its first page still to translate or review, and only if there is one.
@@ -720,13 +742,18 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         def article_context():
             nonlocal brief
             if brief is None and reviewer is not None:
-                brief=read_article(issue,item["article"],item["pages"],known_terms,counted_translator)
+                brief=read_article(issue,item["article"],item["pages"],known_terms,counted_translator,
+                    (read_metadata_checkpoint(f"context-{position}-parts",context_source) or {}).get("value"),
+                    lambda state: write_metadata_checkpoint(f"context-{position}-parts",context_source,state,"translated"))
                 write_metadata_checkpoint(f"context-{position}",context_source,brief,"translated")
             return brief
         previous=""
         for source_page in item["pages"]:
             page_id=str(source_page["page"])
             prior=read_checkpoint(page_id,source_page)
+            # The cache of the checkpoints is gone: the repository remembers which published pages were already certified.
+            if prior is None and page_id in existing and certified.get(page_id)==_certificate(source_page,existing[page_id]):
+                prior={"stage":"reviewed","record":existing[page_id],"context":True}
             # Pages reviewed before the article context existed are reviewed once more with it; meanwhile they stay publishable.
             if prior and prior["stage"]=="reviewed" and (prior.get("context") or reviewer is None):
                 current=prior["record"]
@@ -745,7 +772,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                     current=dict(page_updates.get(page_id) or current)
                     if page_id in repair_by_id:
                         task=repair_by_id[page_id]
-                        translated=_translate_page_units(issue,item["article"],task["page"],counted_translator,context=article_context(),previous=current.get("translation",""))
+                        translated=_translate_page_units(issue,item["article"],task["page"],counted_translator,context=article_context(),previous=current.get("translation",""),**resumable(page_id,task["page"],"repair"))
                         original=current.get("translation","")
                         addition="\n\n".join(translated["paragraphs"])
                         current["translation"]=original+("\n\n" if original else "")+addition
@@ -755,20 +782,22 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                                     task["page"].get("paragraph_types",[]),translated["paragraphs"],strict=True)]
                     if page_id in footer_by_id:
                         task=footer_by_id[page_id]
-                        translated=_translate_page_units(issue,item["article"],task["page"],counted_translator,context=article_context())
+                        translated=_translate_page_units(issue,item["article"],task["page"],counted_translator,context=article_context(),**resumable(page_id,task["page"],"footers"))
                         current["footers"]=translated["footers"]
                     if page_id in legacy_footer_migration_ids:
                         current=page_updates.get(page_id,current)
                     write_checkpoint(page_id,source_page,current,"translated")
                 if reviewer is not None:
                     reviewed=_review_page_batch(item["article"],[(source_page,current)],
-                        lambda prompt: counted_reviewer(prompt),counted_translator,article_context())[0]
+                        lambda prompt: counted_reviewer(prompt),counted_translator,article_context(),
+                        read_progress(page_id,source_page,"review"),lambda state: write_progress(page_id,source_page,state,"review"))[0]
                     _validate_existing_record(reviewed,issue,item["source_file"],source_page,
                         allow_prefix_repair=(issue,page_id) in PREFIX_REPAIR_ALLOWLIST)
                     if not _footer_translations_complete(reviewed,source_page):
                         raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
                     current=reviewed
                     write_checkpoint(page_id,source_page,current,"reviewed")
+                    clear_progress(page_id)
             if page_id in existing:
                 if current != existing[page_id]:
                     page_updates[page_id]=current
@@ -834,7 +863,9 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         else:
             metadata_source=json.dumps(metadata_source_value,ensure_ascii=False)
             metadata_candidate=json.dumps(metadata_candidate_value,ensure_ascii=False)
-            reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer,counted_translator)
+            reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer,counted_translator,
+                (read_metadata_checkpoint("metadata-review",metadata_review_fingerprint) or {}).get("value"),
+                lambda state: write_metadata_checkpoint("metadata-review",metadata_review_fingerprint,state,"translated"))
             reviewed=json.loads(reviewed_metadata)
             write_metadata_checkpoint("reviewed-metadata",metadata_review_fingerprint,reviewed,"reviewed")
         titles=reviewed["story_titles"]

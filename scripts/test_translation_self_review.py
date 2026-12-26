@@ -125,6 +125,33 @@ class EditorialSelfReviewTests(unittest.TestCase):
  def test_schema_change_blocks(self):
   with self.assertRaisesRegex(EditorialReviewError,"changed the structured output schema"):
    iteratively_self_review(self.source,self.draft,lambda p:review(self.draft,corrected='{"pages":[]}'))
+ def resumed(self,first,second,corrector=None):
+  """Two runs: the first stops, the second receives what was saved."""
+  saved=[]
+  def play(answers,log):
+   def call(prompt):
+    log.append(prompt); answer=answers.pop(0)
+    if answer is None: raise RuntimeError("quota")
+    return answer
+   return call
+  one,two=[],[]
+  with self.assertRaises(RuntimeError) as caught: iteratively_self_review(self.source,self.draft,play(first,one),corrector,None,saved.append)
+  state=json.loads(json.dumps(saved[-1])) if saved else None
+  return iteratively_self_review(self.source,self.draft,play(second,two),corrector,state,saved.append),one,two,str(caught.exception)
+ def test_review_continues_after_the_pass_already_superated(self):
+  result,one,two,_=self.resumed([review(self.draft),None],[review(self.draft)])
+  self.assertEqual(result,self.draft); self.assertEqual(len(two),1); self.assertIn("REVISIONE MONOLINGUE",two[0])
+ def test_a_corrected_text_is_not_lost_and_repeats_both_passes(self):
+  result,one,two,_=self.resumed([review(self.draft,3,["Omission"],corrected=self.fixed),None],[review(self.fixed),review(self.fixed)])
+  self.assertEqual(result,self.fixed); self.assertIn("REVISIONE BILINGUE",two[0]); self.assertIn(self.fixed,two[0]); self.assertIn("REVISIONE MONOLINGUE",two[1])
+ def test_after_an_unusable_correction_the_next_run_corrects_without_evaluating_again(self):
+  for bad in ('{"pages":[]}',"not json"):
+   asked=[]
+   result,one,two,error=self.resumed([review(self.draft,3,["Omission"],corrected=bad)],[review(self.fixed),review(self.fixed)],lambda p:asked.append(p) or self.fixed)
+   self.assertEqual(json.loads(result),json.loads(self.fixed)); self.assertEqual((len(one),len(asked),len(two)),(1,1,2)); self.assertIn("Omission",asked[0]); self.assertNotIn("Omission",error)
+ def test_a_saved_state_of_another_text_is_ignored(self):
+  calls=[]; state={"review_id":"x","candidate":self.fixed,"bilingual_passed":True}
+  self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:calls.append(p) or review(self.draft),None,state),self.draft); self.assertEqual(len(calls),2)
  def test_provider_quota_error_propagates(self):
   calls=[]
   def provider(prompt): calls.append(1); raise RuntimeError("Workers AI quota reached")

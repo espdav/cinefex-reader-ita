@@ -10,8 +10,9 @@ import json
 from typing import Callable
 from translation_prompt import VFX_PRESERVATION_INSTRUCTION
 
-# Far below the context window and the tokens per minute of the model; a longer article is read in consecutive parts.
-MAX_SOURCE_CHARACTERS=400000
+# About 30,000 tokens: the free limit of tokens per minute is not published, so a longer article is read in consecutive
+# parts, each saved before the next one.
+MAX_SOURCE_CHARACTERS=120000
 MAX_BRIEF_CHARACTERS=6000
 MAX_PREVIOUS_CHARACTERS=800
 LISTS={"people":("name","role",40),"works":("original","italian",30),"terms":("original","italian",50)}
@@ -63,14 +64,17 @@ def parse_context_response(response:str)->dict:
     return brief
 
 
-def read_article(issue:int,article:dict,pages:list[dict],known:list[dict],translator:Callable[[str],str])->dict:
-    text=article_text(pages); brief=None
-    for start in range(0,max(len(text),1),MAX_SOURCE_CHARACTERS):
+def read_article(issue:int,article:dict,pages:list[dict],known:list[dict],translator:Callable[[str],str],
+                 resume:dict|None=None,save:Callable[[dict],None]|None=None)->dict:
+    text=article_text(pages); brief=None; begin=0
+    if resume: brief,begin=resume["brief"],resume["next"]
+    for start in range(begin,max(len(text),1),MAX_SOURCE_CHARACTERS):
         prompt=build_context_prompt(issue,article,text[start:start+MAX_SOURCE_CHARACTERS],known,brief)
         try: brief=parse_context_response(translator(prompt))
         except ValueError as error:
             # One request to repair the format, as for the pages; then the run stops and resumes from here.
             brief=parse_context_response(translator(prompt.replace("\n\nARTICOLO COMPLETO:\n",f"\n\nLa risposta precedente è stata rifiutata ({error}). Restituisci soltanto il JSON richiesto."+"\n\nARTICOLO COMPLETO:\n",1)))
+        if save is not None and start+MAX_SOURCE_CHARACTERS<len(text): save({"brief":brief,"next":start+MAX_SOURCE_CHARACTERS})
     return brief
 
 
