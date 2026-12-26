@@ -118,7 +118,7 @@ jobs:
                   print("Sequenza completata: nessun fascicolo eleggibile.")
                   raise SystemExit(0)
               raise SystemExit("Executor did not confirm a complete issue write.")
-          if not report.get("translation_complete_after_commit") or not report.get("candidate_issue"):
+          if not (report.get("translation_complete_after_commit") or report.get("pending_pages")) or not report.get("candidate_issue"):
               raise SystemExit("Executor report is incomplete.")
           with open(sys.argv[2],"a",encoding="utf-8") as output:
               output.write("has_work=true\n")

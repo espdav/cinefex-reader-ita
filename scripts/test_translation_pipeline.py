@@ -137,10 +137,8 @@ class PipelineTests(unittest.TestCase):
   self.assertFalse(result["writes_performed"])
 
  def test_every_issue_passes_the_preflight_before_its_turn_comes(self):
-  from test_translation_blocks import WAITING_FOR_A_DECISION
   root=Path(__file__).resolve().parents[1]
   for issue in range(3,173):
-   if issue in WAITING_FOR_A_DECISION: continue
    with self.subTest(issue=issue),patch("translation_pipeline.audit",return_value={"candidate_issue":issue}):
     self.assertGreater(translation_pipeline.prepare_issue(root)["source_page_count"],0)
 

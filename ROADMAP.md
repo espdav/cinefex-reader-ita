@@ -51,10 +51,10 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 - **Worker Cloudflare attivo:** lo screenshot dell'utente mostra invocazioni ogni 15 minuti dalle 19:00 del 25 alle 04:30 del 26 dicembre. Dispatch confermate: #62, #63 e #64 (19:00, 20:00, 21:00). In seguito gli avvii causati dai push hanno mantenuto l'intervallo sotto i 55 minuti e il Worker non ha inviato altre dispatch.
 - **Backoff corretto** (commit `8f9ea101`): i 429 non classificabili attendono 1/2/4/8/11 ore; le attese indicate da Google non vengono moltiplicate.
 
-**Blocchi definitivi, verifica del 26 dicembre:** la simulazione senza modello dei fascicoli 4–172 ora arriva in fondo a 166 su 169; `test_translation_blocks.py` rilegge tutte le fonti a ogni run. Restano da decidere con l'utente:
-- **Fascicoli 55, 70 e 113:** quattro articoli hanno solo il testo indicizzato, che RL-09 ammette per i soli 11–40. Senza una deroga l'agente si ferma al 55.
-- **Pagina che non supera mai le revisioni:** ora aspetta in fondo al fascicolo e dal terzo tentativo la run avvisa. Le altre pagine escono, ma RL-10 e RL-13 vietano di passare al fascicolo successivo.
-- **Issue 4, pagine 20 e 33:** pubblicate con parti in inglese; issue riaperto, l'agente rifà soltanto queste due pagine.
+**Blocchi definitivi, verifica del 26 dicembre:** la simulazione senza modello dei fascicoli 4–172 ora arriva in fondo a tutti i 169; `test_translation_blocks.py` rilegge tutte le fonti a ogni run. Decisioni ed esiti:
+- **Fascicoli 55, 70 e 113:** risolto. L'utente ha autorizzato il testo già ricostruito per i loro quattro articoli senza fonte nativa (RL-09).
+- **Pagina che non supera mai le revisioni:** risolto. Dopo 5 run resta in sospeso e l'agente prosegue, come deciso dall'utente (RL-13).
+- **Issue 4, pagine 20 e 33:** risolto. Rifatte dalla run #155, che ha completato l'issue.
 
 **Piano di verifica, approvazione e chiusura RD-14:** RD-14 è una task infrastrutturale di attivazione/collaudo, non il contenitore delle 172 traduzioni. Sarà chiusa soltanto quando l'agente dimostra continuità, correttezza editoriale e passaggio automatico al fascicolo successivo. Le verifiche si svolgono in quest'ordine:
 

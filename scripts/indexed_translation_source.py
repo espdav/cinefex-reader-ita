@@ -21,10 +21,22 @@ def _join_parts(block,pages,part_text):
         pieces.append(value)
     return "".join(pieces).strip()
 
+# The only articles outside the issues 11–40 without a native source: authorized by the user on 26 December 2026 (RL-09).
+AUTHORIZED_ARTICLES={55:{"11","12"},70:{"1"},113:{"1"}}
+
+def extract_indexed_article(root:Path,issue:int,article:dict)->dict:
+    """One authorized article of an issue whose other articles have a native source."""
+    if str(article.get("id")) not in AUTHORIZED_ARTICLES.get(issue,()):
+        raise ValueError(f"Issue {issue} article {article.get('id')}: indexed text is not authorized outside issues 11–40")
+    _,read_assignment,_,validate=_reader_tools()
+    config=read_assignment(root/"issues"/str(issue)/"reading.js")
+    validate(config,root)
+    return _extract_articles(root,issue,[article])[0]
+
 def extract_issue_indexed_sources(root:Path,issue:int)->list[dict]:
     if not isinstance(issue,int) or not 11<=issue<=40:
         raise ValueError("Indexed extraction is restricted to issues 11–40")
-    part_text,read_assignment,read_index,validate=_reader_tools()
+    _,read_assignment,_,validate=_reader_tools()
     config_path=root/"issues"/str(issue)/"reading.js"
     config=read_assignment(config_path)
     if config.get("issue")!=issue or not isinstance(config.get("articles"),list):
@@ -34,12 +46,16 @@ def extract_issue_indexed_sources(root:Path,issue:int)->list[dict]:
     # Existing mapping validation checks the source CRCs, UTF-16 offsets,
     # correction ranges, page assignments, and image metadata.
     validate(config,root)
+    return _extract_articles(root,issue,config["articles"])
+
+def _extract_articles(root:Path,issue:int,articles:list[dict])->list[dict]:
+    part_text,read_assignment,read_index,_=_reader_tools()
     indexed_pages=read_index(root,issue)
     issue_data=read_assignment(root/"issues"/str(issue)/"data.js")
     page_metadata={str(page.get("ref")):page for page in issue_data.get("pages",[]) if isinstance(page,dict)}
     source_file=f"assets/data/search/text/{issue}.js"
     output=[]
-    for article in config["articles"]:
+    for article in articles:
         refs=[str(ref) for ref in article.get("refs",[])]
         if not refs or len(refs)!=len(set(refs)):
             raise ValueError(f"Issue {issue} article {article.get('id')}: invalid page refs")

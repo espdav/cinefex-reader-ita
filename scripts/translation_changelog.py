@@ -59,8 +59,8 @@ def prepend_entry(content:str,report:dict,when:datetime,completed_rd:list[str]|N
     action="Revisione editoriale retroattiva" if report.get("retroactive_review") else "Produzione traduttiva"
     entry=(f"- **{stamp}:** {action} dell'issue {issue} registrata: {pages} nuove pagine e "
            f"{updated} record preesistenti integrati ({footer_repairs} footer ripristinati; {footer_migrations} footer legacy separati); "
-           f"{stories} titoli storia, {articles} titoli articolo e {related} voci correlate verificati strutturalmente; manifest aggiornato con "
-           "`translation_complete: true` e " +
+           f"{stories} titoli storia, {articles} titoli articolo e {related} voci correlate verificati strutturalmente; manifest aggiornato con " +
+           ("`translation_complete: false`, in sospeso dopo troppi tentativi le pagine "+", ".join(sorted(report["pending_pages"]))+", e " if report.get("pending_pages") else "`translation_complete: true` e ") +
            ("`verified: true` conservato." if report.get("verified_after_commit") is True else "`verified: false`; se il contenuto verificato è cambiato serve una nuova verifica Reader.") +
            " La verifica Reader resta separata e non blocca l'avanzamento al fascicolo successivo.")
     if detail: entry += " Titoli (originale → italiano): " + detail + "."
@@ -142,7 +142,7 @@ def _close_rd(roadmap: str, code: str, next_code: str | None) -> str:
 
 
 def transition_completed_translation_rd(roadmap: str, manifest: dict) -> tuple[str, list[str]]:
-    """Close translation roadmap milestones only when every issue in the range is certified."""
+    """Close translation roadmap milestones only when every issue in the range is certified, or complete except for the pages set aside."""
     completed = []
     milestones = (("RD-05", 4, 10, "RD-07"), ("RD-07", 11, 172, None))
     for code, first, last, next_code in milestones:
@@ -153,7 +153,7 @@ def transition_completed_translation_rd(roadmap: str, manifest: dict) -> tuple[s
         if not re.search(r"\*\*Stato:\*\* IN CORSO", section):
             continue
         issues = manifest.get("issues", {})
-        if all(isinstance(issues.get(str(n)), dict) and issues[str(n)].get("translation_complete") is True
+        if all(isinstance(issues.get(str(n)), dict) and (issues[str(n)].get("translation_complete") is True or issues[str(n)].get("pending_pages"))
                for n in range(first, last + 1)):
             roadmap = _close_rd(roadmap, code, next_code)
             completed.append(code)

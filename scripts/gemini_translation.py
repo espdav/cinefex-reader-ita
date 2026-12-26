@@ -97,6 +97,10 @@ def run_gemini_prompt(prompt:str,*,environ:dict[str,str]|None=None,opener:Callab
                 continue
             if exc.code==503:
                 raise GeminiInvocationError("Gemini returned HTTP 503 on both supported API transports; bounded recovery exhausted") from None
+            if exc.code==400:
+                try: detail=exc.read(); rejected_key=b"API_KEY" in detail or b"API key" in detail
+                except Exception: rejected_key=False
+                if rejected_key: raise GeminiInvocationError("Gemini rejected the API key; no further attempt") from None
             raise (_content_error if exc.code==400 else GeminiInvocationError)(f"Gemini HTTP error {exc.code}; no further attempt and no checkpoint write") from None
         except (urllib.error.URLError,TimeoutError,OSError):
             raise GeminiInvocationError("Gemini network request failed or timed out; no retry") from None

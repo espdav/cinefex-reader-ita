@@ -105,8 +105,20 @@ def verify_native_sources(root: Path, issue: int) -> list[str]:
 
 
 
+def pending_pages(entry: dict) -> dict[str, int]:
+    """Pages set aside after too many failed attempts (page → attempts), while the rest of the issue is complete."""
+    value = entry.get("pending_pages", {}) if isinstance(entry, dict) else {}
+    if not isinstance(value, dict) or any(not isinstance(n, int) or isinstance(n, bool) or n < 1 for n in value.values()):
+        raise ValueError("pending_pages must be an object of page and attempts")
+    return {canonical_page_ref(page): attempts for page, attempts in value.items()}
+
+
+# A page set aside is tried again after the sequence; from here on it no longer keeps the retro-review waiting.
+RETRO_REVIEW_AFTER_ATTEMPTS = 10
+
+
 def select_next_issue(manifest: dict) -> int | None:
-    """Translate issues 3–172 in order, then retro-review already completed issues 1–2."""
+    """Translate issues 3–172 in order, then the pages set aside, then retro-review already completed issues 1–2."""
     issues = manifest.get("issues")
     if not isinstance(issues, dict):
         raise ValueError("Translation manifest issues must be an object")
@@ -128,6 +140,8 @@ def select_next_issue(manifest: dict) -> int | None:
             raise ValueError(f"Issue {number}: translation_complete must be an explicit boolean")
         if verified and not translation_complete:
             raise ValueError(f"Issue {number}: verified issue cannot have incomplete translation")
+        if not translation_complete and pending_pages(entry):
+            continue # The other pages are complete: the user allowed the sequence to go on (RL-13).
         if candidate is None and not translation_complete:
             candidate = number
         elif candidate is not None and translation_complete:
@@ -137,6 +151,10 @@ def select_next_issue(manifest: dict) -> int | None:
             )
     if candidate is not None:
         return candidate
+    waiting = sorted((max(pending_pages(issues[str(n)]).values()), n) for n in range(FIRST_ISSUE, TOTAL_ISSUES + 1)
+                     if not issues[str(n)].get("translation_complete") and pending_pages(issues[str(n)]))
+    if waiting and waiting[0][0] < RETRO_REVIEW_AFTER_ATTEMPTS:
+        return waiting[0][1]
     for number in RETRO_REVIEW_ISSUES:
         entry=issues[str(number)]
         if not isinstance(entry,dict):
@@ -146,7 +164,7 @@ def select_next_issue(manifest: dict) -> int | None:
             raise ValueError(f"Issue {number}: editorial_review_complete must be a boolean")
         if not reviewed:
             return number
-    return None
+    return waiting[0][1] if waiting else None
 
 
 def indexed_source_files(root: Path, issue: int) -> list[str]:
@@ -178,10 +196,12 @@ def _section_status(roadmap: str, code: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
-def validate_roadmap_phase(roadmap: str, candidate_issue: int | None) -> str | None:
+def validate_roadmap_phase(roadmap: str, candidate_issue: int | None, retry: bool = False) -> str | None:
     """Enforce the roadmap sequence RD-03 → RD-05 → RD-07."""
     if candidate_issue is None:
         return None
+    if retry: # A page set aside is tried again when its phase is already closed.
+        return "PENDING-PAGES"
     if candidate_issue == 3:
         if _registry_status(roadmap, "RD-03") != "ATTIVO" or _section_status(roadmap, "RD-03") != "IN CORSO":
             raise ValueError("Issue 3 can run only while RD-03 is the active methodology task")
@@ -236,7 +256,7 @@ def audit(root: Path) -> dict:
         raise ValueError("ROADMAP.md does not declare strict sequential translation order")
 
     candidate_issue = select_next_issue(manifest)
-    active_roadmap_rd = validate_roadmap_phase(roadmap, candidate_issue)
+    active_roadmap_rd = validate_roadmap_phase(roadmap, candidate_issue, bool(candidate_issue and pending_pages(manifest["issues"][str(candidate_issue)])))
     checkpoint_summary = {}
     source_review_blockers=[]
     for number in range(1, TOTAL_ISSUES + 1):

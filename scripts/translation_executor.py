@@ -7,7 +7,7 @@ from __future__ import annotations
 import hashlib,json,os,tempfile,re
 from pathlib import Path
 from typing import Callable
-from translation_agent import audit,load_json
+from translation_agent import audit,load_json,pending_pages
 from translation_prompt import build_translation_prompt,parse_translation_response,build_story_titles_prompt,parse_story_titles_response,build_article_titles_prompt,parse_article_titles_response,chunk_translation_pages,MAX_TRANSLATION_PROMPT_CHARACTERS
 from translation_source import extract_issue_native_sources
 from indexed_translation_source import extract_issue_indexed_sources
@@ -177,7 +177,7 @@ def _metadata_changes(root:Path,issue:int,titles:list[str],article_titles:list[s
                 f"issues/{issue}/reading.js":reading_copy.read_bytes(),
                 f"issues/{issue}/index.html":index_copy.read_bytes()}
 
-def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None,*,allow_existing_overwrite:bool=False,allow_verified_review:bool=False)->dict[str,bytes]:
+def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list[dict],titles:list[str],article_titles:list[str],related_titles:dict[str,str]|None=None,page_updates:dict[str,dict]|None=None,*,allow_existing_overwrite:bool=False,allow_verified_review:bool=False,pending:dict[str,int]|None=None,reviewed_pages:dict[str,str]|None=None)->dict[str,bytes]:
     expected={canonical_page_ref(page["page"]) for item in articles for page in item["pages"]}
     if not expected: raise ValueError(f"Issue {issue}: no translatable source pages")
     existing_dir=root/"content/it/issues"/str(issue)/"pages"
@@ -190,8 +190,9 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
     new_ids=[canonical_page_ref(record["page"]) for record in new_records]
     if len(new_ids)!=len(set(new_ids)) or set(new_ids)&existing_ids:
         raise ValueError(f"Issue {issue}: new page records collide with existing checkpoints")
-    if existing_ids|set(new_ids)!=expected:
-        missing=sorted(expected-(existing_ids|set(new_ids)),key=page_sort_key)
+    pending=pending or {}
+    if existing_ids|set(new_ids)|set(pending)!=expected:
+        missing=sorted(expected-(existing_ids|set(new_ids)|set(pending)),key=page_sort_key)
         raise ValueError(f"Issue {issue}: incomplete page coverage: {missing}")
     changes={}
     page_updates=page_updates or {}
@@ -220,9 +221,14 @@ def build_issue_changes(root:Path,issue:int,articles:list[dict],new_records:list
         raise ValueError(f"Issue {issue}: manifest is not eligible for translation production/review")
     content_changed=bool(new_ids) or any(path!="scripts/indexing/data/franchise-translations-it.json" and (not (root/path).is_file() or (root/path).read_bytes()!=payload) for path,payload in changes.items())
     entry["translated_pages"]=sorted(existing_ids|set(new_ids),key=page_sort_key)
-    entry["translation_complete"]=True
+    entry["translation_complete"]=not pending
     entry.pop("reviewed_pages",None) # Needed only while the issue is incomplete.
-    entry["editorial_review_complete"]=True
+    entry.pop("pending_pages",None)
+    if pending:
+        entry["pending_pages"]={page:pending[page] for page in sorted(pending,key=page_sort_key)}
+        entry["reviewed_pages"]={page:(reviewed_pages or {})[page] for page in sorted(reviewed_pages or {},key=page_sort_key)}
+        entry.pop("editorial_review_complete",None)
+    else: entry["editorial_review_complete"]=True
     if entry.get("verified") is True and content_changed:
         entry["verified"]=False
         entry["status"]="in_progress"
@@ -532,6 +538,10 @@ def _chunk_review_entries(entries:list[tuple[dict,dict]],max_characters:int=MAX_
 
 
 MAX_SINGLE_REVIEW_CHARACTERS=20000
+# Decision of the user (RL-13): after these attempts, one per run, a page is set aside and the next issue can start. More than
+# a few such pages in one issue are a fault to look into, not difficult texts: then the agent does not go on.
+MAX_PAGE_ATTEMPTS=5
+MAX_PENDING_PAGES=3
 REVIEW_PART_CHARACTERS=9000
 
 
@@ -920,8 +930,12 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
     # the first unusable answer, but a difficult page no longer keeps all the following ones from being translated.
     order=[(position,page) for position,item in enumerate(articles) for page in item["pages"]]
     order.sort(key=lambda entry: failures.get(str(entry[1]["page"]),0))
+    already_pending=pending_pages(load_json(root/"content/it/manifest.json")["issues"].get(str(issue),{}))
+    exhausted=[page_id for page_id,count in failures.items() if count>=MAX_PAGE_ATTEMPTS]
+    set_aside={page_id:already_pending.get(page_id,0)+failures[page_id] for page_id in exhausted} if len(exhausted)<=MAX_PENDING_PAGES and len(exhausted)<len(order) and issue not in (1,2) else {}
     for position,source_page in order:
         page_id=str(source_page["page"])
+        if page_id in set_aside: continue # Tried again only after the whole sequence.
         try: finished[page_id]=complete_page(position,source_page)
         except (ValueError,RuntimeError) as error:
             if isinstance(error,ValueError) or isinstance(error,EditorialReviewError) or getattr(error,"content_related",False):
@@ -930,7 +944,9 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             raise
         if failures.pop(page_id,None) is not None: save_failures()
     for _,source_page in [(position,page) for position,item in enumerate(articles) for page in item["pages"]]:
-        page_id=str(source_page["page"]); current=finished[page_id]
+        page_id=str(source_page["page"])
+        if page_id not in finished: continue
+        current=finished[page_id]
         if page_id not in existing: new_records.append(current)
         elif current!=existing[page_id]: page_updates[page_id]=current
     def ask_titles(prompt,parse,sources):
@@ -1005,7 +1021,8 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         if (not isinstance(titles,list) or not isinstance(article_titles,list) or not isinstance(related_all,dict) or
             any(not isinstance(value,str) or not value.strip() for value in titles+article_titles+list(related_all.values()))):
             raise ValueError(f"Issue {issue}: editorial self-review returned an empty or invalid metadata translation")
-    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates,allow_existing_overwrite=reviewer is not None,allow_verified_review=issue in (1,2) and reviewer is not None)
+    changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates,allow_existing_overwrite=reviewer is not None,allow_verified_review=issue in (1,2) and reviewer is not None,pending=set_aside,
+        reviewed_pages={str(page["page"]):_certificate(page,finished[str(page["page"])]) for item in articles for page in item["pages"] if str(page["page"]) in finished} if set_aside else None)
     title_translations=(
         [{"type":"storia","original":source,"italiano":translated} for source,translated in zip(source_titles,titles,strict=True)] +
         [{"type":"articolo","original":source,"italiano":translated} for source,translated in zip(article_titles_source,article_titles,strict=True)] +
@@ -1024,7 +1041,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
                 "title_translations":title_translations,"translator_calls":calls+review_calls,"reviewer_calls":review_calls,
                 "model_invoked":(calls+review_calls)>0,"writes_performed":False,"staged_file_count":len(changes),
-                "translation_complete_after_commit":reviewer is not None,"verified_after_commit":json.loads(changes["content/it/manifest.json"].decode("utf-8"))["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2),"retro_review_blockers":report.get("retro_review_blockers",[])}
+                "translation_complete_after_commit":reviewer is not None and not set_aside,"pending_pages":set_aside,"verified_after_commit":json.loads(changes["content/it/manifest.json"].decode("utf-8"))["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2),"retro_review_blockers":report.get("retro_review_blockers",[])}
     written=apply_issue_changes(root,changes,allow_existing_page_updates=set(page_updates))
     return {"candidate_issue":issue,"article_count":len(articles),"source_page_count":source_page_count,
             "existing_page_count":len(existing),"new_page_ids":new_page_ids,
@@ -1037,7 +1054,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             "repaired_page_count":len(page_updates),"repaired_page_ids":sorted(page_updates,key=page_sort_key),
             "repaired_paragraph_count":sum(len(task["page"]["paragraphs"]) for task in repair_tasks),
             "title_translations":title_translations,"translator_calls":calls+review_calls,"reviewer_calls":review_calls,"model_invoked":(calls+review_calls)>0,"writes_performed":True,"written_files":written,
-            "translation_complete_after_commit":reviewer is not None,"verified_after_commit":load_json(root/"content/it/manifest.json")["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2)}
+            "translation_complete_after_commit":reviewer is not None and not set_aside,"pending_pages":set_aside,"verified_after_commit":load_json(root/"content/it/manifest.json")["issues"][str(issue)]["verified"],"editorial_review_complete":reviewer is not None,"retroactive_review":issue in (1,2)}
 
 ROOT = Path(__file__).resolve().parents[1]
 

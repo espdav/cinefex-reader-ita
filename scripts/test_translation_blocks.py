@@ -1,10 +1,12 @@
 """Everything that has stopped, or could stop, the translation agent for good."""
-import json,os,tempfile,unittest
+import json,os,shutil,tempfile,unittest
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from unittest.mock import patch
+from indexed_translation_source import AUTHORIZED_ARTICLES,extract_indexed_article
 from page_refs import issue_page_ref
-from translation_agent import load_assignment
+from translation_agent import load_assignment,select_next_issue,validate_roadmap_phase
+from translation_changelog import transition_completed_translation_rd
 from translation_cooldown import calculate_cooldown
 from translation_executor import _load_extracted,_review_page_batch,_story_sources
 from translation_language import is_untranslated,untranslated_heading
@@ -13,8 +15,6 @@ from translation_self_review import DIMENSIONS
 import test_translation_executor as base
 
 ROOT=Path(__file__).resolve().parents[1]
-# Their only text is the indexed one, that RL-09 allows for the issues 11-40: they wait for a decision of the user.
-WAITING_FOR_A_DECISION={55,70,113}
 
 def review(corrected=None,score=5):
  return json.dumps({"scores":{key:score for key in DIMENSIONS},"critical_errors":[],"issues":[],"corrected_output":corrected})
@@ -22,7 +22,6 @@ def review(corrected=None,score=5):
 class SourceTests(unittest.TestCase):
  def test_every_issue_can_be_read_before_its_turn_comes(self):
   for issue in range(1,173):
-   if issue in WAITING_FOR_A_DECISION: continue
    with self.subTest(issue=issue):
     articles=_load_extracted(ROOT,issue); refs=[page["page"] for item in articles for page in item["pages"]]
     self.assertTrue(refs); self.assertEqual(len(refs),len(set(refs))); self.assertTrue(_story_sources(ROOT,issue)[0])
@@ -46,6 +45,17 @@ class SourceTests(unittest.TestCase):
   sidebar,home=["A","B long","C"],["A","B","C"]
   self.assertEqual(story_title_sources(sidebar,home),["A","B long","C","B"])
   self.assertEqual(split_story_titles(sidebar,home,["a","b lungo","c","b"]),(["a","b lungo","c"],["a","b","c"]))
+
+class IndexedArticleTests(unittest.TestCase):
+ def test_only_the_authorized_articles_use_the_indexed_text_outside_11_40(self):
+  found={}
+  for issue in (*range(1,11),*range(41,173)):
+   for article in load_assignment(ROOT/f"issues/{issue}/reading.js","CINEFEX_READING")["articles"]:
+    if article["format"]=="indexed": found.setdefault(issue,set()).add(article["id"])
+  self.assertEqual(found,AUTHORIZED_ARTICLES)
+  for issue,ids in AUTHORIZED_ARTICLES.items():
+   for item in _load_extracted(ROOT,issue): self.assertEqual("search/text" in item["source_file"],item["article"]["id"] in ids)
+  with self.assertRaisesRegex(ValueError,"not authorized"): extract_indexed_article(ROOT,54,{"id":"1"})
 
 class LanguageTests(unittest.TestCase):
  def test_english_is_recognised_and_italian_with_english_names_is_not(self):
@@ -109,6 +119,33 @@ class DifficultPageTests(base.ExecutorTests):
 
  @patch("translation_executor.extract_issue_native_sources")
  @patch("translation_executor.audit")
+ def pending(self,audit,extract,many=False):
+  page=self.articles[0]["pages"][0]; self.articles[0]["pages"]=[{**page,"page":str(n),"source_heading":"","paragraphs":[f"Paragraph {n}."]} for n in range(4,10)]
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles; broken={"4","5","6","7"} if many else {"4"}; asked=[]
+  def reviewer(prompt):
+   asked.append(prompt)
+   if any(f'"page": "{n}"' in prompt for n in broken): return "not json"
+   return self.fake_reviewer(prompt)
+  run=lambda: execute_issue(self.root,self.fake_translator,apply=True,reviewer=reviewer)
+  entry=lambda: json.loads((self.root/"content/it/manifest.json").read_text())["issues"]["3"]
+  with patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":str(self.root/"cp")}):
+   for _ in range(20 if many else 5):
+    with self.assertRaises(RuntimeError): run()
+   if many:
+    with self.assertRaises(RuntimeError): run() # Too many: something is broken, the agent does not go on.
+    return
+   asked.clear(); result=run(); saved=entry()
+   self.assertFalse(any('"page": "4"' in prompt for prompt in asked),"the page set aside is not asked again")
+   self.assertEqual((result["pending_pages"],result["translation_complete_after_commit"],result["writes_performed"]),({"4":5},False,True))
+   self.assertEqual((saved["pending_pages"],saved["translation_complete"],saved["translated_pages"],sorted(saved["reviewed_pages"])),({"4":5},False,["5","6","7","8","9"],["5","6","7","8","9"]))
+   # Months later, without the cache: only that page is done, then the issue is complete.
+   shutil.rmtree(self.root/"cp"); broken.clear(); asked.clear(); result=run(); saved=entry()
+   self.assertFalse(any('"page": "5"' in prompt for prompt in asked)); self.assertEqual(result["new_page_ids"],["4"])
+   self.assertTrue(saved["translation_complete"]); self.assertNotIn("pending_pages",saved); self.assertNotIn("reviewed_pages",saved)
+ def many(self): self.pending(many=True)
+
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
  def english(self,audit,extract):
   text="The model was built by the crew with great care and it was ready for the camera within a week."
   self.articles[0]["pages"][0]["paragraphs"]=[text]; audit.return_value={"candidate_issue":3}; extract.return_value=self.articles; asked=[]
@@ -134,9 +171,31 @@ class ExecutorBlockTests(unittest.TestCase):
  def test_a_page_that_always_fails_waits_and_the_others_go_on(self): self.run_case("difficult")
  def test_english_is_never_accepted_and_is_corrected_when_already_published(self): self.run_case("english")
 
+ def test_after_five_runs_a_page_is_set_aside_and_later_completed(self): self.run_case("pending")
+ def test_too_many_failing_pages_stop_the_agent(self): self.run_case("many")
+
+ def test_the_sequence_goes_on_and_comes_back_to_the_pages_set_aside(self):
+  done=lambda: {"status":"in_progress","verified":False,"translation_complete":True}
+  issues={str(n):done() for n in range(1,173)}
+  for n in (1,2): issues[str(n)]["editorial_review_complete"]=False
+  def choose(): return select_next_issue({"issues":issues})
+  issues["5"].update(translation_complete=False,pending_pages={"20":5}); 
+  for n in range(6,173): issues[str(n)]["translation_complete"]=False
+  self.assertEqual(choose(),6)
+  for n in range(6,173): issues[str(n)]["translation_complete"]=True
+  self.assertEqual(choose(),5)
+  issues["9"].update(translation_complete=False,pending_pages={"7":5}); issues["5"]["pending_pages"]={"20":10}; self.assertEqual(choose(),9)
+  issues["9"]["pending_pages"]={"7":10}; self.assertEqual(choose(),1)
+  for n in (1,2): issues[str(n)]["editorial_review_complete"]=True
+  self.assertEqual(choose(),5)
+  roadmap=(ROOT/"ROADMAP.md").read_text()
+  if "RD-05" in transition_completed_translation_rd(roadmap,{"issues":{str(n):done() for n in range(1,173)}})[1]:
+   self.assertIn("RD-05",transition_completed_translation_rd(roadmap,{"issues":issues})[1])
+  self.assertEqual(validate_roadmap_phase(roadmap,5,True),"PENDING-PAGES")
+
 def load_tests(loader,standard,pattern):
  suite=unittest.TestSuite()
- for case in (SourceTests,LanguageTests,PartReviewTests,ExecutorBlockTests): suite.addTests(loader.loadTestsFromTestCase(case))
+ for case in (SourceTests,IndexedArticleTests,LanguageTests,PartReviewTests,ExecutorBlockTests): suite.addTests(loader.loadTestsFromTestCase(case))
  return suite
 
 if __name__=="__main__": unittest.main()

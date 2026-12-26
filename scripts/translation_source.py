@@ -643,7 +643,8 @@ def extract_issue_native_sources(root: Path, issue: int) -> list[dict]:
     config=assignment(config_path,"CINEFEX_READING")
     if config.get("issue")!=issue or not isinstance(config.get("articles"),list):
         raise ValueError(f"{config_path}: invalid issue/article structure")
-    extractors={"native":extract_native_article,"interactive":extract_interactive_article,"mank":extract_mank_article}
+    from indexed_translation_source import extract_indexed_article
+    extractors={"native":extract_native_article,"interactive":extract_interactive_article,"mank":extract_mank_article,"indexed":extract_indexed_article}
     extracted=[]
     for article in config["articles"]:
         format_name=article.get("format")
