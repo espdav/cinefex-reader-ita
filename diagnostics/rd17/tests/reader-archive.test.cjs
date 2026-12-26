@@ -20,9 +20,9 @@ async function page({ search = '?rd17-prototype=1', status = { connected: false,
     URL: Object.assign(function (...a) { return new URL(...a); }, { createObjectURL: b => { const u = 'blob:' + blobs.size; blobs.set(u, b); return u; }, revokeObjectURL: u => released.push(u) }),
     addEventListener: (type, fn, options) => (listeners[type] ??= []).push({ fn, options }), CinefexRD13Context: context,
     CinefexSources: { ready: Promise.resolve(), status: () => status, image: async (im, url) => { shown.push(url); im.src = 'original'; }, releaseImage() {}, resolve: async () => 'from-folder' },
-    document: { readyState: 'complete', body: { append(b) { w.badge = b; } }, createElement: element, addEventListener: (t, fn) => clicks.push(fn), querySelectorAll: s => s.startsWith('#paper') ? [frame] : images },
+    document: { readyState: 'complete', body: { append(b) { w.badge = b; } }, createElement: element, addEventListener: (t, fn) => clicks.push(fn), querySelector: () => null, currentScript: { src: 'https://x.test/cinefex/diagnostics/rd17/reader-archive.js' }, head: { append(s) { (w.loaded ??= []).push(s.src || s.href); } }, querySelectorAll: s => s.startsWith('#paper') ? [frame] : images },
   };
-  w.window = w; vm.runInNewContext(code, w);
+  w.window = w; w.parent = w; vm.runInNewContext(code, w);
   const image = async url => { const im = element(); images.push(im); await w.CinefexSources.image(im, url); return im; };
   const ask = async url => { let stopped = false; await listeners.message[0].fn({ data: { cinefexResolveMedia: 'i', urls: [url] }, source: frame.contentWindow, stopImmediatePropagation() { stopped = true; } }); return { stopped, blob: frame.contentWindow.replies.at(-1)?.entries[0].blob }; };
   return { w, groups, calls, shown, blobs, released, listeners, clicks, image, ask, context, status };
@@ -30,11 +30,11 @@ async function page({ search = '?rd17-prototype=1', status = { connected: false,
 
 test('without the parameter nothing happens', async () => {
   const p = await page({ search: '?a=1' });
-  assert.deepEqual([p.calls.length, Object.keys(p.listeners).length, p.w.CinefexRD13Context], [0, 0, p.context]);
+  assert.deepEqual([p.calls.length, Object.keys(p.listeners).length, p.w.CinefexRD13Context, p.w.loaded], [0, 0, p.context, undefined]);
 });
-test('one request serves every image of a page, with the exact bytes, and the cache stays off', async () => {
+test('one request serves every image of a page, with the exact bytes, away from the production cache', async () => {
   const p = await page(), group = p.groups[1], ims = await Promise.all(group.files.map(f => p.image(f.url)));
-  assert.deepEqual(p.calls, ['index.json', group.page]); assert.equal(p.w.CinefexRD13Context.prototype, true);
+  assert.deepEqual(p.calls, ['index.json', group.page]); assert.deepEqual([p.w.CinefexRD13Context.prototype, p.w.CinefexRD13Context.database, p.w.CinefexRD13Context.enabledKey], [true, 'cinefex-rd17-prototype-v1', 'cinefex-rd17-cache-enabled']);
   for (const [i, f] of group.files.entries()) assert.deepEqual(Buffer.from(await p.blobs.get(ims[i].src).arrayBuffer()), fs.readFileSync(path.join(folder, f.name)));
   ims[0].dispatchEvent(new Event('load')); assert.equal(p.released.length, 1);
   assert.equal(p.shown.length, 0); assert.match(p.w.badge.textContent, /Cloudflare: 2 .*Archive\.org: 0 · Errori: 0/);
@@ -81,7 +81,7 @@ test('an image reused for another picture never shows the old one; two packs at 
 });
 test('links keep the prototype on its own pages only', async () => {
   const p = await page(), go = href => { const link = { href }; p.clicks[0]({ target: { closest: () => link } }); return link.href; };
-  assert.equal(go('https://x.test/cinefex/issues/12/index.html#page=3'), 'https://x.test/cinefex/issues/12/index.html?rd17-prototype=1#page=3');
+  assert.equal(go('https://x.test/cinefex/issues/12/index.html#page=3'), 'https://x.test/cinefex/issues/12/?rd17-prototype=1#page=3');
   assert.match(go('https://x.test/cinefex/index.html'), /rd17/);
   for (const h of ['https://x.test/cinefex/issues/13/index.html', 'https://x.test/cinefex/titles.html', 'https://archive.org/index.html']) assert.equal(go(h), h);
 });

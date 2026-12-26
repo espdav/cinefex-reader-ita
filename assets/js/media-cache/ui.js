@@ -4,6 +4,7 @@
   const context = window.CinefexRD13Context, config = window.CinefexMediaCacheConfig, sources = window.CinefexSources;
   const Storage = window.CinefexMediaCacheStorage, Engine = window.CinefexMediaCacheEngine;
   if (!context || !config || !sources || !Storage || !Engine) return;
+  const ORIGIN = config.source || 'Archive.org';
   const NAVIGATION = Engine.PREFIX + 'navigation';
   const italian = () => { try { return localStorage.getItem('cinefex-language') === 'it'; } catch { return false; } };
   const t = (it, en) => italian() ? it : en;
@@ -26,7 +27,7 @@
 
   const errors = {
     NETWORK: ['Problema di rete. Il download riprova da solo.', 'Network problem. The download retries by itself.'],
-    HTTP: ['Una risorsa non è disponibile su Archive.org', 'A file is unavailable on Archive.org'],
+    HTTP: [`Una risorsa non è disponibile su ${ORIGIN}`, `A file is unavailable on ${ORIGIN}`],
     OPAQUE: ['Risposta non verificabile', 'Response cannot be verified'],
     MIME: ['Formato della risorsa non valido', 'Invalid file format'],
     SIZE: ['Dimensione ricevuta non conforme', 'Received size does not match'],
@@ -115,7 +116,7 @@
     function drawDiagnostics(s, count) {
       text('page', s.page.total ? `${t('Pagina corrente', 'Current page')}: ${s.page.total} ${t('immagini', 'images')} · ${s.page.verified} ${t('in cache', 'cached')} · ${s.page.queued} ${t('in coda', 'queued')}` : t('Nessuna immagine della pagina corrente individuata.', 'No current-page images detected.'));
       const mean = source => source.files ? `${Math.round(source.ms / source.files)} ms (${count(source.files)})` : '–';
-      text('speed', `${t('Tempo medio per file in questa sessione', 'Average time per file in this session')}: Archive.org ${mean(s.speed.remote)} · cache ${mean(s.speed.cache)}`);
+      text('speed', `${t('Tempo medio per file in questa sessione', 'Average time per file in this session')}: ${ORIGIN} ${mean(s.speed.remote)} · cache ${mean(s.speed.cache)}`);
       const rows = { cached: t('Già in cache', 'Already cached'), transfers: t('Avviati', 'Started'), shared: t('Condivisi', 'Shared'), completed: t('Verificati', 'Verified'), aborted: t('Interrotti', 'Interrupted'), failed: t('Errori', 'Errors'), bytes: 'MB' };
       const heads = { reader: 'Reader', prefetch: 'Prefetch', covers: t('Copertine', 'Covers'), global: t('Globale', 'Global') };
       const cell = (tag, value) => { const el = document.createElement(tag); el.textContent = value; return el; };

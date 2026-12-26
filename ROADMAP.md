@@ -413,7 +413,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 **Fatto quando:**
 - [ ] La prova `diagnostics/rd17/` è eseguita su Lenovo TB-8705F e Pixel 10a e mostra un miglioramento ripetibile.
 - [ ] Ammissibilità dei video, spazio totale e diritti sui contenuti sono chiariti prima di caricare file della rivista.
-- [ ] Il prototipo `diagnostics/rd17/prototype.html`, con la cache RD-13 spenta soltanto lì, è verificato dall'utente nel browser.
+- [ ] Il prototipo `diagnostics/rd17/prototype.html`, con pulsante di scelta della fonte e cache dedicata a Cloudflare, è verificato dall'utente nel browser.
 - [ ] L'utente approva o rifiuta l'estensione a tutto il Reader.
 
 ### RD-16 · Estendere la cache locale ai video
