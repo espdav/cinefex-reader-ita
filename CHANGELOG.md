@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **26 dicembre 2026 alle ore 04:27:21 CET:** `README.md` riscritto in forma breve: l'utente non vuole tabelle di confronto con l'originale né informazioni ripetute. Mantenere questo criterio nelle modifiche future.
+
 - **26 dicembre 2026 alle ore 04:23:43 CET:** `README.md` riscritto su richiesta dell'utente per chi non conosce l'app né il progetto originale: fork e differenze verificate sulla cronologia Git, uso, cache RD-13 e diagnostica; parti tecniche in fondo. Rimosso il rimando a `scripts/verify-package.py`: segnala oltre 10.000 falsi errori perché non prevede i ReadingView nativi e i tipi di file aggiunti dal fork; le verifiche indicate sono quelle di `pages.yml`.
 
 - **26 dicembre 2026 alle ore 03:53:35 CET:** Decisione utente (loader `v=8`): il Globale RD-13 salta i file danneggiati o mancanti invece di fermarsi, così la lettura continua a essere salvata. Si ferma soltanto dopo cinque file consecutivi non validi. Suite 177/177.
