@@ -5,6 +5,7 @@
   const Storage = window.CinefexMediaCacheStorage, Engine = window.CinefexMediaCacheEngine;
   if (!context || !config || !sources || !Storage || !Engine) return;
   const ORIGIN = config.source || 'Archive.org';
+  const DIAGNOSTICS = 'cinefex-media-cache-showDiagnostics' /* The same with either source. */;
   const NAVIGATION = Engine.PREFIX + 'navigation';
   const italian = () => { try { return localStorage.getItem('cinefex-language') === 'it'; } catch { return false; } };
   const t = (it, en) => italian() ? it : en;
@@ -46,14 +47,14 @@
     box.className = 'media-cache';
     box.innerHTML = `<h3 data-t="title"></h3>
       <div class="mc-line"><span data-t="storage"></span><strong data-v="storage"></strong></div><div class="mc-meter"><span data-w="storage"></span></div>
+      <div class="mc-budget"><div class="mc-budget-head"><label for="mcBudget" data-t="limit"></label><strong class="mc-budget-value"><input id="mcBudget" type="number" min="1" max="8" step="1"><span>GB</span></strong></div>
+        <input type="range" min="1" max="8" step="1"><div class="mc-ends"><span>1 GB</span><span>8 GB</span></div></div>
       <section class="mc-status" role="status" hidden><strong data-v="statusTitle"></strong><p data-v="statusText"></p></section>
       <p class="mc-note" data-t="localNote" hidden></p>
       <div class="mc-option"><label class="mc-toggle"><span data-t="covers"></span><input type="checkbox" data-c="covers"></label><p class="mc-note" data-v="covers"></p></div>
       <div class="mc-option"><label class="mc-toggle"><span data-t="prefetch"></span><input type="checkbox" data-c="prefetch"></label></div>
       <div class="mc-option"><label class="mc-toggle"><span data-t="global"></span><input type="checkbox" data-c="global"></label>
-        <div class="mc-detail" data-d="global"><div class="mc-budget-head"><label for="mcBudget" data-t="limit"></label><strong class="mc-budget-value"><input id="mcBudget" type="number" min="1" max="8" step="1"><span>GB</span></strong></div>
-        <input type="range" min="1" max="8" step="1"><div class="mc-ends"><span>1 GB</span><span>8 GB</span></div>
-        <p class="mc-note" data-v="progress"></p><button type="button" data-b="run"></button></div></div>
+        <div class="mc-detail" data-d="global"><p class="mc-note" data-v="progress"></p><button type="button" data-b="run"></button></div></div>
       <div class="mc-option"><label class="mc-toggle"><span data-t="diagnostics"></span><input type="checkbox" data-c="diagnostics"></label>
         <div class="mc-detail" data-d="diagnostics"><p class="mc-note" data-v="page"></p><p class="mc-note" data-v="speed"></p><table></table></div></div>
       <div class="mc-line mc-total"><span data-t="downloaded"></span><strong data-v="count"></strong></div><div class="mc-meter"><span data-w="count"></span></div>
@@ -62,7 +63,7 @@
     const find = (kind, name) => box.querySelector(`[data-${kind}="${name}"]`);
     const text = (name, value) => { const el = find('v', name); if (el.textContent !== value) el.textContent = value; };
     const number = box.querySelector('input[type=number]'), range = box.querySelector('input[type=range]'), status = box.querySelector('.mc-status');
-    let diagnostics = false, usage = null, total = 0, scheduled = false, timer = null;
+    let diagnostics = prefs.get(DIAGNOSTICS) === '1', usage = null, total = 0, scheduled = false, timer = null;
     let listing = false, listFailed = false;
 
     function labels() {
@@ -98,6 +99,7 @@
         engine.listCovers().then(() => { listFailed = false; }, () => { listFailed = true; draw(); }).finally(() => setTimeout(() => { listing = false; draw(); }, listFailed ? 15000 : 0));
       }
       find('d', 'global').hidden = !s.global || blocked;
+      number.disabled = range.disabled = blocked || !s.ready || s.clearing;
       if (document.activeElement !== number) number.value = s.budget;
       if (document.activeElement !== range) range.value = s.budget;
       const running = s.globalState === 'running', done = s.globalState === 'completed';
@@ -110,6 +112,7 @@
       text('storage', usage ? `${(usage.usage / engine.GB).toFixed(2)} GB / ${(usage.quota / engine.GB).toFixed(2)} GB` : t('Non disponibile', 'Unavailable'));
       find('w', 'storage').style.width = usage ? Math.min(100, usage.usage / usage.quota * 100) + '%' : '0';
       find('b', 'clear').disabled = s.clearing || !s.ready;
+      find('c', 'diagnostics').checked = diagnostics;
       find('d', 'diagnostics').hidden = !diagnostics;
       if (diagnostics) drawDiagnostics(s, count);
     }
@@ -118,7 +121,7 @@
       const mean = source => source.files ? `${Math.round(source.ms / source.files)} ms (${count(source.files)})` : '–';
       text('speed', `${t('Tempo medio per file in questa sessione', 'Average time per file in this session')}: ${ORIGIN} ${mean(s.speed.remote)} · cache ${mean(s.speed.cache)}`);
       const rows = { cached: t('Già in cache', 'Already cached'), transfers: t('Avviati', 'Started'), shared: t('Condivisi', 'Shared'), completed: t('Verificati', 'Verified'), aborted: t('Interrotti', 'Interrupted'), failed: t('Errori', 'Errors'), bytes: 'MB' };
-      const heads = { reader: 'Reader', prefetch: 'Prefetch', covers: t('Copertine', 'Covers'), global: t('Globale', 'Global') };
+      const heads = { reader: 'Reader', prefetch: 'Prefetch', covers: t('Copertine', 'Covers'), global: t('Globale', 'Global'), videos: t('Video', 'Videos') /* Prototype RD-17 only. */ };
       const cell = (tag, value) => { const el = document.createElement(tag); el.textContent = value; return el; };
       const line = cells => { const tr = document.createElement('tr'); tr.append(...cells); return tr; };
       box.querySelector('table').replaceChildren(line([cell('th', ''), ...Engine.CATEGORIES.map(lane => cell('th', heads[lane]))]),
@@ -131,20 +134,28 @@
       draw();
     }
     engine.subscribe(draw);
-    new MutationObserver(() => {
+    let asked = 0;
+    function askTotal() {
+      if (total || Date.now() - asked < 15000) return; // The list may be unavailable for a while: ask again.
+      asked = Date.now();
+      engine.total().then(value => { total = value; draw(); }, () => {});
+    }
+    function opened() {
       clearInterval(timer);
       if (!dialog.open) return;
       render();
       measure();
       engine.refresh();
-      if (!total) engine.total().then(value => { total = value; draw(); }, () => {});
-      timer = setInterval(engine.refresh, 2000); // Progress made by another tab.
-    }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+      asked = 0; askTotal();
+      timer = setInterval(() => { engine.refresh(); askTotal(); }, 2000); // Progress made by another tab.
+    }
+    new MutationObserver(opened).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+    opened(); // The page may have opened it before the cache was ready, as after a change of source.
 
     find('c', 'covers').onchange = e => engine.setCovers(e.target.checked);
     find('c', 'prefetch').onchange = e => engine.setPrefetch(e.target.checked);
     find('c', 'global').onchange = e => engine.setGlobal(e.target.checked);
-    find('c', 'diagnostics').onchange = e => { diagnostics = e.target.checked; render(); };
+    find('c', 'diagnostics').onchange = e => { diagnostics = e.target.checked; prefs.set(DIAGNOSTICS, diagnostics ? '1' : '0'); render(); };
     find('b', 'run').onclick = () => { if (engine.snapshot().globalState === 'running') engine.pause(); else engine.resume(); };
     range.oninput = () => { number.value = range.value; };
     range.onchange = () => engine.setBudget(range.value);

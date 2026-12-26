@@ -22,6 +22,8 @@
 #readerInfo .media-cache .mc-toggle>input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 #readerInfo .media-cache .mc-toggle:has(input:disabled){opacity:.5;cursor:default}
 #readerInfo .media-cache .mc-detail{padding:10px 0;margin-bottom:10px}
+#readerInfo .media-cache .mc-budget{padding:0 0 14px;border-bottom:1px solid var(--line)}
+#readerInfo .media-cache .mc-budget:has(input:disabled){opacity:.5}
 #readerInfo .media-cache .mc-budget-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:14px}
 #readerInfo .media-cache .mc-budget-head label{margin:0;padding:0;font:inherit;letter-spacing:normal;text-transform:none}
 #readerInfo .media-cache .mc-budget-value{display:inline-flex;align-items:center;gap:5px;font-size:14px}

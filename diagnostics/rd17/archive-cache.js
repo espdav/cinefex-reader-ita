@@ -54,6 +54,7 @@
   window.CinefexMediaCacheEngine = Object.freeze({
     ...Engine,
     PREFIX,
+    CATEGORIES: [...Engine.CATEGORIES, 'videos'], // One more column in the diagnostics.
     createEngine(deps) {
       store = deps.store;
       const prefs = { get: key => deps.prefs.get(own(key)), set: (key, value) => deps.prefs.set(own(key), value) };
@@ -65,6 +66,10 @@
       }
       const option = { get: () => read('background') === '1', set: value => deps.prefs.set(PREFIX + 'background', value ? '1' : '0') };
       const included = { get: () => read('videos') === '1', set: value => { deps.prefs.set(PREFIX + 'videos', value ? '1' : '0'); refresh(); } };
+      const noVideos = Object.fromEntries(Engine.EVENTS.map(event => [event, 0]));
+      let tally = { ...noVideos };
+      try { tally = { ...tally, ...JSON.parse(read('videoDiagnostics', '{}')) }; } catch {}
+      const keepTally = () => deps.prefs.set(PREFIX + 'videoDiagnostics', JSON.stringify(tally));
       const refresh = () => { precache?.check(); videos?.check(); draw(); };
       const blocked = () => pending || archive.folder(), continues = () => worker.supported && option.get();
       const real = Engine.createEngine({
@@ -82,7 +87,7 @@
           videos: archive.videos(), store: films, link, use, wanted: () => withVideos() && !left && !blocked() ? opened : 0,
           quiet: () => { const s = real.snapshot(); return s.ready && !s.clearing && !s.active && !s.queued.reader && !s.queued.seen && !s.queued.prefetch; },
           estimate: () => navigator.storage.estimate(), playing: () => !!document.querySelector('#player')?.open,
-          background: video => !!precache?.deferred('video/' + video.file, 'prefetch'), released: () => real.retryNow(), changed: () => draw(),
+          background: video => !!precache?.deferred('video/' + video.file, 'prefetch'), released: () => real.retryNow(), changed: () => draw(), count: (event, amount = 1) => { tally[event] += amount; keepTally(); },
           lock: navigator.locks ? work => navigator.locks.request('cinefex-rd17-videos', { ifAvailable: true }, work) : undefined,
         });
         for (const type of ['play', 'close']) document.addEventListener(type, () => videos.check(), true); // A video being watched comes first.
@@ -104,6 +109,7 @@
       }
       engine = {
         ...real,
+        snapshot() { const s = real.snapshot(); return { ...s, metrics: { ...s.metrics, videos: tally } }; },
         async start(options) {
           await archive.files();
           let refused = true;
@@ -130,7 +136,7 @@
         resume() { precache?.forgetFailures(); real.resume(); },
         setBudget(value) { real.setBudget(value); precache?.setBudget(); },
         folderChanged(value = false) { pending = value; real.folderChanged(value); precache?.check(); },
-        async clear() { await precache?.withdraw(); await videos?.clear(); await real.clear(); await precache?.apply(); },
+        async clear() { await precache?.withdraw(); await videos?.clear(); await real.clear(); tally = { ...noVideos }; keepTally(); await precache?.apply(); },
         suspend() { precache?.stop(); videos?.stop(); real.suspend(); },
         wake() { real.wake(); videos?.start(); },
         sync(key) {

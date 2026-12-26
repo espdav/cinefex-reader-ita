@@ -5,7 +5,7 @@
   else root.CinefexRD17Precache = api;
 })(typeof globalThis === 'undefined' ? this : globalThis, Core => {
   'use strict';
-  const { ID, PLAN, STATE, RESERVE } = Core, WAIT = 60000, POLL = 2000;
+  const { ID, PLAN, STATE, RESERVE } = Core, WAIT = 60000, POLL = 2000, STILL = 15000;
 
   // `wanted`: what the other options ask for now, { covers, prefetch, issue, global }; nothing while this one is off.
   // `blocked`: the local folder is in use.
@@ -37,6 +37,17 @@
       registration = null;
       show({ state: 'stopping' }); again(POLL);
     }
+
+    // The browser can accept a download and then stay still, for half a minute or for ever. The other options do not
+    // wait for it: they download by themselves, and it keeps its files for when the Reader is closed.
+    const online = deps.online || (() => typeof navigator === 'undefined' || navigator.onLine !== false);
+    async function still(plan, running) {
+      const bytes = running?.downloaded || 0;
+      if (plan.seen?.bytes === bytes && online()) return clock() - plan.seen.at >= STILL;
+      await records.edit(PLAN, plan.at, p => ({ ...p, seen: { bytes, at: clock() } }));
+      return false;
+    }
+    const stored = async plan => { const urls = plan.packs.flatMap(p => p.video ? [p.video.url] : p.files.map(f => f.url)); return (await store.present(urls)).size === urls.length; };
 
     async function rest() {
       const plan = await records.get(PLAN);
@@ -71,6 +82,11 @@
           active = new Set(plan.packs.map(p => p.page));
           // Paused or turned off: the group is made again without the files that nobody asks for any more.
           if (plan.stop || plan.packs.some(p => !Core.keeps(p, want()))) return halt(plan, running);
+          if (running && !running.result && await still(plan, running)) {
+            if (await stored(plan)) return halt(plan, running); // Everything has been downloaded meanwhile.
+            release(); show({ state: 'slow', done: running.downloaded || 0, total: plan.bytes }); again(POLL * 2);
+            return;
+          }
           show({ state: 'running', done: running?.downloaded || 0, total: plan.bytes }); again(POLL);
           return;
         }
@@ -110,7 +126,7 @@
       deps.taken?.();
       show({ state: 'running', total: next.bytes }); again(POLL);
     }
-    const run = work => queue = queue.then(() => lock(work)).catch(error => { release(); show({ state: 'error', detail: error.message }); });
+    const run = work => queue = queue.then(() => lock(work)).catch(error => { release(); show({ state: 'error', detail: error.message }); again(WAIT); });
     const apply = () => run(step);
     return {
       apply,
@@ -169,6 +185,7 @@
       const words = {
         idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : paused() ? t('In attesa: riprendi il download globale o attiva un’altra opzione.', 'Waiting: resume the global download or turn on another option.') : about,
         running: `${mb(s?.done || 0)} / ${mb(s?.total || 0)} MB. ${t('Puoi chiudere il Reader.', 'You can close the Reader.')}`,
+        slow: `${mb(s?.done || 0)} / ${mb(s?.total || 0)} MB. ${t('Il browser è fermo: intanto scarica il Reader.', 'The browser is not moving: the Reader downloads meanwhile.')}`,
         stopping: t('Interruzione in corso…', 'Stopping…'),
         foreground: t('Nessun altro file da affidare al browser.', 'Nothing else to hand to the browser.'),
         waiting: t('Interrotto: riprova da solo più tardi. Intanto il download continua a Reader aperto.', 'Interrupted: it retries later. Meanwhile the download goes on with the Reader open.'),

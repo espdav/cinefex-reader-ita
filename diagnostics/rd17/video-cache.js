@@ -11,11 +11,11 @@
   // `wanted`: the issue whose videos are asked for, 0 for none. `quiet`: no image is waiting or being downloaded.
   // `background`: the browser is already downloading this video («Pre-caching»).
   function create(deps) {
-    const { store, wanted, quiet, link, use = () => ({}), estimate = async () => null, background = () => false, playing = () => false, released = () => {}, changed = () => {}, clock = Date.now, videos = [] } = deps;
+    const { store, wanted, quiet, link, use = () => ({}), estimate = async () => null, background = () => false, playing = () => false, released = () => {}, changed = () => {}, count: tally = () => {}, clock = Date.now, videos = [] } = deps;
     const later = deps.setTimeout || setTimeout, cancelLater = deps.clearTimeout || clearTimeout, request = deps.fetch || ((...args) => fetch(...args));
     const lock = deps.lock || (work => work(true));
     const failed = new Set();
-    let active = null, stepping = null, timer = null, turn = false, stopped = false, retryAt = 0, tries = 0, problem = null, again = false;
+    let active = null, stepping = null, timer = null, turn = false, stopped = false, retryAt = 0, tries = 0, problem = null, again = false, counted = 0;
     let status = { state: 'idle', done: 0, total: 0, bytes: 0, received: 0, size: 0 };
     const of = issue => videos.filter(v => v.issue === issue);
     const show = next => { status = { ...status, received: 0, size: 0, ...next }; changed(); };
@@ -65,6 +65,7 @@
       const rows = await store.all(), complete = v => rows.some(r => r.complete && Store.matches(r, v)), list = of(issue);
       const count = { done: list.filter(complete).length, total: list.length, bytes: Store.bytes(rows) };
       if (!issue) { take(false); show({ state: 'idle', ...count }); return; }
+      if (counted !== issue) { counted = issue; if (count.done) tally('cached', count.done); }
       const missing = list.filter(v => !complete(v)), next = missing.find(v => !failed.has(v.url) && !background(v));
       if (!next) { take(false); show({ state: !list.length ? 'none' : !missing.length ? 'done' : missing.some(v => background(v)) ? 'background' : 'damaged', ...count }); return; }
       if (clock() < retryAt) { take(false); show({ state: problem, ...count }); timer = later(check, retryAt - clock()); return; }
@@ -79,11 +80,13 @@
         active = { video: next, control };
         show({ state: 'running', ...count, received: rows.find(r => r.url === next.url)?.received || 0, size: next.size });
         try {
-          alive(); check();
+          alive(); check(); tally('transfers');
           await download(next, control, alive);
+          tally('completed'); tally('bytes', next.size);
           tries = 0; problem = null;
         } catch (error) {
-          if (control.signal.aborted && !stalled || error.code === 'STALE') return; // Given up on purpose: what has arrived stays.
+          if (control.signal.aborted && !stalled || error.code === 'STALE') { tally('aborted'); return; } // Given up on purpose: what has arrived stays.
+          tally(error.code === 'LIMIT' ? 'aborted' : 'failed');
           if (['CRC', 'SIZE', 'MISSING'].includes(error.code)) failed.add(next.url);
           else pause(error.name === 'QuotaExceededError' || error.code === 'LIMIT' ? 'full' : { REFUSED: 'refused', OLD: 'old', DENIED: 'denied', SETUP: 'setup' }[error.code] || 'network');
         } finally { cancelLater(quietTimer); active = null; again = true; }

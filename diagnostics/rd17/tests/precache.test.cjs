@@ -28,7 +28,7 @@ async function setup({ issues = [1, 1, 12, 132], size = 1000, budget = 1e9, esti
   const manager = { get: async () => s.live || undefined, fetch: async (id, urls) => {
     if (s.refuse) throw s.refuse; if (s.live) throw new TypeError('exists');
     s.fetches.push(urls.map(u => u.slice(10))); s.live = { result: '', downloaded: 0, urls, abort: async () => { s.log.push('abort'); await s.finish('aborted', s.arrived || (() => 0)); return true; } }; return s.live; } };
-  const make = () => create({ records, store, groups: () => groups, address: page => 'https://a/' + page, option: { get: () => s.on, set: v => { s.on = v; } }, wanted: () => s.on ? { ...s.want, global: s.wanted } : {}, blocked: () => s.blocked, budget: () => s.budget, from: () => from,
+  const make = () => create({ online: () => s.online ? s.online() : true, records, store, groups: () => groups, address: page => 'https://a/' + page, option: { get: () => s.on, set: v => { s.on = v; } }, wanted: () => s.on ? { ...s.want, global: s.wanted } : {}, blocked: () => s.blocked, budget: () => s.budget, from: () => from,
     estimate: async () => s.estimate, manager: async make => make || s.fetches.length ? manager : null, remove: async () => s.log.push('unregister'), pause: () => { s.wanted = false; s.log.push('pause'); s.p.check(); }, released: () => s.log.push('released'), clock: () => s.clock,
     setTimeout: fn => { s.timers.add(fn); return fn; }, clearTimeout: fn => s.timers.delete(fn) });
   s.p = make(); s.reopen = () => { s.timers.clear(); s.p = make(); };
@@ -147,4 +147,19 @@ test('changing source stops everything, also with covers and open issue on', asy
 test('cancelled with the Reader closed and only the covers on: it stays off after reopening', async () => {
   const s = await setup(); s.wanted = false; s.want = { covers: true }; s.p.check(); await s.idle(); await s.finish('aborted', () => 0); s.reopen(); s.p.check(); await s.idle(); await s.wait(1e7);
   assert.deepEqual([s.on, s.fetches.length, s.p.status().state], [false, 1, 'cancelled']);
+});
+
+test('the browser stays still: the other options download by themselves, and wait again if it goes on', async () => {
+  const s = await setup(); s.p.check(); await s.idle(); const page = s.fetches[0][0], waits = () => [s.p.deferred(page, 'global'), s.p.deferred(page, 'prefetch'), s.p.status().state];
+  await s.wait(2000); s.live.downloaded = 500; await s.wait(14000); await s.wait(14000); assert.deepEqual(waits(), [true, true, 'running'], 'still arriving');
+  await s.wait(2000); assert.deepEqual(waits(), [false, false, 'slow']); assert.ok(s.log.includes('released') && !s.log.includes('abort')); assert.equal(s.on, true);
+  s.live.downloaded = 900; await s.wait(4000); assert.deepEqual(waits(), [true, true, 'running']);
+  await s.wait(16000); assert.equal(waits()[2], 'slow'); await s.finish('success'); await s.wait(4000); assert.deepEqual([s.assets.size, s.p.status().state, s.fetches.length], [all(s).length, 'foreground', 1]);
+});
+test('still for ever: when the Reader has downloaded everything the browser is stopped; the time counts across pages', async () => {
+  const s = await setup(); s.p.check(); await s.idle(); await s.wait(2000); s.clock += 20000; s.reopen(); s.p.check(); await s.idle(); assert.equal(s.p.status().state, 'slow');
+  for (const url of all(s)) s.assets.set(url, { size: 1000 }); await s.wait(4000); await s.wait(2000); assert.deepEqual([s.log.filter(l => l === 'abort').length, s.fetches.length, s.p.status().state, s.on], [1, 1, 'foreground', true]);
+});
+test('without a connection the browser is only waiting', async () => {
+  const s = await setup(); s.online = () => false; s.p.check(); await s.idle(); for (let i = 0; i < 4; i++) await s.wait(50000); assert.deepEqual([s.fetches.length, s.p.status().state], [1, 'running']);
 });

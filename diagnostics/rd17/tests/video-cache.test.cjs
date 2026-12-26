@@ -24,7 +24,7 @@ const A = video(132, 'a.mp4', 100, 1), B = video(132, 'b.mp4', 70, 2), C = video
 
 async function setup({ limitless = true, estimate } = {}) {
   const db = database(), store = Store.create(db, { part: 32, range: (a, b) => [a, b], clock: () => 5 });
-  const s = { db, store, issue: 132, busy: false, playing: false, elsewhere: false, background: [], calls: [], released: 0, clock: 1e6, use: {}, answer: {}, timers: new Map(), linkError: null };
+  const s = { db, store, issue: 132, busy: false, playing: false, elsewhere: false, background: [], calls: [], released: 0, clock: 1e6, use: {}, answer: {}, timers: new Map(), linkError: null, count: {} };
   s.fetch = async (url, options) => {
     const v = [A, B, C].find(x => url.endsWith(x.file)), from = Number(/bytes=(\d+)-/.exec(options.headers.Range || '')?.[1] || 0); s.calls.push(v.file + (from ? '@' + from : ''));
     const how = s.answer[v.file]; if (how === 'cors') throw TypeError('Failed to fetch'); if (typeof how === 'number') return new Response('', { status: how });
@@ -32,7 +32,7 @@ async function setup({ limitless = true, estimate } = {}) {
     return new Response(stream(body, 10, async at => { if (options.signal.aborted) throw new DOMException('x', 'AbortError'); await s.during?.(v, at + from); if (options.signal.aborted) throw new DOMException('x', 'AbortError'); }), { status: from && how !== 'whole' ? 206 : 200 });
   };
   s.v = create({ store, videos: [A, B, C], wanted: () => s.issue, quiet: () => !s.busy, playing: () => s.playing, background: v => s.background.includes(v.file), use: () => s.use, released: () => { s.released++; }, estimate: async () => estimate ? { quota: estimate.quota, usage: estimate.usage + [...db.data.parts.values()].reduce((n, p) => n + p.value.blob.size, 0) } : null,
-    link: async v => { if (s.linkError) throw s.linkError; return 'https://s3.x/' + v.file; }, fetch: s.fetch, clock: () => s.clock, lock: work => work(!s.elsewhere),
+    link: async v => { if (s.linkError) throw s.linkError; return 'https://s3.x/' + v.file; }, fetch: s.fetch, clock: () => s.clock, count: (event, n = 1) => { s.count[event] = (s.count[event] || 0) + n; }, lock: work => work(!s.elsewhere),
     setTimeout: (f, ms) => { if (ms <= 300) return setTimeout(f, 0); const id = {}; s.timers.set(id, f); return id; }, clearTimeout: id => { s.timers.delete(id); if (id && !(id.constructor === Object)) clearTimeout(id); } });
   s.idle = async () => { for (let i = 0; i < 12; i++) { await tick(1); await s.v.settled(); } };
   s.wait = async ms => { s.clock += ms; const list = [...s.timers.values()]; s.timers.clear(); list.forEach(f => f()); await s.idle(); };
@@ -111,4 +111,10 @@ test('the Service Worker stores the videos in parts and stops if the plan is wit
   r = await go(v => v === A && new Response(stream(new Uint8Array(100)))); assert.deepEqual([r.out.saved, r.out.failed], [1, ['video/a.mp4']]);
   r = await go(v => v === A && new Response('', { status: 403 })); assert.deepEqual([r.out.saved, r.out.failed], [1, []], 'an address that has expired is asked for again');
   r = await go(null, (meta, at) => { if (at === 50) meta.delete(Core.PLAN); }); assert.deepEqual([r.out, r.meta.size, await r.s.store.blob(A)], [null, 0, undefined]);
+});
+
+test('the diagnostics count the videos: started, checked, interrupted, wrong, already stored', async () => {
+  const s = await setup(); s.answer['b.mp4'] = 'bad'; s.during = (v, at) => { if (v === A && at === 70 && !s.busy) { s.busy = true; s.v.check(); } }; await s.go(); assert.deepEqual(s.count, { transfers: 1, aborted: 1 });
+  s.during = null; s.busy = false; await s.go(); assert.deepEqual(s.count, { transfers: 3, aborted: 1, completed: 1, bytes: 100, failed: 1 });
+  s.issue = 12; await s.go(); s.issue = 132; await s.go(); assert.equal(s.count.cached, 1);
 });
