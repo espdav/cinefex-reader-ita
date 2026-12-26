@@ -93,16 +93,20 @@ if __name__=="__main__":unittest.main()
 
 
 class QuotaCooldownTests(unittest.TestCase):
+ # The previous tests leave a real time in the rate gate: against a fake clock it would wait as long as the machine has been on.
+ def setUp(self): g._reset_rate_state_for_tests()
  def test_429_rpd_uses_reported_pacific_reset_and_no_same_run_retry(self):
   import io,tempfile
   from email.message import Message
-  from datetime import datetime,timezone
+  from datetime import datetime,timedelta,timezone
   from translation_cooldown import COOLDOWN_FILENAME,check_cooldown
+  # The client records the real time: a fixed date here would make this test fail once it has passed.
+  reset=datetime.now(timezone.utc).replace(microsecond=0)+timedelta(hours=5)
   body={"error":{"code":429,"details":[
    {"@type":"type.googleapis.com/google.rpc.ErrorInfo","metadata":{
     "quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier",
     "quotaMetric":"generativelanguage.googleapis.com/generate_content_free_tier_requests",
-    "quotaResetTimeStamp":"2026-12-26T08:00:00Z"}},
+    "quotaResetTimeStamp":reset.isoformat().replace("+00:00","Z")}},
    {"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"3600s"}]}}
   with tempfile.TemporaryDirectory() as d:
    calls=[];headers=Message()
@@ -112,11 +116,11 @@ class QuotaCooldownTests(unittest.TestCase):
    env={"GEMINI_API_KEY":"fake","CINEFEX_CHECKPOINT_DIR":d}
    with self.assertRaisesRegex(GeminiInvocationError,"delayed resume"): run_gemini_prompt("x",environ=env,opener=op,clock=lambda:1)
    self.assertEqual(len(calls),1)
-   data=json.load(open(f"{d}/{COOLDOWN_FILENAME}",encoding="utf-8"))
+   with open(f"{d}/{COOLDOWN_FILENAME}",encoding="utf-8") as saved: data=json.load(saved)
    self.assertEqual(data["category"],"RPD")
-   self.assertGreaterEqual(datetime.fromisoformat(data["blocked_until_utc"].replace("Z","+00:00")),datetime(2026,12,26,8,5,tzinfo=timezone.utc))
-   self.assertFalse(check_cooldown(d,datetime(2026,12,26,8,4,tzinfo=timezone.utc))["ready"])
-   self.assertTrue(check_cooldown(d,datetime(2026,12,26,8,6,tzinfo=timezone.utc))["ready"])
+   self.assertEqual(datetime.fromisoformat(data["blocked_until_utc"].replace("Z","+00:00")),reset+timedelta(minutes=5))
+   self.assertFalse(check_cooldown(d,reset+timedelta(minutes=4))["ready"])
+   self.assertTrue(check_cooldown(d,reset+timedelta(minutes=6))["ready"])
  def test_unknown_429_uses_one_hour_cooldown(self):
   from datetime import datetime,timezone,timedelta
   from translation_cooldown import calculate_cooldown
