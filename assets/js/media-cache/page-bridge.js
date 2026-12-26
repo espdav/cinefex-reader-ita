@@ -84,6 +84,14 @@
     addEventListener('pageshow', event => { if (event.persisted) enter(); });
     enter();
   };
+  // Runs when a page asks for an image, before it gets the answer and starts loading it.
+  addEventListener('message', event => {
+    if (!event.data?.cinefexResolveMedia || !Array.isArray(event.data.urls)) return;
+    try {
+      const frame = [...document.querySelectorAll('#paper iframe')].find(item => item.contentWindow === event.source);
+      for (const image of frame?.contentDocument?.images || []) if (/^https:/i.test(image.dataset.mediaSrc) && event.data.urls.includes(image.dataset.mediaSrc)) window.CinefexMediaCachePrepare?.(image);
+    } catch {}
+  });
   // `ISSUE` and the Reader exist only once the document has been parsed.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => withEngine(start), { once: true });
   else withEngine(start);

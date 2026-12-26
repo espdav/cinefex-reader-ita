@@ -32,8 +32,9 @@ async function browser(options = {}) {
       loadJSON: async f => { world.loaded.push(f); if (!parts[f]) throw Storage.fail('missing', 'CATALOGUE'); return parts[f]; },
       estimate: async () => world.space || null,
       setTimeout: (f, ms) => setTimeout(f, ms > 1000 && ms !== 60000 ? 5 : ms),
-      fetch: async (u, { signal }) => {
+      fetch: async (u, { signal, cache }) => {
         const name = u.split('/').pop();
+        (world.modes ||= []).push(cache);
         world.requests.push(u); world.active++; world.peak = Math.max(world.peak, world.active);
         try {
           if (world.hold?.(name)) await new Promise((_, no) => signal.addEventListener('abort', () => no(Object.assign(Error('x'), { name: 'AbortError' }))));
@@ -277,6 +278,62 @@ test('covers on every page are in the preload list and in the global download', 
   } finally { fs.rmSync(out, { recursive: true, force: true }); }
 });
 
+const metaOf = async name => { const a = await asset(name); return { size: a.size, crc: a.crc32 }; };
+test('an image shown on any page is stored at once with every option; never while off or paused', async () => {
+  for (const [prefs, name, expected] of [
+    [{ prefetch: 1 }, 'c1.jpg', true], [{ prefetch: 1 }, 'p1.jpg', true],
+    [{ global: 1, globalState: 'paused', limit: 'browser' }, 'p1.jpg', true],
+    [{ covers: 1 }, 'c2.jpg', true], [{ covers: 1 }, 'p1.jpg', false],
+    [{}, 'c1.jpg', false], [{ global: 1, globalState: 'paused' }, 'c1.jpg', false],
+  ]) {
+    const w = await browser({ prefs }), e = await w.tab();
+    await e.seen(url(name), await metaOf(name)); await new Promise(r => setTimeout(r, 30)); await e.settled();
+    assert.equal((await w.stored()).includes(name), expected, JSON.stringify([prefs, name]));
+  }
+  const w = await browser(), e = await w.tab();
+  w.hold = n => n === 'f.otf'; e.setGlobal(true); await until(() => w.names().includes('f.otf'));
+  await e.seen(url('p1.jpg'), await metaOf('p1.jpg'));
+  await until(async () => (await w.stored()).includes('p1.jpg'));
+  assert.equal(w.names()[1], 'p1.jpg', 'ahead of the catalogue');
+  w.hold = null; e.setGlobal(false); await e.settled();
+});
+
+test('outside the open issue a shown image never deletes other files', async () => {
+  const w = await browser({ prefs: { budget: 1, prefetch: 1 } }), e = await w.tab();
+  await fill(w, 0);
+  await e.seen(url('c1.jpg'), await metaOf('c1.jpg')); await e.settled();
+  assert.deepEqual([await hasOld(w), w.requests, e.snapshot().error, e.snapshot().queued.seen], [true, [], null, 0]);
+});
+
+test('a damaged browser copy is replaced once from Archive.org before the file is given up', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), e = await w.tab();
+  let first = true;
+  w.reply['p1.jpg'] = () => { if (!first) return null; first = false; return new Response('x', { headers: { 'content-type': 'image/jpeg' } }); };
+  e.setIssue(4, await local('p1.jpg')); e.setPage([url('p1.jpg')]);
+  await until(async () => (await w.stored()).includes('p1.jpg'));
+  assert.deepEqual(w.modes, ['force-cache', 'reload']); assert.equal(e.snapshot().error, null);
+});
+
+test('images keep loading by themselves; the cache only prepares and reports them while it is on', () => {
+  const vm = require('node:vm'), source = read('assets/js/media-cache/loader.js');
+  const run = flag => {
+    const reports = [], shown = [];
+    class Img { constructor() { this.dataset = {}; this.attrs = {}; this.crossOrigin = null; this.on = {}; } hasAttribute(n) { return n === 'src' ? !!this.src : n in this.attrs; } removeAttribute(n) { if (n === 'crossorigin') this.crossOrigin = null; } addEventListener(n, f) { (this.on[n] ||= []).push(f); } fire(n) { const e = { stopped: false, stopImmediatePropagation() { this.stopped = true; } }; for (const f of this.on[n] || []) f(e); return e; } }
+    const window = { name: '', CinefexRD13Context: { prototype: false, enabledKey: 'k' }, BROWSE_SOURCES: { 'https://a/x.jpg': { size: 1, crc: 2 } }, CinefexMediaCache: { seen: (...a) => reports.push(a) },
+      CinefexSources: { image(im, u) { shown.push(u); im.dataset.readerSrc = u; im.src = u; } } };
+    vm.runInNewContext(source, { window, parent: window, URL, location: { pathname: '/' }, localStorage: { getItem: () => flag, removeItem() {} }, document: { currentScript: { src: 'https://s/assets/js/media-cache/loader.js' }, createElement: () => ({}), head: { append() {} } }, WeakSet });
+    const im = new Img(); window.CinefexSources.image(im, 'https://a/x.jpg');
+    return { im, reports, shown };
+  };
+  const off = run(null); off.im.fire('load');
+  assert.deepEqual([off.im.crossOrigin, off.shown, off.reports.length], [null, ['https://a/x.jpg'], 0]);
+  const on = run('1');
+  assert.deepEqual([on.im.crossOrigin, on.im.src], ['anonymous', 'https://a/x.jpg'], 'shown directly from Archive.org, not after the cache');
+  on.im.fire('load'); assert.equal(JSON.stringify(on.reports), '[["https://a/x.jpg",{"size":1,"crc":2}]]');
+  const event = on.im.fire('error'); assert.deepEqual([on.im.crossOrigin, event.stopped], [null, true]);
+  assert.equal(on.im.fire('error').stopped, false, 'a second failure reaches the page');
+});
+
 test('with only the global download on, a pause restores the default path; Prefetch keeps working on its own', async () => {
   const w = await browser(), e = await w.tab();
   w.hold = n => n === 'a2.png';
@@ -420,7 +477,7 @@ test('clearing during a transfer rejects the late write', async () => {
 test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {
   const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
   for (const file of pages) {
-    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=5');
+    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=6');
     assert.ok(source > 0 && loader > source, file);
     assert.equal(html.split('media-cache/loader.js').length, 2, file);
   }

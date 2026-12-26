@@ -8,7 +8,7 @@
   const MAX_ASSET = 10 * 1024 * 1024, RESERVE = 16 * 1024 * 1024, GB = 1e9, STALL = 60000;
   const PREFIX = 'cinefex-media-cache-';
   // Strict priority: a lane gets the single slot only when every lane before it is empty.
-  const LANES = ['reader', 'prefetch', 'covers', 'global'];
+  const LANES = ['reader', 'seen', 'prefetch', 'covers', 'global'];
   const EVENTS = ['cached', 'transfers', 'shared', 'completed', 'aborted', 'failed', 'bytes'];
   const { fail } = Storage;
 
@@ -86,8 +86,8 @@
     const idle = deps.idle || (work => later(work, 0));
     const lease = store.lease(deps.owner);
     const lanes = Object.fromEntries(LANES.map(name => [name, new Map()]));
-    const tokens = { reader: 0, prefetch: 0, covers: 0, global: 0 };
-    const built = new Set(), stopped = new Set(), failed = new Set(), checked = new Set();
+    const tokens = { reader: 0, seen: 0, prefetch: 0, covers: 0, global: 0 };
+    const built = new Set(), stopped = new Set(), failed = new Set(), checked = new Set(), distrusted = new Set();
     const listeners = new Set();
     let ready = false, suspended = false, folderPending = false, clearing = false, trimNeeded = false;
     let active = null, pumping = null, again = false, retryTimer = null, attempts = 0, lastError = null;
@@ -111,7 +111,7 @@
     const setLimit = reason => { if (get('limit') !== reason) put('limit', reason); };
     const local = () => { const s = folderStatus(); return folderPending || !!(s.connected || s.needsPermission) || on('folder'); };
     const halted = () => !ready || suspended || clearing || local();
-    const enabled = lane => !stopped.has(lane) && (lane === 'reader' || lane === 'prefetch' ? cacheOn() : lane === 'covers' ? on('covers') && !on('coversSuppressed') : on('global') && globalState() === 'running');
+    const enabled = lane => !stopped.has(lane) && (lane === 'reader' || lane === 'prefetch' ? cacheOn() : lane === 'seen' ? cacheOn() || enabled('covers') : lane === 'covers' ? on('covers') && !on('coversSuppressed') : on('global') && globalState() === 'running');
 
     function readMetrics() {
       let saved = {};
@@ -271,7 +271,7 @@
       };
     }
     // Only the page and the issue being read may replace other files.
-    const mayReplace = url => ['reader', 'prefetch'].includes(laneOf(url));
+    const mayReplace = url => ['reader', 'prefetch'].includes(laneOf(url)) || (cacheOn() && issue.items.has(url));
     const reading = () => new Set([...pageUrls, ...issue.items.keys()]);
 
     async function makeRoom(needed, keep, reason = 'budget') {
@@ -309,6 +309,19 @@
       if (freed < needed.bytes) throw Object.assign(fail('Not enough space', needed.reason === 'budget' ? 'LIMIT' : 'QUOTA'), { reason: needed.reason });
     }
 
+    // An image just shown on screen, on any page: stored right away, ahead of the rest of the issue.
+    async function seen(url, meta) {
+      if (halted() || failed.has(url)) return;
+      const item = issue.items.get(url) || makeItem(url, meta?.size, meta?.crc);
+      if (!item || lanes.reader.has(url) || active?.item.url === url) return;
+      // With only the covers option on, nothing but covers is stored.
+      if (!cacheOn() && (!enabled('covers') || !(await loadCovers()).has(url))) return;
+      if (Storage.matches(await store.get(url), item) || halted()) return;
+      lanes.seen.set(url, item);
+      emit();
+      reconsider();
+    }
+
     async function transfer(job) {
       const { item, lane, controller } = job, { signal } = controller;
       const generation = await store.generation();
@@ -324,7 +337,11 @@
       const since = performance.now();
       try {
         watch();
-        const response = await request(item.url, { mode: 'cors', credentials: 'omit', signal });
+        const response = await request(item.url, {
+          mode: 'cors', credentials: 'omit', signal,
+          // The copy the browser has just shown is reused; after a failure the file comes from Archive.org again.
+          cache: distrusted.has(item.url) ? 'reload' : 'force-cache',
+        });
         if (response.type === 'opaque') throw fail('Opaque response', 'OPAQUE');
         if (!response.ok) throw fail(`HTTP ${response.status}`, response.status === 429 || response.status >= 500 ? 'NETWORK' : 'HTTP');
         const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
@@ -360,7 +377,8 @@
       if (code === 'STALE' || error.name === 'AbortError') return;
       if (code === 'LIMIT') {
         // An expected state, not an error.
-        if (lane === 'global') { setLimit(error.reason); setGlobalState('paused'); lanes.global.clear(); } else stopped.add(lane);
+        if (lane === 'seen') lanes.seen.delete(item?.url);
+        else if (lane === 'global') { setLimit(error.reason); setGlobalState('paused'); lanes.global.clear(); } else stopped.add(lane);
         emit();
         return;
       }
@@ -436,7 +454,13 @@
       emit();
       const job = active;
       try {
-        await transfer(job);
+        try { await transfer(job); } catch (error) {
+          const retry = !distrusted.has(item.url) && !job.controller.signal.aborted;
+          if (['NETWORK', 'HTTP', 'MIME', 'SIZE', 'CRC'].includes(error.code)) distrusted.add(item.url);
+          if (!retry || !['HTTP', 'MIME', 'SIZE', 'CRC'].includes(error.code)) throw error;
+          await transfer(job); // The browser's copy may be the damaged one.
+        }
+        distrusted.delete(item.url);
         metric(lane, 'completed');
         metric(lane, 'bytes', item.size);
         attempts = 0;
@@ -468,6 +492,8 @@
       }
       setLookup(!blocked && (cacheOn() || on('covers')));
       if (!blocked && !suspended && !clearing) {
+        if (!enabled('seen')) emptyLane('seen');
+        else if (!cacheOn()) for (const url of [...lanes.seen.keys()]) if (!covers?.has(url)) lanes.seen.delete(url);
         if (!enabled('covers')) emptyLane('covers'); else if (!built.has('covers')) fillLane('covers', loadCovers);
         if (!enabled('prefetch') || !issue.number) emptyLane('prefetch'); else if (!built.has('prefetch')) fillLane('prefetch', prefetchItems);
         if (!enabled('reader') || !pageUrls.length) emptyLane('reader'); else if (!built.has('reader')) fillReader();
@@ -560,6 +586,7 @@
         if (name === 'cleared') { LANES.forEach(emptyLane); coversDone.clear(); refreshProgress().catch(() => {}); }
         if (['covers', 'coversSuppressed', 'prefetch', 'global', 'globalState', 'limit', 'budget', 'folder'].includes(name)) apply();
       },
+      seen: (url, meta) => seen(url, meta).catch(() => {}),
       retryNow,
       total: async () => (await loadIndex()).uniqueAssetCount,
       refresh: () => refreshProgress().catch(() => {}),

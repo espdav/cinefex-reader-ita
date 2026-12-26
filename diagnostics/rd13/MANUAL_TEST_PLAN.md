@@ -11,6 +11,7 @@ Il runtime di produzione è codice nuovo: i test 1–6, svolti sul prototipo, no
 3. Attivare «Download globale del catalogo» per circa un minuto, cambiare fascicolo, premere «Pausa» e poi «Riprendi». Non serve scaricare l'intero catalogo. Con Prefetch spento, in pausa le immagini devono arrivare da Archive.org e il conteggio non deve salire. Alla fine disattivarlo.
 4. Chiudere e riaprire il sito, tornare sullo stesso fascicolo e sfogliarlo: le pagine già scaricate devono apparire più rapidamente. Offline, le immagini scaricate devono essere visibili se la pagina è già aperta.
 5. In «Diagnostica download» annotare «Tempo medio per file»: Archive.org al passo 2, cache al passo 4. Ripetere una volta con un altro fascicolo.
+   Per il download unico: su PC, negli strumenti del browser (Rete), con Prefetch attivo aprire una pagina nuova. La seconda richiesta della stessa immagine deve risultare servita dalla cache del browser. L'immagine deve comparire gradualmente come prima.
 6. Verificare che un video parta come prima. Su PC collegare e poi rimuovere la cartella locale: con la cartella collegata le opzioni devono essere disattivate.
 
 **Esito atteso:** tempi della cache nettamente inferiori in entrambe le misure, nessuna regressione. Questi valori chiudono il pilota prestazionale RD-13.

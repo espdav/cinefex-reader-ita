@@ -112,7 +112,7 @@
       const mean = source => source.files ? `${Math.round(source.ms / source.files)} ms (${count(source.files)})` : '–';
       text('speed', `${t('Tempo medio per file in questa sessione', 'Average time per file in this session')}: Archive.org ${mean(s.speed.remote)} · cache ${mean(s.speed.cache)}`);
       const rows = { cached: t('Già in cache', 'Already cached'), transfers: t('Avviati', 'Started'), shared: t('Condivisi', 'Shared'), completed: t('Verificati', 'Verified'), aborted: t('Interrotti', 'Interrupted'), failed: t('Errori', 'Errors'), bytes: 'MB' };
-      const heads = { reader: 'Reader', prefetch: 'Prefetch', covers: t('Copertine', 'Covers'), global: t('Globale', 'Global') };
+      const heads = { reader: 'Reader', seen: t('Viste', 'Viewed'), prefetch: 'Prefetch', covers: t('Copertine', 'Covers'), global: t('Globale', 'Global') };
       const cell = (tag, value) => { const el = document.createElement(tag); el.textContent = value; return el; };
       const line = cells => { const tr = document.createElement('tr'); tr.append(...cells); return tr; };
       box.querySelector('table').replaceChildren(line([cell('th', ''), ...Engine.LANES.map(lane => cell('th', heads[lane]))]),
