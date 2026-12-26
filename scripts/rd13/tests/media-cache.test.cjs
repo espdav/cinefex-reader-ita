@@ -1,0 +1,304 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const root = path.resolve(__dirname, '../../..'), read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const Storage = require(path.join(root, 'assets/js/media-cache/storage.js')), Engine = require(path.join(root, 'assets/js/media-cache/engine.js'));
+const { openDatabase } = require('./helpers/mini-idb.cjs');
+
+const url = name => `https://archive.org/download/x/${name}`;
+const bodyOf = name => Buffer.from(name.repeat(20));
+const crcOf = body => Engine.crc32(new Blob([body]));
+const asset = async (name, issues = []) => { const b = bodyOf(name); return { url: url(name), type: /otf$/.test(name) ? 'font' : 'image', size: b.length, crc32: await crcOf(b), issues }; };
+const local = async (...names) => Object.fromEntries(await Promise.all(names.map(async n => { const a = await asset(n); return [a.url, { size: a.size, crc: a.crc32 }]; })));
+
+// One simulated browser: shared database and preferences, any number of tabs, a scripted Archive.org.
+async function browser(options = {}) {
+  const db = await openDatabase(Storage), saved = new Map(Object.entries(options.prefs || {}).map(([k, v]) => [Engine.PREFIX + k, String(v)]));
+  const parts = {
+    'manifest-index.json': { schemaVersion: 1, uniqueAssetCount: 8, sharedAssets: 'fonts.json', homeCovers: 'covers.json', extras: [{ ...await asset('extra.jpg'), issues: [5] }], shards: [{ path: 'a.json' }, { path: 'b.json' }] },
+    'fonts.json': { schemaVersion: 1, assets: [await asset('f.otf')] },
+    'covers.json': { schemaVersion: 1, count: 2, assets: [await asset('c1.jpg'), await asset('c2.jpg')] },
+    'a.json': { schemaVersion: 1, assets: [await asset('c1.jpg'), await asset('a1.jpg'), await asset('a2.png')] },
+    'b.json': { schemaVersion: 1, assets: [await asset('b1.jpg'), await asset('c2.jpg'), await asset('extra.jpg')] },
+  };
+  const world = { db, saved, parts, requests: [], loaded: [], active: 0, peak: 0, hold: null, reply: {}, folder: {}, lookup: null, tabs: [] };
+  world.names = () => world.requests.map(u => u.split('/').pop());
+  world.tab = async (tabOptions = {}) => {
+    const store = Storage.create(db, tabOptions);
+    const engine = Engine.createEngine({
+      store, owner: tabOptions.owner || 'tab-' + world.tabs.length,
+      prefs: { get: k => saved.get(k) ?? null, set: (k, v) => { saved.set(k, v); for (const t of world.tabs) if (t !== engine) t.sync(k); } },
+      folderStatus: () => tabOptions.folder || world.folder,
+      setLookup: v => { world.lookup = v; },
+      loadJSON: async f => { world.loaded.push(f); if (!parts[f]) throw Storage.fail('missing', 'CATALOGUE'); return parts[f]; },
+      estimate: async () => world.space || null,
+      setTimeout: (f, ms) => setTimeout(f, ms > 1000 && ms !== 60000 ? 5 : ms),
+      fetch: async (u, { signal }) => {
+        const name = u.split('/').pop();
+        world.requests.push(u); world.active++; world.peak = Math.max(world.peak, world.active);
+        try {
+          if (world.hold?.(name)) await new Promise((_, no) => signal.addEventListener('abort', () => no(Object.assign(Error('x'), { name: 'AbortError' }))));
+          const custom = world.reply[name]?.();
+          if (custom instanceof Error) throw custom;
+          return custom || new Response(bodyOf(name), { headers: { 'content-type': /png$/.test(name) ? 'image/png' : /otf$/.test(name) ? 'application/octet-stream' : 'image/jpeg' } });
+        } finally { world.active--; }
+      },
+    });
+    world.tabs.push(engine);
+    await engine.start({ resumed: !!tabOptions.resumed });
+    return engine;
+  };
+  world.stored = async () => { const s = Storage.create(db), all = ['f.otf', 'c1.jpg', 'c2.jpg', 'a1.jpg', 'a2.png', 'b1.jpg', 'extra.jpg', 'p1.jpg', 'p2.jpg', 'q1.jpg'].map(url); return [...await s.present(all)].map(u => u.split('/').pop()).sort(); };
+  return world;
+}
+async function until(check, message) { for (let i = 0; i < 400; i++) { if (await check()) return; await new Promise(r => setTimeout(r, 5)); } assert.fail(message || 'condition not reached: ' + check); }
+
+test('with every option off nothing is requested, stored or looked up', async () => {
+  const w = await browser(), e = await w.tab();
+  e.setIssue(5, await local('p1.jpg')); e.setPage([url('p1.jpg')]);
+  await new Promise(r => setTimeout(r, 40));
+  assert.deepEqual([w.requests, w.loaded, w.lookup], [[], [], false]);
+});
+
+test('prefetch stores the visited issue, its ReadingView extras and fonts, page images first, one at a time', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), e = await w.tab();
+  e.setIssue(5, await local('p1.jpg', 'p2.jpg', 'q1.jpg', 'f.otf')); e.setPage([url('q1.jpg'), 'https://elsewhere.test/x.jpg']);
+  await until(async () => (await w.stored()).length === 5);
+  assert.equal(w.names()[0], 'q1.jpg');
+  assert.deepEqual(await w.stored(), ['extra.jpg', 'f.otf', 'p1.jpg', 'p2.jpg', 'q1.jpg']);
+  assert.equal(w.peak, 1);
+  assert.equal(w.requests.length, 5);
+  assert.equal(w.lookup, true);
+  assert.deepEqual({ ...e.snapshot().page }, { total: 2, tracked: 1, verified: 1, queued: 0, active: false });
+  assert.ok(!w.loaded.includes('a.json'), 'a visited issue needs no catalogue part');
+});
+
+test('global download crosses every catalogue part and completes only at the end, leaving covers to their own option', async () => {
+  const w = await browser(), e = await w.tab();
+  const states = []; e.subscribe(() => { const s = e.snapshot(); states.push([s.globalState, s.completed]); });
+  e.setGlobal(true);
+  await until(() => e.snapshot().globalState === 'completed'); await e.settled();
+  assert.deepEqual(await w.stored(), ['a1.jpg', 'a2.png', 'b1.jpg', 'extra.jpg', 'f.otf']);
+  assert.ok(states.filter(s => s[0] === 'completed').every(s => s[1] === 5));
+  assert.equal(w.lookup, true, 'a completed catalogue keeps being served');
+  e.setCovers(true);
+  await until(async () => (await w.stored()).length === 7); await until(() => e.snapshot().coversDone === 2);
+  assert.equal(new Set(w.requests).size, w.requests.length);
+});
+
+test('a new page preempts the global transfer, which resumes later without a partial record', async () => {
+  const w = await browser(), e = await w.tab();
+  w.hold = n => n === 'a1.jpg' && w.names().filter(x => x === n).length === 1;
+  e.setGlobal(true);
+  await until(() => w.names().includes('a1.jpg'));
+  e.setIssue(9, await local('p1.jpg')); e.setPage([url('p1.jpg')]);
+  await until(() => e.snapshot().globalState === 'completed');
+  const names = w.names(), first = names.indexOf('a1.jpg');
+  assert.deepEqual(names.slice(first, first + 3), ['a1.jpg', 'p1.jpg', 'a1.jpg']);
+  assert.equal(w.peak, 1);
+  assert.equal(e.snapshot().metrics.global.aborted, 1);
+});
+
+test('a transfer already running for a lower lane is shared with the page, not repeated', async () => {
+  const w = await browser(), e = await w.tab();
+  let release; const gate = new Promise(r => { release = r; });
+  const body = bodyOf('a1.jpg');
+  w.reply['a1.jpg'] = () => ({ ok: true, type: 'cors', status: 200, headers: new Headers({ 'content-type': 'image/jpeg' }), body: { getReader: () => { let sent = false; return { cancel() {}, read: async () => { await gate; if (sent) return { done: true }; sent = true; return { done: false, value: new Uint8Array(body) }; } }; } } });
+  e.setGlobal(true);
+  await until(() => w.names().includes('a1.jpg'));
+  e.setIssue(9, await local('a1.jpg')); e.setPage([url('a1.jpg')]);
+  await until(() => e.snapshot().metrics.reader.shared === 1);
+  release();
+  await until(() => e.snapshot().globalState === 'completed');
+  assert.equal(w.names().filter(n => n === 'a1.jpg').length, 1);
+});
+
+test('changing issue drops the old prefetch', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), e = await w.tab();
+  w.hold = n => n === 'p1.jpg';
+  e.setIssue(1, await local('p1.jpg', 'p2.jpg'));
+  await until(() => w.names().includes('p1.jpg'));
+  e.setIssue(2, await local('q1.jpg'));
+  await until(async () => (await w.stored()).includes('q1.jpg')); await e.settled();
+  assert.deepEqual(await w.stored(), ['q1.jpg']);
+});
+
+test('pause, stop and restart: paused does not serve or download, resume continues from the checkpoint', async () => {
+  const w = await browser(), e = await w.tab();
+  w.hold = n => n === 'b1.jpg';
+  e.setGlobal(true);
+  await until(() => w.names().includes('b1.jpg'));
+  e.setGlobal(false); await e.settled();
+  assert.equal(e.snapshot().globalState, 'stopped'); assert.equal(w.lookup, false);
+  w.hold = null; e.setGlobal(true);
+  await until(() => e.snapshot().globalState === 'completed');
+  assert.equal(w.names().filter(n => n === 'a1.jpg').length, 1, 'stored files are not downloaded again');
+  const w2 = await browser(), e2 = await w2.tab();
+  e2.setGlobal(true); e2.pause(); await e2.settled();
+  assert.equal(e2.snapshot().globalState, 'paused'); assert.equal(w2.lookup, false);
+  e2.resume(); await until(() => e2.snapshot().globalState === 'completed');
+});
+
+test('reopening waits for an explicit resume; navigation in the same tab does not', async () => {
+  const prefs = { global: 1, globalState: 'running' };
+  const closed = await browser({ prefs }), a = await closed.tab();
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(a.snapshot().globalState, 'paused'); assert.equal(closed.requests.length, 0);
+  const moved = await browser({ prefs }), b = await moved.tab({ resumed: true });
+  await until(() => b.snapshot().globalState === 'completed');
+});
+
+test('a local folder stops everything before commit and removal restores only on-demand work', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), e = await w.tab();
+  w.hold = n => n === 'p2.jpg';
+  e.setIssue(3, await local('p1.jpg', 'p2.jpg')); e.setGlobal(true);
+  await until(() => w.names().includes('p2.jpg'));
+  e.folderChanged(true); await e.settled();
+  assert.deepEqual([w.lookup, e.snapshot().globalState, await w.stored()], [false, 'paused', ['p1.jpg']]);
+  w.folder = { connected: true }; e.folderChanged(false);
+  const before = w.requests.length;
+  e.setPage([url('p2.jpg')]); e.resume(); await new Promise(r => setTimeout(r, 30));
+  assert.equal(w.requests.length, before);
+  w.folder = {}; w.hold = null; e.folderChanged(false);
+  await until(async () => (await w.stored()).includes('p2.jpg')); await e.settled();
+  assert.equal(e.snapshot().globalState, 'paused');
+  w.folder = { needsPermission: true }; e.folderChanged(false);
+  assert.equal(w.lookup, false);
+});
+
+test('a folder chosen in one tab also stops the others', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), a = await w.tab(), b = await w.tab({ folder: { connected: true } });
+  b.folderChanged(false);
+  a.setIssue(3, await local('p1.jpg')); await new Promise(r => setTimeout(r, 30));
+  assert.equal(w.requests.length, 0);
+});
+
+test('damaged, mistyped and missing files are never stored; the global download pauses, then carries on past them', async () => {
+  for (const [name, reply, code] of [
+    ['a1.jpg', () => new Response(bodyOf('a1.jpX'), { headers: { 'content-type': 'image/jpeg' } }), 'CRC'],
+    ['a1.jpg', () => new Response('short', { headers: { 'content-type': 'image/jpeg' } }), 'SIZE'],
+    ['a1.jpg', () => new Response(Buffer.alloc(5000), { headers: { 'content-type': 'image/jpeg' } }), 'SIZE'],
+    ['a1.jpg', () => new Response(bodyOf('a1.jpg'), { headers: { 'content-type': 'text/html' } }), 'MIME'],
+    ['a1.jpg', () => new Response('', { status: 404 }), 'HTTP'],
+  ]) {
+    const w = await browser(), e = await w.tab();
+    w.reply[name] = reply; e.setGlobal(true);
+    await until(() => e.snapshot().error?.code === code, code); await e.settled();
+    assert.equal(e.snapshot().globalState, 'paused');
+    assert.ok(!(await w.stored()).includes(name));
+    delete w.reply[name]; e.resume();
+    await until(() => e.snapshot().globalState === 'completed');
+    assert.equal(e.snapshot().error, null);
+  }
+});
+
+test('network errors and 5xx retry by themselves without pausing or blocking other files', async () => {
+  const w = await browser(), e = await w.tab();
+  let left = 2;
+  w.reply['a1.jpg'] = () => left-- > 0 ? (left ? Error('offline') : new Response('', { status: 503 })) : null;
+  e.setGlobal(true);
+  await until(() => e.snapshot().globalState === 'completed');
+  assert.equal((await w.stored()).length, 5);
+  assert.ok(w.names().lastIndexOf('a1.jpg') > w.names().indexOf('a2.png'));
+});
+
+test('an aborted write leaves neither the file nor its accounting', async () => {
+  const db = await openDatabase(Storage), s = Storage.create(db), item = await asset('p1.jpg'), blob = new Blob([bodyOf('p1.jpg')]);
+  await assert.rejects(s.commit(item, blob, 0, () => false), { code: 'STALE' });
+  await assert.rejects(s.commit(item, blob, 7), { code: 'STALE' });
+  assert.deepEqual([await s.get(item.url), await s.progress()], [null, { completed: 0, bytes: 0 }]);
+  await s.commit(item, blob, 0); await s.commit(item, blob, 0);
+  assert.deepEqual(await s.progress(), { completed: 1, bytes: item.size });
+});
+
+test('LRU evicts the oldest unprotected files and keeps the accounting exact', async () => {
+  let now = 0; const db = await openDatabase(Storage), s = Storage.create(db, { clock: () => now });
+  const names = ['p1.jpg', 'p2.jpg', 'q1.jpg', 'a1.jpg'];
+  for (const n of names) { now += 100000; await s.commit(await asset(n), new Blob([bodyOf(n)]), 0); }
+  now += 100000; await s.touch([url('p2.jpg')]);
+  assert.equal(await s.evict(130, new Set([url('p1.jpg')])), 240);
+  assert.deepEqual([...await s.present(names.map(url))].sort(), [url('p1.jpg'), url('p2.jpg')].sort());
+  assert.deepEqual(await s.progress(), { completed: 2, bytes: 240 });
+  assert.equal(await s.evict(1000, new Set(names.map(url))), 0);
+});
+
+test('at the budget the global download pauses without evicting, while a visited issue may replace old files', async () => {
+  const w = await browser({ prefs: { budget: 1 } }), e = await w.tab();
+  const s = Storage.create(w.db, { clock: () => 1 });
+  await s.commit({ url: url('old.jpg'), type: 'image', size: 1e9, crc32: 1 }, { size: 1e9 - 200 }, 0);
+  e.setGlobal(true);
+  await until(() => e.snapshot().budgetReached); await e.settled();
+  assert.deepEqual([e.snapshot().globalState, e.snapshot().error, (await s.present([url('old.jpg')])).size], ['paused', null, 1]);
+  e.setPrefetch(true); e.setIssue(4, await local('p1.jpg', 'p2.jpg'));
+  await until(async () => (await w.stored()).includes('p2.jpg')); await e.settled();
+  assert.equal((await s.present([url('old.jpg')])).size, 0);
+});
+
+test('insufficient browser quota is reported and stops the download', async () => {
+  const w = await browser(), e = await w.tab();
+  w.space = { quota: 1000, usage: 999 }; e.setGlobal(true);
+  await until(() => e.snapshot().error?.code === 'QUOTA'); await e.settled();
+  assert.deepEqual([e.snapshot().globalState, await w.stored()], ['paused', []]);
+});
+
+test('a corrupt stored file is detected on its page and replaced', async () => {
+  const w = await browser({ prefs: { prefetch: 1 } }), s = Storage.create(w.db), item = await asset('p1.jpg');
+  await s.commit(item, new Blob([Buffer.alloc(item.size)]), 0);
+  const e = await w.tab(); e.setIssue(1, await local('p1.jpg')); e.setPage([url('p1.jpg')]);
+  await until(() => w.names().includes('p1.jpg')); await e.settled();
+  await until(async () => await Engine.crc32((await s.get(item.url)).blob) === item.crc32);
+  assert.equal((await s.progress()).completed, 1);
+});
+
+test('two tabs never transfer at the same time and only one downloads each file', async () => {
+  const w = await browser(), a = await w.tab(), b = await w.tab();
+  a.setGlobal(true); b.setCovers(true);
+  await until(async () => (await w.stored()).length === 7);
+  assert.equal(w.peak, 1); assert.equal(w.requests.length, 7);
+});
+
+test('clearing removes everything, resets progress and never restarts by itself', async () => {
+  const w = await browser({ prefs: { prefetch: 1, covers: 1 } }), e = await w.tab();
+  e.setIssue(1, await local('p1.jpg')); e.setPage([url('p1.jpg')]); e.setGlobal(true);
+  await until(() => e.snapshot().globalState === 'completed'); await e.settled();
+  const before = w.requests.length;
+  await e.clear(); await new Promise(r => setTimeout(r, 40));
+  const s = e.snapshot();
+  assert.deepEqual([await w.stored(), s.completed, s.bytes, s.coversDone, s.globalState, s.covers, s.prefetch], [[], 0, 0, 0, 'not_started', true, true]);
+  assert.equal(w.requests.length, before);
+  e.setPage([url('p1.jpg')]);
+  await until(async () => (await w.stored()).includes('p1.jpg'));
+});
+
+test('clearing during a transfer rejects the late write', async () => {
+  const w = await browser(), e = await w.tab();
+  w.hold = n => n === 'a1.jpg'; e.setGlobal(true);
+  await until(() => w.names().includes('a1.jpg'));
+  await e.clear(); assert.deepEqual(await w.stored(), []);
+});
+
+test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {
+  const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
+  for (const file of pages) {
+    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=1');
+    assert.ok(source > 0 && loader > source, file);
+    assert.equal(html.split('media-cache/loader.js').length, 2, file);
+  }
+  const loader = read('assets/js/media-cache/loader.js');
+  assert.match(loader, /if \(!context \|\| context\.prototype\) return/);
+  assert.match(loader, /if \(!ENABLED\) \{ try \{ localStorage\.removeItem\(context\.enabledKey\)/);
+  const code = ['loader.js', 'storage.js', 'engine.js', 'ui.js', 'page-bridge.js'].map(f => read('assets/js/media-cache/' + f)).join('\n');
+  assert.doesNotMatch(code, /rd13-reader-prototype|showDirectoryPicker|cinefex-local-folder|serviceWorker/);
+  for (const n of [1, 12, 132]) assert.ok(read(`issues/${n}/index.html`).includes('diagnostics/rd13/reader-cache-loader.js'));
+});
+
+test('issue data yields only Archive.org images and fonts within the size limit', () => {
+  const data = read('issues/130/data.js'), issue = JSON.parse(data.slice(data.indexOf('=') + 1).trim().replace(/;$/, ''));
+  const items = [...Engine.issueItems(issue.localAssets).values()];
+  assert.equal(items.filter(i => i.type === 'font').length, 4);
+  assert.ok(items.length > 800 && items.every(i => i.url.startsWith('https://archive.org/') && i.size <= Engine.MAX_ASSET && !/\.(mp4|m4v)/i.test(i.url)));
+});
+
+test('embedded magazine fonts are requested one per message, as the resolver answers', () => {
+  const source = read('assets/js/font-source.js');
+  assert.match(source, /urls:\[url\]/); assert.match(source, /urls\.map\(requestOne\)/);
+});

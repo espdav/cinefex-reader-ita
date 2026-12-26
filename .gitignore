@@ -32,3 +32,6 @@ scripts/indexing/data/image-text/
 !/assets/icons/reader-180.png
 !/assets/icons/reader-192.png
 !/assets/icons/reader-512.png
+
+# RD-13 catalogue parts, generated during the Pages build.
+diagnostics/rd13/manifests/

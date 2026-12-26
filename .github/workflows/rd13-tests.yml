@@ -6,7 +6,13 @@ on:
     paths:
       - 'diagnostics/rd13/**'
       - 'scripts/rd13/**'
+      - 'assets/js/media-cache/**'
+      - 'assets/js/local-source.js'
+      - 'assets/js/font-source.js'
       - 'index.html'
+      - 'titles.html'
+      - 'search.html'
+      - 'session.html'
       - 'issues/1/index.html'
       - 'issues/12/index.html'
       - 'issues/132/index.html'

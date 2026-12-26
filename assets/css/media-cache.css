@@ -1,0 +1,26 @@
+/* RD-13: «Spazio di archiviazione», added below «File locali» in the information dialog. */
+#readerInfo .media-cache{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
+#readerInfo .media-cache [hidden]{display:none!important}
+#readerInfo .media-cache .mc-line{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:26px;font-size:13px}
+#readerInfo .media-cache .mc-meter{height:5px;margin:7px 0 15px;background:var(--line);overflow:hidden}
+#readerInfo .media-cache .mc-meter span{display:block;height:100%;width:0;background:var(--red)}
+#readerInfo .media-cache .mc-note{margin:0 0 10px;font-size:12px;color:var(--muted)}
+#readerInfo .media-cache .mc-status{margin:12px 0;padding:12px;border:1px solid #86efac;background:#f0fdf4;color:#14532d;font-size:13px}
+#readerInfo .media-cache .mc-status p{margin:4px 0 0;overflow-wrap:anywhere}
+#readerInfo .media-cache .mc-status.error{border-color:#fca5a5;background:#fef2f2;color:#991b1b}
+:root[data-theme=dark] #readerInfo .media-cache .mc-status{border-color:#47734f;background:#243126;color:#bbf7d0}
+:root[data-theme=dark] #readerInfo .media-cache .mc-status.error{border-color:#a34a42;background:#382522;color:#fecaca}
+#readerInfo .media-cache .mc-option{border-bottom:1px solid var(--line)}
+#readerInfo .media-cache .mc-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:14px;cursor:pointer}
+#readerInfo .media-cache .mc-toggle input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--red);cursor:pointer}
+#readerInfo .media-cache .mc-toggle:has(input:disabled){opacity:.5;cursor:default}
+#readerInfo .media-cache .mc-detail{padding-bottom:12px}
+#readerInfo .media-cache .mc-detail input[type=range]{display:block;box-sizing:border-box;width:100%;height:28px;margin:4px 0 0;accent-color:var(--red)}
+#readerInfo .media-cache .mc-detail input[type=number]{box-sizing:border-box;width:58px;padding:6px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);font:14px Arial,sans-serif;text-align:center}
+#readerInfo .media-cache .mc-ends{display:flex;justify-content:space-between;margin-bottom:10px;font-size:12px;color:var(--muted)}
+#readerInfo .media-cache button{padding:10px 13px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);font:13px Arial,sans-serif;cursor:pointer}
+#readerInfo .media-cache table{width:100%;border-collapse:collapse;font-size:12px}
+#readerInfo .media-cache th,#readerInfo .media-cache td{padding:4px 0 4px 6px;text-align:right;font-weight:normal}
+#readerInfo .media-cache th:first-child{padding-left:0;text-align:left}
+#readerInfo .media-cache .mc-total{margin-top:14px}
+#readerInfo .media-cache input:focus-visible{outline:2px solid var(--red);outline-offset:3px}

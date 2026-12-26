@@ -1,0 +1,527 @@
+/* RD-13 production cache: lanes, transfers and global session. No DOM: everything external is injected. */
+(function (root, factory) {
+  const api = factory(typeof module === 'object' && module.exports ? require('./storage.js') : root.CinefexMediaCacheStorage);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.CinefexMediaCacheEngine = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Storage) {
+  'use strict';
+  const MAX_ASSET = 10 * 1024 * 1024, RESERVE = 16 * 1024 * 1024, GB = 1e9, STALL = 60000;
+  const PREFIX = 'cinefex-media-cache-';
+  // Strict priority: a lane gets the single slot only when every lane before it is empty.
+  const LANES = ['reader', 'prefetch', 'covers', 'global'];
+  const EVENTS = ['cached', 'transfers', 'shared', 'completed', 'aborted', 'failed', 'bytes'];
+  const { fail } = Storage;
+
+  const table = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  async function crc32(blob) {
+    let c = 0xffffffff;
+    const reader = blob.stream().getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return (c ^ 0xffffffff) >>> 0;
+      for (const byte of value) c = table[(c ^ byte) & 255] ^ (c >>> 8);
+    }
+  }
+
+  function assetType(url) {
+    if (typeof url !== 'string' || !url.startsWith('https://archive.org/')) return null;
+    if (/\.(png|jpe?g)(?:[?#]|$)/i.test(url)) return 'image';
+    return /\.(otf|ttf|woff2?)(?:[?#]|$)/i.test(url) ? 'font' : null;
+  }
+  function makeItem(url, size, crc) {
+    const type = assetType(url);
+    return type && Number.isSafeInteger(size) && size > 0 && Number.isInteger(crc) ? { url, type, size, crc32: crc >>> 0 } : null;
+  }
+  // `ISSUE.localAssets` already carries size and CRC32, so a visited issue needs no catalogue.
+  function issueItems(assets) {
+    const items = new Map();
+    for (const [url, meta] of Object.entries(assets || {})) {
+      const item = makeItem(url, meta?.size, meta?.crc);
+      if (item && item.size <= MAX_ASSET) items.set(url, item);
+    }
+    return items;
+  }
+  function mimeAllowed(item, mime) {
+    if (item.type === 'font') return /^(font\/|application\/(x-)?font|application\/(vnd\.ms-opentype|octet-stream|x-opentype|x-truetype))/.test(mime);
+    return /\.png(?:[?#]|$)/i.test(item.url) ? mime === 'image/png' : mime === 'image/jpeg' || mime === 'image/jpg';
+  }
+
+  async function readBody(response, expected, stalled) {
+    if (typeof response.body?.getReader !== 'function') throw fail('Streaming unavailable', 'STREAM');
+    const reader = response.body.getReader(), chunks = [];
+    let received = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        stalled();
+        received += value.byteLength;
+        if (received > expected || received > MAX_ASSET) throw fail('More bytes than declared', 'SIZE');
+        chunks.push(value);
+      }
+    } catch (error) { try { await reader.cancel(); } catch {} throw error; }
+    if (received !== expected) throw fail(`Received ${received} of ${expected} bytes`, 'SIZE');
+    return new Blob(chunks, { type: response.headers.get('content-type') || '' });
+  }
+
+  function createEngine(deps) {
+    const { store, prefs, loadJSON, folderStatus, setLookup } = deps;
+    const request = deps.fetch || ((...args) => fetch(...args));
+    const estimate = deps.estimate || (async () => null);
+    const later = deps.setTimeout || setTimeout, cancelLater = deps.clearTimeout || clearTimeout;
+    const idle = deps.idle || (work => later(work, 0));
+    const lease = store.lease(deps.owner);
+    const lanes = Object.fromEntries(LANES.map(name => [name, new Map()]));
+    const tokens = { reader: 0, prefetch: 0, covers: 0, global: 0 };
+    const built = new Set(), stopped = new Set(), failed = new Set(), checked = new Set();
+    const listeners = new Set();
+    let ready = false, suspended = false, folderPending = false, clearing = false, trimNeeded = false, budgetReached = false;
+    let active = null, pumping = null, again = false, retryTimer = null, attempts = 0, lastError = null;
+    let progress = { completed: 0, bytes: 0 }, index = null, covers = null, coversDone = new Set();
+    let issue = { number: 0, items: new Map() }, pageUrls = [], page = { total: 0, tracked: 0, verified: 0 };
+    const metrics = readMetrics();
+
+    const get = (key, fallback = '') => prefs.get(PREFIX + key) ?? fallback;
+    const put = (key, value) => prefs.set(PREFIX + key, String(value));
+    const on = key => get(key) === '1';
+    const globalState = () => get('globalState', 'not_started');
+    const setGlobalState = state => { if (globalState() !== state) put('globalState', state); };
+    const budget = () => Math.max(1, Math.min(8, Number(get('budget', '6')) || 6)) * GB;
+    // The global session serves cached files while it runs and once it is complete, not while paused or off.
+    const cacheOn = () => on('prefetch') || (on('global') && ['running', 'completed'].includes(globalState()));
+    const local = () => { const s = folderStatus(); return folderPending || !!(s.connected || s.needsPermission) || on('folder'); };
+    const halted = () => !ready || suspended || clearing || local();
+    const enabled = lane => !stopped.has(lane) && (lane === 'reader' ? cacheOn() : lane === 'prefetch' ? on('prefetch') : lane === 'covers' ? on('covers') && !on('coversSuppressed') : on('global') && globalState() === 'running');
+
+    function readMetrics() {
+      let saved = {};
+      try { saved = JSON.parse(prefs.get(PREFIX + 'diagnostics') || '{}') || {}; } catch {}
+      return Object.fromEntries(LANES.map(lane => [lane, Object.fromEntries(EVENTS.map(event => [event, Number(saved[lane]?.[event]) || 0]))]));
+    }
+    function metric(lane, event, amount = 1) {
+      if (!amount) return;
+      metrics[lane][event] += amount;
+      put('diagnostics', JSON.stringify(metrics));
+    }
+    function emit() { for (const listener of listeners) listener(); }
+    function setError(code, detail) { lastError = code ? { code, detail: String(detail || '') } : null; emit(); }
+
+    function peek() {
+      for (const lane of LANES) if (enabled(lane) && lanes[lane].size) return { lane, item: lanes[lane].values().next().value };
+      return null;
+    }
+    const rank = lane => LANES.indexOf(lane);
+    const laneOf = url => LANES.find(lane => enabled(lane) && lanes[lane].has(url));
+    function abort(reason) { if (active && !active.controller.signal.aborted) { active.reason = reason; active.controller.abort(); } }
+    function drop(url) { for (const lane of LANES) lanes[lane].delete(url); }
+
+    // Keeps the single transfer aligned with the queues: shared, preempted or dropped.
+    function reconsider() {
+      if (active) {
+        const lane = laneOf(active.item.url), next = peek();
+        const finishing = active.lane === 'global' && globalState() === 'paused' && !local();
+        if (!lane && !finishing) abort('dropped');
+        else if (next && next.item.url !== active.item.url && rank(next.lane) < rank(lane || active.lane)) abort('preempted');
+        else if (lane && rank(lane) < rank(active.lane) && !active.shared) { active.shared = true; metric(lane, 'shared'); }
+      }
+      pump();
+    }
+
+    async function loadIndex() {
+      if (index) return index;
+      const data = await loadJSON('manifest-index.json');
+      if (data?.schemaVersion !== 1 || !Array.isArray(data.shards) || !data.shards.length || !data.sharedAssets || !data.homeCovers) throw fail('Invalid catalogue index', 'CATALOGUE');
+      return index = data;
+    }
+    async function loadCovers() {
+      if (covers) return covers;
+      const data = await loadJSON((await loadIndex()).homeCovers), map = new Map();
+      for (const a of data?.assets || []) { const item = makeItem(a.url, a.size, a.crc32); if (item) map.set(a.url, item); }
+      if (data?.schemaVersion !== 1 || map.size !== data.count) throw fail('Invalid cover catalogue', 'CATALOGUE');
+      return covers = map;
+    }
+
+    async function fillLane(lane, source) {
+      const token = ++tokens[lane];
+      built.add(lane);
+      try {
+        const items = await source();
+        const stored = await store.present([...items.keys()]);
+        if (token !== tokens[lane] || halted() || !built.has(lane)) return;
+        if (lane === 'covers') coversDone = new Set(stored);
+        lanes[lane].clear();
+        for (const [url, item] of items) if (!stored.has(url) && !failed.has(url)) lanes[lane].set(url, item);
+        metric(lane, 'cached', stored.size);
+        emit();
+        reconsider();
+      } catch (error) {
+        if (token !== tokens[lane]) return;
+        built.delete(lane);
+        failure(error, lane);
+      }
+    }
+    function emptyLane(lane) { tokens[lane]++; built.delete(lane); lanes[lane].clear(); }
+
+    const prefetchItems = async () => {
+      const items = new Map(issue.items);
+      // Images used only by a ReadingView: listed in the index, not in localAssets.
+      for (const a of (await loadIndex()).extras || []) if (a.issues?.includes(issue.number)) { const item = makeItem(a.url, a.size, a.crc32); if (item) items.set(a.url, item); }
+      issue.items = items;
+      return items;
+    };
+
+    async function fillReader() {
+      const token = ++tokens.reader, urls = pageUrls.slice();
+      built.add('reader');
+      lanes.reader.clear();
+      const items = urls.map(url => issue.items.get(url) || covers?.get(url)).filter(Boolean);
+      const next = { total: urls.length, tracked: items.length, verified: 0 };
+      const missing = [], verified = [];
+      try {
+        for (const item of items) {
+          const record = await store.get(item.url);
+          if (token !== tokens.reader || halted()) return;
+          if (Storage.matches(record, item)) { next.verified++; verified.push(item); continue; }
+          if (record) await store.remove([item.url], () => !local());
+          missing.push(item);
+        }
+        if (token !== tokens.reader || halted()) return;
+        for (const item of missing) if (!failed.has(item.url)) lanes.reader.set(item.url, item);
+        page = next;
+        metric('reader', 'cached', verified.length);
+        emit();
+        reconsider();
+        if (verified.length) await store.touch(verified.map(item => item.url));
+        checkBytes(verified.filter(item => !checked.has(item.url)), token);
+      } catch (error) { if (token === tokens.reader) failure(error, 'reader'); }
+    }
+    // Re-reads the stored bytes once per session, one file at a time and only when the page is idle.
+    function checkBytes(items, token) {
+      const item = items.shift();
+      if (!item) return;
+      idle(async () => {
+        if (token !== tokens.reader || halted()) return;
+        try {
+          const record = await store.get(item.url);
+          let sound = false;
+          try { sound = !!record && await crc32(record.blob) === item.crc32; } catch {}
+          if (token !== tokens.reader || halted()) return;
+          checked.add(item.url);
+          if (record && !sound) { await store.remove([item.url], () => !local()); await refreshProgress(); fillReader(); return; }
+        } catch { return; }
+        checkBytes(items, token);
+      });
+    }
+
+    // Loads one catalogue part at a time; false when nothing is left to download.
+    async function advanceGlobal() {
+      const data = await loadIndex(), parts = [data.sharedAssets, ...data.shards.map(shard => shard.path)];
+      const homeCovers = await loadCovers();
+      for (let cursor = Math.max(0, Number(get('cursor', '0')) || 0); cursor < parts.length; cursor++) {
+        const token = ++tokens.global;
+        const document = await loadJSON(parts[cursor]);
+        if (document?.schemaVersion !== 1 || !Array.isArray(document.assets)) throw fail('Invalid catalogue part', 'CATALOGUE');
+        // Covers have their own lane and are not part of the global download.
+        const items = new Map();
+        for (const a of document.assets) { const item = homeCovers.has(a.url) ? null : makeItem(a.url, a.size, a.crc32); if (item) items.set(a.url, item); }
+        const stored = await store.present([...items.keys()]);
+        if (token !== tokens.global || halted() || !enabled('global')) return true;
+        put('cursor', cursor);
+        metric('global', 'cached', stored.size);
+        lanes.global.clear();
+        for (const [url, item] of items) if (!stored.has(url) && !failed.has(url)) lanes.global.set(url, item);
+        if (lanes.global.size) return true;
+        put('cursor', cursor + 1);
+      }
+      return false;
+    }
+
+    async function refreshProgress() { progress = await store.progress(); emit(); }
+    const guard = () => !local() && !suspended;
+
+    async function makeRoom(needed, keep) {
+      const freed = await store.evict(needed, keep, guard, cancel => { cancelWrite = cancel; });
+      cancelWrite = null;
+      if (freed) {
+        put('cursor', 0);
+        if (['running', 'completed'].includes(globalState())) setGlobalState('paused');
+        if (covers) coversDone = await store.present([...covers.keys()]);
+      }
+      await refreshProgress();
+      return freed;
+    }
+    let cancelWrite = null;
+
+    async function transfer(job) {
+      const { item, lane, controller } = job, { signal } = controller;
+      const generation = await store.generation();
+      if (signal.aborted) throw fail('Cancelled', 'STALE');
+      let timer = null, stalledOut = false;
+      const watch = () => { cancelLater(timer); timer = later(() => { stalledOut = true; controller.abort(); }, STALL); };
+      let blob;
+      try {
+        watch();
+        const response = await request(item.url, { mode: 'cors', credentials: 'omit', signal });
+        if (response.type === 'opaque') throw fail('Opaque response', 'OPAQUE');
+        if (!response.ok) throw fail(`HTTP ${response.status}`, response.status === 429 || response.status >= 500 ? 'NETWORK' : 'HTTP');
+        const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+        if (!mimeAllowed(item, mime)) throw fail(`Unexpected type ${mime || 'none'}`, 'MIME');
+        const space = await estimate();
+        if (Number.isFinite(space?.quota) && Number.isFinite(space?.usage) && space.quota - space.usage < item.size + RESERVE) throw fail('Not enough browser storage', 'QUOTA');
+        blob = await readBody(response, item.size, watch);
+      } catch (error) {
+        if (stalledOut) throw fail('Transfer stalled', 'NETWORK');
+        if (signal.aborted) throw fail('Cancelled', 'STALE');
+        throw error.code && typeof error.code === 'string' ? error : fail(error.message, 'NETWORK');
+      } finally { cancelLater(timer); }
+      if (await crc32(blob) !== item.crc32) throw fail('CRC32 mismatch', 'CRC');
+      if (signal.aborted || local()) throw fail('Cancelled', 'STALE');
+      const over = (await store.progress()).bytes + blob.size - budget();
+      if (over > 0) {
+        if (lane !== 'reader' && lane !== 'prefetch' && !job.shared) throw fail('Cache budget reached', 'BUDGET');
+        if (await makeRoom(over, new Set([item.url, ...pageUrls, ...issue.items.keys()])) < over) throw fail('Cache budget reached', 'BUDGET');
+        if (signal.aborted || local()) throw fail('Cancelled', 'STALE');
+      }
+      try { await store.commit(item, blob, generation, () => guard() && !signal.aborted, cancel => { cancelWrite = cancel; }); }
+      finally { cancelWrite = null; }
+    }
+
+    function failure(error, lane, item) {
+      const code = error.name === 'QuotaExceededError' ? 'QUOTA' : typeof error.code === 'string' ? error.code : 'DB';
+      if (code === 'STALE' || error.name === 'AbortError') return;
+      if (code === 'BUDGET') {
+        if (lane === 'global') { budgetReached = true; setGlobalState('paused'); lanes.global.clear(); } else stopped.add(lane);
+        emit();
+        return;
+      }
+      setError(code, error.message);
+      if (code === 'NETWORK') {
+        // To the back of its own lane, so one unavailable file cannot hold up the others.
+        if (item && lanes[lane].delete(item.url)) lanes[lane].set(item.url, item);
+        scheduleRetry();
+        return;
+      }
+      if (item && ['MIME', 'SIZE', 'CRC', 'HTTP', 'OPAQUE'].includes(code)) { failed.add(item.url); drop(item.url); } else if (lane !== 'global') stopped.add(lane);
+      if (lane === 'global') { setGlobalState('paused'); lanes.global.clear(); }
+      emit();
+    }
+    function scheduleRetry(delay) {
+      if (retryTimer !== null) return;
+      const wait = delay ?? Math.min(60000, 3000 * 2 ** attempts++);
+      retryTimer = later(() => { retryTimer = null; if (!halted()) apply(); }, wait);
+    }
+    function cancelRetry() { if (retryTimer !== null) { cancelLater(retryTimer); retryTimer = null; } }
+    function retryNow() {
+      cancelRetry();
+      attempts = 0;
+      if (!halted()) apply();
+    }
+
+    const hasWork = () => trimNeeded || !!peek() || enabled('global');
+    function pump() {
+      if (halted() || retryTimer !== null || !hasWork()) return;
+      if (pumping) { again = true; return; }
+      pumping = work().catch(error => failure(error, 'global')).finally(() => { pumping = null; emit(); if (again) { again = false; pump(); } });
+    }
+    async function work() {
+      if (!await lease.acquire()) { scheduleRetry(3000); return; }
+      let lost = false;
+      const lose = () => { lost = true; abort('lease'); };
+      const beat = setInterval(() => lease.renew().then(held => { if (!held) lose(); }, lose), 5000);
+      beat.unref?.();
+      try {
+        while (!halted() && retryTimer === null) {
+          if (lost) { scheduleRetry(3000); break; }
+          again = false;
+          if (trimNeeded) {
+            trimNeeded = false;
+            const over = (await store.progress()).bytes - budget();
+            if (over > 0) await makeRoom(over, new Set(pageUrls));
+            continue;
+          }
+          const next = peek();
+          if (!next) {
+            if (!enabled('global')) break;
+            if (await advanceGlobal()) continue;
+            // A pass that skipped damaged files is not a complete download.
+            put('cursor', 0);
+            setGlobalState(failed.size ? 'paused' : 'completed');
+            break;
+          }
+          await take(next);
+          await new Promise(resolve => later(resolve, 0));
+        }
+      } finally {
+        clearInterval(beat);
+        await lease.release().catch(() => {});
+      }
+    }
+    async function take({ lane, item }) {
+      if (Storage.matches(await store.get(item.url), item)) { completed(item.url); return; }
+      if (halted() || !laneOf(item.url)) return;
+      active = { lane, item, controller: new AbortController(), shared: false };
+      metric(lane, 'transfers');
+      emit();
+      const job = active;
+      try {
+        await transfer(job);
+        metric(lane, 'completed');
+        metric(lane, 'bytes', item.size);
+        attempts = 0;
+        lastError = null;
+        budgetReached = false;
+        checked.add(item.url);
+        completed(item.url);
+        await refreshProgress();
+      } catch (error) {
+        metric(lane, error.code === 'STALE' || error.name === 'AbortError' ? 'aborted' : error.code === 'BUDGET' ? 'aborted' : 'failed');
+        failure(error, laneOf(item.url) || lane, item);
+      } finally { active = null; }
+    }
+    function completed(url) {
+      drop(url);
+      if (covers?.has(url)) coversDone.add(url);
+      if (pageUrls.includes(url)) page = { ...page, verified: Math.min(page.tracked, page.verified + 1) };
+      emit();
+    }
+
+    // Idempotent: brings lanes, lookup flag and transfer in line with preferences, page and folder.
+    function apply() {
+      if (!ready) return;
+      const blocked = local();
+      if (blocked) {
+        if (globalState() === 'running') setGlobalState('paused');
+        abort('folder');
+        cancelWrite?.(fail('Local folder active', 'STALE', 'AbortError'));
+        LANES.forEach(emptyLane);
+      }
+      setLookup(!blocked && (cacheOn() || on('covers')));
+      if (!blocked && !suspended && !clearing) {
+        if (!enabled('covers')) emptyLane('covers'); else if (!built.has('covers')) fillLane('covers', loadCovers);
+        if (!enabled('prefetch') || !issue.number) emptyLane('prefetch'); else if (!built.has('prefetch')) fillLane('prefetch', prefetchItems);
+        if (!enabled('reader') || !pageUrls.length) emptyLane('reader'); else if (!built.has('reader')) fillReader();
+        if (!enabled('global')) emptyLane('global');
+        reconsider();
+      }
+      emit();
+    }
+
+    return {
+      GB,
+      subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+      async start({ resumed = false } = {}) {
+        // After a close, crash or reload the global download waits for an explicit resume.
+        if (globalState() === 'running' && (!on('global') || (!resumed && !await lease.heldElsewhere()))) setGlobalState(on('global') ? 'paused' : 'stopped');
+        progress = await store.progress();
+        ready = true;
+        apply();
+      },
+      setIssue(number, assets) {
+        issue = { number: number || 0, items: number ? issueItems(assets) : new Map() };
+        pageUrls = [];
+        page = { total: 0, tracked: 0, verified: 0 };
+        stopped.delete('prefetch'); stopped.delete('reader');
+        emptyLane('prefetch'); emptyLane('reader');
+        apply();
+      },
+      setPage(urls) {
+        pageUrls = [...new Set([...(urls || [])].filter(url => typeof url === 'string'))];
+        page = { total: pageUrls.length, tracked: 0, verified: 0 };
+        stopped.delete('reader');
+        emptyLane('reader');
+        cancelRetry();
+        apply();
+      },
+      setCovers(value) {
+        put('covers', value ? 1 : 0); put('coversSuppressed', 0);
+        stopped.delete('covers'); emptyLane('covers'); apply();
+      },
+      setPrefetch(value) { put('prefetch', value ? 1 : 0); stopped.delete('prefetch'); emptyLane('prefetch'); apply(); },
+      setGlobal(value) {
+        put('global', value ? 1 : 0);
+        failed.clear(); budgetReached = false; put('cursor', 0);
+        lanes.global.clear();
+        setGlobalState(value ? 'running' : 'stopped');
+        if (value) lastError = null;
+        apply();
+      },
+      pause() { if (globalState() === 'running') setGlobalState('paused'); apply(); },
+      resume() {
+        if (!on('global') || local() || globalState() === 'running' || globalState() === 'completed') return;
+        if (failed.size) put('cursor', 0);
+        failed.clear(); budgetReached = false; lastError = null;
+        setGlobalState('running');
+        retryNow();
+      },
+      setBudget(value) {
+        const before = budget();
+        put('budget', Math.max(1, Math.min(8, Math.round(Number(value)) || 6)));
+        if (budget() < before) { if (progress.bytes > budget()) { if (globalState() === 'running') setGlobalState('paused'); trimNeeded = true; } } else { stopped.clear(); budgetReached = false; }
+        apply();
+      },
+      // `pending` covers the time between the click on «File locali» and the end of its scan.
+      folderChanged(pending = false) {
+        folderPending = pending;
+        const s = folderStatus();
+        put('folder', pending || s.connected || s.needsPermission ? 1 : 0);
+        apply();
+      },
+      // Another tab changed a shared preference.
+      sync(key) {
+        if (!key?.startsWith(PREFIX)) return;
+        const name = key.slice(PREFIX.length);
+        if (name === 'cleared') { LANES.forEach(emptyLane); coversDone.clear(); refreshProgress().catch(() => {}); }
+        if (['covers', 'coversSuppressed', 'prefetch', 'global', 'globalState', 'budget', 'folder'].includes(name)) apply();
+      },
+      retryNow,
+      total: async () => (await loadIndex()).uniqueAssetCount,
+      refresh: () => refreshProgress().catch(() => {}),
+      suspend() { suspended = true; abort('navigation'); },
+      wake() { if (!suspended) return; suspended = false; apply(); },
+      async clear() {
+        if (clearing) return;
+        clearing = true;
+        lastError = null;
+        put('coversSuppressed', 1); put('cursor', 0);
+        setGlobalState('not_started');
+        LANES.forEach(emptyLane);
+        abort('clear');
+        emit();
+        let held = false;
+        try {
+          await pumping;
+          for (let left = 50; left && !(held = await lease.acquire()); left--) await new Promise(resolve => later(resolve, 500));
+          if (!held) { setError('BUSY'); return; }
+          await store.clear(await store.generation());
+          coversDone.clear(); failed.clear(); checked.clear(); stopped.clear(); budgetReached = false; trimNeeded = false;
+          for (const lane of LANES) for (const event of EVENTS) metrics[lane][event] = 0;
+          put('diagnostics', JSON.stringify(metrics));
+          put('cleared', Date.now());
+          page = { ...page, verified: 0 };
+        } catch (error) { failure(error, 'covers'); } finally {
+          if (held) await lease.release().catch(() => {});
+          // Queues stay empty until the next page, issue or explicit command.
+          built.add('prefetch'); built.add('reader');
+          clearing = false;
+          await refreshProgress().catch(() => {});
+          setLookup(!local() && (cacheOn() || on('covers')));
+        }
+      },
+      snapshot() {
+        const s = folderStatus();
+        return {
+          ready, clearing, budgetReached, error: lastError,
+          folder: { connected: !!s.connected, blocked: local() },
+          covers: on('covers'), prefetch: on('prefetch'), global: on('global'), globalState: globalState(), budget: budget() / GB,
+          completed: progress.completed, bytes: progress.bytes, coversDone: coversDone.size,
+          page: { ...page, queued: lanes.reader.size, active: !!active && pageUrls.includes(active.item.url) },
+          queued: Object.fromEntries(LANES.map(lane => [lane, lanes[lane].size])),
+          active: active && { lane: active.lane, url: active.item.url }, metrics,
+        };
+      },
+      settled: async () => { while (pumping) await pumping; },
+    };
+  }
+
+  return { createEngine, issueItems, makeItem, mimeAllowed, crc32, LANES, EVENTS, PREFIX, MAX_ASSET };
+});

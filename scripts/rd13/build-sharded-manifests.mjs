@@ -54,9 +54,10 @@ export function buildShardedManifest({root=ROOT,outputDir='diagnostics/rd13/mani
     }
   }
   const extras=JSON.parse(fs.readFileSync(path.join(root,INPUT,'readingview-extras.json'),'utf8'));
+  const extraItems=[];
   for(const tuple of extras.assets){
     if(!Array.isArray(tuple)||tuple.length!==5)throw Error('Invalid ReadingView extra tuple');
-    const [url,type,size,crc32,issues]=tuple;add(byUrl,{url,type,size,crc32,issues});
+    const [url,type,size,crc32,issues]=tuple;add(byUrl,{url,type,size,crc32,issues});extraItems.push({url,size,crc32:crc32>>>0,issues});
   }
   for(const item of metadata.sharedAssets)add(byUrl,item);
   const coversDoc=JSON.parse(fs.readFileSync(path.join(root,'diagnostics/rd13/home-covers-manifest.json'),'utf8'));
@@ -81,7 +82,7 @@ export function buildShardedManifest({root=ROOT,outputDir='diagnostics/rd13/mani
   }
   fs.writeFileSync(path.join(output,'shared-assets.json'),JSON.stringify({schemaVersion:1,count:fonts.length,assets:fonts}));
   fs.writeFileSync(path.join(output,'home-covers.json'),JSON.stringify({schemaVersion:1,count:covers.length,assets:covers}));
-  const index={schemaVersion:1,status:'generated-sharded-candidate',scope:'issues-1-172; images and fonts only; videos excluded',issueCount:LAST,issueShardWidth:WIDTH,uniqueAssetCount:assets.length,imageCount:imageAssets.length,fontCount:fonts.length,homeCoverCount:covers.length,totalBytes,shards:shardIndex,sharedAssets:'shared-assets.json',homeCovers:'home-covers.json',source:'data/rd13/manifest-candidate.json'};
+  const index={schemaVersion:1,status:'generated-sharded-candidate',scope:'issues-1-172; images and fonts only; videos excluded',issueCount:LAST,issueShardWidth:WIDTH,uniqueAssetCount:assets.length,imageCount:imageAssets.length,fontCount:fonts.length,homeCoverCount:covers.length,totalBytes,shards:shardIndex,extras:extraItems,sharedAssets:'shared-assets.json',homeCovers:'home-covers.json',source:'data/rd13/manifest-candidate.json'};
   fs.writeFileSync(path.join(output,'manifest-index.json'),JSON.stringify(index));
   return {outputDir,count:assets.length,images:imageAssets.length,fonts:fonts.length,homeCovers:covers.length,totalBytes,shards:shardIndex.length,shardCounts:shardIndex.map(x=>x.count)};
 }
