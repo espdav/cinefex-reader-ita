@@ -104,8 +104,9 @@
     const globalState = () => get('globalState', 'not_started');
     const setGlobalState = state => { if (globalState() !== state) put('globalState', state); };
     const budget = () => Math.max(1, Math.min(8, Number(get('budget', '6')) || 6)) * GB;
-    // Either option saves what is being read and serves stored files. Pausing stops only the catalogue download.
-    const cacheOn = () => on('prefetch') || on('global');
+    // Reading uses the cache with Prefetch, or with the global download unless it is paused.
+    // A stop for lack of space is not a pause: reading goes on and may replace old files.
+    const cacheOn = () => on('prefetch') || (on('global') && (['running', 'completed'].includes(globalState()) || (globalState() === 'paused' && get('limit') !== '')));
     // Why the last bulk download stopped: '', 'budget' (chosen limit) or 'browser' (browser storage).
     const setLimit = reason => { if (get('limit') !== reason) put('limit', reason); };
     const local = () => { const s = folderStatus(); return folderPending || !!(s.connected || s.needsPermission) || on('folder'); };
@@ -281,7 +282,7 @@
       try { freed = await store.evict(needed, keep, evictionRank(), guard, cancel => { cancelWrite = cancel; }); } finally { cancelWrite = null; }
       if (freed) {
         put('cursor', 0);
-        if (['running', 'completed'].includes(globalState())) { setGlobalState('paused'); setLimit(reason); }
+        if (['running', 'completed'].includes(globalState())) { setLimit(reason); setGlobalState('paused'); }
         if (covers) coversDone = await store.present([...covers.keys()]);
       }
       await refreshProgress();
@@ -537,7 +538,7 @@
       setBudget(value) {
         const before = budget();
         put('budget', Math.max(1, Math.min(8, Math.round(Number(value)) || 6)));
-        if (budget() < before) { if (progress.bytes > budget()) { if (globalState() === 'running') setGlobalState('paused'); trimNeeded = true; } } else if (budget() > before) { stopped.clear(); setLimit(''); }
+        if (budget() < before) { if (progress.bytes > budget()) { if (globalState() === 'running') { setLimit('budget'); setGlobalState('paused'); } trimNeeded = true; } } else if (budget() > before) stopped.clear(); // The catalogue still waits for «Riprendi».
         apply();
       },
       // `pending` covers the time between the click on «File locali» and the end of its scan.

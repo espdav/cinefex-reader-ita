@@ -123,7 +123,7 @@ test('changing issue drops the old prefetch', async () => {
   assert.deepEqual(await w.stored(), ['q1.jpg']);
 });
 
-test('pause, stop and restart: paused keeps serving stored files, resume continues from the checkpoint', async () => {
+test('pause, stop and restart: paused alone means the plain Archive.org path, resume continues from the checkpoint', async () => {
   const w = await browser(), e = await w.tab();
   w.hold = n => n === 'b1.jpg';
   e.setGlobal(true);
@@ -135,7 +135,7 @@ test('pause, stop and restart: paused keeps serving stored files, resume continu
   assert.equal(w.names().filter(n => n === 'a1.jpg').length, 1, 'stored files are not downloaded again');
   const w2 = await browser(), e2 = await w2.tab();
   e2.setGlobal(true); e2.pause(); await e2.settled();
-  assert.equal(e2.snapshot().globalState, 'paused'); assert.equal(w2.lookup, true);
+  assert.equal(e2.snapshot().globalState, 'paused'); assert.equal(w2.lookup, false);
   e2.resume(); await until(() => e2.snapshot().globalState === 'completed');
 });
 
@@ -234,13 +234,39 @@ const fill = (w, free, issues = [99]) => Storage.create(w.db, { clock: () => 1 }
 const hasOld = async w => (await Storage.create(w.db).present([url('old.jpg')])).size === 1;
 
 for (const option of ['global', 'prefetch']) test(`at the limit, reading saves the page, then the whole issue, by replacing old files (${option} only)`, async () => {
-  const w = await browser({ prefs: { budget: 1, [option]: 1, globalState: option === 'global' ? 'paused' : 'not_started' } }), e = await w.tab();
+  const w = await browser({ prefs: { budget: 1, [option]: 1, ...(option === 'global' ? { globalState: 'paused', limit: 'budget' } : {}) } }), e = await w.tab();
   await fill(w, 0);
   e.setIssue(4, await local('p1.jpg', 'p2.jpg', 'q1.jpg')); e.setPage([url('q1.jpg'), url('p2.jpg')]);
   await until(async () => (await w.stored()).length === 3); await e.settled();
   assert.deepEqual(w.names(), ['q1.jpg', 'p2.jpg', 'p1.jpg']);
   assert.equal(await hasOld(w), false);
   assert.equal(w.lookup, true); assert.equal(e.snapshot().error, null);
+});
+
+test('with only the global download on, a pause restores the default path; Prefetch keeps working on its own', async () => {
+  const w = await browser(), e = await w.tab();
+  w.hold = n => n === 'a2.png';
+  e.setGlobal(true); await until(() => w.names().includes('a1.jpg') && w.names().includes('a2.png'));
+  e.pause(); w.hold = null;
+  assert.equal(w.lookup, false);
+  const before = w.requests.length;
+  e.setIssue(4, await local('p1.jpg', 'p2.jpg')); e.setPage([url('p1.jpg')]);
+  await new Promise(r => setTimeout(r, 40));
+  assert.deepEqual([w.requests.length, w.lookup, e.snapshot().globalState], [before, false, 'paused']);
+  e.setPrefetch(true); await until(async () => (await w.stored()).includes('p2.jpg'));
+  assert.deepEqual([w.lookup, e.snapshot().globalState], [true, 'paused']);
+  e.setPrefetch(false); assert.equal(w.lookup, false);
+  e.setPrefetch(true); e.setPrefetch(false); e.resume(); assert.equal(w.lookup, true);
+  await until(() => e.snapshot().globalState === 'completed'); assert.equal(w.lookup, true);
+});
+
+test('pausing while the page is being saved by the global option stops that transfer too', async () => {
+  const w = await browser(), e = await w.tab();
+  w.hold = n => n === 'p1.jpg'; e.setGlobal(true);
+  e.setIssue(4, await local('p1.jpg')); e.setPage([url('p1.jpg')]);
+  await until(() => w.names().includes('p1.jpg'));
+  e.pause(); await e.settled();
+  assert.deepEqual([(await w.stored()).includes('p1.jpg'), e.snapshot().active, w.lookup], [false, null, false]);
 });
 
 test('at the limit bulk downloads stop before downloading anything and never delete', async () => {
@@ -355,7 +381,7 @@ test('clearing during a transfer rejects the late write', async () => {
 test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {
   const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
   for (const file of pages) {
-    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=2');
+    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=3');
     assert.ok(source > 0 && loader > source, file);
     assert.equal(html.split('media-cache/loader.js').length, 2, file);
   }
