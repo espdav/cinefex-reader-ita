@@ -9,8 +9,11 @@
 <progress id="progress" hidden></progress>
 <p id="status" role="status"></p>
 <ul id="failed"></ul>
+<h2>Caricare la cartella «cloudflare»</h2>
+<p>Il sito di Cloudflare accetta 1.000 file per volta. Questo programma li invia tutti, fino a 20.000, e se si interrompe riprende da dove era arrivato. Serve <a href="https://nodejs.org">Node.js</a> (gratuito, versione LTS).</p>
+<ol><li>Salva <a href="carica-cloudflare.cmd" download>carica-cloudflare.cmd</a> e <a href="carica-cloudflare.mjs" download>carica-cloudflare.mjs</a> accanto alla cartella «cloudflare», non al suo interno.</li><li>Fai doppio clic su «carica-cloudflare.cmd» e accedi a Cloudflare nel browser quando richiesto.</li></ol>
 <script src="hosting-test-core.js?v=15"></script>
-<script src="private-archive-core.js?v=17"></script>
+<script src="private-archive-core.js?v=18"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), Archive = window.CinefexRD17PrivateArchive, say = text => { $('status').textContent = text; };

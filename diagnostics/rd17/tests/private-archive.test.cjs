@@ -50,3 +50,17 @@ test('«Interrompi» stops also a file that never arrives', async () => {
   const s = small(); let halt = false; setTimeout(() => { halt = true; }, 50);
   const out = await s.run({ stopped: () => halt, fetch: () => new Promise(() => {}) }); assert.equal(out.complete, false); assert.equal(out.failed[0].reason, 'STOPPED');
 });
+
+test('the whole archive: every file once, within the free plan, with the packs of the first three issues unchanged', () => {
+  const every = Array.from({ length: 172 }, (_, i) => i + 1), few = real(), sources = { covers: few.covers, manifests: {}, data: {} };
+  for (const n of every) {
+    const s = read(`issues/${n}/data.js`), data = sources.data[n] = JSON.parse(s.slice(s.indexOf('=') + 1).trim().replace(/;$/, ''));
+    sources.manifests[n] = few.manifests[n] || Object.entries(data.localAssets).filter(([u]) => /^https:/.test(u) && !/\.(mp4|m4v|otf)$/i.test(u)).map(([url, m]) => ({ url, type: 'image', size: m.size, crc32: m.crc }));
+  }
+  const list = Archive.groups(sources, every), at = new Map(list.map(g => [g.id, g])), videos = Archive.videos(sources.data, every);
+  assert.ok(list.length + 4 < 19500, String(list.length)); assert.equal(at.size, list.length);
+  for (const n of every) { const have = list.filter(g => g.id.startsWith(n + '-')).flatMap(g => g.files.map(f => f.url)), wanted = sources.manifests[n].map(f => f.url).concat(Object.keys(sources.data[n].localAssets).filter(u => /^https:.*\.otf$/i.test(u))); assert.deepEqual([...new Set(have)].sort(), [...new Set(wanted)].sort(), 'issue ' + n); assert.equal(new Set(have).size, have.length); }
+  for (const group of Archive.groups(real())) assert.deepEqual(at.get(group.id), group);
+  assert.equal(videos.length, 751); assert.equal(new Set(videos.map(v => v.file)).size, 751);
+  const index = JSON.stringify({ groups: list, videos }); console.log('packs', list.length, 'index MB', (index.length / 1e6).toFixed(1), 'gzip', (require('node:zlib').gzipSync(index).length / 1e6).toFixed(1));
+});

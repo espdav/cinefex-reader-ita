@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **27 dicembre 2026 alle ore 00:29:28 CET:** RD-17, su richiesta dell'utente risolto il caricamento di oltre 1.000 file su Cloudflare: `carica-cloudflare.cmd/.mjs` controlla l'archivio (codice, completezza, file estranei, limiti), usa Wrangler 4.177.0, riprende dopo un'interruzione, non crea progetti e alla fine verifica che senza codice il sito risponda 403. Corretta una stima: con un pacchetto per ogni parte di pagina i file sarebbero stati 29.775, non 17.700; il raggruppamento fino a 2 MB li porta a 19.014, con i pacchetti dei fascicoli 1, 12 e 132 invariati. La pagina di preparazione scarica ancora solo questi tre.
+
 - **27 dicembre 2026 alle ore 00:21:38 CET:** RD-17, decisione dell'utente: `private-archive.html` sarà lo strumento per scaricare tutto l'archivio, riusando la cartella sul desktop con i fascicoli 1, 12 e 132. Il codice salta già i file corretti; l'elenco dei fascicoli è ancora limitato a tre. Aggiunti in ROADMAP l'estensione della pagina e il caricamento di oltre 1.000 file su Cloudflare.
 
 - **27 dicembre 2026 alle ore 00:00:08 CET:** Pubblicazione del sito bloccata dalle parti di pagina. La prima pagina divisa pubblicata (issue 5, 20.2) faceva fallire `build-search-it.py`, che accettava solo numeri interi. Ora le parti confluiscono nella pagina stampata e una pagina di sole immagini non ferma più l'indice; un test controlla tutti i fascicoli.

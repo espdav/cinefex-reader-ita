@@ -5,7 +5,8 @@
   else root.CinefexRD17PrivateArchive = factory(root.RD17.crc32);
 })(typeof globalThis === 'undefined' ? this : globalThis, crc32 => {
   'use strict';
-  const ISSUES = [1, 12, 132], LIMIT = 25 * 1048576; // Cloudflare Pages accepts files up to 25 MiB, and 1000 files at a time.
+  const ISSUES = [1, 12, 132], LIMIT = 25 * 1048576; // Cloudflare Pages accepts files up to 25 MiB.
+  const TOGETHER = 2e6, MAX_FILES = 20000; // The free plan accepts 20,000 files, sent with carica-cloudflare.mjs.
   // The pages of the speed test: the same as in the neutral archive.
   const TEST = ['1-6', '1-9', '1-13', '1-14', '12-10', '12-12', '12-15', '12-19', '132-17.1', '132-19.1', '132-23.1', '132-31.1'];
   const FIXED = {
@@ -15,9 +16,11 @@
 
   // `manifests`: the RD-13 lists of each issue; `data`: the data of each issue; `covers`: the RD-13 list of the covers.
   // One pack per page. A file that names no page has a pack of its own, so that nothing is ever downloaded for nothing.
-  function groups({ manifests, data, covers }) {
+  // The whole archive would have almost 30,000 packs: outside the first three issues, whose packs never change, the
+  // parts of one page (17.1, 17.2…) and the files without a page stay together up to 2 MB. It makes about 19,000.
+  function groups({ manifests, data, covers }, issues = ISSUES) {
     const out = [], pick = ({ url, size, crc32: crc }) => ({ url, size, crc32: crc });
-    for (const issue of ISSUES) {
+    for (const issue of issues) {
       const pages = new Map(); let alone = 0;
       for (const file of manifests[issue]) {
         if (file.type !== 'image') continue;
@@ -28,10 +31,12 @@
       const fonts = Object.entries(data[issue].localAssets || {}).filter(([url]) => /^https:.*\.otf$/i.test(url)).map(([url, m]) => ({ url, size: m.size, crc32: m.crc }));
       if (fonts.length) pages.set('fonts', { id: issue + '-fonts', label: `Fascicolo ${issue}, caratteri`, files: fonts });
       const place = group => parseFloat(group.id.split('-')[1]) || 1e6;
-      out.push(...[...pages.values()].sort((a, b) => place(a) - place(b)));
+      const sorted = [...pages.values()].sort((a, b) => place(a) - place(b));
+      out.push(...ISSUES.includes(issue) ? sorted : together(sorted));
     }
     // The covers come last: the cover of an issue is also in its own pages, and the pack of the home wins.
     covers.forEach((file, i) => out.push({ id: 'home-' + (i + 1), label: 'Copertina ' + (i + 1), files: [pick(file)] }));
+    if (out.length + 4 > MAX_FILES) throw Error('Too many files');
     for (const group of out) {
       group.page = `real/${group.id}.bin`; // Not «page/»: browsers keep the neutral packs of the first tests for a year.
       group.size = 0;
@@ -40,7 +45,16 @@
     }
     return out;
   }
-  const videos = data => ISSUES.flatMap(issue => Object.entries(data[issue].mediaSources || {}).filter(([key]) => /\.(mp4|m4v)$/i.test(key))
+  function together(list) {
+    const out = [], weigh = group => group.files.reduce((n, file) => n + file.size, 0), whole = group => /-(x|\d+|fonts)/.exec(group.id)[1];
+    let last = null, size = 0;
+    for (const group of list) {
+      const more = weigh(group);
+      if (last && whole(last) === whole(group) && size + more <= TOGETHER) { last.files.push(...group.files); size += more; } else { out.push(last = group); size = more; }
+    }
+    return out;
+  }
+  const videos = (data, issues = ISSUES) => issues.flatMap(issue => Object.entries(data[issue].mediaSources || {}).filter(([key]) => /\.(mp4|m4v)$/i.test(key))
     .map(([key, meta]) => { const name = key.split('/').pop(); return { issue, name, file: `${issue}-${name}`, url: meta.url, size: meta.bytes }; }));
 
   // `folder`: { read(path) → bytes or null, write(path, bytes) }. What is already there and correct is not downloaded again.

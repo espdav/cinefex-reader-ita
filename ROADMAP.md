@@ -426,7 +426,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 **Velocità su PC Windows, tempo mediano per pagina:** 0,08 s con il codice privato e 0,29 s nella prova precedente senza codice, contro 8,64 s e 6,70 s di Archive.org. Un pacchetto per pagina: più veloce in 25 prove su 25, nessun errore, un picco isolato di 8,23 s.
 
-**Dimensioni:** immagini e font 7,6 GB in circa 17.700 pacchetti di pagina; il totale resta sotto i 20.000 file del piano gratuito solo raggruppando anche i file senza pagina. I pacchetti grandi sono esclusi, perché il sito ignora le letture parziali (`Range`). Video: 751 file, 7 GB, nei fascicoli 127–172.
+**Dimensioni:** immagini e font 7,6 GB in 19.010 pacchetti, sotto i 20.000 file del piano gratuito, raggruppando fino a 2 MB le parti della stessa pagina e i file senza pagina (senza raggruppare sarebbero quasi 30.000). I pacchetti grandi sono esclusi, perché il sito ignora le letture parziali (`Range`). Video: 751 file, 7 GB, nei fascicoli 127–172.
 
 **Video su PC, valore mediano di tre misure:** Backblaze privato supera la soglia: avvio 0,64 s e salto avanti 0,51 s (10 MB), 1,04 s e 0,6 s (41 MB). Archive.org non è partito entro 90 s.
 
@@ -442,7 +442,8 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [ ] «Includi video» è verificato dall'utente nel browser: download, riproduzione dalla copia salvata e completamento a Reader chiuso.
 - [ ] I file veri dei fascicoli 1, 12 e 132 e delle copertine sono caricati negli archivi privati e verificati dall'utente nel Reader.
 - [ ] `private-archive.html`, oggi limitata ai fascicoli 1, 12 e 132, scarica tutti i fascicoli nella stessa cartella dell'utente senza riscaricare i file già corretti (AGENTS, RL-30).
-- [ ] È definito come caricare circa 17.700 pacchetti su Cloudflare: il trascinamento nel sito accetta 1.000 file per volta e ogni distribuzione sostituisce la precedente.
+- [ ] `carica-cloudflare.cmd` è verificato dall'utente sul PC con l'archivio dei tre fascicoli. Provato finora con Wrangler reale e un Cloudflare simulato (19.014 file, interruzione e ripresa).
+- [ ] Prima dell'estensione l'indice dell'archivio è diviso per fascicolo: per tutti i fascicoli peserebbe 11,8 MB (1,3 compresso) a ogni apertura.
 - [ ] Ammissibilità dei video, spazio totale e diritti sui contenuti sono chiariti prima di caricare altri fascicoli.
 - [ ] Il prototipo `diagnostics/rd17/prototype.html`, con scelta della fonte, cache e pre-caching a Reader chiuso, è verificato dall'utente nel browser.
 - [ ] È verificato se un gruppo di pre-caching può avviare il successivo a Reader chiuso e quanto può essere grande un gruppo.
