@@ -226,6 +226,22 @@ class DifficultPageTests(base.ExecutorTests):
   catalog[0]["stories_it"][0]="Altered States"; (self.root/"assets/data/catalog.js").write_text("window.CATALOG="+json.dumps(catalog)+";")
   execute_issue(self.root,translator,apply=True,reviewer=reviewer)
   self.assertEqual(json.loads(path.read_text())["heading"],italian[article]); self.assertEqual(load_assignment(self.root/"issues/3/data.js","ISSUE")["stories"][0]["title_it"],"Stati di allucinazione")
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def works(self,audit,extract):
+  self.articles[0]["pages"][0].update(source_heading="",paragraphs=["We saw The Right Stuff."]); audit.return_value={"candidate_issue":3}; extract.return_value=self.articles; asked=[]
+  def translator(prompt):
+   if prompt.startswith("CORREZIONE EDITORIALE"):
+    asked.append(prompt); return prompt.rsplit("JSON CANDIDATO:\n",1)[1].replace("The Right Stuff","Uomini veri")
+   answer=json.loads(self.fake_translator(prompt))
+   if "pages" in answer and answer["pages"][0]["paragraphs"]: answer["pages"][0]["paragraphs"]=["Abbiamo visto The Right Stuff."]
+   return json.dumps(answer)
+  path=self.root/"content/it/issues/3/pages/004.json"; run=lambda: execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer)
+  with patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":str(self.root/"cp")}):
+   run(); self.assertEqual(json.loads(path.read_text())["translation"],"Abbiamo visto Uomini veri."); self.assertEqual(len(asked),1)
+   # A page certified before this rule existed is corrected too, and only once.
+   saved=self.root/"cp/issue-3/pages/004.json"; value=json.loads(saved.read_text()); value["titles"]=False; value["record"]["translation"]="Abbiamo visto The Right Stuff."; saved.write_text(json.dumps(value))
+   run(); self.assertEqual(json.loads(path.read_text())["translation"],"Abbiamo visto Uomini veri."); run(); self.assertEqual(len(asked),2)
  def stubborn(self): self.titles(stubborn=True)
 
 from translation_executor import execute_issue
@@ -238,6 +254,7 @@ class ExecutorBlockTests(unittest.TestCase):
  def test_english_is_never_accepted_and_is_corrected_when_already_published(self): self.run_case("english")
 
  def test_titles_in_english_are_corrected_everywhere(self): self.run_case("titles")
+ def test_works_named_in_english_in_the_text_are_corrected(self): self.run_case("works")
  def test_an_issue_with_titles_in_english_is_never_complete(self): self.run_case("stubborn")
  def test_after_five_runs_a_page_is_set_aside_and_later_completed(self): self.run_case("pending")
  def test_too_many_failing_pages_stop_the_agent(self): self.run_case("many")

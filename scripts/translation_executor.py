@@ -17,7 +17,7 @@ from translation_self_review import EditorialReviewError
 from translation_context import NOTE,article_text,read_article,with_context
 from translation_related import plan_related_translations,build_related_changes
 from translation_language import is_untranslated,untranslated_blocks
-from translation_titles import official,title_problem,glossary,left_in_english
+from translation_titles import WORKS,official,title_problem,glossary,left_in_english
 from page_refs import canonical_page_ref,issue_page_ref,page_filename,page_from_filename,page_sort_key
 
 # This one pre-existing issue 3 checkpoint was manually verified as a complete
@@ -809,12 +809,12 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
     def read_checkpoint(page_id,source_page):
         source_file=next(item["source_file"] for item in articles if any(str(p["page"])==str(page_id) for p in item["pages"]))
         return _load_page_checkpoint(checkpoint_path(page_id),issue,page_id,source_page,source_file)
-    def write_checkpoint(page_id,source_page,record,stage):
+    def write_checkpoint(page_id,source_page,record,stage,titles=False):
         path=checkpoint_path(page_id)
         if path is None: return
         fingerprint=hashlib.sha256(json.dumps(source_page,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
         payload={"schema":1,"issue":issue,"page":str(page_id),"source_fingerprint":fingerprint,
-                 "stage":stage,"record":record,"context":True}
+                 "stage":stage,"record":record,"context":True,"titles":titles}
         path.parent.mkdir(parents=True,exist_ok=True)
         descriptor,temp_name=tempfile.mkstemp(prefix=f".{path.name}.",dir=path.parent)
         try:
@@ -914,7 +914,15 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         if prior is None and page_id in usable and certified.get(page_id)==_certificate(source_page,existing[page_id]):
             prior={"stage":"reviewed","record":existing[page_id],"context":True}
         # Pages reviewed before the article context existed are reviewed once more with it; meanwhile they stay publishable.
-        if prior and prior["stage"]=="reviewed" and (prior.get("context") or reviewer is None): return prior["record"]
+        # Works still named with the English title are corrected once, and the page then passes both reviews again.
+        def english_works(record):
+            if reviewer is None: return []
+            values=lambda page,text: " ".join([*text,*(page.get("captions") or []),*(page.get("footers") or [])])
+            source=values(source_page,source_page.get("paragraphs",[]))
+            if not any(original in source for original in WORKS): return []
+            return left_in_english(source,values(record,[record.get("translation","")]),(article_context(position) or {}).get("official_titles",[]))
+        titles_done=bool(prior and prior.get("titles"))
+        if prior and prior["stage"]=="reviewed" and (prior.get("context") or reviewer is None) and (titles_done or not english_works(prior["record"])): return prior["record"]
         current=prior["record"] if prior else usable.get(page_id)
         previous=previous_text(position,page_id)
         if current is None:
@@ -947,6 +955,10 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 current=page_updates.get(page_id,current)
             write_checkpoint(page_id,source_page,current,"translated")
         if reviewer is not None:
+            wrong=[] if titles_done else english_works(current)
+            if wrong:
+                current=correct_works(item,source_page,current,wrong); titles_done=True
+                write_checkpoint(page_id,source_page,current,"translated",True); clear_progress(page_id)
             heading=current.get("heading")
             current=_review_page_batch(item["article"],[(source_page,current)],
                 lambda prompt: counted_reviewer(prompt),counted_translator,article_context(position),
@@ -959,9 +971,21 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             if not _footer_translations_complete(current,source_page):
                 raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
             refuse_english(page_id,source_page,current)
-            write_checkpoint(page_id,source_page,current,"reviewed")
+            write_checkpoint(page_id,source_page,current,"reviewed",True)
             clear_progress(page_id)
         return current
+    def correct_works(item,source_page,record,wrong):
+        """Only a new candidate for the reviews: an answer that cannot be used leaves the page as it is."""
+        from translation_self_review import _correct_directly
+        details={"issues":["Cita queste opere con il titolo italiano ufficiale, adattando articoli e preposizioni: "+"; ".join(wrong)]}
+        try:
+            fixed=json.loads(_correct_directly("",json.dumps(record,ensure_ascii=False),details,counted_translator))
+            _validate_existing_record(fixed,issue,item["source_file"],source_page,allow_prefix_repair=(issue,str(source_page["page"])) in PREFIX_REPAIR_ALLOWLIST)
+        except (ValueError,EditorialReviewError): return record
+        except RuntimeError as error:
+            if "max_completion_tokens" in str(error): return record
+            raise
+        return fixed
     def refuse_english(page_id,source_page,record):
         english=untranslated_blocks(source_page,record)+(["heading"] if _heading_in_english(source_page,record) else [])
         if not english: return
