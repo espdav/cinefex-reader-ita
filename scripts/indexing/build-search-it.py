@@ -16,6 +16,10 @@ import re
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from page_refs import page_filename, page_sort_key
 
 STOP = set("""the a an and or of to in on at by for with from as is was were be been are it its this that these those
 he she they his her their we our you your i me my not no but so if then than there here which who whom what when where
@@ -73,6 +77,11 @@ def write_json(path: Path, value):
     )
 
 
+def source_page(page_ref: str, source_refs) -> str:
+    """The printed page of a translated record: the parts of a divided page (20.2, 11.11) belong to pages 20 and 11."""
+    return page_ref if page_ref in source_refs else page_ref.rpartition(".")[0]
+
+
 def build(root: Path, selected_issue: int | None = None):
     manifest = read_json(root / "content/it/manifest.json")
     english_root = root / "assets/data/search"
@@ -101,11 +110,13 @@ def build(root: Path, selected_issue: int | None = None):
             raise ValueError(f"Duplicate source page refs in issue {issue}")
 
         rows = []
-        for page_ref in sorted(map(str, refs), key=lambda value: int(value)):
-            if page_ref not in source_by_ref:
+        row_of = {}
+        for page_ref in sorted(map(str, refs), key=page_sort_key):
+            printed = source_page(page_ref, source_by_ref)
+            if printed not in source_by_ref:
                 raise ValueError(f"Issue {issue}: page {page_ref} is absent from source page map")
-            page_index, source_row = source_by_ref[page_ref]
-            page_path = root / "content/it/issues" / str(issue) / "pages" / f"{int(page_ref):03d}.json"
+            page_index, source_row = source_by_ref[printed]
+            page_path = root / "content/it/issues" / str(issue) / "pages" / f"{page_filename(page_ref)}.json"
             if not page_path.is_file():
                 raise FileNotFoundError(f"Missing translated page JSON: {page_path}")
             translated = read_json(page_path)
@@ -124,12 +135,15 @@ def build(root: Path, selected_issue: int | None = None):
                 *[caption for caption in captions if caption.strip()],
             ]).strip()
             if not searchable:
-                raise ValueError(f"Empty heading, byline, translation and captions in {page_path}")
-            label = heading or source_row[1]
-            rows.append([page_index, page_ref, label, searchable])
+                continue  # A page of images only: nothing to find, and no reason to stop the publication of the site.
+            if printed in row_of:
+                row_of[printed][3] += " " + searchable
+            else:
+                row_of[printed] = [page_index, printed, heading or source_row[1], searchable]
+                rows.append(row_of[printed])
             key = issue * 1000 + page_index
             for word in sorted(search_words(searchable)):
-                postings[word].append(key)
+                postings[word].append(key)  # Repeated keys of divided pages are removed below.
             indexed_pages += 1
 
         issue_data = english_meta.get("issues", {}).get(str(issue))

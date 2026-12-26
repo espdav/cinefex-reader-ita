@@ -1,5 +1,5 @@
 """Everything that has stopped, or could stop, the translation agent for good."""
-import json,os,shutil,tempfile,unittest
+import importlib.util,json,os,shutil,tempfile,unittest
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -35,6 +35,12 @@ class SourceTests(unittest.TestCase):
   self.assertIn("164",{page["page"] for item in _load_extracted(ROOT,78) for page in item["pages"]})
   articles=[{"refs":["5","p7"],"pageAliases":{"p7":"7"}},{"refs":["5"]},{"refs":["7","15.2"]}]
   self.assertEqual([issue_page_ref(articles,*pair) for pair in ((0,"5"),(0,"7.2"),(1,"5"),(1,"5.2"),(2,"7"),(2,"15.2"))],["5","7.2","5.11","5.12","7.11","15.2"])
+
+ def test_every_page_can_enter_the_italian_search_without_stopping_the_site(self):
+  spec=importlib.util.spec_from_file_location("search_it",ROOT/"scripts/indexing/build-search-it.py"); search=importlib.util.module_from_spec(spec); spec.loader.exec_module(search)
+  for issue in range(1,173):
+   rows={str(row[0]) for row in search.read_registered_js(ROOT/f"assets/data/search/text/{issue}.js",f"text/{issue}")["pages"]}
+   self.assertFalse([page["page"] for item in _load_extracted(ROOT,issue) for page in item["pages"] if search.source_page(page["page"],rows) not in rows],issue)
 
  def test_text_outside_the_blocks_is_translated_and_layout_marks_are_not(self):
   first=_load_extracted(ROOT,10)[0]["pages"][0]["paragraphs"]
