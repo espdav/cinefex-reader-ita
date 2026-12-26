@@ -5,7 +5,7 @@
   if (root) root.CinefexMediaCacheEngine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Storage) {
   'use strict';
-  const MAX_ASSET = 10 * 1024 * 1024, RESERVE = 16 * 1024 * 1024, GB = 1e9, STALL = 60000, CLEAR_WAIT = 30000;
+  const MAX_ASSET = 10 * 1024 * 1024, RESERVE = 16 * 1024 * 1024, GB = 1e9, STALL = 60000, CLEAR_WAIT = 30000, SKIP_LIMIT = 5;
   const PREFIX = 'cinefex-media-cache-';
   // Strict priority: a lane gets the single slot only when every lane before it is empty.
   const LANES = ['reader', 'seen', 'prefetch', 'covers', 'global'];
@@ -90,7 +90,7 @@
     const lanes = Object.fromEntries(LANES.map(name => [name, new Map()]));
     const tokens = { reader: 0, seen: 0, prefetch: 0, covers: 0, global: 0 };
     const built = new Set(), stopped = new Set(), failed = new Set(), checked = new Set(), distrusted = new Set();
-    const troubles = new Map(), resting = new Set(); // Files that keep failing wait aside while the others go on.
+    const troubles = new Map(), resting = new Set(); let skippedInRow = 0; // Files that keep failing wait aside while the others go on.
     const listeners = new Set();
     let ready = false, suspended = false, folderPending = false, clearing = false, trimNeeded = false;
     let active = null, pumping = null, again = false, retryTimer = null, attempts = 0, lastError = null;
@@ -395,6 +395,14 @@
         emit();
         return;
       }
+      const damaged = !!item && ['MIME', 'SIZE', 'CRC', 'HTTP', 'OPAQUE'].includes(code);
+      if (damaged && lane === 'global' && ++skippedInRow < SKIP_LIMIT) {
+        // One bad file is skipped and counted. Many in a row mean Archive.org is not answering properly: stop below.
+        failed.add(item.url);
+        drop(item.url);
+        emit();
+        return;
+      }
       setError(code, error.message);
       if (code === 'NETWORK') {
         // To the back of its own lane, so one unavailable file cannot hold up the others.
@@ -403,8 +411,8 @@
         scheduleRetry();
         return;
       }
-      if (item && ['MIME', 'SIZE', 'CRC', 'HTTP', 'OPAQUE'].includes(code)) { failed.add(item.url); drop(item.url); } else if (lane !== 'global') stopped.add(lane);
-      if (lane === 'global') { setGlobalState('paused'); lanes.global.clear(); }
+      if (damaged) { failed.add(item.url); drop(item.url); } else if (lane !== 'global') stopped.add(lane);
+      if (lane === 'global') { skippedInRow = 0; setGlobalState('paused'); lanes.global.clear(); }
       emit();
     }
     function rest(url) {
@@ -454,9 +462,8 @@
           if (!next) {
             if (!enabled('global') || lanes.global.size) break; // Resting files resume by themselves.
             if (await advanceGlobal()) continue;
-            // A pass that skipped damaged files is not a complete download.
             put('cursor', 0);
-            setGlobalState(failed.size ? 'paused' : 'completed');
+            setGlobalState('completed');
             break;
           }
           await take(next);
@@ -482,6 +489,7 @@
           if (!retry || !['HTTP', 'MIME', 'SIZE', 'CRC'].includes(error.code)) throw error;
           await transfer(job); // The browser's copy may be the damaged one.
         }
+        skippedInRow = 0;
         distrusted.delete(item.url); troubles.delete(item.url);
         metric(kind, 'completed');
         metric(kind, 'bytes', item.size);
@@ -670,7 +678,7 @@
       snapshot() {
         const s = folderStatus();
         return {
-          ready, clearing, limit: get('limit'), coversLimited: stopped.has('covers') && !lastError, error: lastError,
+          ready, clearing, skipped: failed.size, limit: get('limit'), coversLimited: stopped.has('covers') && !lastError, error: lastError,
           folder: { connected: !!s.connected, blocked: local() },
           covers: on('covers'), prefetch: on('prefetch'), global: on('global'), globalState: globalState(), budget: budget() / GB,
           completed: progress.completed, bytes: progress.bytes, coversDone: coversDone.size,

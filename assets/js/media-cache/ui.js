@@ -100,7 +100,7 @@
       if (document.activeElement !== number) number.value = s.budget;
       if (document.activeElement !== range) range.value = s.budget;
       const running = s.globalState === 'running', done = s.globalState === 'completed';
-      text('progress', s.globalState === 'paused' && s.limit ? (s.limit === 'browser' ? t('Spazio del browser esaurito: catalogo in pausa', 'Browser storage full: catalogue paused') : t('Limite raggiunto: catalogo in pausa', 'Limit reached: catalogue paused')) : running ? t('Download in corso', 'Download in progress') : done ? t('Download completato', 'Download complete') : s.globalState === 'paused' ? t('Download in pausa', 'Download paused') : t('Download non avviato', 'Download not started'));
+      text('progress', (s.globalState === 'paused' && s.limit ? (s.limit === 'browser' ? t('Spazio del browser esaurito: catalogo in pausa', 'Browser storage full: catalogue paused') : t('Limite raggiunto: catalogo in pausa', 'Limit reached: catalogue paused')) : running ? t('Download in corso', 'Download in progress') : done ? t('Download completato', 'Download complete') : s.globalState === 'paused' ? t('Download in pausa', 'Download paused') : t('Download non avviato', 'Download not started')) + (s.skipped ? ` · ${count(s.skipped)} ${s.skipped === 1 ? t('file non disponibile, saltato', 'file unavailable, skipped') : t('file non disponibili, saltati', 'files unavailable, skipped')}` : ''));
       const run = find('b', 'run');
       run.hidden = done;
       run.textContent = running ? t('Pausa', 'Pause') : s.globalState === 'paused' ? t('Riprendi', 'Resume') : t('Avvia', 'Start');

@@ -175,7 +175,7 @@ test('a folder chosen in one tab also stops the others', async () => {
   assert.equal(w.requests.length, 0);
 });
 
-test('damaged, mistyped and missing files are never stored; the global download pauses, then carries on past them', async () => {
+test('damaged, mistyped and missing files are never stored; the global download skips them and goes on', async () => {
   for (const [name, reply, code] of [
     ['a1.jpg', () => new Response(bodyOf('a1.jpX'), { headers: { 'content-type': 'image/jpeg' } }), 'CRC'],
     ['a1.jpg', () => new Response('short', { headers: { 'content-type': 'image/jpeg' } }), 'SIZE'],
@@ -185,13 +185,24 @@ test('damaged, mistyped and missing files are never stored; the global download 
   ]) {
     const w = await browser(), e = await w.tab();
     w.reply[name] = reply; e.setGlobal(true);
-    await until(() => e.snapshot().error?.code === code, code); await e.settled();
-    assert.equal(e.snapshot().globalState, 'paused');
-    assert.ok(!(await w.stored()).includes(name));
-    delete w.reply[name]; e.resume();
-    await until(() => e.snapshot().globalState === 'completed');
-    assert.equal(e.snapshot().error, null);
+    await until(() => e.snapshot().globalState === 'completed', code); await e.settled();
+    assert.deepEqual([(await w.stored()).length, (await w.stored()).includes(name), e.snapshot().skipped, e.snapshot().error], [6, false, 1, null]);
+    // Reading goes on being saved, and turning the option on again tries the file once more.
+    e.setIssue(4, await local('p1.jpg')); e.setPage([url('p1.jpg')]);
+    await until(async () => (await w.stored()).includes('p1.jpg'));
+    delete w.reply[name]; e.setGlobal(false); e.setGlobal(true);
+    await until(async () => (await w.stored()).includes(name)); await e.settled();
+    assert.equal(e.snapshot().skipped, 0);
   }
+});
+
+test('many damaged answers in a row stop the global download instead of skipping the catalogue', async () => {
+  const w = await browser(), e = await w.tab();
+  for (const n of ['f.otf', 'c1.jpg', 'c2.jpg', 'a1.jpg', 'a2.png', 'b1.jpg', 'extra.jpg']) w.reply[n] = () => new Response('', { status: 403 });
+  e.setGlobal(true); await until(() => e.snapshot().globalState === 'paused'); await e.settled();
+  assert.equal(e.snapshot().error.code, 'HTTP'); assert.equal(new Set(w.names()).size, 5);
+  w.reply = {}; e.resume(); await until(() => e.snapshot().globalState === 'completed'); await e.settled();
+  assert.deepEqual([(await w.stored()).length, e.snapshot().error], [7, null]);
 });
 
 test('network errors and 5xx retry by themselves without pausing or blocking other files', async () => {
@@ -572,7 +583,7 @@ test('clearing during a transfer rejects the late write', async () => {
 test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {
   const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
   for (const file of pages) {
-    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=7');
+    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=8');
     assert.ok(source > 0 && loader > source, file);
     assert.equal(html.split('media-cache/loader.js').length, 2, file);
   }
