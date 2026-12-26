@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **26 dicembre 2026 alle ore 02:58:22 CET:** Su richiesta dell'utente, attribuzione, versione indipendente e avviso sulle traduzioni IA nel pannello «Informazioni su questo lettore» sono riuniti in un'unica breve descrizione, in inglese e in italiano. Sostituisce le due sezioni separate ripristinate in precedenza. L'avviso breve in «Comandi di lettura» e la sezione «File locali» restano invariati. Aggiornate le cache key di `reader-info.js` (`view5`) e `i18n.js` (`22`).
+
 - **26 dicembre 2026 alle ore 02:47:56 CET:** Su segnalazione dell'utente, il pannello «Spazio di archiviazione» di produzione (loader `v=4`) riprende lo stile del prototipo già approvato: slider con traccia e cursore personalizzati, campo del limite, caselle e spaziature. Nessuna modifica al motore. Resa visiva da confermare nel browser.
 
 - **26 dicembre 2026 alle ore 02:43:09 CET:** Su richiesta dell'utente, la liberazione dello spazio RD-13 funziona soltanto con almeno un'opzione accesa. L'unico caso non conforme era una riduzione del limite interrotta e ripresa alla riapertura con tutto spento; ora attende. «Cancella cache» resta un comando esplicito sempre disponibile.

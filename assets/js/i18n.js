@@ -88,8 +88,6 @@ const dict={
 "Unavailable":"Non disponibile",
 "Information":"Informazioni",
 "About this reader":"Informazioni su questo lettore",
-"Independent version":"Versione indipendente",
-"AI-assisted translations":"Traduzioni realizzate con l’aiuto dell’intelligenza artificiale",
 "Put your downloaded issue files and the ":"Inserisci in un’unica cartella i file scaricati dei fascicoli e il ",
 " in one folder, then choose it below. ZIPs can stay zipped. Extracted folders work too. Subfolders are checked automatically.":", poi selezionala qui sotto. I file ZIP possono restare compressi. Puoi usare anche le cartelle già estratte. Vengono controllate automaticamente anche le sottocartelle.",
 "Local files":"File locali",
@@ -196,10 +194,6 @@ const dict={
 "No matches":"Nessuna corrispondenza",
 "Nothing found. Try fewer words, or end a word with * to match its start (“harryhaus*”).":"Nessun risultato. Prova con meno parole oppure aggiungi * alla fine per cercare l’inizio di una parola.",
 
-'Independent version':'Versione indipendente',
-'This is an independent version of the Cinefex Reader. It is not the official Cinefex website and is not endorsed by Cinefex or its rights holders.':'Questa è una versione indipendente del Cinefex Reader. Non è il sito ufficiale di Cinefex e non è approvata dalla rivista né da chi ne detiene i diritti.',
-'AI-assisted translations':'Traduzioni realizzate con l’aiuto dell’intelligenza artificiale',
-'The Italian translations were made with the help of AI. They may contain mistakes, unclear wording or missing text. They are unofficial. For accuracy, check the original English text.':'Le traduzioni in italiano sono state realizzate con l’aiuto dell’intelligenza artificiale. Possono contenere errori, passaggi poco chiari o parti mancanti. Non sono ufficiali. Per verificare un’informazione, consulta il testo originale in inglese.',
 'Issues':'Fascicoli','Browse':'Esplora','Search':'Cerca','Archive':'Archivio','Continue reading':'Continua a leggere','Issue library':'Raccolta dei fascicoli',
 'Name or keyword':'Nome o parola chiave','Search catalogue':'Cerca nel catalogo','Filter issues':'Filtra i fascicoli','Issue number or title':'Numero o titolo del fascicolo',
 'YEAR':'ANNO','All years':'Tutti gli anni','EDITION':'EDIZIONE','All editions':'Tutte le edizioni','Archive (1–126)':'Archivio (1–126)','Interactive (127–172)':'Interattiva (127–172)',
@@ -590,8 +584,16 @@ ${hasHideControls?'<dt>Nascondi i comandi</dt><dd>Scegli <strong>Nascondi i coma
         );
       }
     }
-    const archiveLink=info.querySelector('p a[href*="archive.org/details/cinefex-index"]');
-    if(archiveLink)archiveLink.textContent='Archive.org';
+    const note=info.querySelector('.about-note'),author=note?.querySelector('a[href*="emmettredding"]'),archiveLink=note?.querySelector('a[href*="archive.org"]');
+    if(author&&archiveLink&&note.lang!=='it'){
+      note.lang='it';
+      archiveLink.textContent='Archive.org';
+      note.replaceChildren(
+        doc.createTextNode('Versione indipendente e non ufficiale del Cinefex Reader realizzato da '),author,
+        doc.createTextNode(', non approvata da Cinefex né da chi ne detiene i diritti. I file originali della rivista sono su '),archiveLink,
+        doc.createTextNode('. Le traduzioni italiane sono realizzate con l’aiuto dell’IA e possono contenere errori: per sicurezza, consulta il testo originale in inglese.')
+      );
+    }
   }
 
 }

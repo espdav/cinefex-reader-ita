@@ -13,4 +13,3 @@
 
 #infoButton{position:relative}#infoButton::before{content:"";position:absolute;inset:-5px}#infoButton svg{pointer-events:none}
 
-#readerInfo .about-project{border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
