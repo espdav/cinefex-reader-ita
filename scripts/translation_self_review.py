@@ -18,6 +18,26 @@ def _same_shape(original,corrected):
     if isinstance(original,list): return len(original)==len(corrected) and all(_same_shape(a,b) for a,b in zip(original,corrected,strict=True))
     if isinstance(original,str): return True
     return original==corrected
+def _unwrap(before,after):
+    """The candidate is a list with a single page: the page alone, or one more level around it, is the same content."""
+    if _same_shape(before,after): return after
+    if isinstance(before,list) and len(before)==1 and _same_shape(before[0],after): return [after]
+    if isinstance(after,(list,dict)) and len(after)==1:
+        inner=next(iter(after.values())) if isinstance(after,dict) else after[0]
+        if isinstance(before,list) and _same_shape(before,inner): return inner
+    return after
+def _shape_difference(before,after,path=""):
+    """Where the structure differs: only types, counts and the names of the fields of the candidate, never contents."""
+    if type(before) is not type(after): return f"{path or 'root'}: {type(before).__name__} -> {type(after).__name__}"
+    if isinstance(before,dict):
+        missing=sorted(set(before)-set(after))
+        if missing or set(after)-set(before): return f"{path or 'root'}: missing {','.join(missing) or 'none'}, extra {len(set(after)-set(before))}"
+        pairs=[(f"{path}.{key}",before[key],after[key]) for key in before]
+    elif isinstance(before,list):
+        if len(before)!=len(after): return f"{path or 'root'}: {len(before)} -> {len(after)} elements"
+        pairs=[(f"{path}[{index}]",a,b) for index,(a,b) in enumerate(zip(before,after,strict=True))]
+    else: return f"{path or 'root'}: fixed value changed" if not isinstance(before,str) and before!=after else ""
+    return next((found for found in (_shape_difference(a,b,name) for name,a,b in pairs) if found),"")
 def _strip_review_json_fence(raw):
     if not isinstance(raw,str):
         raise EditorialReviewError("Editorial reviewer returned malformed JSON")
@@ -75,7 +95,9 @@ def _parse_review(raw,candidate):
         except json.JSONDecodeError: corrected_text=json.dumps(after,ensure_ascii=False)
     except (TypeError,json.JSONDecodeError,EditorialReviewError):
         raise _unusable_correction("Editorial correction is not valid JSON",result) from None
-    if not _same_shape(before,after): raise _unusable_correction("Editorial correction changed the structured output schema",result)
+    unwrapped=_unwrap(before,after)
+    if unwrapped is not after: after=unwrapped; corrected_text=json.dumps(after,ensure_ascii=False)
+    if not _same_shape(before,after): raise _unusable_correction(f"Editorial correction changed the structured output schema ({_shape_difference(before,after)})",result)
     # The same content with another layout is not a correction.
     return result,candidate if after==before else corrected_text
 def _passed(result):
@@ -98,7 +120,8 @@ def _correct_directly(context:str,candidate:str,details:dict,corrector_call:Call
     before=json.loads(candidate)
     try: after=json.loads(_strip_review_json_fence(corrector_call(prompt)),strict=False)
     except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Editorial direct correction is not valid JSON") from None
-    if not _same_shape(before,after): raise EditorialReviewError("Editorial direct correction changed the structured output schema")
+    after=_unwrap(before,after)
+    if not _same_shape(before,after): raise EditorialReviewError(f"Editorial direct correction changed the structured output schema ({_shape_difference(before,after)})")
     return candidate if after==before else json.dumps(after,ensure_ascii=False)
 def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callable[[str],str],
                                   corrector_call:Callable[[str],str]|None=None,context:str="",label:str="",

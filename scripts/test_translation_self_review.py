@@ -149,6 +149,14 @@ class EditorialSelfReviewTests(unittest.TestCase):
    asked=[]
    result,one,two,error=self.resumed([review(self.draft,3,["Omission"],corrected=bad)],[review(self.fixed),review(self.fixed)],lambda p:asked.append(p) or self.fixed)
    self.assertEqual(json.loads(result),json.loads(self.fixed)); self.assertEqual((len(one),len(asked),len(two)),(1,1,2)); self.assertIn("Omission",asked[0]); self.assertNotIn("Omission",error)
+ def test_a_single_page_without_its_list_is_the_same_structure(self):
+  draft=json.dumps([{"page":"13","translation":"Bozza","captions":["a"]}]); fixed=[{"page":"13","translation":"Corretto","captions":["b"]}]
+  for wrapped in (fixed[0],{"pages":fixed},[fixed]):
+   responses=[review(draft,3,["Difetto"],corrected=json.dumps(wrapped)),review(draft),review(draft)]
+   self.assertEqual(json.loads(iteratively_self_review(self.source,draft,lambda p:responses.pop(0))),fixed); self.assertEqual(responses,[])
+  for bad,where in (([{"page":"13","translation":"Segreto","captions":["a","b"]}],".captions: 1 -> 2 elements"),([{"page":"13","Segreto":"x","captions":["a"]}],"missing translation, extra 1"),(fixed*2,"root: 1 -> 2 elements")):
+   with self.assertRaises(EditorialReviewError) as caught: iteratively_self_review(self.source,draft,lambda p:review(draft,3,["Difetto"],corrected=json.dumps(bad)))
+   self.assertIn(where,str(caught.exception)); self.assertNotIn("Segreto",str(caught.exception))
  def test_a_saved_state_of_another_text_is_ignored(self):
   calls=[]; state={"review_id":"x","candidate":self.fixed,"bilingual_passed":True}
   self.assertEqual(iteratively_self_review(self.source,self.draft,lambda p:calls.append(p) or review(self.draft),None,state),self.draft); self.assertEqual(len(calls),2)
