@@ -22,7 +22,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
 
-| RD-17 | Valutare un archivio esterno gratuito e unico per immagini, font e video | IN CORSO | 🟠 MEDIA | Prove su Android e verifica del prototipo; il resto dopo il loro esito | Prototipo: fascicoli 1, 12, 132 e home | Sito di prova creato dall'utente; costo zero (RL-29); diritti sui contenuti |
+| RD-17 | Valutare un archivio esterno gratuito e privato per immagini, font e video | IN CORSO | 🟠 MEDIA | Prova dei video su Backblaze, prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito | Prototipo: fascicoli 1, 12, 132 e home | Archivio Cloudflare privato attivo; account Backblaze senza carta; costo zero (RL-29); diritti sui contenuti |
 | RD-16 | Estendere la cache locale ai video | DA FARE | ⚪ MINIMA | Upgrade futuro, dopo la chiusura di RD-13 | Video e relativi poster dei fascicoli 1–172 | RD-13 completata; inventario e limiti di spazio/RAM da definire |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM integrata nel sito | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN nel sito | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 
@@ -398,22 +398,34 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 ## PIÙ AVANTI
 
-### RD-17 · Valutare un archivio esterno gratuito per immagini, font e video
+### RD-17 · Valutare un archivio esterno gratuito e privato per immagini, font e video
 
-**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** prove su Android e verifica del prototipo; il resto dopo il loro esito · **Ambito:** prototipo sui fascicoli 1, 12, 132 e home · **Dipendenze:** sito di prova creato dall'utente; RL-29; diritti sui contenuti.
+**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** prova dei video su Backblaze, prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito · **Ambito:** prototipo sui fascicoli 1, 12, 132 e home · **Dipendenze:** archivio Cloudflare privato attivo; account Backblaze senza carta; RL-29; diritti sui contenuti.
 
 **Motivo:** Archive.org è lento. L'utente vuole un solo archivio in cloud, gratuito, con tutti i file già estratti e i video, come fonte principale al posto di Archive.org.
 
-**Vincoli dell'utente:** costo zero senza possibilità di addebito; un solo archivio; immagini con risoluzione e bitrate originali.
+**Vincoli dell'utente:** costo zero senza possibilità di addebito; archivio privato; immagini con risoluzione e bitrate originali; video compresi e veloci quanto le immagini.
 
-**Candidato:** Cloudflare Pages gratuito con file raggruppati in pacchetti, un pacchetto per pagina. Il sito di prova ignora le letture parziali (`Range`), quindi i pacchetti grandi sono esclusi: servono circa 17.700 pacchetti di pagina, e il totale resta sotto i 20.000 file solo raggruppando anche i file senza pagina. Da chiarire: ammissibilità e riproduzione dei video, spazio totale, velocità sui dispositivi Android.
+**Stato attuale (solo file neutri, nessun file della rivista):**
+
+| Parte | Soluzione | Stato |
+|---|---|---|
+| Immagini e font | Cloudflare Pages gratuito, un pacchetto per pagina | Attivo e veloce su PC; Android da provare |
+| Accesso | Codice personale controllato da `_worker.js` | Attivo; senza codice tutto è bloccato |
+| Cache e pre-caching | Motore RD-13 adattato; «Pre-caching» è la prima opzione | Pubblicati; Reader chiuso da provare su dispositivi reali |
+| Video | Backblaze B2 privato, con lo stesso codice | Prova pubblicata; account e file di prova da preparare |
+
+**Velocità su PC Windows, tempo mediano per pagina:** 0,08 s con il codice privato e 0,29 s nella prova precedente senza codice, contro 8,64 s e 6,70 s di Archive.org. Un pacchetto per pagina: più veloce in 25 prove su 25, nessun errore, un picco isolato di 8,23 s.
+
+**Dimensioni:** immagini e font 7,6 GB in circa 17.700 pacchetti di pagina; il totale resta sotto i 20.000 file del piano gratuito solo raggruppando anche i file senza pagina. I pacchetti grandi sono esclusi, perché il sito ignora le letture parziali (`Range`). Video: 751 file, 7 GB, nei fascicoli 127–172.
+
+**Passo successivo previsto:** se Backblaze supera la prova di velocità, aggiungere nel prototipo «Includi video» come sotto-opzione di «Prefetch dei fascicoli visitati», spenta per default. Richiede salvataggio a pezzi senza riempire la RAM (i file superano i 10 MiB ammessi oggi), limite di spazio separato e rispetto del traffico gratuito di Backblaze.
 
 **Archive.org:** resta come riserva, per decisione dell'utente e secondo RL-29. Si sceglie con il pulsante della fonte e subentra da solo se un file manca nel nuovo archivio.
 
 **Fatto quando:**
-- [ ] La prova `diagnostics/rd17/` è eseguita su Lenovo TB-8705F e Pixel 10a e mostra un miglioramento ripetibile.
-- [ ] La prova `diagnostics/rd17/video-test.html` conferma avvio e salto avanti dei video da GitHub Releases su PC, Lenovo e Pixel. Avvio confermato in due prove; resta da chiarire il salto avanti lento nel video da 41 MB.
-- [ ] L'archivio privato con codice personale funziona su PC, Lenovo e Pixel, anche con il pre-caching a Reader chiuso e senza perdita rilevante di velocità.
+- [ ] La prova di velocità delle immagini è eseguita su Lenovo TB-8705F e Pixel 10a e mostra un miglioramento ripetibile, come già su PC.
+- [ ] L'archivio privato con codice personale funziona su Lenovo e Pixel e il pre-caching prosegue a Reader chiuso. Blocco senza codice e velocità su PC: verificati.
 - [ ] Un archivio privato gratuito per i video (candidato: Backblaze B2) è provato con i due video neutri e ha tempi paragonabili alle immagini su Cloudflare, requisito dell'utente: avvio e salto avanti entro 1 s (10 MB) e 2 s (41 MB), valore mediano di tre misure. Altrimenti non si adotta.
 - [ ] Ammissibilità dei video, spazio totale e diritti sui contenuti sono chiariti prima di caricare file della rivista.
 - [ ] Il prototipo `diagnostics/rd17/prototype.html`, con scelta della fonte, cache e pre-caching a Reader chiuso, è verificato dall'utente nel browser.
