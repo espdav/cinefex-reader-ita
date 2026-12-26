@@ -11,7 +11,7 @@
   // without «index.html» are not sent to the shell.
   const direct = href => href.replace(/\/index\.html(?=[?#]|$)/, '/');
   if (parent !== window) { parent.location.replace(direct(location.href)); return; }
-  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-17', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
+  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-18', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
   const cache = { database: 'cinefex-rd17-private-v1', old: 'cinefex-rd17-prototype-v1' /* Neutral files. */, enabledKey: 'cinefex-rd17-cache-enabled' };
   const original = { image: sources.image, release: sources.releaseImage };
   const table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0; });
@@ -58,15 +58,26 @@
   }
 
   const films = []; // Filled once: who holds it sees the videos when the index arrives.
-  let index = null, indexRetry = 0, known = new Map(), groups = [];
+  // «Modalità offline»: a copy of the index, without the code, so that the images already stored are found without a network.
+  const OFFLINE = 'cinefex-rd17-offline-v1', offline = () => { try { return 'caches' in window && localStorage.getItem('cinefex-rd17-offline') !== '0'; } catch { return false; } };
+  const remember = data => { if (offline()) caches.open(OFFLINE).then(cache => cache.put(BASE + 'index.json', new Response(JSON.stringify(data)))).catch(() => {}); };
+  const remembered = async () => { try { return offline() && await caches.has(OFFLINE) ? await (await (await caches.open(OFFLINE)).match(BASE + 'index.json'))?.json() || null : null; } catch { return null; } };
+  let index = null, indexRetry = 0, without = new Map(), known = new Map(), groups = [];
   const files = () => {
-    if (index || Date.now() < indexRetry) return index || Promise.resolve(new Map());
+    if (index || Date.now() < indexRetry) return index || Promise.resolve(without);
     return index = get(address('index.json'), { cache: 'no-cache' }, r => r.json()).then(data => {
       if (data.schemaVersion !== 1 || !data.private) throw fail('INDEX', 'OUTDATED');
-      groups = data.groups; films.splice(0, films.length, ...data.videos || []); denied = outdated = false;
-      return known = new Map(groups.flatMap(group => group.files.map(file => [file.url, { ...file, group }])));
-    }).catch(error => { denied = error.status === 403; outdated = error.code === 'OUTDATED'; index = null; indexRetry = Date.now() + PAUSE; stats.errors++; return new Map(); });
+      denied = outdated = false; remember(data);
+      return use(data);
+    }).catch(async error => { denied = error.status === 403; outdated = error.code === 'OUTDATED'; index = null; indexRetry = Date.now() + PAUSE; stats.errors++;
+      const copy = error.code === 'NETWORK' && await remembered();
+      return without = copy ? use(copy) : new Map();
+    });
   };
+  function use(data) {
+    groups = data.groups; films.splice(0, films.length, ...data.videos || []);
+    return known = new Map(groups.flatMap(group => group.files.map(file => [file.url, { ...file, group }])));
+  }
 
   // One request per page. In memory: the packs being downloaded and, for a few seconds, the last one received.
   const packs = new Map(), retry = new Map();
@@ -268,6 +279,7 @@
   // With Archive.org the page loads them by itself, as in the normal Reader; here only the sub-option is explained.
   const here = new URL('.', document.currentScript.src), scriptAt = (name, from) => new URL(name, from || here);
   const load = urls => { for (const url of urls) { const script = document.createElement('script'); script.async = false; script.src = url.href + '?v=' + VERSION; document.head.append(script); } };
+  load([scriptAt('offline-core.js'), scriptAt('offline.js')]);
   if (!cloudflare()) {
     addEventListener('cinefexmediacacheready', () => window.CinefexRD17Precache?.mount({ control: null, supported: false, blocked: folder, italian }), { once: true });
     load([scriptAt('precache-core.js'), scriptAt('precache.js')]);

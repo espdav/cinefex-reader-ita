@@ -35,3 +35,6 @@ scripts/indexing/data/image-text/
 
 # RD-13 catalogue parts, generated during the Pages build.
 diagnostics/rd13/manifests/
+
+# RD-15 offline packs, generated during the Pages build.
+diagnostics/rd17/offline/

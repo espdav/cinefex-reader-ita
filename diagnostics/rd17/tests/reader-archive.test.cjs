@@ -99,7 +99,7 @@ test('with Archive.org chosen the page is the normal Reader, with its own cache'
   const p = await page({ stored: { 'cinefex-rd17-source': 'archive' } }), url = p.groups[1].files[0].url;
   assert.equal(p.w.CinefexRD13Context, p.context); assert.equal((await p.image(url)).src, 'original');
   assert.deepEqual([p.calls.length, p.listeners.message, p.w.CinefexMediaCacheConfig], [0, undefined, undefined]);
-  assert.deepEqual(p.w.loaded.map(u => u.split('/').pop().split('?')[0]), ['precache-core.js', 'precache.js']);
+  assert.deepEqual(p.w.loaded.map(u => u.split('/').pop().split('?')[0]), ['offline-core.js', 'offline.js', 'precache-core.js', 'precache.js']);
 });
 test('a download given up by the cache stops, unless an image on screen needs it', async () => {
   const signals = [], p = await page({ answer: (n, o) => n.endsWith('.bin') && new Promise((ok, no) => { signals.push(o.signal); o.signal.addEventListener('abort', () => no(new DOMException('x', 'AbortError'))); setTimeout(() => ok(new Response(fs.readFileSync(path.join(folder, n)))), 40); }) });
