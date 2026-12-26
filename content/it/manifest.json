@@ -164,7 +164,7 @@
       "editorial_review_complete": true
     },
     "4": {
-      "status": "not_started",
+      "status": "in_progress",
       "source_file": "assets/data/search/text/4.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [],

@@ -192,6 +192,25 @@ class ExecutorTests(unittest.TestCase):
   self.assertEqual(len(prompts),2)
   self.assertIn("risposta precedente",prompts[1])
 
+ def _units(self,paragraphs,answer):
+  from translation_executor import _translate_page_units
+  page={"page":"33","source_heading":"TITLE","paragraphs":paragraphs,"captions":[],"footers":[]}
+  calls=[]
+  def translator(prompt):
+   source=json.loads(prompt.split("MATERIALE SORGENTE JSON:\n",1)[1])["pages"][0]; calls.append(source["paragraphs"])
+   return json.dumps({"pages":[{"page":"33","heading":"TITOLO" if source["source_heading"] else "","paragraphs":answer(source["paragraphs"]),"captions":[],"footers":[]}]})
+  return _translate_page_units(4,{"id":"1","title":"A","author":"B"},page,translator),calls
+
+ def test_list_of_names_returned_one_per_line_is_put_together_again(self):
+  names="Dick Smith\nBran Ferren\nCarl Fullerton"
+  result,calls=self._units([names,"Text one.","Text two."],lambda values:[line for value in values for line in value.split("\n")])
+  self.assertEqual(result["paragraphs"],[names,"Text one.","Text two."]); self.assertEqual(result["heading"],"TITOLO")
+  self.assertEqual([len(c) for c in calls],[3,3,1,1,2])
+
+ def test_wrong_count_on_one_indivisible_block_still_stops(self):
+  with self.assertRaisesRegex(ValueError,"paragraph count"): self._units(["One line."],lambda values:values*2)
+  with self.assertRaisesRegex(ValueError,"paragraph count"): self._units(["One\nTwo"],lambda values:["a","b","c"])
+
  def test_output_budget_error_splits_group_and_preserves_paragraph_order(self):
   from translation_executor import _translate_page_units
   page={"page":"63","source_heading":"","paragraphs":["A"*1000,"B"*1000],"captions":[],"footers":[]}

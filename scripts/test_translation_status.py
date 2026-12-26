@@ -75,6 +75,17 @@ class TranslationStatusSyncTests(unittest.TestCase):
         self.assertEqual(manifest["issues"]["2"]["status"], "not_started")
         self.assertEqual(manifest["issues"]["2"]["translated_pages"], [])
 
+    def test_issue_the_agent_is_working_on_is_in_progress_before_its_pages_are_published(self):
+        manifest = self.manifest()
+        manifest["issues"]["4"] = dict(manifest["issues"]["3"])
+        MODULE.synchronize(manifest, self.content)
+        self.assertEqual([manifest["issues"][n]["status"] for n in "234"], ["not_started", "in_progress", "not_started"])
+        self.assertEqual(manifest["issues"]["3"]["translated_pages"], [])
+        self.add_page(3, 5)
+        manifest["issues"]["3"]["translation_complete"] = True
+        MODULE.synchronize(manifest, self.content)
+        self.assertEqual([manifest["issues"][n]["status"] for n in "34"], ["in_progress", "in_progress"])
+
     def test_completed_without_verification_is_demoted(self):
         self.add_page(2, 5)
         manifest = self.manifest()

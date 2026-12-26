@@ -320,6 +320,21 @@ def _split_text_for_output_budget(value:str,max_characters:int=MAX_SINGLE_TEXT_S
     return segments
 
 
+def _rejoin_lines(response:str,unit:dict)->str|None:
+    """A block of several lines (credits, names) returned as one element per line is put together again."""
+    try: payload=json.loads(response.strip())
+    except json.JSONDecodeError: return None
+    pages=payload.get("pages") if isinstance(payload,dict) else None
+    if not isinstance(pages,list) or len(pages)!=1 or not isinstance(pages[0],dict): return None
+    fields=[field for field in ("paragraphs","captions","footers") if unit.get(field)]
+    if len(fields)!=1 or len(unit[fields[0]])!=1: return None
+    lines=pages[0].get(fields[0]); expected=[line for line in unit[fields[0]][0].splitlines() if line.strip()]
+    if not isinstance(lines,list) or len(lines)<2 or len(lines)!=len(expected): return None
+    if any(not isinstance(line,str) or not line.strip() for line in lines): return None
+    pages[0][fields[0]]=["\n".join(line.strip() for line in lines)]
+    return json.dumps(payload,ensure_ascii=False)
+
+
 def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[str],str],*,
                          progress:Callable[[dict],None]|None=None,resume:dict|None=None)->dict:
     """Translate bounded editorial groups and persist each completed group when requested."""
@@ -410,7 +425,9 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
         except ValueError as first_error:
             repair_instruction=(
                 "La risposta precedente è stata rifiutata perché non rispettava esattamente lo schema richiesto: "
-                +str(first_error)+". Ripeti la traduzione dello stesso materiale. Restituisci esclusivamente un oggetto "
+                +str(first_error)+". Ripeti la traduzione dello stesso materiale. Elementi richiesti: "
+                +", ".join(f"{field} {len(unit.get(field,[]))}" for field in ("paragraphs","captions","footers"))
+                +". Un elemento che contiene più righe resta un solo elemento, con gli stessi a capo. Restituisci esclusivamente un oggetto "
                 "JSON con la sola chiave pages e tutti i campi obbligatori; nessun campo aggiuntivo, commento o Markdown."
             )
             source_marker="MATERIALE SORGENTE JSON:\n"
@@ -425,6 +442,14 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
             try:
                 return parse_translation_response(repaired,[unit])[0]
             except ValueError as second_error:
+                joined=_rejoin_lines(repaired,unit)
+                if joined is not None:
+                    try: return parse_translation_response(joined,[unit])[0]
+                    except ValueError: pass
+                # Smaller requests leave less room for a wrong structure.
+                values=[value for field in ("paragraphs","captions","footers") for value in unit.get(field,[])]
+                if len(values)>1 or (len(values)==1 and len(_split_text_for_output_budget(values[0]))>1):
+                    return split_unit(unit)
                 raise ValueError(
                     f"Issue {issue} page {page_id}: malformed unit response after one strict-format repair: {second_error}"
                 ) from second_error
