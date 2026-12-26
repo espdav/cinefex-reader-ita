@@ -152,21 +152,22 @@
     };
   }
 
-  // An option of its own, the first of the list. `control` is null while Archive.org is in use.
-  function mount({ control, option, supported, blocked, italian, completed = () => false, paused = () => false }) {
-    const first = document.querySelector('#readerInfo .media-cache .mc-option');
-    if (!first || document.querySelector('#rd17Precache')) return () => {};
+  // An option of its own, the last before the diagnostics. It can be turned on only while another option is on (`others`).
+  // `control` is null while Archive.org is in use.
+  function mount({ control, option, supported, blocked, italian, others = () => false, completed = () => false, paused = () => false }) {
+    const diagnostics = document.querySelector('#readerInfo .media-cache [data-c=diagnostics]')?.closest('.mc-option');
+    if (!diagnostics || document.querySelector('#rd17Precache')) return () => {};
     const row = document.createElement('div');
     row.id = 'rd17Precache'; row.className = 'mc-option';
     row.innerHTML = '<label class="mc-toggle"><span></span><input type="checkbox"></label><p class="mc-note"></p>';
-    first.before(row);
+    diagnostics.before(row);
     const input = row.querySelector('input'), note = row.querySelector('p'), name = row.querySelector('span');
     input.onchange = () => { control?.set(input.checked); draw(); };
     function draw() {
       const t = (it, en) => italian() ? it : en, s = control?.status?.(), mb = n => (n / 1e6).toLocaleString(italian() ? 'it-IT' : 'en-US', { maximumFractionDigits: 1 });
+      const about = t('Continua i download delle opzioni attive anche a Reader chiuso. Può usare i dati mobili.', 'Goes on with the downloads of the active options with the Reader closed. It may use mobile data.');
       const words = {
-        idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : paused() ? t('In attesa: riprendi il download globale o attiva un’altra opzione.', 'Waiting: resume the global download or turn on another option.')
-          : t('In attesa: da solo non scarica nulla. Attiva anche copertine, Prefetch o download globale.', 'Waiting: alone it downloads nothing. Also turn on covers, prefetch or the global download.'),
+        idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : paused() ? t('In attesa: riprendi il download globale o attiva un’altra opzione.', 'Waiting: resume the global download or turn on another option.') : about,
         running: `${mb(s?.done || 0)} / ${mb(s?.total || 0)} MB. ${t('Puoi chiudere il Reader.', 'You can close the Reader.')}`,
         stopping: t('Interruzione in corso…', 'Stopping…'),
         foreground: t('Nessun altro file da affidare al browser.', 'Nothing else to hand to the browser.'),
@@ -175,12 +176,12 @@
         blocked: t('In attesa: è in uso la cartella locale.', 'Waiting: the local folder is in use.'),
         error: t('Il browser non ha avviato il download a Reader chiuso.', 'The browser did not start the download.'),
       };
-      const text = !control ? t('Disponibile solo con Cloudflare.', 'Available with Cloudflare only.') : !supported ? t('Questo browser non può scaricare a Reader chiuso.', 'This browser cannot download with the Reader closed.')
-        : !option.get() && s.state !== 'cancelled' ? t('Continua i download delle opzioni attive anche a Reader chiuso. Può usare i dati mobili.', 'Goes on with the downloads of the active options with the Reader closed. It may use mobile data.') : words[s.state];
+      const usable = !!control && supported && others(), text = !control ? t('Disponibile solo con Cloudflare.', 'Available with Cloudflare only.') : !supported ? t('Questo browser non può scaricare a Reader chiuso.', 'This browser cannot download with the Reader closed.')
+        : !usable || (!option.get() && s.state !== 'cancelled') ? about : words[s.state];
       if (note.textContent !== text) note.textContent = text;
       if (!name.textContent) name.textContent = 'Pre-caching';
-      input.checked = !!control && supported && option.get();
-      input.disabled = !control || !supported || blocked();
+      input.checked = usable && option.get();
+      input.disabled = !usable || blocked();
     }
     draw();
     new MutationObserver(draw).observe(document.querySelector('#readerInfo'), { attributes: true, attributeFilter: ['open'] });

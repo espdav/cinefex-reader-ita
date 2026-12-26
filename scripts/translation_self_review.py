@@ -21,13 +21,17 @@ def _same_shape(original,corrected):
 def _unwrap(before,after):
     """The candidate is a list with a single page: the page alone, or one more level around it, is the same content."""
     if _same_shape(before,after): return after
-    if isinstance(before,list) and len(before)==1 and _same_shape(before[0],after): return [after]
+    if isinstance(before,list) and len(before)==1 and isinstance(before[0],dict) and isinstance(after,dict):
+        if _same_shape(before[0],after): return [after]
+        # Only the fields that it has corrected: the others are unchanged.
+        if after and set(after)<set(before[0]) and all(_same_shape(before[0][key],after[key]) for key in after): return [{**before[0],**after}]
     if isinstance(after,(list,dict)) and len(after)==1:
         inner=next(iter(after.values())) if isinstance(after,dict) else after[0]
         if isinstance(before,list) and _same_shape(before,inner): return inner
     return after
 def _shape_difference(before,after,path=""):
     """Where the structure differs: only types, counts and the names of the fields of the candidate, never contents."""
+    if not path and isinstance(before,list) and len(before)==1 and isinstance(before[0],dict) and isinstance(after,dict): return _shape_difference(before[0],after,"page")
     if type(before) is not type(after): return f"{path or 'root'}: {type(before).__name__} -> {type(after).__name__}"
     if isinstance(before,dict):
         missing=sorted(set(before)-set(after))

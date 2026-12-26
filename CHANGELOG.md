@@ -2,6 +2,10 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **26 dicembre 2026 alle ore 17:19:07 CET:** RD-17, su richiesta dell'utente «Pre-caching» passa subito sopra «Diagnostica download» e si può accendere solo con almeno un'altra opzione attiva. Da bloccato appare spento ma ricorda la scelta. La descrizione resta. Versione `rd17-14`.
+
+- **26 dicembre 2026 alle ore 17:19:07 CET:** RD-14, issue 4: la run #146 ha superato pagina 13 e portato a 26 le pagine pubblicate e certificate, confermando la causa: il revisore restituiva la pagina senza lista. Si è fermata a pagina 49 (`list -> dict`), probabilmente perché erano presenti solo i campi corretti. Ora si accettano e gli altri campi restano invariati; un campo sconosciuto o una struttura diversa fermano ancora il run. L'avvio di riserva è stato provato: con l'agente in corso non avvia nulla.
+
 - **26 dicembre 2026 alle ore 17:10:48 CET:** RD-14, su richiesta dell'utente aggiunto un avvio di riserva separato (`translation-agent-reserve.yml`, `scripts/translation_watchdog.py`). Parte solo se il Worker Cloudflare tace da due ore e non ci sono run attive; non chiama Gemini e l'agente avviato rispetta comunque il cooldown. Non essendo una run dell'agente, non ritarda il Worker come faceva il vecchio `schedule`. Gate E verificato con la run #145.
 
 - **26 dicembre 2026 alle ore 15:34:34 CET:** RD-14, issue 4: la run #144 delle 15:32 CET ha ripreso dai checkpoint, certificato 5 pagine con la scheda dell'articolo e si è fermata di nuovo a pagina 13 per la struttura della correzione. Causa probabile, non ancora confermata: il revisore restituisce la pagina senza la lista che la contiene. Ora la stessa pagina senza lista, o con un livello in più, è accettata come correzione e ripete entrambe le revisioni; ogni altra differenza ferma ancora il run e l'errore ne indica il punto, senza testi.

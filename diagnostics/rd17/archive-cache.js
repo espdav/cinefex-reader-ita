@@ -134,7 +134,7 @@
         },
       };
       addEventListener('cinefexmediacacheready', () => {
-        const rows = [Precache.mount({ control: worker.supported ? precache : {}, option, supported: worker.supported && !!precache, blocked, italian: archive.italian, completed: () => read('globalState') === 'completed', paused: () => read('global') === '1' && read('globalState') === 'paused' })];
+        const rows = [Precache.mount({ control: worker.supported ? precache : {}, option, supported: worker.supported && !!precache, blocked, italian: archive.italian, others: () => ['covers', 'prefetch', 'global'].some(name => read(name) === '1'), completed: () => read('globalState') === 'completed', paused: () => read('global') === '1' && read('globalState') === 'paused' })];
         if (videos) rows.push(Videos.mount({ control: videos, option: included, prefetch: () => read('prefetch') === '1', blocked, italian: archive.italian }));
         draw = () => rows.forEach(row => row());
       }, { once: true });

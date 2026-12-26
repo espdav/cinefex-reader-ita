@@ -151,10 +151,10 @@ class EditorialSelfReviewTests(unittest.TestCase):
    self.assertEqual(json.loads(result),json.loads(self.fixed)); self.assertEqual((len(one),len(asked),len(two)),(1,1,2)); self.assertIn("Omission",asked[0]); self.assertNotIn("Omission",error)
  def test_a_single_page_without_its_list_is_the_same_structure(self):
   draft=json.dumps([{"page":"13","translation":"Bozza","captions":["a"]}]); fixed=[{"page":"13","translation":"Corretto","captions":["b"]}]
-  for wrapped in (fixed[0],{"pages":fixed},[fixed]):
+  for wrapped in (fixed[0],{"pages":fixed},[fixed],{"translation":"Corretto","captions":["b"]}):
    responses=[review(draft,3,["Difetto"],corrected=json.dumps(wrapped)),review(draft),review(draft)]
    self.assertEqual(json.loads(iteratively_self_review(self.source,draft,lambda p:responses.pop(0))),fixed); self.assertEqual(responses,[])
-  for bad,where in (([{"page":"13","translation":"Segreto","captions":["a","b"]}],".captions: 1 -> 2 elements"),([{"page":"13","Segreto":"x","captions":["a"]}],"missing translation, extra 1"),(fixed*2,"root: 1 -> 2 elements")):
+  for bad,where in (([{"page":"13","translation":"Segreto","captions":["a","b"]}],".captions: 1 -> 2 elements"),([{"page":"13","Segreto":"x","captions":["a"]}],"missing translation, extra 1"),(fixed*2,"root: 1 -> 2 elements"),({"translation":"Segreto","nota":"Segreto"},"page: missing captions,page, extra 1"),({"captions":["a","b"]},"page: missing page,translation, extra 0")):
    with self.assertRaises(EditorialReviewError) as caught: iteratively_self_review(self.source,draft,lambda p:review(draft,3,["Difetto"],corrected=json.dumps(bad)))
    self.assertIn(where,str(caught.exception)); self.assertNotIn("Segreto",str(caught.exception))
  def test_a_saved_state_of_another_text_is_ignored(self):
