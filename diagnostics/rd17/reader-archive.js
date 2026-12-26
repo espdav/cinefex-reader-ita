@@ -11,7 +11,7 @@
   // without «index.html» are not sent to the shell.
   const direct = href => href.replace(/\/index\.html(?=[?#]|$)/, '/');
   if (parent !== window) { parent.location.replace(direct(location.href)); return; }
-  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', VERSION = 'rd17-9', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
+  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-10', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
   const cache = { database: 'cinefex-rd17-prototype-v1', enabledKey: 'cinefex-rd17-cache-enabled' };
   const original = { image: sources.image, release: sources.releaseImage };
   const table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0; });
@@ -240,8 +240,8 @@
       try { if (sessionStorage.getItem(REOPEN)) { sessionStorage.removeItem(REOPEN); window.CinefexInfo?.open(); } } catch {}
     }
     const local = folder(), set = (element, value) => { if (element.textContent !== value) element.textContent = value; };
-    set(button, local ? (italian() ? 'Usa Cloudflare' : 'Use Cloudflare') : (italian() ? 'Utilizza ' : 'Use ') + (cloudflare() ? 'Archive.org' : 'Cloudflare'));
-    if (!local && /^(Using|Utilizzo di) /.test(line.textContent)) set(line, cloudflare() ? (italian() ? 'Utilizzo di Cloudflare.' : 'Using Cloudflare.') : italian() ? 'Utilizzo di Archive.org. Pre-caching non disponibile.' : 'Using Archive.org. Pre-caching unavailable.');
+    set(button, local ? (italian() ? 'Usa ' : 'Use ') + NAME : (italian() ? 'Utilizza ' : 'Use ') + (cloudflare() ? 'Archive.org' : NAME));
+    if (!local && /^(Using|Utilizzo di) /.test(line.textContent)) set(line, cloudflare() ? (italian() ? 'Utilizzo di ' : 'Using ') + NAME + '.' : italian() ? 'Utilizzo di Archive.org. Pre-caching non disponibile.' : 'Using Archive.org. Pre-caching unavailable.');
   }
 
   let badge = null;

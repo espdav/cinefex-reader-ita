@@ -22,7 +22,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
 
-| RD-17 | Valutare un archivio esterno gratuito e privato per immagini, font e video | IN CORSO | 🟠 MEDIA | Prova dei video su Backblaze, prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito | Prototipo: fascicoli 1, 12, 132 e home | Archivio Cloudflare privato attivo; account Backblaze senza carta; costo zero (RL-29); diritti sui contenuti |
+| RD-17 | Valutare un archivio esterno gratuito e privato per immagini, font e video | IN CORSO | 🟠 MEDIA | «Includi video» nel prefetch, prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito | Prototipo: fascicoli 1, 12, 132 e home | Archivi privati Cloudflare e Backblaze attivi; costo zero (RL-29); diritti sui contenuti |
 | RD-16 | Estendere la cache locale ai video | DA FARE | ⚪ MINIMA | Upgrade futuro, dopo la chiusura di RD-13 | Video e relativi poster dei fascicoli 1–172 | RD-13 completata; inventario e limiti di spazio/RAM da definire |
 | RD-11 | Valutare una ricerca conversazionale assistita da LLM integrata nel sito | DA FARE | ⚪ MINIMA | Idea futura, dopo le priorità correnti e una verifica di fattibilità | Ricerca IT/EN nel sito | Corpus bilingue, hosting compatibile con Pages e API gratuita |
 
@@ -44,9 +44,9 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 **Checkpoint e ripresa:** il workflow ripristina una cache Actions con chiave univoca per run e prefisso stabile RD-14, quindi salva esplicitamente lo stato con `if: always()` anche quando traduzione/revisione terminano per quota o errore provider. L'executor salva atomicamente ogni gruppo editoriale completato dentro una pagina, la pagina tradotta in attesa di revisione, ogni pagina revisionata e i singoli blocchi di metadati; conserva anche lo stato della revisione dei metadati. I checkpoint contengono soltanto candidati italiani, stati e impronte SHA-256 delle fonti: nessun testo sorgente, prompt, risposta Gemini o secret. Al run successivo vengono validati contro le fonti correnti e ripresi senza ripetere le unità già completate. Dopo il commit atomico dell'intero fascicolo, la directory viene svuotata prima del salvataggio della cache. Nessun checkpoint viene pubblicato in `main`.
 
-**Stato al 26 dicembre 2026, 04:40 CET:** secret e gate Gemini configurati; issue 3 tradotta, revisionata e pubblicata.
+**Stato al 26 dicembre 2026, 14:46 CET:** secret e gate Gemini configurati; issue 3 tradotta, revisionata e pubblicata.
 - **Issue 4: iniziata, non pubblicata.** Le run #61 (17:38) e #62 (19:00) del 25 dicembre si sono fermate per HTTP 429 dopo 8 e 2 chiamate. Il lavoro parziale (39 pagine sorgente, avanzamento esatto non leggibile dai log) è nei checkpoint della cache Actions. Il manifest resta `not_started` perché conta soltanto i record pubblicati.
-- **Cooldown attivo:** le run successive terminano con successo tecnico senza chiamare Gemini. Dalla durata del blocco si deduce una quota giornaliera, con ripresa attesa dopo le 09:05 CET del 26 dicembre; l'orario esatto non compare nei log.
+- **Cooldown scaduto, ripresa bloccata da un test:** dalle 09:30 CET del 26 dicembre tutte le run si sono fermate nel preflight, prima di chiamare Gemini, perché un test conteneva una data ormai passata. Test corretto; la ripresa dell'issue 4 va verificata nella prima run successiva alla pubblicazione.
 - **Worker Cloudflare attivo:** lo screenshot dell'utente mostra invocazioni ogni 15 minuti dalle 19:00 del 25 alle 04:30 del 26 dicembre. Dispatch confermate: #62, #63 e #64 (19:00, 20:00, 21:00). In seguito gli avvii causati dai push hanno mantenuto l'intervallo sotto i 55 minuti e il Worker non ha inviato altre dispatch.
 - **Backoff corretto** (commit `8f9ea101`): i 429 non classificabili attendono 1/2/4/8/11 ore; le attese indicate da Google non vengono moltiplicate.
 
@@ -400,7 +400,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 ### RD-17 · Valutare un archivio esterno gratuito e privato per immagini, font e video
 
-**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** prova dei video su Backblaze, prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito · **Ambito:** prototipo sui fascicoli 1, 12, 132 e home · **Dipendenze:** archivio Cloudflare privato attivo; account Backblaze senza carta; RL-29; diritti sui contenuti.
+**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** «Includi video» nel prefetch, prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito · **Ambito:** prototipo sui fascicoli 1, 12, 132 e home · **Dipendenze:** archivi privati Cloudflare e Backblaze attivi; RL-29; diritti sui contenuti.
 
 **Motivo:** Archive.org è lento. L'utente vuole un solo archivio in cloud, gratuito, con tutti i file già estratti e i video, come fonte principale al posto di Archive.org.
 
@@ -413,20 +413,24 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 | Immagini e font | Cloudflare Pages gratuito, un pacchetto per pagina | Attivo e veloce su PC; Android da provare |
 | Accesso | Codice personale controllato da `_worker.js` | Attivo; senza codice tutto è bloccato |
 | Cache e pre-caching | Motore RD-13 adattato; «Pre-caching» è la prima opzione | Pubblicati; Reader chiuso da provare su dispositivi reali |
-| Video | Backblaze B2 privato, con lo stesso codice | Prova pubblicata; account e file di prova da preparare |
+| Video | Backblaze B2 privato, con lo stesso codice | Attivo; velocità superata su PC, Android da provare |
 
 **Velocità su PC Windows, tempo mediano per pagina:** 0,08 s con il codice privato e 0,29 s nella prova precedente senza codice, contro 8,64 s e 6,70 s di Archive.org. Un pacchetto per pagina: più veloce in 25 prove su 25, nessun errore, un picco isolato di 8,23 s.
 
 **Dimensioni:** immagini e font 7,6 GB in circa 17.700 pacchetti di pagina; il totale resta sotto i 20.000 file del piano gratuito solo raggruppando anche i file senza pagina. I pacchetti grandi sono esclusi, perché il sito ignora le letture parziali (`Range`). Video: 751 file, 7 GB, nei fascicoli 127–172.
 
-**Passo successivo previsto:** se Backblaze supera la prova di velocità, aggiungere nel prototipo «Includi video» come sotto-opzione di «Prefetch dei fascicoli visitati», spenta per default. Richiede salvataggio a pezzi senza riempire la RAM (i file superano i 10 MiB ammessi oggi), limite di spazio separato e rispetto del traffico gratuito di Backblaze.
+**Video su PC, valore mediano di tre misure:** Backblaze privato supera la soglia: avvio 0,64 s e salto avanti 0,51 s (10 MB), 1,04 s e 0,6 s (41 MB). Archive.org non è partito entro 90 s.
+
+**Passo successivo:** aggiungere nel prototipo «Includi video» come sotto-opzione di «Prefetch dei fascicoli visitati», spenta per default. Richiede salvataggio a pezzi senza riempire la RAM (i file superano i 10 MiB ammessi oggi), limite di spazio separato e rispetto del traffico gratuito di Backblaze.
 
 **Archive.org:** resta come riserva, per decisione dell'utente e secondo RL-29. Si sceglie con il pulsante della fonte e subentra da solo se un file manca nel nuovo archivio.
 
 **Fatto quando:**
 - [ ] La prova di velocità delle immagini è eseguita su Lenovo TB-8705F e Pixel 10a e mostra un miglioramento ripetibile, come già su PC.
 - [ ] L'archivio privato con codice personale funziona su Lenovo e Pixel e il pre-caching prosegue a Reader chiuso. Blocco senza codice e velocità su PC: verificati.
-- [ ] Un archivio privato gratuito per i video (candidato: Backblaze B2) è provato con i due video neutri e ha tempi paragonabili alle immagini su Cloudflare, requisito dell'utente: avvio e salto avanti entro 1 s (10 MB) e 2 s (41 MB), valore mediano di tre misure. Altrimenti non si adotta.
+- [x] Backblaze B2 privato, provato su PC con i due video neutri, rispetta il requisito dell'utente: avvio e salto avanti entro 1 s (10 MB) e 2 s (41 MB), valore mediano di tre misure.
+- [ ] La stessa prova dei video è superata su Lenovo e Pixel.
+- [ ] «Includi video» è disponibile e verificato nel prototipo.
 - [ ] Ammissibilità dei video, spazio totale e diritti sui contenuti sono chiariti prima di caricare file della rivista.
 - [ ] Il prototipo `diagnostics/rd17/prototype.html`, con scelta della fonte, cache e pre-caching a Reader chiuso, è verificato dall'utente nel browser.
 - [ ] È verificato se un gruppo di pre-caching può avviare il successivo a Reader chiuso e quanto può essere grande un gruppo.
