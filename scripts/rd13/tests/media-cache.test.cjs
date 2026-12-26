@@ -310,15 +310,6 @@ test('shown images are counted under covers or the issue, never in a category of
   w.hold = null; e.setPrefetch(false); await e.settled();
 });
 
-test('the cover count is available after «Clear cache» and a reload, without restarting the download', async () => {
-  const w = await browser({ prefs: { covers: 1, coversSuppressed: 1 } }), e = await w.tab();
-  await e.listCovers(); await e.settled();
-  const s = e.snapshot();
-  assert.deepEqual([s.coversTotal, s.coversDone, s.coversWaiting, w.requests.length], [2, 0, true, 0]);
-  e.setCovers(false); e.setCovers(true); await until(() => e.snapshot().coversDone === 2);
-  assert.equal(e.snapshot().coversWaiting, false);
-});
-
 test('outside the open issue a shown image never deletes other files', async () => {
   const w = await browser({ prefs: { budget: 1, prefetch: 1 } }), e = await w.tab();
   await fill(w, 0);
@@ -475,24 +466,38 @@ test('two tabs never transfer at the same time and only one downloads each file'
   assert.equal(w.peak, 1); assert.equal(w.requests.length, 7);
 });
 
-test('clearing removes everything, resets progress and never restarts by itself', async () => {
-  const w = await browser({ prefs: { prefetch: 1, covers: 1 } }), e = await w.tab();
-  e.setIssue(1, await local('p1.jpg')); e.setPage([url('p1.jpg')]); e.setGlobal(true);
-  await until(() => e.snapshot().globalState === 'completed'); await e.settled();
-  const before = w.requests.length;
-  await e.clear(); await new Promise(r => setTimeout(r, 40));
-  const s = e.snapshot();
-  assert.deepEqual([await w.stored(), s.completed, s.bytes, s.coversDone, s.globalState, s.covers, s.prefetch], [[], 0, 0, 0, 'not_started', true, true]);
-  assert.equal(w.requests.length, before);
-  e.setPage([url('p1.jpg')]);
-  await until(async () => (await w.stored()).includes('p1.jpg'));
+test('after «Clear cache» every option that is on starts again at once, from an empty cache', async () => {
+  const run = async (prefs, prepare) => {
+    const w = await browser({ prefs }), e = await w.tab();
+    e.setIssue(1, await local('p1.jpg')); e.setPage([url('p1.jpg')]);
+    await prepare?.(e, w); await e.settled();
+    let empty = null; const stop = e.subscribe(() => { if (empty === null && w.saved.get(Engine.PREFIX + 'cleared')) empty = e.snapshot().completed; });
+    w.requests.length = 0;
+    await e.clear(); await new Promise(r => setTimeout(r, 60)); await e.settled(); stop();
+    const s = e.snapshot(); assert.equal(s.completed, (await w.stored()).length);
+    return [(await w.stored()).join(), s.globalState];
+  };
+  const done = e => (e.setGlobal(true), until(() => e.snapshot().globalState === 'completed'));
+  assert.deepEqual(await run({ covers: 1 }), ['c1.jpg,c2.jpg', 'not_started']);
+  assert.deepEqual(await run({ prefetch: 1 }), ['p1.jpg', 'not_started']);
+  assert.deepEqual(await run({}, done), ['a1.jpg,a2.png,b1.jpg,c1.jpg,c2.jpg,extra.jpg,f.otf,p1.jpg', 'completed']);
+  assert.deepEqual(await run({}), ['', 'not_started'], 'everything off: nothing is downloaded');
+  assert.deepEqual(await run({ global: 1, globalState: 'paused' }), ['', 'paused'], 'a pause by the user is kept');
+  const [stored, state] = await run({ global: 1, globalState: 'paused', limit: 'budget' });
+  assert.deepEqual([stored.split(',').length, state], [8, 'completed'], 'stopped for space: there is room again');
+});
+
+test('covers stopped by an older «Clear cache» start again when the site opens', async () => {
+  const w = await browser({ prefs: { covers: 1, coversSuppressed: 1 } }), e = await w.tab();
+  await until(() => e.snapshot().coversDone === 2);
 });
 
 test('clearing during a transfer rejects the late write', async () => {
   const w = await browser(), e = await w.tab();
   w.hold = n => n === 'a1.jpg'; e.setGlobal(true);
   await until(() => w.names().includes('a1.jpg'));
-  await e.clear(); assert.deepEqual(await w.stored(), []);
+  await e.clear(); assert.equal((await w.stored()).includes('a1.jpg'), false);
+  w.hold = null; e.setGlobal(false); await e.settled();
 });
 
 test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {

@@ -90,7 +90,7 @@
       text('statusText', s.error ? (message ? message[italian() ? 0 : 1] : s.error.code) : s.clearing ? t('Attendi qualche secondo.', 'Please wait a few seconds.') : t('I file locali sono pronti. I download automatici sono disattivati.', 'Local files are ready. Automatic downloads are disabled.'));
       find('v', 'covers').hidden = !s.covers || blocked;
       text('covers', s.coversTotal
-        ? `${count(s.coversDone)}/${count(s.coversTotal)} ${t('copertine scaricate', 'covers downloaded')} (${Math.round(s.coversBytes / 1e6)} MB)${s.coversLimited && s.coversDone < s.coversTotal ? t(' · spazio esaurito', ' · no space left') : ''}${s.coversWaiting ? t(' · ferme dopo «Cancella cache»: disattiva e riattiva l’opzione per ripartire', ' · stopped after “Clear cache”: turn the option off and on to restart') : ''}`
+        ? `${count(s.coversDone)}/${count(s.coversTotal)} ${t('copertine scaricate', 'covers downloaded')} (${Math.round(s.coversBytes / 1e6)} MB)${s.coversLimited && s.coversDone < s.coversTotal ? t(' · spazio esaurito', ' · no space left') : ''}`
         : listFailed ? t('Elenco non disponibile: riprova più tardi', 'List unavailable: try again later') : t('Lettura dell’elenco…', 'Reading the list…'));
       if (s.covers && !blocked && !s.coversTotal && !listing) {
         listing = true;

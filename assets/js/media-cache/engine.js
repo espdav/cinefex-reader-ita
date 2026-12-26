@@ -113,7 +113,7 @@
     const setLimit = reason => { if (get('limit') !== reason) put('limit', reason); };
     const local = () => { const s = folderStatus(); return folderPending || !!(s.connected || s.needsPermission) || on('folder'); };
     const halted = () => !ready || suspended || clearing || local();
-    const enabled = lane => !stopped.has(lane) && (lane === 'reader' || lane === 'prefetch' ? cacheOn() : lane === 'seen' ? cacheOn() || enabled('covers') : lane === 'covers' ? on('covers') && !on('coversSuppressed') : on('global') && globalState() === 'running');
+    const enabled = lane => !stopped.has(lane) && (lane === 'reader' || lane === 'prefetch' ? cacheOn() : lane === 'seen' ? cacheOn() || enabled('covers') : lane === 'covers' ? on('covers') : on('global') && globalState() === 'running');
 
     function readMetrics() {
       let saved = {};
@@ -552,7 +552,7 @@
         apply();
       },
       setCovers(value) {
-        put('covers', value ? 1 : 0); put('coversSuppressed', 0);
+        put('covers', value ? 1 : 0);
         stopped.delete('covers'); emptyLane('covers'); apply();
       },
       setPrefetch(value) { put('prefetch', value ? 1 : 0); stopped.delete('prefetch'); apply(); },
@@ -590,7 +590,7 @@
         if (!key?.startsWith(PREFIX)) return;
         const name = key.slice(PREFIX.length);
         if (name === 'cleared') { LANES.forEach(emptyLane); coversDone.clear(); refreshProgress().catch(() => {}); }
-        if (['covers', 'coversSuppressed', 'prefetch', 'global', 'globalState', 'limit', 'budget', 'folder'].includes(name)) apply();
+        if (['covers', 'prefetch', 'global', 'globalState', 'limit', 'budget', 'folder'].includes(name)) apply();
       },
       seen: (url, meta) => seen(url, meta).catch(() => {}),
       retryNow,
@@ -608,7 +608,9 @@
         if (clearing) return;
         clearing = true;
         lastError = null;
-        put('coversSuppressed', 1); put('cursor', 0);
+        // Every option that is on starts again right after; a catalogue paused by the user stays paused.
+        const before = globalState(), stoppedByLimit = before === 'paused' && get('limit') !== '';
+        const after = !on('global') ? 'not_started' : before === 'paused' && !stoppedByLimit ? 'paused' : 'running';
         setGlobalState('not_started');
         LANES.forEach(emptyLane);
         abort('clear');
@@ -622,21 +624,22 @@
           coversDone.clear(); failed.clear(); checked.clear(); stopped.clear(); setLimit(''); reclaimed = null; trimNeeded = false;
           for (const lane of CATEGORIES) for (const event of EVENTS) metrics[lane][event] = 0;
           put('diagnostics', JSON.stringify(metrics));
+          put('cursor', 0);
           put('cleared', Date.now());
           page = { ...page, verified: 0 };
         } catch (error) { failure(error, 'covers'); } finally {
           if (held) await lease.release().catch(() => {});
-          // Queues stay empty until the next page, issue or explicit command.
-          built.add('prefetch'); built.add('reader');
           clearing = false;
+          setGlobalState(after);
           await refreshProgress().catch(() => {});
-          setLookup(!local() && (cacheOn() || on('covers')));
+          cancelRetry();
+          apply();
         }
       },
       snapshot() {
         const s = folderStatus();
         return {
-          ready, clearing, limit: get('limit'), coversLimited: stopped.has('covers') && !lastError, coversWaiting: on('covers') && on('coversSuppressed'), error: lastError,
+          ready, clearing, limit: get('limit'), coversLimited: stopped.has('covers') && !lastError, error: lastError,
           folder: { connected: !!s.connected, blocked: local() },
           covers: on('covers'), prefetch: on('prefetch'), global: on('global'), globalState: globalState(), budget: budget() / GB,
           completed: progress.completed, bytes: progress.bytes, coversDone: coversDone.size,
