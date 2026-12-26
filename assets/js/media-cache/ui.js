@@ -50,13 +50,13 @@
       <div class="mc-option"><label class="mc-toggle"><span data-t="covers"></span><input type="checkbox" data-c="covers"></label><p class="mc-note" data-v="covers"></p></div>
       <div class="mc-option"><label class="mc-toggle"><span data-t="prefetch"></span><input type="checkbox" data-c="prefetch"></label></div>
       <div class="mc-option"><label class="mc-toggle"><span data-t="global"></span><input type="checkbox" data-c="global"></label>
-        <div class="mc-detail" data-d="global"><div class="mc-line"><label for="mcBudget" data-t="limit"></label><span><input id="mcBudget" type="number" min="1" max="8" step="1"> GB</span></div>
+        <div class="mc-detail" data-d="global"><div class="mc-budget-head"><label for="mcBudget" data-t="limit"></label><strong class="mc-budget-value"><input id="mcBudget" type="number" min="1" max="8" step="1"><span>GB</span></strong></div>
         <input type="range" min="1" max="8" step="1"><div class="mc-ends"><span>1 GB</span><span>8 GB</span></div>
         <p class="mc-note" data-v="progress"></p><button type="button" data-b="run"></button></div></div>
       <div class="mc-option"><label class="mc-toggle"><span data-t="diagnostics"></span><input type="checkbox" data-c="diagnostics"></label>
         <div class="mc-detail" data-d="diagnostics"><p class="mc-note" data-v="page"></p><p class="mc-note" data-v="speed"></p><table></table></div></div>
       <div class="mc-line mc-total"><span data-t="downloaded"></span><strong data-v="count"></strong></div><div class="mc-meter"><span data-w="count"></span></div>
-      <button type="button" data-b="clear" data-t="clear"></button>`;
+      <button type="button" class="mc-clear" data-b="clear" data-t="clear"></button>`;
     files.insertAdjacentElement('afterend', box);
     const find = (kind, name) => box.querySelector(`[data-${kind}="${name}"]`);
     const text = (name, value) => { const el = find('v', name); if (el.textContent !== value) el.textContent = value; };
@@ -97,7 +97,7 @@
       const run = find('b', 'run');
       run.hidden = done;
       run.textContent = running ? t('Pausa', 'Pause') : s.globalState === 'paused' ? t('Riprendi', 'Resume') : t('Avvia', 'Start');
-      text('count', total ? `${count(s.completed)} / ${count(total)}` : count(s.completed));
+      text('count', `${count(s.completed)}${total ? ' / ' + count(total) : ''} ${t('risorse', 'resources')}`);
       find('w', 'count').style.width = total ? Math.min(100, s.completed / total * 100) + '%' : '0';
       text('storage', usage ? `${(usage.usage / engine.GB).toFixed(2)} GB / ${(usage.quota / engine.GB).toFixed(2)} GB` : t('Non disponibile', 'Unavailable'));
       find('w', 'storage').style.width = usage ? Math.min(100, usage.usage / usage.quota * 100) + '%' : '0';
