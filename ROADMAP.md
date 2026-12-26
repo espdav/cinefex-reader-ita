@@ -441,6 +441,8 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [ ] La stessa prova dei video è superata su Lenovo e Pixel.
 - [ ] «Includi video» è verificato dall'utente nel browser: download, riproduzione dalla copia salvata e completamento a Reader chiuso.
 - [ ] I file veri dei fascicoli 1, 12 e 132 e delle copertine sono caricati negli archivi privati e verificati dall'utente nel Reader.
+- [ ] `private-archive.html`, oggi limitata ai fascicoli 1, 12 e 132, scarica tutti i fascicoli nella stessa cartella dell'utente senza riscaricare i file già corretti (AGENTS, RL-30).
+- [ ] È definito come caricare circa 17.700 pacchetti su Cloudflare: il trascinamento nel sito accetta 1.000 file per volta e ogni distribuzione sostituisce la precedente.
 - [ ] Ammissibilità dei video, spazio totale e diritti sui contenuti sono chiariti prima di caricare altri fascicoli.
 - [ ] Il prototipo `diagnostics/rd17/prototype.html`, con scelta della fonte, cache e pre-caching a Reader chiuso, è verificato dall'utente nel browser.
 - [ ] È verificato se un gruppo di pre-caching può avviare il successivo a Reader chiuso e quanto può essere grande un gruppo.
