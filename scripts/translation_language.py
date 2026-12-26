@@ -40,12 +40,6 @@ def is_untranslated(source:str,translated:str)->bool:
     return any(_english(sentence) for sentence in re.split(r"(?<=[.!?…])[\"”»’)]*\s+",translated))
 
 
-def untranslated_heading(source:str,translated:str)->bool:
-    """A heading identical to the source with English function words: worth asking once more, but titles of works can remain."""
-    words=re.findall(r"[a-zàèéìòù]+",translated.casefold())
-    return " ".join(source.split()).casefold()==" ".join(translated.split()).casefold() and sum(word in ENGLISH for word in words)>=2
-
-
 def untranslated_blocks(source_page:dict,record:dict)->list[str]:
     """Names of the blocks of a page record that are still in English; never their text."""
     values=record.get("translation","").split("\n\n")

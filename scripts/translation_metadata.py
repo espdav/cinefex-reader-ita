@@ -162,7 +162,7 @@ def apply_reader_localization_scripts(index_path: Path) -> bool:
     reader_tag = re.search(r'<script\b(?=[^>]*\bsrc=["\'][^"\']*reader\.js(?:\?[^"\']*)?["\'])[^>]*></script>', updated)
     if data_tag is None or reader_tag is None:
         raise ValueError(f"{index_path}: cannot locate data.js and reader.js script tags")
-    localization = '<script src="../../assets/js/issue-localization.js?v=1"></script>'
+    localization = '<script src="../../assets/js/issue-localization.js?v=2"></script>'
     updated = updated[:data_tag.end()] + localization + updated[data_tag.end():]
     reader_tag = re.search(r'<script\b(?=[^>]*\bsrc=["\'][^"\']*reader\.js(?:\?[^"\']*)?["\'])[^>]*></script>', updated)
     if reader_tag is None:

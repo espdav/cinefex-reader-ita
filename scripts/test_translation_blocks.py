@@ -9,7 +9,8 @@ from translation_agent import load_assignment,select_next_issue,validate_roadmap
 from translation_changelog import transition_completed_translation_rd
 from translation_cooldown import calculate_cooldown
 from translation_executor import _load_extracted,_review_page_batch,_story_sources
-from translation_language import is_untranslated,untranslated_heading
+from translation_language import is_untranslated
+from translation_titles import WORKS,glossary,left_in_english,official,title_problem
 from translation_metadata import split_story_titles,story_title_sources
 from translation_self_review import DIMENSIONS
 import test_translation_executor as base
@@ -66,13 +67,33 @@ class LanguageTests(unittest.TestCase):
   for text in ("The Stuff That Dreams Are Made Of, Adam Eisenberg (4-33)","Sinbad and the Eye of the Tiger (1977) 5:1","Dick Smith\nBran Ferren\nJordan Cronenweth",
                "Il matte painting di «The Empire Strikes Back» è stato completato in compositing con il motion control."):
    self.assertFalse(is_untranslated("x" if text.startswith("Il ") else text,text),text)
-  self.assertTrue(untranslated_heading("THE ALTERED STATES OF\nALTERED STATES","THE ALTERED STATES OF\nALTERED STATES"))
-  self.assertFalse(untranslated_heading("OUTLAND","OUTLAND"))
 
  def test_the_cooldown_has_a_limit(self):
   now=datetime(2026,12,26,12,tzinfo=timezone.utc)
   until=datetime.fromisoformat(calculate_cooldown(b"",{"Retry-After":"99999999"},now)["blocked_until_utc"].replace("Z","+00:00"))
   self.assertEqual(until-now,timedelta(hours=26))
+
+class TitleTests(unittest.TestCase):
+ def test_titles_must_be_italian_and_works_have_their_official_title(self):
+  for source,value,story in (("Outland","Outland",True),("OUTLAND","Terra lontana",False),("Jedi Journal","Jedi Journal",False),("Con Air Skyjinks","Con Air Skyjinks",True),
+    ("The Altered States of Altered States","Gli stati alterati di Altered States",False),("Low-Tech Effects — The Right Stuff","Effetti a bassa tecnologia - The Right Stuff",False),
+    ("Daylight Burned Out And Blown Out","Bruciato e spento",True),("The Spirit of '77","Lo spirito of 77",False)):
+   self.assertIsNotNone(title_problem(source,value,story),value)
+  for source,value,story in (("Outland","ATMOSFERA ZERO",True),("Alien","Alien",True),("Greg Jein","Greg Jein",True),("Q&A\nPhil Tippett","Q&A\nPhil Tippett",False),("Jedi Journal","Diario Jedi",False),
+    ("Quick Cuts: Once More into the Abyss","Tagli rapidi: ancora una volta nell'abisso",True),("The Avengers Initiative","Il progetto Avengers",False),("Toys will be Toys","I giocattoli restano giocattoli",False),
+    ("Quick Cuts: Making The Crow Fly","Tagli rapidi: far volare Il corvo",True),("Star Trek","Star Trek: Il film",True)):
+   self.assertIsNone(title_problem(source,value,story),value)
+  self.assertFalse([title for title in WORKS if title_problem(title,official(title),True) or "–" in official(title)])
+
+ def test_the_text_uses_official_titles_but_not_for_ordinary_words(self):
+  self.assertEqual(glossary([],"The thing is, the day after we left. The Thing was remade. We saw The Right Stuff."),[{"original":"The Right Stuff","italian":"Uomini veri"}])
+  works=glossary(["Outland"]); self.assertTrue(left_in_english("On Outland.","Per Outland.",works)); self.assertFalse(left_in_english("On Outland.","Per Atmosfera zero.",works))
+
+ def test_every_title_of_the_magazine_can_be_accepted_and_every_page_label_follows_the_sidebar(self):
+  self.assertIn("page.title=titles.get(page.title)",(ROOT/"assets/js/issue-localization.js").read_text())
+  for issue in (3,4): # Already published.
+   for story in load_assignment(ROOT/f"issues/{issue}/data.js","ISSUE")["stories"]: self.assertIsNone(title_problem(story["title"],story["title_it"],True))
+   for article in load_assignment(ROOT/f"issues/{issue}/reading.js","CINEFEX_READING")["articles"]: self.assertIsNone(title_problem(article["title"],article["title_it"]))
 
 class PartReviewTests(unittest.TestCase):
  def test_a_page_too_long_for_one_answer_is_reviewed_in_parts_and_resumes(self):
@@ -162,6 +183,46 @@ class DifficultPageTests(base.ExecutorTests):
   execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer)
   self.assertTrue(json.loads((self.root/"content/it/issues/3/pages/004.json").read_text())["translation"].startswith("Il modello era pronto"))
 
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def titles(self,audit,extract,stubborn=False):
+  """Issue 4 was completed with English titles: a model that leaves them in English, and a reviewer that brings them back."""
+  heading="THE ALTERED STATES OF\nALTERED STATES"; story,article=["Altered States","Miniature Giant"],"The Altered States of Altered States"
+  (self.root/"issues/3/data.js").write_text("window.ISSUE="+json.dumps({"issue":3,"stories":[{"title":title} for title in story]})+";")
+  (self.root/"assets/data/catalog.js").write_text("window.CATALOG="+json.dumps([{"issue":3,"stories":story}])+";")
+  (self.root/"issues/3/reading.js").write_text("window.CINEFEX_READING="+json.dumps({"articles":[{"id":"a","title":article,"author":"W"}]})+";")
+  self.articles[0]["pages"][0]["source_heading"]=heading; audit.return_value={"candidate_issue":3}; extract.return_value=self.articles; refused=[]
+  italian={"Miniature Giant":"Il gigante delle miniature",article:"Gli stati alterati di Stati di allucinazione"}
+  def translator(prompt):
+   again="rifiutat" in prompt; refused.append(again)
+   for key in ("source_article_titles","source_titles"):
+    if f'"{key}"' in prompt:
+     values=json.loads(prompt[prompt.rindex('{"issue"'):])[key]; return json.dumps({"titles":[italian.get(v,v) if again and not stubborn else v for v in values]})
+   answer=json.loads(self.fake_translator(prompt))
+   for page in answer.get("pages",[]):
+    if page["heading"]: page["heading"]=italian[article] if again and not stubborn else heading
+   return json.dumps(answer)
+  def reviewer(prompt):
+   candidate=json.loads(prompt.rsplit("CANDIDATO:\n",1)[1])
+   if isinstance(candidate,dict) and "story_titles" in candidate: candidate["story_titles"],candidate["article_titles"]=story,[article]
+   elif isinstance(candidate,list) and candidate[0].get("heading"): candidate[0]["heading"]=heading
+   return review(json.dumps(candidate,ensure_ascii=False))
+  entry=lambda: json.loads((self.root/"content/it/manifest.json").read_text())["issues"]["3"]
+  if stubborn:
+   with self.assertRaisesRegex(ValueError,"not in Italian") as stopped: execute_issue(self.root,translator,apply=True,reviewer=reviewer)
+   self.assertFalse(entry()["translation_complete"]); self.assertNotIn("Altered",str(stopped.exception)); return
+  execute_issue(self.root,translator,apply=True,reviewer=reviewer); self.assertTrue(entry()["translation_complete"]); self.assertIn(True,refused)
+  issue=load_assignment(self.root/"issues/3/data.js","ISSUE"); catalog=load_assignment(self.root/"assets/data/catalog.js","CATALOG")
+  self.assertEqual([s["title_it"] for s in issue["stories"]],["Stati di allucinazione","Il gigante delle miniature"]); self.assertEqual(catalog[0]["stories_it"],["Stati di allucinazione","Il gigante delle miniature"])
+  self.assertEqual(load_assignment(self.root/"issues/3/reading.js","CINEFEX_READING")["articles"][0]["title_it"],italian[article])
+  path=self.root/"content/it/issues/3/pages/004.json"; record=json.loads(path.read_text()); self.assertEqual(record["heading"],italian[article])
+  # Titles already published in English are corrected too.
+  path.write_text(json.dumps({**record,"heading":heading})); issue["stories"][0]["title_it"]="Altered States"; (self.root/"issues/3/data.js").write_text("window.ISSUE="+json.dumps(issue)+";")
+  catalog[0]["stories_it"][0]="Altered States"; (self.root/"assets/data/catalog.js").write_text("window.CATALOG="+json.dumps(catalog)+";")
+  execute_issue(self.root,translator,apply=True,reviewer=reviewer)
+  self.assertEqual(json.loads(path.read_text())["heading"],italian[article]); self.assertEqual(load_assignment(self.root/"issues/3/data.js","ISSUE")["stories"][0]["title_it"],"Stati di allucinazione")
+ def stubborn(self): self.titles(stubborn=True)
+
 from translation_executor import execute_issue
 class ExecutorBlockTests(unittest.TestCase):
  def run_case(self,name):
@@ -171,6 +232,8 @@ class ExecutorBlockTests(unittest.TestCase):
  def test_a_page_that_always_fails_waits_and_the_others_go_on(self): self.run_case("difficult")
  def test_english_is_never_accepted_and_is_corrected_when_already_published(self): self.run_case("english")
 
+ def test_titles_in_english_are_corrected_everywhere(self): self.run_case("titles")
+ def test_an_issue_with_titles_in_english_is_never_complete(self): self.run_case("stubborn")
  def test_after_five_runs_a_page_is_set_aside_and_later_completed(self): self.run_case("pending")
  def test_too_many_failing_pages_stop_the_agent(self): self.run_case("many")
 
@@ -179,7 +242,7 @@ class ExecutorBlockTests(unittest.TestCase):
   issues={str(n):done() for n in range(1,173)}
   for n in (1,2): issues[str(n)]["editorial_review_complete"]=False
   def choose(): return select_next_issue({"issues":issues})
-  issues["5"].update(translation_complete=False,pending_pages={"20":5}); 
+  issues["5"].update(translation_complete=False,pending_pages={"20":5})
   for n in range(6,173): issues[str(n)]["translation_complete"]=False
   self.assertEqual(choose(),6)
   for n in range(6,173): issues[str(n)]["translation_complete"]=True
@@ -195,7 +258,7 @@ class ExecutorBlockTests(unittest.TestCase):
 
 def load_tests(loader,standard,pattern):
  suite=unittest.TestSuite()
- for case in (SourceTests,IndexedArticleTests,LanguageTests,PartReviewTests,ExecutorBlockTests): suite.addTests(loader.loadTestsFromTestCase(case))
+ for case in (SourceTests,IndexedArticleTests,LanguageTests,TitleTests,PartReviewTests,ExecutorBlockTests): suite.addTests(loader.loadTestsFromTestCase(case))
  return suite
 
 if __name__=="__main__": unittest.main()

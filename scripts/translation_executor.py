@@ -14,9 +14,10 @@ from indexed_translation_source import extract_issue_indexed_sources
 from translation_writer import build_page_record
 from translation_metadata import story_title_sources,split_story_titles,apply_story_title_translations,apply_article_title_translations
 from translation_self_review import EditorialReviewError
-from translation_context import NOTE,read_article,with_context
+from translation_context import NOTE,article_text,read_article,with_context
 from translation_related import plan_related_translations,build_related_changes
-from translation_language import is_untranslated,untranslated_heading,untranslated_blocks
+from translation_language import is_untranslated,untranslated_blocks
+from translation_titles import official,title_problem,glossary,left_in_english
 from page_refs import canonical_page_ref,issue_page_ref,page_filename,page_from_filename,page_sort_key
 
 # This one pre-existing issue 3 checkpoint was manually verified as a complete
@@ -437,11 +438,37 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
             return {"page":page_id,"heading":" ".join(translated),"paragraphs":[],"captions":[],"footers":[]}
         raise RuntimeError(f"Issue {issue} page {page_id}: output limit reached for an indivisible editorial block")
 
+    official_titles=(context or {}).get("official_titles",[])
+
     def accept(response:str,unit:dict)->dict:
         translated=parse_translation_response(response,[unit])[0]
+        translated["heading"]=official(unit.get("source_heading","")) or translated["heading"]
         english=[f"{field} {index+1}" for field in ("paragraphs","captions","footers")
                  for index,(source,value) in enumerate(zip(unit.get(field,[]),translated[field],strict=True)) if is_untranslated(source,value)]
         if english: raise ValueError("testo rimasto in inglese, da tradurre in italiano: "+", ".join(english))
+        return translated
+
+    def doubts_about(unit:dict,translated:dict)->str:
+        problem=title_problem(unit.get("source_heading",""),translated["heading"]) if unit.get("source_heading","").strip() else None
+        doubts=[f"heading: {problem}"] if problem else []
+        left=sorted({item for field in ("paragraphs","captions","footers") for source,value in zip(unit.get(field,[]),translated[field],strict=True)
+                     for item in left_in_english(source,value,official_titles)})
+        if left: doubts.append("opere da citare con il titolo italiano ufficiale: "+"; ".join(left))
+        return ". ".join(doubts)
+
+    def with_italian_heading(translated:dict,unit:dict)->dict:
+        """A title still in English is asked alone, saying what is wrong; it is never accepted."""
+        source=unit.get("source_heading","")
+        if not source.strip(): return translated
+        for _ in range(MAX_TITLE_REQUESTS):
+            problem=title_problem(source,translated["heading"])
+            if problem is None: return translated
+            alone={"page":page_id,"source_heading":source,"paragraphs":[],"captions":[],"footers":[]}
+            prompt=build_translation_prompt(issue,article,[alone]).replace("MATERIALE SORGENTE JSON:\n",
+                f"Traduci soltanto heading, che è un titolo. La versione «{translated['heading']}» è stata rifiutata: {problem}.\n\nMATERIALE SORGENTE JSON:\n",1)
+            try: translated={**translated,"heading":accept(translator(prompt),alone)["heading"]}
+            except ValueError: continue
+        if title_problem(source,translated["heading"]) is not None: raise ValueError(f"Issue {issue} page {page_id}: the heading is not in Italian")
         return translated
 
     def translate(unit:dict)->dict:
@@ -461,8 +488,8 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
         first=None
         try:
             first=accept(response,unit)
-            if untranslated_heading(unit.get("source_heading",""),first["heading"]):
-                raise ValueError("heading rimasto in inglese: traducilo, salvo che sia il titolo di un'opera senza titolo italiano")
+            doubts=doubts_about(unit,first)
+            if doubts: raise ValueError(doubts)
             return first
         except ValueError as first_error:
             repair_instruction=(
@@ -482,9 +509,9 @@ def _translate_page_units(issue:int,article:dict,page:dict,translator:Callable[[
                     return split_unit(unit)
                 raise
             try:
-                return accept(repaired,unit)
+                return with_italian_heading(accept(repaired,unit),unit)
             except ValueError as second_error:
-                if first is not None: return first # Only the heading was in doubt.
+                if first is not None: return with_italian_heading(first,unit) # Only the titles were in doubt.
                 joined=_rejoin_lines(repaired,unit)
                 if joined is not None:
                     try: return accept(joined,unit)
@@ -535,6 +562,14 @@ def _chunk_review_entries(entries:list[tuple[dict,dict]],max_characters:int=MAX_
         current.append(entry); size+=entry_size
     if current: batches.append(current)
     return batches
+
+
+MAX_TITLE_REQUESTS=3
+
+
+def _heading_in_english(source_page:dict,record:dict)->bool:
+    source=source_page.get("source_heading","") or ""
+    return bool(source.strip()) and title_problem(source,record.get("heading") or "") is not None
 
 
 MAX_SINGLE_REVIEW_CHARACTERS=20000
@@ -640,7 +675,7 @@ def _load_page_checkpoint(path:Path|None,issue:int,page_id:str,source_page:dict,
         payload.get("stage") not in ("translated","reviewed") or not isinstance(payload.get("record"),dict)): return None
     try: _validate_existing_record(payload["record"],issue,source_file,source_page,allow_prefix_repair=(issue,str(page_id)) in PREFIX_REPAIR_ALLOWLIST)
     except ValueError: return None
-    return None if untranslated_blocks(source_page,payload["record"]) else payload
+    return None if untranslated_blocks(source_page,payload["record"]) or _heading_in_english(source_page,payload["record"]) else payload
 
 
 def _certificate(source_page:dict,record:dict)->str:
@@ -855,7 +890,13 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 lambda state: write_metadata_checkpoint(f"context-{position}-parts",source,state,"translated"))
             write_metadata_checkpoint(f"context-{position}",source,brief,"translated"); saved_brief(position)
             briefs[position]=brief
-        return briefs.get(position)
+        brief=briefs.get(position)
+        if brief is None: return None
+        # The list checked by hand prevails over what the model remembers.
+        titles=glossary([articles[position]["article"].get("title",""),*_story_sources(root,issue)[0]],article_text(articles[position]["pages"]))
+        if not titles: return brief
+        return {**brief,"works":[work for work in brief["works"] if official(work["original"]) is None],"official_titles":titles,
+                "official_titles_rule":"Titoli italiani ufficiali verificati: quando il testo parla di queste opere citale con il titolo italiano, mai con quello originale o con un altro. Le stesse parole usate in senso comune e le opere omonime di altri anni non c'entrano."}
     def previous_text(position,page_id):
         found=""
         for page in articles[position]["pages"]:
@@ -904,12 +945,15 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 current=page_updates.get(page_id,current)
             write_checkpoint(page_id,source_page,current,"translated")
         if reviewer is not None:
+            heading=current.get("heading")
             current=_review_page_batch(item["article"],[(source_page,current)],
                 lambda prompt: counted_reviewer(prompt),counted_translator,article_context(position),
                 read_progress(page_id,source_page,"review"),lambda state: write_progress(page_id,source_page,state,"review"),
                 failures.get(page_id,0))[0]
             _validate_existing_record(current,issue,item["source_file"],source_page,
                 allow_prefix_repair=(issue,page_id) in PREFIX_REPAIR_ALLOWLIST)
+            # A review must not bring the English title back.
+            if _heading_in_english(source_page,current): current["heading"]=heading
             if not _footer_translations_complete(current,source_page):
                 raise ValueError(f"Issue {issue} page {page_id}: editorial self-review left footer translations incomplete")
             refuse_english(page_id,source_page,current)
@@ -917,15 +961,16 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             clear_progress(page_id)
         return current
     def refuse_english(page_id,source_page,record):
-        english=untranslated_blocks(source_page,record)
+        english=untranslated_blocks(source_page,record)+(["heading"] if _heading_in_english(source_page,record) else [])
         if not english: return
         clear_progress(page_id)
         if checkpoint_path(page_id) is not None: checkpoint_path(page_id).unlink(missing_ok=True)
         raise ValueError(f"Issue {issue} page {page_id}: blocks still in English: {', '.join(english)}")
 
     # A published page that is still in English is translated again from the source.
+    sources={str(page["page"]):page for item in articles for page in item["pages"]}
     usable={page_id:record for page_id,record in existing.items()
-            if not untranslated_blocks(next(page for item in articles for page in item["pages"] if str(page["page"])==page_id),record)}
+            if not untranslated_blocks(sources[page_id],record) and not _heading_in_english(sources[page_id],record)}
     # The numeric order, except that a page which has already stopped earlier runs waits for the others: a run still ends at
     # the first unusable answer, but a difficult page no longer keeps all the following ones from being translated.
     order=[(position,page) for position,item in enumerate(articles) for page in item["pages"]]
@@ -954,14 +999,33 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         try: return parse(counted_translator(prompt).replace("–","-"),sources)
         except ValueError as error:
             return parse(counted_translator("La risposta precedente è stata rifiutata ("+str(error)+"). Rispetta esattamente tutte le istruzioni che seguono.\n\n"+prompt).replace("–","-"),sources)
+    def italian_titles(prompt,parse,sources,story=False,values=None):
+        """Every title in Italian. Those of known works come from the list; the others are asked again, saying what is wrong."""
+        def settle(titles,existing=False):
+            return [value if existing and title_problem(source,value,story) is None else official(source) or value.replace("–","-")
+                    for source,value in zip(sources,titles,strict=True)]
+        works=glossary(sources)
+        rule=("TITOLI ITALIANI UFFICIALI VERIFICATI, da usare sempre: "+json.dumps(works,ensure_ascii=False)+"\n\n" if works else "")
+        values=settle(values,True) if values is not None else settle(ask_titles(rule+prompt,parse,sources))
+        for attempt in range(MAX_TITLE_REQUESTS+1):
+            wrong=[(source,value,title_problem(source,value,story)) for source,value in zip(sources,values,strict=True)]
+            wrong=[item for item in wrong if item[2]]
+            if not wrong: return values
+            if attempt==MAX_TITLE_REQUESTS: raise ValueError(f"Issue {issue}: {len(wrong)} titles are not in Italian")
+            again=[source for source,_,_ in wrong]
+            reasons="\n".join(f"- {source} → «{value}»: {problem}" for source,value,problem in wrong)
+            fixed=dict(zip(again,ask_titles("Questi titoli sono stati rifiutati. Traducili in italiano, senza lasciare parole inglesi:\n"+reasons+"\n\n"+rule+build_story_titles_prompt(issue,again),
+                                            parse_story_titles_response,again),strict=True))
+            values=settle([fixed.get(source,value) for source,value in zip(sources,values,strict=True)])
     source_titles,existing_titles=_story_sources(root,issue)
+    if existing_titles and reviewer is not None: existing_titles=italian_titles("",None,source_titles,True,existing_titles)
     story_source={"titles":source_titles}
     if existing_titles is None and source_titles:
         saved=read_metadata_checkpoint("story-titles",story_source)
         if saved:
             titles=saved["value"]
         else:
-            titles=ask_titles(build_story_titles_prompt(issue,source_titles),parse_story_titles_response,source_titles)
+            titles=italian_titles(build_story_titles_prompt(issue,source_titles),parse_story_titles_response,source_titles,True)
             write_metadata_checkpoint("story-titles",story_source,titles,"translated")
     else:
         titles=existing_titles or []
@@ -975,10 +1039,10 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         if saved:
             article_titles=saved["value"]
         else:
-            article_titles=ask_titles(build_article_titles_prompt(issue,article_titles_source),parse_article_titles_response,article_titles_source)
+            article_titles=italian_titles(build_article_titles_prompt(issue,article_titles_source),parse_article_titles_response,article_titles_source)
             write_metadata_checkpoint("article-titles",article_source,article_titles,"translated")
     elif all(isinstance(value,str) and value.strip() for value in existing_article_titles):
-        article_titles=list(existing_article_titles)
+        article_titles=list(existing_article_titles) if reviewer is None else italian_titles("",None,article_titles_source,False,list(existing_article_titles))
     else:
         raise ValueError(f"Issue {issue}: partial or inconsistent existing article title translations")
     related_plan=plan_related_translations(root,issue)
@@ -993,6 +1057,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             write_metadata_checkpoint("related-titles",related_source,related_titles,"translated")
     else:
         related_titles={}
+    related_titles={name:official(name) or value for name,value in related_titles.items()}
     related_all={**related_plan["mapping"],**related_titles}
     if any(name not in related_all for name in related_plan["names"]):
         raise ValueError(f"Issue {issue}: related-title translations are incomplete")
@@ -1014,13 +1079,22 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 lambda state: write_metadata_checkpoint("metadata-review",metadata_review_fingerprint,state,"translated"))
             reviewed=json.loads(reviewed_metadata.replace("–","-"))
             write_metadata_checkpoint("reviewed-metadata",metadata_review_fingerprint,reviewed,"reviewed")
-        titles=reviewed["story_titles"]
-        article_titles=reviewed["article_titles"]
+        # The reviews can improve a title, not bring back the English one or a title that is not the official one.
+        def keep_italian(sources,before,after,story=False):
+            if not isinstance(after,list) or len(after)!=len(before): return after
+            return [value if isinstance(value,str) and title_problem(source,value,story) is None else old for source,old,value in zip(sources,before,after,strict=True)]
+        titles=keep_italian(source_titles,titles,reviewed["story_titles"],True)
+        article_titles=keep_italian(article_titles_source,article_titles,reviewed["article_titles"])
         related_all=reviewed["related_titles"]
         related_titles={name:related_all[name] for name in related_plan["names"]}
         if (not isinstance(titles,list) or not isinstance(article_titles,list) or not isinstance(related_all,dict) or
             any(not isinstance(value,str) or not value.strip() for value in titles+article_titles+list(related_all.values()))):
             raise ValueError(f"Issue {issue}: editorial self-review returned an empty or invalid metadata translation")
+        # The last gate: without every title in Italian the issue is not complete, and the Reader keeps showing Traduzione in corso.
+        wrong=[f"sidebar {index+1}" for index,(source,value) in enumerate(zip(source_titles,titles,strict=True)) if title_problem(source,value,True)]
+        wrong+=[f"article {index+1}" for index,(source,value) in enumerate(zip(article_titles_source,article_titles,strict=True)) if title_problem(source,value)]
+        wrong+=[f"page {page_id}" for page_id,record in finished.items() if _heading_in_english(sources[page_id],record)]
+        if wrong: raise ValueError(f"Issue {issue}: titles not in Italian: {', '.join(wrong)}")
     changes=build_issue_changes(root,issue,articles,new_records,titles,article_titles,related_titles,page_updates,allow_existing_overwrite=reviewer is not None,allow_verified_review=issue in (1,2) and reviewer is not None,pending=set_aside,
         reviewed_pages={str(page["page"]):_certificate(page,finished[str(page["page"])]) for item in articles for page in item["pages"] if str(page["page"]) in finished} if set_aside else None)
     title_translations=(
