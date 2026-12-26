@@ -63,17 +63,12 @@ def calculate_cooldown(body=b"",headers=None,now=None,consecutive_429_count=1):
     reset_delay=_parse_duration(metadata.get("quotaResetDelay"))
     if reset_at is None and reset_delay is not None: reset_at=now+timedelta(seconds=reset_delay)
     candidates=[];source=[]
+    # Waits stated by Google are used as they are; only unclassified 429s grow.
     multiplier=2**max(0,min(int(consecutive_429_count)-1,10))
     if retry_delay is not None:
-        delay=retry_delay*multiplier
-        if retry_delay<=MAX_LOCAL_BACKOFF_SECONDS: delay=min(delay,MAX_LOCAL_BACKOFF_SECONDS)
-        else: delay=retry_delay
-        candidates.append(now+timedelta(seconds=delay+SAFETY_SECONDS));source.append("google.rpc.RetryInfo-exponential")
+        candidates.append(now+timedelta(seconds=retry_delay+SAFETY_SECONDS));source.append("google.rpc.RetryInfo")
     if retry_after is not None:
-        delay=retry_after*multiplier
-        if retry_after<=MAX_LOCAL_BACKOFF_SECONDS: delay=min(delay,MAX_LOCAL_BACKOFF_SECONDS)
-        else: delay=retry_after
-        candidates.append(now+timedelta(seconds=delay+SAFETY_SECONDS));source.append("Retry-After-exponential")
+        candidates.append(now+timedelta(seconds=retry_after+SAFETY_SECONDS));source.append("Retry-After")
     if daily:
         if reset_at is None:
             pacific=now.astimezone(ZoneInfo("America/Los_Angeles"))
@@ -96,8 +91,9 @@ def record_cooldown(body,headers=None,directory=None,now=None):
     if target.exists():
         try:
             previous=json.loads(target.read_text(encoding="utf-8"))
-            previous_count=max(0,int(previous.get("consecutive_429_count",0)))
-        except (OSError,ValueError,TypeError,json.JSONDecodeError):
+            if str(previous.get("category","")).startswith("FALLBACK"):
+                previous_count=max(0,int(previous.get("consecutive_429_count",0)))
+        except (OSError,ValueError,TypeError,AttributeError,json.JSONDecodeError):
             previous_count=0
     count=previous_count+1
     payload=calculate_cooldown(body,headers,now,count)
@@ -120,7 +116,8 @@ def check_cooldown(directory=None,now=None):
         os.replace(temporary,path)
         return {"ready":False,"reason":"invalid cooldown checkpoint replaced with one-hour fail-closed cooldown"}
     if now<until: return {"ready":False,"reason":f"cooldown active until {until.isoformat()}","category":data.get("category","unknown")}
-    path.unlink(missing_ok=True);return {"ready":True,"reason":"cooldown expired"}
+    # Keep the expired record: it holds the count for the next 429. A completed run clears it with the checkpoints.
+    return {"ready":True,"reason":"cooldown expired"}
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--check",action="store_true",required=True)
     parser.add_argument("--directory",type=Path,default=Path(os.environ["CINEFEX_CHECKPOINT_DIR"]) if os.environ.get("CINEFEX_CHECKPOINT_DIR") else None)

@@ -2,6 +2,8 @@
 
 Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: decisioni rilevanti, modifiche introdotte e motivazioni. Non è un resoconto per l'utente né una seconda roadmap. Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive.
 
+- **26 dicembre 2026 alle ore 04:34:18 CET:** Corretto il backoff RD-14: alla scadenza il cooldown veniva cancellato insieme al conteggio, quindi i 429 non classificabili attendevano sempre un'ora invece di 1/2/4/8/11. Il record scaduto ora resta fino al completamento del fascicolo. Le attese indicate da Google (`RetryInfo`, `Retry-After`, RPD) si applicano senza moltiplicatore, come prevede RL-06, e azzerano il conteggio. Stato di issue 4: le run #61 e #62 del 25 dicembre si sono fermate per 429 dopo 8 e 2 chiamate; le successive sono state saltate dal cooldown.
+
 - **26 dicembre 2026 alle ore 04:27:21 CET:** `README.md` riscritto in forma breve: l'utente non vuole tabelle di confronto con l'originale né informazioni ripetute. Mantenere questo criterio nelle modifiche future.
 
 - **26 dicembre 2026 alle ore 04:23:43 CET:** `README.md` riscritto su richiesta dell'utente per chi non conosce l'app né il progetto originale: fork e differenze verificate sulla cronologia Git, uso, cache RD-13 e diagnostica; parti tecniche in fondo. Rimosso il rimando a `scripts/verify-package.py`: segnala oltre 10.000 falsi errori perché non prevede i ReadingView nativi e i tipi di file aggiunti dal fork; le verifiche indicate sono quelle di `pages.yml`.

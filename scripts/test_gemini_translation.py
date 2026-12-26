@@ -168,6 +168,32 @@ class QuotaCooldownTests(unittest.TestCase):
    self.assertEqual(second["category"],"FALLBACK_2H")
    self.assertTrue(__import__("pathlib").Path(d,COOLDOWN_FILENAME).exists())
 
+ def test_backoff_grows_across_runs_after_each_cooldown_expires(self):
+  import tempfile
+  from datetime import datetime,timezone,timedelta
+  from translation_cooldown import record_cooldown,check_cooldown
+  now=datetime(2026,12,25,12,0,tzinfo=timezone.utc);unknown=b'{"error":{"code":429}}'
+  with tempfile.TemporaryDirectory() as d:
+   for hours in (1,2,4,8,11,11):
+    data=record_cooldown(unknown,{},d,now)
+    self.assertEqual(data["category"],f"FALLBACK_{hours}H")
+    self.assertFalse(check_cooldown(d,now+timedelta(hours=hours,seconds=-1))["ready"])
+    now+=timedelta(hours=hours,seconds=1)
+    self.assertTrue(check_cooldown(d,now)["ready"])
+    self.assertTrue(check_cooldown(d,now)["ready"])
+ def test_waits_stated_by_google_never_grow_and_restart_the_count(self):
+  import tempfile
+  from datetime import datetime,timezone,timedelta
+  from translation_cooldown import record_cooldown
+  now=datetime(2026,12,25,12,0,tzinfo=timezone.utc);unknown=b'{"error":{"code":429}}'
+  stated=json.dumps({"error":{"details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"60s"}]}}).encode()
+  with tempfile.TemporaryDirectory() as d:
+   record_cooldown(unknown,{},d,now);record_cooldown(unknown,{},d,now)
+   for body,headers in ((stated,{}),(stated,{}),(unknown,{"Retry-After":"60"})):
+    until=record_cooldown(body,headers,d,now)["blocked_until_utc"]
+    self.assertEqual(datetime.fromisoformat(until.replace("Z","+00:00")),now+timedelta(seconds=90))
+   self.assertEqual(record_cooldown(unknown,{},d,now)["category"],"FALLBACK_1H")
+
  def test_server_retry_info_longer_than_local_cap_is_respected(self):
   from datetime import datetime,timezone,timedelta
   from translation_cooldown import calculate_cooldown
