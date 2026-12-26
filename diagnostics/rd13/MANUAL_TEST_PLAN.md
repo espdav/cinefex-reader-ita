@@ -13,6 +13,7 @@ Il runtime di produzione è codice nuovo: i test 1–6, svolti sul prototipo, no
 5. In «Diagnostica download» annotare «Tempo medio per file»: Archive.org al passo 2, cache al passo 4. Ripetere una volta con un altro fascicolo.
    Per il download unico: su PC, negli strumenti del browser (Rete), con Prefetch attivo aprire una pagina nuova. La seconda richiesta della stessa immagine deve risultare servita dalla cache del browser. L'immagine deve comparire gradualmente come prima.
 6. Verificare che un video parta come prima. Su PC collegare e poi rimuovere la cartella locale: con la cartella collegata le opzioni devono essere disattivate.
+7. Con Prefetch acceso premere «Cancella cache»: il conteggio deve tornare a zero e ricominciare subito a salire.
 
 **Esito atteso:** tempi della cache nettamente inferiori in entrambe le misure, nessuna regressione. Questi valori chiudono il pilota prestazionale RD-13.
 

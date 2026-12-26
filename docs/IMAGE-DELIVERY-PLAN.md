@@ -2,7 +2,8 @@
 
 > **Aggiornamento del 26 dicembre 2026.** Il runtime di produzione è in `assets/js/media-cache/` (`loader.js` con interruttore centrale `ENABLED`, `storage.js`, `engine.js`, `ui.js`, `page-bridge.js`). Non riusa il codice del prototipo, a differenza di quanto indicato nella Fase 6: il prototipo tiene in RAM l'intero catalogo e rilegge tutto il database a ogni trasferimento, cosa incompatibile con RL-30 su 55.655 risorse, e deve restare isolato. Le sezioni seguenti restano come contesto di progetto; stato e gate aperti sono nella ROADMAP.
 
-**Stato:** inventario, manifest, primitive RD-13, anteprima UX simulata e ingresso top-level al Reader reale issue 1 disponibili; namespace Reader prototipo/produzione separati. Runtime RD-13, impostazioni reali, suite Node completa e verifica end-to-end restano da implementare o completare.  
+**Stato:** inventario, manifest, primitive RD-13, anteprima UX simulata e ingresso top-level al Reader reale issue 1 disponibili; namespace Reader prototipo/produzione separati. Runtime di produzione, impostazioni e suite Node sono completi e pubblicati; restano le prove manuali indicate nella ROADMAP.
+
 **Obiettivo:** il download globale di immagini e font parte soltanto su comando esplicito dell'utente. La visita di un articolo/fascicolo avvia il download on-demand delle risorse mancanti soltanto se il relativo interruttore è attivo, indipendentemente dallo stato globale. Le due priorità condividono scheduler, registro URL e storage, senza duplicare trasferimenti. Il globale conserva uno stato persistente (non avviato, attivo, in pausa, interrotto o completato); dopo chiusura/crash un'attività precedentemente attiva viene ripristinata in pausa e richiede «Riprendi». Il budget e la quota effettiva del browser limitano i trasferimenti senza garantire la conservazione dell'intero catalogo.
 
 ## 1. Ambito e dati già verificati
