@@ -81,7 +81,7 @@
         if (left > 0) { show({ state: 'waiting' }); again(Math.min(left, WAIT)); return; }
       }
       const list = groups(), files = list.flatMap(g => g.files.map(f => f.url));
-      if (!files.length) { show({ state: 'waiting' }); again(WAIT); return; }
+      if (!files.length) { show({ state: deps.trouble?.() || 'waiting' }); again(WAIT); return; }
       // Free space only, and twice the size: the browser keeps its download until the files have been copied.
       const space = await deps.estimate().catch(() => null), room = Number.isFinite(space?.quota) && Number.isFinite(space?.usage) ? (space.quota - space.usage - RESERVE) / 2 : Infinity;
       const skip = last?.failed || [], asked = { ...want() };
@@ -172,6 +172,8 @@
         stopping: t('Interruzione in corso…', 'Stopping…'),
         foreground: t('Nessun altro file da affidare al browser.', 'Nothing else to hand to the browser.'),
         waiting: t('Interrotto: riprova da solo più tardi. Intanto il download continua a Reader aperto.', 'Interrupted: it retries later. Meanwhile the download goes on with the Reader open.'),
+        denied: t('In attesa: codice dell’archivio mancante o errato.', 'Waiting: archive code missing or wrong.'),
+        outdated: t('In attesa: carica su Cloudflare i nuovi file dell’archivio.', 'Waiting: upload the new archive files to Cloudflare.'),
         cancelled: t('Annullato dal browser. Riattivalo per continuare.', 'Cancelled from the browser. Turn it on again to go on.'),
         blocked: t('In attesa: è in uso la cartella locale.', 'Waiting: the local folder is in use.'),
         error: t('Il browser non ha avviato il download a Reader chiuso.', 'The browser did not start the download.'),

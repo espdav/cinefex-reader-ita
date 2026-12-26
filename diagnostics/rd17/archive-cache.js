@@ -40,7 +40,7 @@
   // The archive index, in the form the engine expects: one part per issue.
   async function catalogue(name) {
     const files = await archive.files();
-    if (!files.size) throw Storage.fail('Archive index unavailable', archive.denied?.() ? 'CATALOGUE' : 'NETWORK');
+    if (!files.size) throw Storage.fail('Archive index unavailable', archive.denied?.() || archive.outdated?.() ? 'CATALOGUE' : 'NETWORK');
     const issues = [...new Set(archive.groups().filter(g => !home(g)).map(g => Number(g.id.split('-')[0])))].sort((a, b) => a - b);
     const list = match => [...files.values()].filter(f => match(f.group)).map(f => ({ url: f.url, size: f.size, crc32: f.crc32 }));
     if (name === 'manifest-index.json') return { schemaVersion: 1, covers: 'covers', sharedAssets: 'shared', extras: [], uniqueAssetCount: files.size,
@@ -90,7 +90,7 @@
       async function background() {
         const db = await Storage.open(archive.cache.database), records = Core.records(db);
         precache = Precache.create({
-          records, option, blocked, address: archive.address, link, linkFailed: error => videos?.problem({ OLD: 'old', DENIED: 'denied', SETUP: 'setup' }[error.code] || 'network'),
+          records, option, blocked, trouble: () => archive.denied?.() ? 'denied' : archive.outdated?.() ? 'outdated' : null, address: archive.address, link, linkFailed: error => videos?.problem({ OLD: 'old', DENIED: 'denied', SETUP: 'setup' }[error.code] || 'network'),
           store: videos ? { ...store, present: async urls => new Set([...await store.present(urls), ...await videos.present(urls)]) } : store,
           groups: () => { const list = archive.groups(); return list.length && videos ? [...list, ...videos.groups()] : list; }, videoFree: issue => videos.free(issue), videosReady: () => videos.usable(),
           wanted: () => continues() ? { covers: read('covers') === '1', prefetch: read('prefetch') === '1', issue: visited(), videos: withVideos(), global: read('global') === '1' && read('globalState') === 'running' } : {},

@@ -11,7 +11,7 @@
   // without «index.html» are not sent to the shell.
   const direct = href => href.replace(/\/index\.html(?=[?#]|$)/, '/');
   if (parent !== window) { parent.location.replace(direct(location.href)); return; }
-  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-15', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
+  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-16', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
   const cache = { database: 'cinefex-rd17-private-v1', old: 'cinefex-rd17-prototype-v1' /* Neutral files. */, enabledKey: 'cinefex-rd17-cache-enabled' };
   const original = { image: sources.image, release: sources.releaseImage };
   const table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0; });
@@ -23,7 +23,7 @@
   const cloudflare = () => source === 'cloudflare';
   // The code of the private archive, typed once on the page of the prototype. It is sent only to the archive, in the
   // address: a header would need a preflight, which background downloads may not support.
-  let code = '', denied = false;
+  let code = '', denied = false, outdated = false; // Outdated: the archive online still holds the neutral test files.
   try { code = localStorage.getItem('cinefex-rd17-code') || ''; } catch {}
   const address = path => BASE + path + (code ? '?k=' + encodeURIComponent(code) : '');
   // With Cloudflare the RD-13 production cache does not start on this page: its settings and files are not touched.
@@ -62,10 +62,10 @@
   const files = () => {
     if (index || Date.now() < indexRetry) return index || Promise.resolve(new Map());
     return index = get(address('index.json'), { cache: 'no-cache' }, r => r.json()).then(data => {
-      if (data.schemaVersion !== 1 || !data.private) throw Error('INDEX');
-      groups = data.groups; films.splice(0, films.length, ...data.videos || []); denied = false;
+      if (data.schemaVersion !== 1 || !data.private) throw fail('INDEX', 'OUTDATED');
+      groups = data.groups; films.splice(0, films.length, ...data.videos || []); denied = outdated = false;
       return known = new Map(groups.flatMap(group => group.files.map(file => [file.url, { ...file, group }])));
-    }).catch(error => { denied = error.status === 403; index = null; indexRetry = Date.now() + PAUSE; stats.errors++; return new Map(); });
+    }).catch(error => { denied = error.status === 403; outdated = error.code === 'OUTDATED'; index = null; indexRetry = Date.now() + PAUSE; stats.errors++; return new Map(); });
   };
 
   // One request per page. In memory: the packs being downloaded and, for a few seconds, the last one received.
@@ -258,6 +258,7 @@
     badge.textContent = folder() ? 'Prova archivio: sospesa, è collegata la cartella locale'
       : !cloudflare() ? 'Prova archivio: in uso Archive.org'
       : denied ? 'Archivio privato: codice mancante o errato. In uso Archive.org'
+      : outdated ? 'Archivio da aggiornare: su Cloudflare ci sono ancora i file di prova. In uso Archive.org'
       : `Prova archivio · Cloudflare: ${stats.external.size}${middle === undefined ? '' : ` (${(middle / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 })} s)`} · Cache: ${stats.stored.size} · Archive.org: ${stats.archive.size} · Errori: ${stats.errors}`;
   }
   const start = () => { show(); setTimeout(controls, 0); }; // The dialog is created on DOMContentLoaded.
@@ -273,7 +274,7 @@
     return;
   }
   files();
-  window.CinefexRD17 = { address, code: () => code, denied: () => denied, cache, files, known: () => known, groups: () => groups, videos: () => films, part, folder, italian };
+  window.CinefexRD17 = { address, code: () => code, denied: () => denied, outdated: () => outdated, cache, files, known: () => known, groups: () => groups, videos: () => films, part, folder, italian };
   const engine = new URL('../../assets/js/media-cache/', here);
   window.CinefexMediaCacheConfig = Object.freeze({ embedded: false, version: VERSION, catalogue: here.href, source: 'Cloudflare' });
   const style = document.createElement('link');

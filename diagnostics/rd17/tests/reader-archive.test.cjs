@@ -116,4 +116,6 @@ test('private archive: the code goes only in the addresses of the archive', asyn
 test('private archive without the code: Archive.org, and the reason is shown', async () => {
   const p = await page({ answer: () => new Response('', { status: 403 }) }), url = p.groups[1].files[0].url;
   assert.equal((await p.image(url)).src, url); assert.deepEqual(p.calls, ['index.json']); assert.match(p.w.badge.textContent, /codice mancante o errato/);
+  const old = await page({ answer: name => name === 'index.json' ? Response.json({ schemaVersion: 1, neutral: true, groups: [] }) : null });
+  assert.equal((await old.image(url)).src, url); assert.match(old.w.badge.textContent, /Archivio da aggiornare/); assert.deepEqual([old.w.CinefexRD17.outdated(), old.w.CinefexRD17.denied()], [true, false]);
 });
