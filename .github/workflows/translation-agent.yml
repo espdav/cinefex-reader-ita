@@ -133,9 +133,12 @@ jobs:
           python scripts/sync_translation_status.py --check
       - name: Update ROADMAP milestones and CHANGELOG with NTP-verified Europe/Rome time
         if: steps.translate.outputs.has_work == 'true'
+        # A problem in the documents is a warning: it never keeps a reviewed issue from being published.
+        continue-on-error: true
         run: python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"
       - name: Validate the next roadmap phase after milestone synchronization
         if: steps.translate.outputs.has_work == 'true'
+        continue-on-error: true
         run: python scripts/translation_agent.py --dry-run
       - name: Commit and publish one atomic issue update
         id: commit
@@ -167,7 +170,7 @@ jobs:
                 done <<< "$conflicts"
                 GIT_EDITOR=true git rebase --continue
                 python scripts/translation_changelog.py --report "$RUNNER_TEMP/translation-report.json"
-                python scripts/translation_agent.py --dry-run
+                python scripts/translation_agent.py --dry-run || echo "::warning::Fase successiva della ROADMAP da controllare."
                 git add ROADMAP.md CHANGELOG.md
                 git commit --amend --no-edit
               else
@@ -184,10 +187,11 @@ jobs:
           git push origin "HEAD:refs/heads/${recovery}"
           echo "::error::Push non riuscito dopo cinque riconciliazioni; commit conservato su ${recovery}."
           exit 1
-      # The run stopped before the end of the issue: the pages that passed both reviews are published anyway.
+      # The run stopped before the end, or the whole issue could not be published: the pages that passed both reviews are
+      # published anyway.
       - name: Publish the pages already reviewed of the incomplete issue
         id: partial
-        if: always() && (steps.translate.outcome == 'failure' || steps.translate.outcome == 'cancelled')
+        if: always() && (steps.translate.outcome == 'failure' || steps.translate.outcome == 'cancelled' || (steps.translate.outputs.has_work == 'true' && steps.commit.outcome != 'success'))
         shell: bash
         env:
           CINEFEX_CHECKPOINT_DIR: ${{ runner.temp }}/cinefex-translation-checkpoints
@@ -196,7 +200,9 @@ jobs:
           REPORT="$RUNNER_TEMP/partial-report.json"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
-            git checkout -q -B main origin/main
+            git rebase --abort 2>/dev/null || true
+            git checkout -q -f -B main origin/main
+            git clean -fdq content/it/issues
             python scripts/translation_executor.py --publish-reviewed > "$REPORT"
             cat "$REPORT"
             if [[ "$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["writes_performed"])' "$REPORT")" != "True" ]]; then exit 0; fi

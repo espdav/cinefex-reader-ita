@@ -41,6 +41,10 @@ class LiveWorkflowSafetyTests(unittest.TestCase):
   for value in ("steps.translate.outcome == 'failure'","translation_executor.py --publish-reviewed","sync_translation_status.py --check","git push origin HEAD:refs/heads/main","actions/workflows/pages.yml/dispatches"): self.assertIn(value,step)
   self.assertNotIn("GEMINI",step); self.assertIn("actions: write",self.text)
   self.assertLess(self.text.index("Publish the pages already reviewed"),self.text.index("Save resumable checkpoints"))
+ def test_nothing_after_the_reviews_keeps_the_pages_from_being_published(self):
+  after=self.text[self.text.index("Update ROADMAP milestones"):self.text.index("Commit and publish one atomic")]
+  self.assertEqual(after.count("continue-on-error: true"),2)
+  self.assertIn("(steps.translate.outputs.has_work == 'true' && steps.commit.outcome != 'success')",self.text)
  def test_free_tier_pacing_and_cap(self):
   self.assertIn("MAX_REQUESTS_PER_PROCESS = 300",self.client)
   self.assertIn("MIN_REQUEST_INTERVAL_SECONDS = 4.1",self.client)

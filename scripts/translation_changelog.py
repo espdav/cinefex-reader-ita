@@ -32,15 +32,23 @@ def _parse_entry_time(line):
     parsed=datetime.strptime(f"{day} {REVERSE[month]} {year} {hour if hour.count(':')==2 else hour+':00'}","%d %m %Y %H:%M:%S")
     return parsed.replace(tzinfo=ZoneInfo("Europe/Rome"))
 
+def _place(rest:str,when:datetime)->int:
+    """Where an event of `when` belongs. An entry whose time cannot be read never blocks: the new one goes above it."""
+    at=0
+    for line in re.finditer(r"^- \*\*.*$",rest,re.M):
+        try: later=_parse_entry_time(line.group())>when
+        except ValueError: later=False
+        if not later: return line.start() if at else 0
+        following=re.search(r"^(?:- \*\*|#)",rest[line.end():],re.M)
+        at=line.end()+following.start() if following else len(rest)
+        if following and rest[at]=="#": return at
+    return at
+
 def prepend_entry(content:str,report:dict,when:datetime,completed_rd:list[str]|None=None)->str:
     if not content.startswith(INTRO): raise ValueError("CHANGELOG permanent heading/introduction mismatch")
     if report.get("writes_performed") is not True or report.get("candidate_issue") is None:
         raise ValueError("Only a committed translation result can be recorded")
     rest=content[len(INTRO):].lstrip("\n")
-    first=rest.splitlines()[0] if rest else ""
-    if first.startswith("- **"):
-        previous=_parse_entry_time(first)
-        if when<=previous: raise ValueError("Verified runner timestamp is not newer than the latest CHANGELOG entry")
     issue=int(report["candidate_issue"]); pages=int(report.get("new_page_count",0)); updated=int(report.get("updated_page_count",0)); footer_repairs=int(report.get("footer_repair_count",0)); stories=int(report.get("story_count",0)); articles=int(report.get("article_title_new_count",0)); related=int(report.get("related_new_count",0)); footer_migrations=int(report.get("legacy_footer_migration_count",0))
     stamp=f"{when.day} {MONTHS[when.month]} {when.year} alle ore {when:%H:%M} {when.tzname()}"
     pairs=report.get("title_translations",[])
@@ -60,7 +68,8 @@ def prepend_entry(content:str,report:dict,when:datetime,completed_rd:list[str]|N
         entry += " Completata RD-05: rimossa dalla ROADMAP e ritirata nel registro; RD-07 (fascicoli 11–172) è stata attivata automaticamente."
     if "RD-07" in (completed_rd or []):
         entry += " Completata RD-07: rimossa dalla ROADMAP e ritirata nel registro; la sequenza 3–172 è conclusa e resta la retro-review degli issue 1–2 prevista da RL-10."
-    return INTRO+"\n\n"+entry+("\n\n"+rest if rest else "\n")
+    at=_place(rest,when); before,after=rest[:at].rstrip("\n"),rest[at:]
+    return INTRO+"\n\n"+(before+"\n\n" if before else "")+entry+("\n\n"+after if after else "\n")
 
 
 def _extract_rd_section(roadmap: str, code: str) -> tuple[str, str]:
@@ -151,31 +160,33 @@ def transition_completed_translation_rd(roadmap: str, manifest: dict) -> tuple[s
     return roadmap, completed
 
 
-def update_changelog(path:Path,report_path:Path)->str:
+def update_changelog(path:Path,report_path:Path)->list[str]:
+    """Update both documents and return what could not be written: a reviewed issue is published in any case."""
+    problems=[]
     report=json.loads(report_path.read_text(encoding="utf-8"))
-    when=synchronized_now()
     content=path.read_text(encoding="utf-8")
     root=path.resolve().parent
     roadmap_path=root/"ROADMAP.md"
     manifest_path=root/"content/it/manifest.json"
     roadmap=roadmap_path.read_text(encoding="utf-8")
     manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
-    updated_roadmap,completed_rd=transition_completed_translation_rd(roadmap,manifest)
-    updated=prepend_entry(content,report,when,completed_rd)
-    if updated_roadmap != roadmap:
-        roadmap_path.write_text(updated_roadmap,encoding="utf-8")
-    path.write_text(updated,encoding="utf-8")
-    return updated
+    updated_roadmap,completed_rd=roadmap,[]
+    try: updated_roadmap,completed_rd=transition_completed_translation_rd(roadmap,manifest)
+    except ValueError as exc: problems.append(f"ROADMAP not updated: {exc}")
+    # The next phase depends on the ROADMAP, not on the entry: it is written even when the clock cannot be verified.
+    if updated_roadmap != roadmap: roadmap_path.write_text(updated_roadmap,encoding="utf-8")
+    try: path.write_text(prepend_entry(content,report,synchronized_now(),completed_rd),encoding="utf-8")
+    except (ValueError,RuntimeError) as exc: problems.append(f"CHANGELOG entry not written: {exc}")
+    return problems
 
 def main()->int:
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report",type=Path,required=True)
     parser.add_argument("--changelog",type=Path,default=Path(__file__).resolve().parents[1]/"CHANGELOG.md")
     args=parser.parse_args()
-    try: update_changelog(args.changelog,args.report)
-    except (OSError,ValueError,RuntimeError,json.JSONDecodeError) as exc:
-        print(f"CHANGELOG update blocked: {exc}")
-        return 2
-    print("CHANGELOG updated with verified Europe/Rome runner time.")
+    try: problems=update_changelog(args.changelog,args.report)
+    except (OSError,ValueError,KeyError) as exc: problems=[f"Documents not updated: {exc}"]
+    for problem in problems: print(f"::warning::{problem}")
+    if not problems: print("CHANGELOG updated with verified Europe/Rome runner time.")
     return 0
 if __name__=="__main__": raise SystemExit(main())

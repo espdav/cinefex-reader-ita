@@ -18,16 +18,23 @@ class ChangelogTests(unittest.TestCase):
  def test_refuses_uncommitted_or_out_of_order_event(self):
   when=datetime(2026,12,24,19,0,tzinfo=__import__("zoneinfo").ZoneInfo("Europe/Rome"))
   with self.assertRaises(ValueError): prepend_entry(INTRO,{"candidate_issue":3,"writes_performed":False},when)
-  old=INTRO+"\n\n- **24 dicembre 2026 alle ore 19:33 CET:** Evento.\n"
-  with self.assertRaisesRegex(ValueError,"not newer"): prepend_entry(old,{"candidate_issue":3,"writes_performed":True},when)
- def test_accepts_the_seconds_and_the_real_changelog(self):
-  # Entries written by hand carry the seconds: a finished issue must not be blocked by them.
-  zone=__import__("zoneinfo").ZoneInfo("Europe/Rome"); report={"candidate_issue":4,"writes_performed":True}
-  old=INTRO+"\n\n- **26 dicembre 2026 alle ore 19:50:09 CET:** previous."
-  self.assertIn("issue 4",prepend_entry(old,report,datetime(2026,12,26,19,50,10,tzinfo=zone)))
-  with self.assertRaises(ValueError): prepend_entry(old,report,datetime(2026,12,26,19,50,9,tzinfo=zone))
-  real=(Path(__file__).resolve().parents[1]/"CHANGELOG.md").read_text(encoding="utf-8")
-  self.assertTrue(prepend_entry(real,report,datetime(2099,1,1,tzinfo=zone)).endswith(real[len(INTRO):].lstrip("\n")))
+ def test_an_entry_never_blocks_and_takes_its_place_in_time(self):
+  zone=__import__("zoneinfo").ZoneInfo("Europe/Rome"); report={"candidate_issue":4,"writes_performed":True}; at=lambda s: datetime(2026,12,26,19,50,s,tzinfo=zone)
+  old=INTRO+"\n\n- **26 dicembre 2026 alle ore 19:50:09 CET:** nuova.\n\n- **26 dicembre 2026 alle ore 19:40 CET:** vecchia.\n\n## Cronologia precedente\n\n- **testo**\n"
+  order=lambda text: [text.index(x) for x in ("issue 4","nuova.","vecchia.","## Cronologia")]
+  a,n,v,c=order(prepend_entry(old,report,at(10))); self.assertTrue(a<n<v<c)
+  a,n,v,c=order(prepend_entry(old,report,at(5))); self.assertTrue(n<a<v<c)
+  a,n,v,c=order(prepend_entry(old,report,datetime(2026,12,26,1,0,tzinfo=zone))); self.assertTrue(n<v<a<c)
+  for first in ("- **26 dicembre 2026:** senza ora.","- **32 brumaio alle nove** strana.","Testo libero."):
+   result=prepend_entry(INTRO+"\n\n"+first+"\n",report,at(10)); self.assertLess(result.index("issue 4"),result.index(first))
+ def test_document_problems_are_warnings_and_the_roadmap_still_advances(self):
+  import io,sys,translation_changelog as module; from contextlib import redirect_stdout
+  with tempfile.TemporaryDirectory() as directory:
+   root=Path(directory); (root/"content/it").mkdir(parents=True); (root/"CHANGELOG.md").write_text("altro",encoding="utf-8"); (root/"ROADMAP.md").write_text(roadmap_fixture(),encoding="utf-8")
+   (root/"content/it/manifest.json").write_text(json.dumps({"issues":{str(n):{"translation_complete":True} for n in range(4,11)}}),encoding="utf-8")
+   report=root/"report.json"; report.write_text(json.dumps({"candidate_issue":10,"writes_performed":True}),encoding="utf-8"); out=io.StringIO()
+   with patch.object(sys,"argv",["x","--report",str(report),"--changelog",str(root/"CHANGELOG.md")]),patch("translation_changelog.synchronized_now",side_effect=RuntimeError("clock")),redirect_stdout(out): self.assertEqual(module.main(),0)
+   self.assertIn("::warning::CHANGELOG entry not written",out.getvalue()); self.assertEqual((root/"CHANGELOG.md").read_text(encoding="utf-8"),"altro"); self.assertIn("| RD-05 | RITIRATO |",(root/"ROADMAP.md").read_text(encoding="utf-8"))
  def test_clock_must_be_synchronized(self):
   result=type("Result",(),{"stdout":"no"})()
   with patch("translation_changelog.subprocess.run",return_value=result):
