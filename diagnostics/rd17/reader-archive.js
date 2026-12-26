@@ -11,7 +11,7 @@
   // without «index.html» are not sent to the shell.
   const direct = href => href.replace(/\/index\.html(?=[?#]|$)/, '/');
   if (parent !== window) { parent.location.replace(direct(location.href)); return; }
-  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', VERSION = 'rd17-7', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
+  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', VERSION = 'rd17-8', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
   const cache = { database: 'cinefex-rd17-prototype-v1', enabledKey: 'cinefex-rd17-cache-enabled' };
   const original = { image: sources.image, release: sources.releaseImage };
   const table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0; });
@@ -21,6 +21,11 @@
   let source = 'cloudflare';
   try { if (localStorage.getItem(SOURCE) === 'archive') source = 'archive'; } catch {}
   const cloudflare = () => source === 'cloudflare';
+  // The code of the private archive, typed once on the page of the prototype. It is sent only to the archive, in the
+  // address: a header would need a preflight, which background downloads may not support.
+  let code = '', denied = false;
+  try { code = localStorage.getItem('cinefex-rd17-code') || ''; } catch {}
+  const address = path => BASE + path + (code ? '?k=' + encodeURIComponent(code) : '');
   // With Cloudflare the RD-13 production cache does not start on this page: its settings and files are not touched.
   // With Archive.org the page is the normal Reader, with its own cache and options.
   if (cloudflare()) window.CinefexRD13Context = Object.freeze({ ...cache, prototype: true });
@@ -55,11 +60,11 @@
   let index = null, indexRetry = 0, known = new Map(), groups = [];
   const files = () => {
     if (index || Date.now() < indexRetry) return index || Promise.resolve(new Map());
-    return index = get(BASE + 'index.json', { cache: 'no-cache' }, r => r.json()).then(data => {
+    return index = get(address('index.json'), { cache: 'no-cache' }, r => r.json()).then(data => {
       if (data.schemaVersion !== 1 || !data.neutral) throw Error('INDEX');
-      groups = data.groups;
+      groups = data.groups; denied = false;
       return known = new Map(groups.flatMap(group => group.files.map(file => [file.url, { ...file, group }])));
-    }).catch(() => { index = null; indexRetry = Date.now() + PAUSE; stats.errors++; return new Map(); });
+    }).catch(error => { denied = error.status === 403; index = null; indexRetry = Date.now() + PAUSE; stats.errors++; return new Map(); });
   };
 
   // One request per page. In memory: the packs being downloaded and, for a few seconds, the last one received.
@@ -80,7 +85,7 @@
       const size = group.files.reduce((n, f) => n + f.size, 0), start = performance.now(), control = new AbortController();
       if (size > LIMIT) return Promise.reject(fail('Pack too large', 'SIZE'));
       job = { users: 0, done: false, control };
-      job.promise = get(BASE + group.page, fresh ? { cache: 'reload' } : {}, (response, alive) => body(response, size, alive), control).then(bytes => {
+      job.promise = get(address(group.page), fresh ? { cache: 'reload' } : {}, (response, alive) => body(response, size, alive), control).then(bytes => {
         job.done = true;
         stats.times.push(performance.now() - start);
         if (stats.times.length > 50) stats.times.shift();
@@ -251,6 +256,7 @@
     const sorted = [...stats.times].sort((a, b) => a - b), middle = sorted[sorted.length >> 1];
     badge.textContent = folder() ? 'Prova archivio: sospesa, è collegata la cartella locale'
       : !cloudflare() ? 'Prova archivio: in uso Archive.org'
+      : denied ? 'Archivio privato: codice mancante o errato. In uso Archive.org'
       : `Prova archivio · Cloudflare: ${stats.external.size}${middle === undefined ? '' : ` (${(middle / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 })} s)`} · Cache: ${stats.stored.size} · Archive.org: ${stats.archive.size} · Errori: ${stats.errors}`;
   }
   const start = () => { show(); setTimeout(controls, 0); }; // The dialog is created on DOMContentLoaded.
@@ -266,7 +272,7 @@
     return;
   }
   files();
-  window.CinefexRD17 = { base: BASE, cache, files, known: () => known, groups: () => groups, part, folder, italian };
+  window.CinefexRD17 = { address, denied: () => denied, cache, files, known: () => known, groups: () => groups, part, folder, italian };
   const engine = new URL('../../assets/js/media-cache/', here);
   window.CinefexMediaCacheConfig = Object.freeze({ embedded: false, version: VERSION, catalogue: here.href, source: 'Cloudflare' });
   const style = document.createElement('link');

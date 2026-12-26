@@ -66,12 +66,12 @@
     let withdrawn = false;
     try {
       for (const record of await registration.matchAll()) {
-        const pack = plan.packs.find(p => record.request.url.endsWith('/' + p.page));
+        const pack = plan.packs.find(p => new URL(record.request.url).pathname.endsWith('/' + p.page));
         if (!pack) continue;
         let blob;
         try {
           const response = await record.responseReady;
-          if (!response.ok) { if (response.status >= 400 && response.status < 500 && response.status !== 429) bad(pack); continue; }
+          if (!response.ok) { if (response.status >= 400 && response.status < 500 && ![401, 403, 429].includes(response.status)) bad(pack); continue; }
           blob = await response.blob();
         } catch { continue; } // Not arrived: a later plan asks for it again.
         if (blob.size !== pack.size) { bad(pack); continue; }

@@ -42,7 +42,7 @@ $('start').onclick = async () => {
   if (!base) { $('status').textContent = 'Inserisci un indirizzo che finisce con .pages.dev.'; return; }
   halt = false; $('start').disabled = true; $('stop').hidden = false; $('copy').hidden = true; $('progress').hidden = false; $('result').replaceChildren();
   try {
-    const data = await RD17.create({ fetch: (...a) => fetch(...a), base, decode, rest: () => new Promise(r => setTimeout(r, 150)) }).run({
+    const data = await RD17.create({ fetch: (url, options) => fetch(url.startsWith('https://cinefex-reader-db.pages.dev/') && localStorage.getItem('cinefex-rd17-code') ? url + '?k=' + encodeURIComponent(localStorage.getItem('cinefex-rd17-code')) : url, options), base, decode, rest: () => new Promise(r => setTimeout(r, 150)) }).run({
       stopped: () => halt, onProgress: (n, total, label) => { $('progress').max = total; $('progress').value = n; $('status').textContent = `${n} di ${total} · ${label}`; } });
     show(data); $('status').textContent = data.stopped ? 'Prova interrotta: i risultati sono parziali.' : 'Prova completata.';
   } catch (error) { $('status').textContent = MESSAGES[error.message] || 'La prova non è partita: controlla l’indirizzo e la connessione.'; }

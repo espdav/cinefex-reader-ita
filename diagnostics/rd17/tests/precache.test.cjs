@@ -28,7 +28,7 @@ async function setup({ issues = [1, 1, 12, 132], size = 1000, budget = 1e9, esti
   const manager = { get: async () => s.live || undefined, fetch: async (id, urls) => {
     if (s.refuse) throw s.refuse; if (s.live) throw new TypeError('exists');
     s.fetches.push(urls.map(u => u.slice(10))); s.live = { result: '', downloaded: 0, urls, abort: async () => { s.log.push('abort'); await s.finish('aborted', s.arrived || (() => 0)); return true; } }; return s.live; } };
-  const make = () => create({ records, store, groups: () => groups, base: 'https://a/', option: { get: () => s.on, set: v => { s.on = v; } }, wanted: () => s.on ? { ...s.want, global: s.wanted } : {}, blocked: () => s.blocked, budget: () => s.budget, from: () => from,
+  const make = () => create({ records, store, groups: () => groups, address: page => 'https://a/' + page, option: { get: () => s.on, set: v => { s.on = v; } }, wanted: () => s.on ? { ...s.want, global: s.wanted } : {}, blocked: () => s.blocked, budget: () => s.budget, from: () => from,
     estimate: async () => s.estimate, manager: async make => make || s.fetches.length ? manager : null, remove: async () => s.log.push('unregister'), pause: () => { s.wanted = false; s.log.push('pause'); s.p.check(); }, released: () => s.log.push('released'), clock: () => s.clock,
     setTimeout: fn => { s.timers.add(fn); return fn; }, clearTimeout: fn => s.timers.delete(fn) });
   s.p = make(); s.reopen = () => { s.timers.clear(); s.p = make(); };

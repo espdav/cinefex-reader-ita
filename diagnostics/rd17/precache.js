@@ -10,7 +10,7 @@
   // `wanted`: what the other options ask for now, { covers, prefetch, issue, global }; nothing while this one is off.
   // `blocked`: the local folder is in use.
   function create(deps) {
-    const { records, store, groups, option, base, wanted, blocked, budget, from, changed = () => {}, clock = Date.now } = deps;
+    const { records, store, groups, option, address, wanted, blocked, budget, from, changed = () => {}, clock = Date.now } = deps;
     const later = deps.setTimeout || setTimeout, cancelLater = deps.clearTimeout || clearTimeout, lock = deps.lock || (work => work());
     let active = new Set(), registration = null, queue = Promise.resolve(), timer = null, orphan = 0, asked = null, stopped = false, held = false;
     const want = () => held ? {} : wanted(), idle = w => !w.covers && !w.prefetch && !w.global;
@@ -91,7 +91,7 @@
       plan = { key: PLAN, at: clock(), packs: next.packs, bytes: next.bytes, skip, budget: budget(), generation: await store.generation(), tries: last?.tries || 0 };
       await records.put(plan);
       try {
-        registration = await manager.fetch(ID, next.packs.map(p => base + p.page), { title: 'Cinefex Reader', downloadTotal: next.bytes });
+        registration = await manager.fetch(ID, next.packs.map(p => address(p.page)), { title: 'Cinefex Reader', downloadTotal: next.bytes });
       } catch (error) {
         await records.edit(PLAN, plan.at, () => null);
         if (error.name !== 'QuotaExceededError') await records.put({ key: STATE, at: clock(), result: 'failed', failed: skip, tries: plan.tries + 1 });

@@ -108,3 +108,12 @@ test('a download given up by the cache stops, unless an image on screen needs it
   const shown = p.image(file.url); await wait(5); const shared = p.w.CinefexRD17.part(file, { signal: b.signal }); b.abort(); await assert.rejects(shared); await shown;
   assert.deepEqual([signals.length, signals[1].aborted], [2, false]); assert.match(p.w.badge.textContent, /Errori: 0/);
 });
+test('private archive: the code goes only in the addresses of the archive', async () => {
+  const p = await page({ stored: { 'cinefex-rd17-code': 'secret' }, answer: name => name.endsWith('?k=secret') ? new Response(fs.readFileSync(path.join(folder, name.split('?')[0]))) : new Response('', { status: 403 }) });
+  const group = p.groups[1]; await p.image(group.files[0].url); assert.deepEqual(p.calls, ['index.json?k=secret', group.page + '?k=secret']); assert.match(p.w.badge.textContent, /Cloudflare: 1/);
+  await p.image('https://archive.org/other.jpg'); assert.ok(p.shown.every(u => !u.includes('secret')));
+});
+test('private archive without the code: Archive.org, and the reason is shown', async () => {
+  const p = await page({ answer: () => new Response('', { status: 403 }) }), url = p.groups[1].files[0].url;
+  assert.equal((await p.image(url)).src, url); assert.deepEqual(p.calls, ['index.json']); assert.match(p.w.badge.textContent, /codice mancante o errato/);
+});

@@ -37,7 +37,7 @@
   // The archive index, in the form the engine expects: one part per issue.
   async function catalogue(name) {
     const files = await archive.files();
-    if (!files.size) throw Storage.fail('Archive index unavailable', 'NETWORK');
+    if (!files.size) throw Storage.fail('Archive index unavailable', archive.denied?.() ? 'CATALOGUE' : 'NETWORK');
     const issues = [...new Set(archive.groups().filter(g => g.id !== 'home').map(g => Number(g.id.split('-')[0])))].sort((a, b) => a - b);
     const list = match => [...files.values()].filter(f => match(f.group)).map(f => ({ url: f.url, size: f.size, crc32: f.crc32 }));
     if (name === 'manifest-index.json') return { schemaVersion: 1, covers: 'covers', sharedAssets: 'shared', extras: [], uniqueAssetCount: files.size,
@@ -67,7 +67,7 @@
       async function background() {
         const db = await Storage.open(archive.cache.database), records = Core.records(db);
         precache = Precache.create({
-          records, store, option, blocked, base: archive.base, groups: archive.groups,
+          records, store, option, blocked, address: archive.address, groups: archive.groups,
           wanted: () => continues() ? { covers: read('covers') === '1', prefetch: read('prefetch') === '1', issue: visited(), global: read('global') === '1' && read('globalState') === 'running' } : {},
           budget: () => Math.max(1, Math.min(8, Number(read('budget', '6')) || 6)) * real.GB, from: () => Number(read('from', '1')) || 1,
           estimate: () => navigator.storage.estimate(), manager: worker.manager, remove: worker.remove,

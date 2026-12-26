@@ -74,6 +74,7 @@ export function build(output) {
   fs.writeFileSync(path.join(output, 'pack.bin'), Buffer.concat([...all, Buffer.alloc(PACK - offset)]));
   fs.writeFileSync(path.join(output, 'index.json'), JSON.stringify({ schemaVersion: 1, neutral: true, pack: 'pack.bin', packSize: PACK, groups }));
   fs.writeFileSync(path.join(output, '_headers'), '/*\n  Access-Control-Allow-Origin: *\n  Access-Control-Expose-Headers: Content-Range, Content-Length\n  X-Robots-Tag: noindex\n/single/*\n  Cache-Control: public, max-age=31536000, immutable\n/page/*\n  Cache-Control: public, max-age=31536000, immutable\n/pack.bin\n  Cache-Control: public, max-age=31536000, immutable\n');
+  fs.copyFileSync(path.join(root, 'diagnostics/rd17/archive-worker.mjs'), path.join(output, '_worker.js')); // Asks for the code.
   fs.writeFileSync(path.join(output, 'index.html'), '<!doctype html><meta charset="utf-8"><title>RD-17</title><p>File neutri per una prova di velocità. Nessun contenuto della rivista.</p>\n');
   return { groups: groups.length, images: all.length, bytes: offset };
 }
