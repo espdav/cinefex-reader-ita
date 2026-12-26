@@ -4,7 +4,7 @@
 <style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:1rem}video{width:100%;background:#000;border-radius:.5rem}button{font:inherit;padding:.6rem .8rem;border-radius:.5rem;border:1px solid #8888;cursor:pointer;margin:.6rem .4rem .6rem 0}.table{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.45rem;border-bottom:1px solid #8885}.note{opacity:.75;font-size:.9rem}</style></head><body>
 <h1>Prova video</h1>
 <p>Riproduce due video neutri dall’archivio privato (se hai salvato il codice) e da GitHub Releases, salta avanti e misura i tempi. Poi li confronta con un video vero preso da Archive.org, come fa oggi il Reader: prima lo scarica per intero, poi lo riproduce.</p>
-<p class="note">Scarica fino a circa 115 MB: meglio il Wi-Fi. Non salva nulla.</p>
+<p class="note">Scarica fino a circa 220 MB: usa il Wi-Fi. I video privati sono misurati tre volte e devono partire, e saltare avanti, entro 1 secondo (10 MB) e 2 secondi (41 MB). Non salva nulla.</p>
 <button id="start">Avvia la prova</button><button id="copy" hidden>Copia il risultato</button>
 <p id="status" role="status"></p><video id="video" muted playsinline controls></video><div class="table" id="result"></div>
 <script>
@@ -12,7 +12,15 @@
 const $ = id => document.getElementById(id), video = $('video'), RELEASE = 'https://github.com/espdav/cinefex-reader-ita/releases/download/rd17-video-test/', LIMIT = 90000;
 const TESTS = [['GitHub, 10 MB', RELEASE + 'neutral-10mb.mp4'], ['GitHub, 41 MB', RELEASE + 'neutral-40mb-moov-end.mp4'], ['Archive.org, 9 MB (oggi)', 'https://archive.org/download/cinefex_2013/CineFex%20Magazine%202013%2C%20No.%20132-135/CineFex%202013%20No%20132.zip/videos%2FLP-V9.mp4', true]];
 const code = (() => { try { return localStorage.getItem('cinefex-rd17-code') || ''; } catch { return ''; } })(), PRIVATE = name => 'https://cinefex-reader-db.pages.dev/video/' + name + '?k=' + encodeURIComponent(code);
-if (code) TESTS.unshift(['Backblaze privato, 10 MB', PRIVATE('neutral-10mb.mp4')], ['Backblaze privato, 41 MB', PRIVATE('neutral-40mb-moov-end.mp4')]);
+if (code) TESTS.unshift(['Backblaze privato, 10 MB', PRIVATE('neutral-10mb.mp4'), false, 1000], ['Backblaze privato, 41 MB', PRIVATE('neutral-40mb-moov-end.mp4'), false, 2000]);
+// A private video is measured three times and judged on the middle value: start and jump within the limit.
+const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1];
+async function judge(url, limit) {
+  const all = [];
+  for (let i = 0; i < 3; i++) { all.push(await measure(url)); if (all.at(-1).note !== 'ok') return { ...all.at(-1), good: false }; }
+  const first = middle(all.map(r => r.first)), seek = middle(all.map(r => r.seek)), good = first <= limit && seek <= limit;
+  return { first, seek, good, note: good ? 'abbastanza veloce' : 'troppo lento' };
+}
 let report = '';
 const seconds = ms => typeof ms === 'number' ? (ms / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' s' : ms;
 const event = name => new Promise((resolve, reject) => {
@@ -46,12 +54,15 @@ $('start').onclick = async () => {
   const table = document.createElement('table'), lines = ['RD-17 video · ' + new Date().toLocaleString('it-IT') + ' · ' + navigator.userAgent];
   const row = (cells, tag) => { const tr = document.createElement('tr'); for (const c of cells) { const el = document.createElement(tag); el.textContent = c; tr.append(el); } table.append(tr); };
   row(['Video', 'Parte dopo', 'Salto avanti', 'Esito'], 'th'); $('result').replaceChildren(table);
-  for (const [name, url, whole] of TESTS) {
+  const verdicts = [];
+  for (const [name, url, whole, limit] of TESTS) {
     $('status').textContent = name + '…';
-    const r = await measure(url, whole), cells = [name, seconds(r.first), seconds(r.seek), r.note];
-    row(cells, 'td'); lines.push(cells.join(' | '));
+    const r = limit ? await judge(url, limit) : await measure(url, whole), cells = [name, seconds(r.first), seconds(r.seek), r.note];
+    row(cells, 'td'); lines.push(cells.join(' | ')); if (limit) verdicts.push(r.good);
   }
-  report = lines.join('\n'); $('status').textContent = 'Prova completata.'; $('start').disabled = false; $('copy').hidden = false;
+  const verdict = !verdicts.length ? '' : verdicts.every(Boolean) ? ' Backblaze supera la prova.' : ' Backblaze non supera la prova.';
+  if (verdict) lines.push(verdict.trim());
+  report = lines.join('\n'); $('status').textContent = 'Prova completata.' + verdict; $('start').disabled = false; $('copy').hidden = false;
 };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(report); $('status').textContent = 'Risultato copiato.'; } catch { $('status').textContent = report; } };
 </script></body></html>
