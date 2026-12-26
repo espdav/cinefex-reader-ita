@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'diagnostics/rd13/**'
+      - 'scripts/rd13/**'
       - 'index.html'
       - 'issues/1/index.html'
       - 'issues/12/index.html'
@@ -33,4 +34,4 @@ jobs:
         with:
           node-version: 20
       - name: Test RD-13 scheduler, storage and integration
-        run: node --test diagnostics/rd13/tests/*.test.cjs
+        run: node --test diagnostics/rd13/tests/*.test.cjs scripts/rd13/tests/*.test.cjs
