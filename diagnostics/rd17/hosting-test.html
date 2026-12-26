@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>RD-17 · Prova di velocità</title>
+<style>
+:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:1rem}
+input,button{font:inherit;padding:.6rem .8rem;border-radius:.5rem;border:1px solid #8888}input{width:100%;box-sizing:border-box}
+button{cursor:pointer;margin:.6rem .4rem 0 0}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{text-align:left;padding:.45rem;border-bottom:1px solid #8885}
+progress{width:100%}.note{opacity:.75;font-size:.9rem}
+</style></head><body>
+<h1>Prova di velocità</h1>
+<p>Confronta Archive.org con un archivio di prova su Cloudflare Pages. Da Archive.org arrivano immagini vere della rivista; da Cloudflare immagini neutre <strong>dello stesso peso</strong>.</p>
+<p class="note">Scarica circa 64 MB e dura qualche minuto: meglio usare il Wi-Fi. Non salva nulla e non cambia le impostazioni del Reader.</p>
+<label for="address">Indirizzo del sito di prova</label>
+<input id="address" type="url" inputmode="url" placeholder="https://nome.pages.dev" autocomplete="off">
+<button id="start">Avvia la prova</button><button id="stop" hidden>Interrompi</button><button id="copy" hidden>Copia il risultato</button>
+<p id="status" role="status"></p><progress id="progress" hidden></progress>
+<div id="result" class="table"></div>
+<script src="hosting-test-core.js?v=1"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), NAMES = { archive: 'Archive.org (oggi)', single: 'Un file per immagine', page: 'Un pacchetto per pagina', range: 'Pacchetto grande, letto a parti' };
+const MESSAGES = { INDEX: 'Il sito non contiene i file di prova.', TIMEOUT: 'Il sito non ha risposto in tempo.' };
+$('address').value = new URLSearchParams(location.search).get('sito') || '';
+let halt = false, report = '';
+const seconds = ms => ms === null ? '—' : (ms / 1000).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' s';
+const times = n => n === null || n === undefined ? '—' : n.toLocaleString('it-IT', { maximumFractionDigits: 1 }) + '×';
+const decode = async bytes => { (await createImageBitmap(new Blob([bytes]))).close(); };
+function show(data) {
+  const all = RD17.summary(data), table = document.createElement('table');
+  const row = (cells, tag) => { const tr = document.createElement('tr'); for (const c of cells) { const el = document.createElement(tag); el.textContent = c; tr.append(el); } table.append(tr); };
+  row(['Metodo', 'Pagina completa', 'Prima immagine', 'Caso peggiore', 'Velocità', 'Più veloce in', 'Errori'], 'th');
+  const lines = [`RD-17 · ${new Date().toLocaleString('it-IT')} · ${navigator.userAgent}${data.stopped ? ' · INTERROTTA' : ''}`];
+  for (const m of RD17.METHODS) {
+    const s = all[m], cells = s.supported ? [NAMES[m], seconds(s.median), seconds(s.first), seconds(s.worst), m === 'archive' ? '1×' : times(s.speedup), m === 'archive' ? '—' : `${s.wins} su ${s.pairs}`, s.errors ? `${s.errors} (${s.codes.join(', ')})` : '0'] : [NAMES[m], 'Non supportato dal sito', '', '', '', '', ''];
+    row(cells, 'td'); lines.push(cells.filter(Boolean).join(' | '));
+  }
+  $('result').replaceChildren(table);
+  report = lines.join('\n'); $('copy').hidden = false;
+}
+$('start').onclick = async () => {
+  const base = RD17.address($('address').value);
+  if (!base) { $('status').textContent = 'Inserisci un indirizzo che finisce con .pages.dev.'; return; }
+  halt = false; $('start').disabled = true; $('stop').hidden = false; $('copy').hidden = true; $('progress').hidden = false; $('result').replaceChildren();
+  try {
+    const data = await RD17.create({ fetch: (...a) => fetch(...a), base, decode, rest: () => new Promise(r => setTimeout(r, 150)) }).run({
+      stopped: () => halt, onProgress: (n, total, label) => { $('progress').max = total; $('progress').value = n; $('status').textContent = `${n} di ${total} · ${label}`; } });
+    show(data); $('status').textContent = data.stopped ? 'Prova interrotta: i risultati sono parziali.' : 'Prova completata.';
+  } catch (error) { $('status').textContent = MESSAGES[error.message] || 'La prova non è partita: controlla l’indirizzo e la connessione.'; }
+  $('start').disabled = false; $('stop').hidden = true; $('progress').hidden = true;
+};
+$('stop').onclick = () => { halt = true; $('status').textContent = 'Mi fermo appena finisce la pagina in corso…'; };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(report); $('status').textContent = 'Risultato copiato.'; } catch { $('status').textContent = report; } };
+</script></body></html>
