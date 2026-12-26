@@ -30,17 +30,25 @@
     const place = group => { const n = issueOf(group); return !n ? -1 : n >= from ? n : 1000 + n; };
     return [...groups].sort((a, b) => place(a) - place(b)); // Stable: the pages keep their order.
   }
+  // Which active options ask for a pack: the covers, the issue opened last, or the whole catalogue while it is running.
+  function reasons(issue, want) {
+    return [['covers', want.covers && !issue], ['prefetch', want.prefetch && !!issue && issue === want.issue], ['global', want.global]].filter(([, asked]) => asked).map(([name]) => name);
+  }
+  // A pack stays in the group while an option that asked for it is still on, also after another issue has been opened.
+  const keeps = (pack, want) => (pack.for || ['global']).some(name => want[name]) || reasons(pack.issue, want).length > 0;
   // The next packs to download, as long as they fit in the free space and in one group.
-  function choose({ groups, from, stored, skip = [], free }) {
+  function choose({ groups, want = { global: true }, from, stored, skip = [], free }) {
     const packs = [];
     let bytes = 0, full = false;
     for (const group of inOrder(groups, from)) {
+      const asked = reasons(issueOf(group), want);
+      if (!asked.length) continue;
       if (skip.includes(group.page) || group.files.every(f => stored.has(f.url))) continue;
       const size = group.files.reduce((sum, f) => sum + f.size, 0);
       if (bytes + size > free) { full = true; break; }
       if (packs.length && (bytes + size > MAX_BYTES || packs.length >= MAX_PACKS)) break;
       bytes += size;
-      packs.push({ page: group.page, issue: issueOf(group), size, files: group.files.map(({ url, size: length, crc32, inside }) => ({ url, size: length, crc32, inside })) });
+      packs.push({ page: group.page, issue: issueOf(group), for: asked, size, files: group.files.map(({ url, size: length, crc32, inside }) => ({ url, size: length, crc32, inside })) });
     }
     return { packs, bytes, full };
   }
@@ -87,5 +95,5 @@
     }
     return out;
   }
-  return { ID, PLAN, STATE, RESERVE, records, choose, inOrder, settle };
+  return { ID, PLAN, STATE, RESERVE, records, choose, keeps, inOrder, settle };
 });

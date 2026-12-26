@@ -1,7 +1,7 @@
 /* RD-17 prototype: connects the RD-13 cache engine to the external archive. Loaded between engine.js and ui.js.
    The engine keeps its rules (options, order, limits, checks). Only its surroundings change: files come from the
-   pack of their page, the catalogue is the archive index, database and preferences are separate, and the global
-   download can be handed to the browser («Pre-caching»). */
+   pack of their page, the catalogue is the archive index, database and preferences are separate, and what the active
+   options ask for can be handed to the browser («Pre-caching»). */
 (() => {
   'use strict';
   const archive = window.CinefexRD17, Engine = window.CinefexMediaCacheEngine, Storage = window.CinefexMediaCacheStorage;
@@ -52,11 +52,13 @@
         groupOf: url => archive.known().get(url)?.group.page,
         deferred: (url, lane) => !!precache?.deferred(archive.known().get(url)?.group.page, lane),
       });
+      // The issue opened last: its download goes on also from the home page and with the Reader closed.
+      const visited = () => { try { return Number(Object.entries(JSON.parse(read('issueUse', '{}'))).sort((a, b) => b[1] - a[1])[0]?.[0]) || 0; } catch { return 0; } };
       async function background() {
         const db = await Storage.open(archive.cache.database), records = Core.records(db);
         precache = Precache.create({
           records, store, option, blocked, base: archive.base, groups: archive.groups,
-          wanted: () => continues() && read('global') === '1' && read('globalState') === 'running',
+          wanted: () => continues() ? { covers: read('covers') === '1', prefetch: read('prefetch') === '1', issue: visited(), global: read('global') === '1' && read('globalState') === 'running' } : {},
           budget: () => Math.max(1, Math.min(8, Number(read('budget', '6')) || 6)) * real.GB, from: () => Number(read('from', '1')) || 1,
           estimate: () => navigator.storage.estimate(), manager: worker.manager, remove: worker.remove,
           lock: navigator.locks ? work => navigator.locks.request('cinefex-rd17-precache', work) : undefined,
@@ -84,6 +86,8 @@
           const known = archive.known();
           real.setIssue(number, Object.fromEntries(Object.keys(assets || {}).filter(url => known.has(url)).map(url => [url, { size: known.get(url).size, crc: known.get(url).crc32 }])));
         },
+        setCovers(value) { precache?.forgetFailures(); real.setCovers(value); },
+        setPrefetch(value) { precache?.forgetFailures(); real.setPrefetch(value); },
         setGlobal(value) { precache?.forgetFailures(); real.setGlobal(value); },
         resume() { precache?.forgetFailures(); real.resume(); },
         setBudget(value) { real.setBudget(value); precache?.setBudget(); },
@@ -110,8 +114,8 @@
       } catch { return null; }
     },
     seen: (url, file) => { if (file) engine?.seen(url, { size: file.size, crc: file.crc32 }); },
-    // Before changing source: the global download is paused, and with it the one handed to the browser.
-    async leave() { engine?.pause(); precache?.check(); await precache?.settled(); },
+    // Before changing source: the global download is paused and the browser stops too.
+    async leave() { engine?.pause(); await precache?.hold(); },
     recheck: url => engine?.recheck(url).catch(() => {}),
   };
 })();

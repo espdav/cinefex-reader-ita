@@ -7,11 +7,13 @@
   'use strict';
   const { ID, PLAN, STATE, RESERVE } = Core, WAIT = 60000, POLL = 2000;
 
-  // `wanted`: the option and the global download are both on and running. `blocked`: the local folder is in use.
+  // `wanted`: what the other options ask for now, { covers, prefetch, issue, global }; nothing while this one is off.
+  // `blocked`: the local folder is in use.
   function create(deps) {
     const { records, store, groups, option, base, wanted, blocked, budget, from, changed = () => {}, clock = Date.now } = deps;
     const later = deps.setTimeout || setTimeout, cancelLater = deps.clearTimeout || clearTimeout, lock = deps.lock || (work => work());
-    let active = new Set(), registration = null, queue = Promise.resolve(), timer = null, orphan = 0, asked = null, stopped = false;
+    let active = new Set(), registration = null, queue = Promise.resolve(), timer = null, orphan = 0, asked = null, stopped = false, held = false;
+    const want = () => held ? {} : wanted(), idle = w => !w.covers && !w.prefetch && !w.global;
     let status = { state: 'idle', done: 0, total: 0 };
     const show = next => { status = { done: 0, total: 0, ...next }; changed(); };
     const again = ms => { cancelLater(timer); if (!stopped) timer = later(() => apply(), ms); };
@@ -28,17 +30,19 @@
     // True when the browser has finished but nobody has stored the files for a while: the plan was lost with a crash.
     function lost() { orphan ||= clock(); return clock() - orphan > WAIT; }
 
+    // What has already arrived is kept; the Service Worker removes the plan when it has stored it.
+    async function halt(plan, running) {
+      if (!plan.stop) await records.edit(PLAN, plan.at, p => ({ ...p, stop: true }));
+      if (running) await running.abort().catch(() => {});
+      registration = null;
+      show({ state: 'stopping' }); again(POLL);
+    }
+
     async function rest() {
       const plan = await records.get(PLAN);
       if (blocked()) { if (plan) await withdraw(); release(); show({ state: 'blocked' }); return; }
       const manager = await deps.manager(false).catch(() => null), running = await current(manager);
-      if (plan && manager && !(!running && lost())) {
-        if (!plan.stop) await records.edit(PLAN, plan.at, p => ({ ...p, stop: true }));
-        if (running) await running.abort().catch(() => {});
-        registration = null;
-        show({ state: 'stopping' }); again(POLL);
-        return;
-      }
+      if (plan && manager && !(!running && lost())) return halt(plan, running);
       if (plan) await records.edit(PLAN, plan.at, () => null);
       release();
       if (!option.get()) await deps.remove?.().catch(() => {});
@@ -47,24 +51,26 @@
 
     async function step() {
       cancelLater(timer);
-      if (blocked() || !wanted()) return rest();
+      const last = await records.get(STATE);
+      if (last?.result === 'aborted') { // Stopped from the browser's own controls: this option goes off, the catalogue waits.
+        await records.remove(STATE);
+        option.set(false); show({ state: 'cancelled' }); deps.pause();
+        return rest();
+      }
+      if (blocked() || idle(want())) return rest();
       const manager = await deps.manager(true);
       let plan = await records.get(PLAN);
-      const last = await records.get(STATE);
-      if (last?.result === 'aborted') { // Stopped from the browser's own controls: the catalogue waits for «Riprendi».
-        await records.remove(STATE);
-        release(); show({ state: 'cancelled' }); deps.pause();
-        return;
-      }
       const running = await manager.get(ID).catch(() => null);
       if (plan) {
-        if (running && !running.result) { registration = running; orphan = 0; if (plan.stop) await running.abort().catch(() => {}); } else if (lost()) {
+        if (running && !running.result) { registration = running; orphan = 0; } else if (lost()) {
           await records.edit(PLAN, plan.at, () => null);
           await running?.abort?.().catch(() => {});
           plan = null;
         }
         if (plan) {
           active = new Set(plan.packs.map(p => p.page));
+          // Paused or turned off: the group is made again without the files that nobody asks for any more.
+          if (plan.stop || plan.packs.some(p => !Core.keeps(p, want()))) return halt(plan, running);
           show({ state: 'running', done: running?.downloaded || 0, total: plan.bytes }); again(POLL);
           return;
         }
@@ -78,10 +84,10 @@
       if (!files.length) { show({ state: 'waiting' }); again(WAIT); return; }
       // Free space only, and twice the size: the browser keeps its download until the files have been copied.
       const space = await deps.estimate().catch(() => null), room = Number.isFinite(space?.quota) && Number.isFinite(space?.usage) ? (space.quota - space.usage - RESERVE) / 2 : Infinity;
-      const skip = last?.failed || [], next = Core.choose({ groups: list, from: from(), stored: await store.present(files), skip, free: Math.min(room, budget() - (await store.progress()).bytes) });
-      // What is left (too little space, unavailable files, or nothing) is up to the global download itself.
+      const skip = last?.failed || [], next = Core.choose({ groups: list, want: want(), from: from(), stored: await store.present(files), skip, free: Math.min(room, budget() - (await store.progress()).bytes) });
+      // What is left (too little space, unavailable files, or nothing) is up to the options themselves.
       if (!next.packs.length) { show({ state: 'foreground' }); again(WAIT); return; }
-      if (blocked() || !wanted()) return rest(); // Changed while reading.
+      if (blocked() || next.packs.some(p => !Core.keeps(p, want()))) { again(0); return; } // Changed while reading.
       plan = { key: PLAN, at: clock(), packs: next.packs, bytes: next.bytes, skip, budget: budget(), generation: await store.generation(), tries: last?.tries || 0 };
       await records.put(plan);
       try {
@@ -104,8 +110,10 @@
       // The global download waits while the browser is working; the other options only leave it the files it has.
       deferred: (page, lane) => active.size > 0 && lane !== 'reader' && lane !== 'seen' && (lane === 'global' || active.has(page)),
       // Called at every change of the engine: acts only when the answer is different.
-      check() { const now = `${wanted()} ${blocked()}`; if (now !== asked) { asked = now; if (wanted() && status.state === 'cancelled') status = { ...status, state: 'idle' }; apply(); } },
-      set(value) { option.set(value); if (value) run(() => records.remove(STATE)); asked = null; this.check(); return queue; },
+      check() { const w = want(), now = [!!w.covers, w.prefetch ? w.issue : 0, !!w.global, blocked()].join(); if (now !== asked) { asked = now; apply(); } },
+      // The page is about to use the other source: nothing goes on in the background, whatever option is on.
+      hold() { held = true; asked = null; this.check(); return queue; },
+      set(value) { option.set(value); status = { ...status, state: 'idle' }; if (value) run(() => records.remove(STATE)); asked = null; this.check(); return queue; },
       forgetFailures: () => run(() => records.remove(STATE)),
       setBudget: () => run(async () => { const plan = await records.get(PLAN); if (plan) await records.edit(PLAN, plan.at, p => ({ ...p, budget: budget() })); }),
       withdraw: () => run(withdraw),
@@ -136,31 +144,30 @@
     };
   }
 
-  // A sub-option of «Download globale», shown with it. `control` is null while Archive.org is in use.
+  // An option of its own, below «Download globale». `control` is null while Archive.org is in use.
   function mount({ control, option, supported, blocked, italian, completed = () => false }) {
-    const detail = document.querySelector('#readerInfo .media-cache [data-d="global"]');
-    if (!detail || document.querySelector('#rd17Precache')) return () => {};
+    const above = document.querySelector('#readerInfo .media-cache [data-d="global"]')?.closest('.mc-option');
+    if (!above || document.querySelector('#rd17Precache')) return () => {};
     const row = document.createElement('div');
-    row.id = 'rd17Precache';
+    row.id = 'rd17Precache'; row.className = 'mc-option';
     row.innerHTML = '<label class="mc-toggle"><span></span><input type="checkbox"></label><p class="mc-note"></p>';
-    // With Archive.org it stays in view, disabled, also while the global download is off.
-    if (control) detail.append(row); else detail.before(row);
+    above.after(row);
     const input = row.querySelector('input'), note = row.querySelector('p'), name = row.querySelector('span');
     input.onchange = () => { control?.set(input.checked); draw(); };
     function draw() {
       const t = (it, en) => italian() ? it : en, s = control?.status?.(), mb = n => (n / 1e6).toLocaleString(italian() ? 'it-IT' : 'en-US', { maximumFractionDigits: 1 });
       const words = {
-        idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : t('In attesa del download globale.', 'Waiting for the global download.'),
+        idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : t('In attesa: da solo non scarica nulla. Attiva un’altra opzione o riprendi il download globale.', 'Waiting: alone it downloads nothing. Turn on another option or resume the global download.'),
         running: `${mb(s?.done || 0)} / ${mb(s?.total || 0)} MB. ${t('Puoi chiudere il Reader.', 'You can close the Reader.')}`,
         stopping: t('Interruzione in corso…', 'Stopping…'),
         foreground: t('Nessun altro file da affidare al browser.', 'Nothing else to hand to the browser.'),
         waiting: t('Interrotto: riprova da solo più tardi. Intanto il download continua a Reader aperto.', 'Interrupted: it retries later. Meanwhile the download goes on with the Reader open.'),
-        cancelled: t('Annullato dal browser. Premi «Riprendi» per continuare.', 'Cancelled from the browser. Press “Resume” to go on.'),
+        cancelled: t('Annullato dal browser. Riattivalo per continuare.', 'Cancelled from the browser. Turn it on again to go on.'),
         blocked: t('In attesa: è in uso la cartella locale.', 'Waiting: the local folder is in use.'),
         error: t('Il browser non ha avviato il download a Reader chiuso.', 'The browser did not start the download.'),
       };
       const text = !control ? t('Disponibile solo con Cloudflare.', 'Available with Cloudflare only.') : !supported ? t('Questo browser non può scaricare a Reader chiuso.', 'This browser cannot download with the Reader closed.')
-        : !option.get() ? t('Continua il download anche a Reader chiuso. Può usare i dati mobili.', 'Goes on downloading with the Reader closed. It may use mobile data.') : words[s.state];
+        : !option.get() && s.state !== 'cancelled' ? t('Continua i download delle opzioni attive anche a Reader chiuso. Può usare i dati mobili.', 'Goes on with the downloads of the active options with the Reader closed. It may use mobile data.') : words[s.state];
       if (note.textContent !== text) note.textContent = text;
       if (!name.textContent) name.textContent = 'Pre-caching';
       input.checked = !!control && supported && option.get();

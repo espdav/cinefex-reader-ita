@@ -12,7 +12,7 @@ async function setup({ issues = [1, 1, 12, 132], size = 1000, budget = 1e9, esti
     groups.push({ id: n ? `${n}-${counts[n]}` : 'home', page, files: await Promise.all(parts.map(async (b, k) => ({ url: `https://archive.org/${i}-${k}.jpg`, size, crc32: await crc32(new Blob([b])), inside: k * size }))) });
     bodies.set(page, new Blob(parts));
   }
-  const s = { groups, bodies, meta: new Map(), assets: new Map(), log: [], generation: 0, clock: 1e6, budget, wanted: true, blocked: false, on: true, estimate, timers: new Set(), fetches: [], live: null, hold: false };
+  const s = { groups, bodies, meta: new Map(), assets: new Map(), log: [], generation: 0, clock: 1e6, budget, wanted: true, want: {}, blocked: false, on: true, estimate, timers: new Set(), fetches: [], live: null, hold: false };
   const records = { get: async k => structuredClone(s.meta.get(k)) || null, put: async r => { s.meta.set(r.key, structuredClone(r)); }, remove: async k => { s.meta.delete(k); },
     edit: async (k, at, change) => { const r = s.meta.get(k); if (r?.at !== at) return; const next = change(r); next ? s.meta.set(k, next) : s.meta.delete(k); return true; } };
   const store = { generation: async () => s.generation, present: async urls => new Set(urls.filter(u => s.assets.has(u))), progress: async () => ({ bytes: [...s.assets.values()].reduce((n, b) => n + b.size, 0) }),
@@ -28,7 +28,7 @@ async function setup({ issues = [1, 1, 12, 132], size = 1000, budget = 1e9, esti
   const manager = { get: async () => s.live || undefined, fetch: async (id, urls) => {
     if (s.refuse) throw s.refuse; if (s.live) throw new TypeError('exists');
     s.fetches.push(urls.map(u => u.slice(10))); s.live = { result: '', downloaded: 0, urls, abort: async () => { s.log.push('abort'); await s.finish('aborted', s.arrived || (() => 0)); return true; } }; return s.live; } };
-  const make = () => create({ records, store, groups: () => groups, base: 'https://a/', option: { get: () => s.on, set: v => { s.on = v; } }, wanted: () => s.on && s.wanted, blocked: () => s.blocked, budget: () => s.budget, from: () => from,
+  const make = () => create({ records, store, groups: () => groups, base: 'https://a/', option: { get: () => s.on, set: v => { s.on = v; } }, wanted: () => s.on ? { ...s.want, global: s.wanted } : {}, blocked: () => s.blocked, budget: () => s.budget, from: () => from,
     estimate: async () => s.estimate, manager: async make => make || s.fetches.length ? manager : null, remove: async () => s.log.push('unregister'), pause: () => { s.wanted = false; s.log.push('pause'); s.p.check(); }, released: () => s.log.push('released'), clock: () => s.clock,
     setTimeout: fn => { s.timers.add(fn); return fn; }, clearTimeout: fn => s.timers.delete(fn) });
   s.p = make(); s.reopen = () => { s.timers.clear(); s.p = make(); };
@@ -63,11 +63,11 @@ test('pause stops it and keeps what has arrived; resume asks only for the rest',
   assert.deepEqual([s.assets.size, s.p.status().state, s.meta.has(Core.PLAN), s.log.includes('pause')], [4 + 0, 'idle', false, false].map((v, i) => i ? v : s.groups.filter(g => /1-1|home/.test(g.page)).length * 2));
   s.wanted = true; s.p.check(); await s.idle(); assert.equal(s.fetches.length, 2); assert.ok(!s.fetches[1].some(p => /1-1|home/.test(p)));
 });
-test('cancelled from the browser: the global download pauses and does not start again, also after reopening', async () => {
+test('cancelled from the browser: the option goes off, the global download pauses, nothing starts again by itself', async () => {
   const s = await setup(); s.p.check(); await s.idle(); await s.finish('aborted', () => 0); await s.wait(2000);
-  assert.deepEqual([s.p.status().state, s.wanted, s.fetches.length], ['cancelled', false, 1]);
+  assert.deepEqual([s.p.status().state, s.on, s.wanted, s.fetches.length], ['cancelled', false, false, 1]);
   await s.wait(1e7); assert.equal(s.fetches.length, 1);
-  s.wanted = true; s.p.check(); await s.idle(); assert.deepEqual([s.fetches.length, s.p.status().state], [2, 'running']);
+  s.wanted = true; s.p.check(); await s.idle(); assert.equal(s.fetches.length, 1); s.p.set(true); await s.idle(); assert.deepEqual([s.fetches.length, s.p.status().state], [2, 'running']);
 });
 test('local folder: stopped at once, nothing more is stored', async () => {
   const s = await setup(); s.p.check(); await s.idle(); s.arrived = () => 200; s.blocked = true; s.p.check(); await s.idle();
@@ -117,4 +117,34 @@ test('cleared: withdrawn first, then it starts again from the beginning', async 
 test('groups are limited', () => {
   const groups = Array.from({ length: 4000 }, (_, i) => ({ id: `${1 + (i >> 5)}-${i}`, page: 'p' + i, files: [{ url: 'u' + i, size: 1e6 }] }));
   const next = Core.choose({ groups, from: 1, stored: new Set(), free: Infinity }); assert.deepEqual([next.packs.length, next.full], [500, false]);
+});
+const pages = (s, i) => s.fetches[i].map(p => p.slice(5, -4));
+test('with the covers only, or with the open issue only, it takes just their files', async () => {
+  let s = await setup(); s.wanted = false; s.want = { covers: true }; s.p.check(); await s.idle(); assert.deepEqual(pages(s, 0), ['home-1']);
+  await s.finish('success'); for (let i = 0; i < 3; i++) await s.wait(60000); assert.deepEqual([s.fetches.length, s.p.status().state], [1, 'foreground']);
+  s = await setup(); s.wanted = false; s.want = { prefetch: true, issue: 1 }; s.p.check(); await s.idle(); assert.deepEqual(pages(s, 0), ['1-1', '1-2']);
+  s = await setup(); s.wanted = false; s.want = { prefetch: true, issue: 0 }; s.p.check(); await s.idle(); assert.equal(s.fetches.length, 0, 'no issue opened yet');
+});
+test('pause stops only the catalogue: covers and open issue go on', async () => {
+  const s = await setup({ from: 12 }); s.want = { covers: true, prefetch: true, issue: 12 }; s.p.check(); await s.idle(); assert.equal(s.fetches[0].length, 5);
+  s.arrived = p => /home/.test(p) ? 200 : 0; s.wanted = false; s.p.check(); await s.idle(); assert.equal(s.p.status().state, 'stopping'); await s.wait(2000);
+  assert.deepEqual([pages(s, 1), s.assets.size, s.p.status().state], [['12-1'], 2, 'running']);
+});
+test('opening another issue does not stop the one in progress, which is followed by the new one', async () => {
+  const s = await setup(); s.wanted = false; s.want = { prefetch: true, issue: 1 }; s.p.check(); await s.idle(); s.want.issue = 12; s.p.check(); await s.idle();
+  assert.deepEqual([s.fetches.length, s.log.includes('abort'), s.p.deferred('page/12-1.bin', 'prefetch'), s.p.deferred('page/1-1.bin', 'prefetch')], [1, false, false, true]);
+  await s.finish('success'); await s.wait(2000); assert.deepEqual(pages(s, 1), ['12-1']);
+});
+test('an option turned off is stopped, one turned on is added when the group has finished', async () => {
+  const s = await setup(); s.wanted = false; s.want = { covers: true }; s.p.check(); await s.idle(); s.want.prefetch = true; s.want.issue = 132; s.p.check(); await s.idle(); assert.equal(s.fetches.length, 1);
+  await s.finish('success'); await s.wait(2000); assert.deepEqual(pages(s, 1), ['132-1']);
+  s.want = {}; s.p.check(); await s.idle(); await s.wait(2000); assert.deepEqual([s.p.status().state, s.meta.has(Core.PLAN), s.fetches.length], ['idle', false, 2]);
+});
+test('changing source stops everything, also with covers and open issue on', async () => {
+  const s = await setup(); s.wanted = false; s.want = { covers: true, prefetch: true, issue: 1 }; s.p.check(); await s.idle(); await s.p.hold(); await s.idle(); await s.wait(60000);
+  assert.deepEqual([s.fetches.length, s.live, s.meta.has(Core.PLAN)], [1, null, false]);
+});
+test('cancelled with the Reader closed and only the covers on: it stays off after reopening', async () => {
+  const s = await setup(); s.wanted = false; s.want = { covers: true }; s.p.check(); await s.idle(); await s.finish('aborted', () => 0); s.reopen(); s.p.check(); await s.idle(); await s.wait(1e7);
+  assert.deepEqual([s.on, s.fetches.length, s.p.status().state], [false, 1, 'cancelled']);
 });
