@@ -22,6 +22,12 @@ I fascicoli vengono tradotti uno alla volta: quelli non ancora pronti hanno un'e
 
 Con l'app in italiano, **Cerca** trova solo i testi già tradotti. Per cercare in tutta la rivista, passa all'inglese.
 
+## Stato del progetto
+
+Al 27 dicembre 2026 sono tradotti i fascicoli 1–6 e la traduzione continua, un fascicolo alla volta. La cache delle immagini è disponibile in tutto il sito; l'archivio privato e la modalità offline sono ancora in prova.
+
+La situazione aggiornata è nella [ROADMAP](ROADMAP.md), la cronologia nel [CHANGELOG](CHANGELOG.md).
+
 ## Immagini più veloci: la cache
 
 Le immagini arrivano da [Archive.org](https://archive.org/details/cinefex-index), che a volte è lento. La cache ne salva una copia nel browser, così la volta successiva si aprono più in fretta. I filmati non vengono salvati e la connessione resta necessaria.

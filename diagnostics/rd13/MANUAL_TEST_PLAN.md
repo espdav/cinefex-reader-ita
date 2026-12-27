@@ -1,6 +1,6 @@
 # RD-13 — Piano delle verifiche manuali
 
-Questo documento traduce in una procedura unica i gate manuali già definiti nella sezione RD-13 della [ROADMAP](../../ROADMAP.md), negli aggiornamenti del 23 dicembre 2026 e nel requisito Android RL-30 di [AGENTS.md](../../AGENTS.md). Non introduce nuovi requisiti di prodotto e non sostituisce la ROADMAP.
+Questo documento traduce in una procedura unica i gate manuali definiti per RD-13 nella [ROADMAP](../../ROADMAP.md) e nelle [specifiche](../../docs/RD-13-SPECIFICHE.md), negli aggiornamenti del 23 dicembre 2026 e nel requisito Android RL-30 di [AGENTS.md](../../AGENTS.md). Non introduce nuovi requisiti di prodotto e non sostituisce la ROADMAP.
 
 ## Verifica della versione di produzione — DA ESEGUIRE
 
@@ -14,6 +14,7 @@ Il runtime di produzione è codice nuovo: i test 1–6, svolti sul prototipo, no
    Per il download unico: su PC, negli strumenti del browser (Rete), con Prefetch attivo aprire una pagina nuova. La seconda richiesta della stessa immagine deve risultare servita dalla cache del browser. L'immagine deve comparire gradualmente come prima.
 6. Verificare che un video parta come prima. Su PC collegare e poi rimuovere la cartella locale: con la cartella collegata le opzioni devono essere disattivate.
 7. Con Prefetch acceso premere «Cancella cache»: il conteggio deve tornare a zero e ricominciare subito a salire.
+8. Con il solo «Precaricamento copertine» acceso, aprire un fascicolo nuovo e sfogliare alcune pagine: anche le loro immagini devono restare salvate (regola del 27 dicembre 2026).
 
 **Esito atteso:** tempi della cache nettamente inferiori in entrambe le misure, nessuna regressione. Questi valori chiudono il pilota prestazionale RD-13.
 
