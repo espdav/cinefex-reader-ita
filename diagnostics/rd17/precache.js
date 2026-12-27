@@ -14,8 +14,8 @@
     const { ID, PLAN, STATE } = deps.ids || Core;
     const { records, store, groups, option, address, wanted, blocked, budget, from, changed = () => {}, clock = Date.now } = deps;
     const later = deps.setTimeout || setTimeout, cancelLater = deps.clearTimeout || clearTimeout, lock = deps.lock || (work => work());
-    let active = new Set(), registration = null, queue = Promise.resolve(), timer = null, orphan = 0, asked = null, stopped = false, held = false;
-    const want = () => held ? {} : wanted(), idle = w => !w.covers && !w.prefetch && !w.global && !w.videos;
+    let active = new Set(), registration = null, queue = Promise.resolve(), timer = null, orphan = 0, asked = null, stopped = false, held = false, gathering = null, job = null;
+    const want = () => held ? {} : wanted(), idle = w => !w.covers && !w.prefetch && !w.global && !w.videos && !w.catalogue;
     let status = { state: 'idle', done: 0, total: 0 };
     const show = next => { status = { done: 0, total: 0, ...next }; changed(); };
     const again = ms => { cancelLater(timer); if (!stopped) timer = later(() => apply(), ms); };
@@ -38,6 +38,16 @@
       if (running) await running.abort().catch(() => {});
       registration = null;
       show({ state: 'stopping' }); again(POLL);
+    }
+
+    // With the Reader open the files are stored as they arrive. It works beside the queue, which stays free for the options.
+    function gather(plan, running) {
+      if (!deps.gather || gathering) return;
+      if (job?.at !== plan.at) job = { at: plan.at };
+      const mine = job; let told = 0;
+      const tell = () => { told = clock(); deps.gathered?.(); };
+      gathering = deps.gather({ registration: running, job: mine, going: () => !stopped && !blocked() && job === mine && active.size > 0 && !running.result, saved: () => { mine.news = true; if (clock() - told >= 1000) { mine.news = false; tell(); } } })
+        .catch(() => {}).finally(() => { gathering = null; if (mine.news) { mine.news = false; tell(); } });
     }
 
     // The browser can accept a download and then stay still, for half a minute or for ever. The other options do not
@@ -91,6 +101,7 @@
           }
           // The browser has finished: the files are being checked and copied into the cache.
           show({ state: 'running', done: running?.downloaded || 0, total: plan.bytes, saving: !running || !!running.result }); again(POLL);
+          if (running && !running.result) gather(plan, running);
           return;
         }
       } else if (running && !running.result) await running.abort().catch(() => {}); // Nobody would store its files.
@@ -105,8 +116,8 @@
       const space = await deps.estimate().catch(() => null), other = await deps.other?.();
       const room = Number.isFinite(space?.quota) && Number.isFinite(space?.usage) ? (space.quota - space.usage - RESERVE) / 2 - (other?.bytes || 0) : Infinity;
       const skip = last?.failed || [], asked = { ...want() };
-      if (asked.videos && !deps.videosReady()) asked.videos = false; // The archive has just refused: later.
-      const videoFree = asked.videos ? await deps.videoFree(asked.issue) : 0;
+      if ((asked.videos || asked.catalogue) && !deps.videosReady()) asked.videos = asked.catalogue = false; // The archive has just refused: later.
+      const videoFree = asked.videos || asked.catalogue ? await deps.videoFree(asked.videos ? asked.issue : 0) : 0; // Only the open issue replaces older videos.
       const next = Core.choose({ groups: list, want: asked, from: from(), stored: await store.present(files), skip: [...skip, ...(other?.packs || []).map(p => p.page)], room, videoFree, free: budget() - (await store.progress()).bytes });
       // What is left (too little space, unavailable files, or nothing) is up to the options themselves.
       if (!next.packs.length) { show({ state: 'foreground' }); again(WAIT); return; }
@@ -138,7 +149,7 @@
       // The global download waits while the browser is working; the other options only leave it the files it has.
       deferred: (page, lane) => active.size > 0 && lane !== 'reader' && lane !== 'seen' && ((lane === 'global' && !deps.aside) || active.has(page)),
       // Called at every change of the engine: acts only when the answer is different.
-      check() { const w = want(), now = [!!w.covers, w.prefetch ? w.issue : 0, !!w.global, !!w.videos, blocked()].join(); if (now !== asked) { asked = now; apply(); } },
+      check() { const w = want(), now = [!!w.covers, w.prefetch ? w.issue : 0, !!w.global, !!w.videos, !!w.catalogue, blocked()].join(); if (now !== asked) { asked = now; apply(); } },
       // The page is about to use the other source: nothing goes on in the background, whatever option is on.
       hold() { held = true; asked = null; this.check(); return queue; },
       set(value) { option.set(value); status = { ...status, state: 'idle' }; if (value) run(() => records.remove(STATE)); asked = null; this.check(); return queue; },
@@ -206,7 +217,7 @@
       const sizes = (s?.groups || []).map(g => `${g.kind === 'videos' ? t('Video', 'Videos') : t('Immagini', 'Images')}: ${g.saving ? t('salvataggio in corso', 'being stored') : `${mb(g.done)} / ${mb(g.total)} MB`}`).join(' · ');
       const words = {
         idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : paused() ? t('In attesa: riprendi il download globale o attiva un’altra opzione.', 'Waiting: resume the global download or turn on another option.') : about,
-        running: `${sizes}. ${t('Puoi chiudere il Reader. Le risorse aumentano quando un gruppo è completo.', 'You can close the Reader. The resources go up when a group is complete.')}`,
+        running: `${sizes}. ${t('Puoi chiudere il Reader.', 'You can close the Reader.')}`,
         slow: `${sizes}. ${t('Il browser è fermo: intanto scarica il Reader.', 'The browser is not moving: the Reader downloads meanwhile.')}`,
         stopping: t('Interruzione in corso…', 'Stopping…'),
         foreground: t('Nessun altro file da affidare al browser.', 'Nothing else to hand to the browser.'),

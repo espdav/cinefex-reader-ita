@@ -31,7 +31,7 @@ async function setup({ limitless = true, estimate } = {}) {
     const body = how === 'bad' ? new Uint8Array(v.size) : how === 'short' ? v.body.slice(0, 40) : how === 'whole' ? v.body : v.body.slice(from);
     return new Response(stream(body, 10, async at => { if (options.signal.aborted) throw new DOMException('x', 'AbortError'); await s.during?.(v, at + from); if (options.signal.aborted) throw new DOMException('x', 'AbortError'); }), { status: from && how !== 'whole' ? 206 : 200 });
   };
-  s.v = create({ store, videos: [A, B, C], wanted: () => s.issue, quiet: () => !s.busy, playing: () => s.playing, background: v => s.background.includes(v.file), use: () => s.use, released: () => { s.released++; }, estimate: async () => estimate ? { quota: estimate.quota, usage: estimate.usage + [...db.data.parts.values()].reduce((n, p) => n + p.value.blob.size, 0) } : null,
+  s.v = create({ store, videos: [A, B, C], wanted: () => s.issue, catalogue: () => !!s.all, calm: () => !s.images, from: () => s.from || 1, quiet: () => !s.busy, playing: () => s.playing, background: v => s.background.includes(v.file), use: () => s.use, released: () => { s.released++; }, estimate: async () => estimate ? { quota: estimate.quota, usage: estimate.usage + [...db.data.parts.values()].reduce((n, p) => n + p.value.blob.size, 0) } : null,
     link: async v => { if (s.linkError) throw s.linkError; return 'https://s3.x/' + v.file; }, fetch: s.fetch, clock: () => s.clock, count: (event, n = 1) => { s.count[event] = (s.count[event] || 0) + n; }, lock: work => work(!s.elsewhere),
     setTimeout: (f, ms) => { if (ms <= 300) return setTimeout(f, 0); const id = {}; s.timers.set(id, f); return id; }, clearTimeout: id => { s.timers.delete(id); if (id && !(id.constructor === Object)) clearTimeout(id); } });
   s.idle = async () => { for (let i = 0; i < 12; i++) { await tick(1); await s.v.settled(); } };
@@ -99,6 +99,25 @@ test('with the Reader closed the last issue is completed: images, then its video
   assert.deepEqual(choose({ prefetch: true, issue: 132 }), ['132-1.bin', '132-2.bin']); assert.deepEqual(choose({ global: true }, { groups: groups.filter(g => g.id !== '132-2') }), ['home.bin', '132-1.bin', '140-1.bin']);
   assert.deepEqual(choose({ prefetch: true, videos: true, issue: 132 }, { videoFree: 80 }), ['132-1.bin', '132-2.bin', 'b.mp4']);
   assert.equal(Core.keeps({ issue: 132, for: ['videos'], video: A }, { prefetch: true, issue: 132 }), false); assert.equal(Core.keeps({ issue: 132, for: ['videos'], video: A }, { videos: true, issue: 1 }), true);
+});
+test('the global download asks for every video: those of the open issue first, a group at a time; the images never do', () => {
+  assert.deepEqual(choose({ catalogue: true }), ['a.mp4', 'b.mp4', 'c.mp4']); assert.deepEqual(choose({ catalogue: true, videos: true, issue: 12 }), ['c.mp4', 'a.mp4', 'b.mp4']);
+  assert.deepEqual(choose({ catalogue: true }, { videoFree: 120 }), ['a.mp4']); assert.deepEqual(choose({ global: true }).filter(n => /mp4/.test(n)), []);
+  const big = [1, 2, 3].map(n => ({ id: n + '-video', page: 'video/' + n, video: { file: n + '.mp4', issue: n }, files: [{ url: 'v' + n, size: 3e8 }] })); assert.deepEqual([choose({ catalogue: true }, { groups: big }).length, choose({ videos: true, issue: 1 }, { groups: big }).length], [1, 1]);
+  const pack = { issue: 12, for: ['catalogue'], video: C }; assert.deepEqual([Core.keeps(pack, { videos: true, issue: 132 }), Core.keeps(pack, { catalogue: true })], [false, true], 'paused: only the videos of the catalogue stop');
+});
+test('with the global download: after its images, all the issues; paused, only the open issue goes on', async () => {
+  let s = await setup(); s.issue = 0; s.all = true; s.images = true; await s.go(); assert.deepEqual([s.calls, s.v.status().state, s.v.turn()], [[], 'waiting', false], 'the images are not held back');
+  s.images = false; await s.go(); assert.deepEqual([s.calls, s.v.status().state, s.v.status().total], [['c.mp4', 'a.mp4', 'b.mp4'], 'done', 3]);
+  s = await setup(); s.issue = 132; s.all = true; s.images = true; await s.go(); assert.deepEqual([s.calls, s.v.status().state], [['a.mp4', 'b.mp4'], 'waiting']);
+  s = await setup(); s.issue = 0; s.all = true; s.during = (v, at) => { if (at === 40) { s.all = false; s.v.check(); } }; await s.go(); assert.deepEqual([s.calls, s.v.status().state, (await s.store.get(C.url)).received], [['c.mp4'], 'idle', 32]);
+  s.during = null; s.all = true; await s.go(); assert.equal(s.calls[1], 'c.mp4@32'); assert.ok(await s.whole(C));
+});
+test('the catalogue starts from the issue opened last and never deletes a stored video', async () => {
+  let s = await setup(); s.issue = 0; s.all = true; s.from = 100; await s.go(); assert.deepEqual(s.calls, ['a.mp4', 'b.mp4', 'c.mp4']);
+  s = await setup({ estimate: { quota: 256 * 1048576 + 1000, usage: 860 } }); s.issue = 0; s.all = true; await s.go();
+  assert.ok(await s.whole(C)); assert.deepEqual([s.v.status().state, s.v.status().done], ['full', 1]); const n = s.calls.length; await s.go(); assert.equal(s.calls.length, n);
+  assert.equal(await s.v.free(0), Store.LIMIT - C.size);
 });
 test('the Service Worker stores the videos in parts and stops if the plan is withdrawn', async () => {
   const go = async (answer, during) => {

@@ -432,7 +432,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 **Video su PC, valore mediano di tre misure:** Backblaze privato supera la soglia: avvio 0,64 s e salto avanti 0,51 s (10 MB), 1,04 s e 0,6 s (41 MB). Archive.org non è partito entro 90 s.
 
-**«Includi video»:** realizzato nel prototipo per i 26 video del fascicolo 132 e controllato con prove automatiche. Per l'uso reale servono la nuova versione dell'archivio su Cloudflare e la regola CORS del bucket Backblaze per `https://espdav.github.io`.
+**«Includi video»:** opzione separata, valida per il prefetch e per il download globale; realizzata nel prototipo per i 26 video del fascicolo 132 e controllata con prove automatiche. Per l'uso reale servono la nuova versione dell'archivio su Cloudflare e la regola CORS del bucket Backblaze per `https://espdav.github.io`.
 
 **Archive.org:** resta come riserva, per decisione dell'utente e secondo RL-29. Si sceglie con il pulsante della fonte e subentra da solo se un file manca nel nuovo archivio.
 
@@ -441,7 +441,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [ ] L'archivio privato con codice personale funziona su Lenovo e Pixel e il pre-caching prosegue a Reader chiuso. Blocco senza codice e velocità su PC: verificati.
 - [x] Backblaze B2 privato, provato su PC con i due video neutri, rispetta il requisito dell'utente: avvio e salto avanti entro 1 s (10 MB) e 2 s (41 MB), valore mediano di tre misure.
 - [ ] La stessa prova dei video è superata su Lenovo e Pixel.
-- [ ] «Includi video» è verificato dall'utente nel browser: download, riproduzione dalla copia salvata e completamento a Reader chiuso.
+- [ ] «Includi video» è verificato dall'utente nel browser, con il prefetch e con il download globale: download, riproduzione dalla copia salvata e completamento a Reader chiuso.
 - [ ] I file veri dei fascicoli 1, 12 e 132 e delle copertine sono caricati negli archivi privati e verificati dall'utente nel Reader.
 - [ ] `private-archive.html`, oggi limitata ai fascicoli 1, 12 e 132, scarica tutti i fascicoli nella stessa cartella dell'utente senza riscaricare i file già corretti (AGENTS, RL-30).
 - [ ] `carica-cloudflare.cmd` è verificato dall'utente sul PC con l'archivio dei tre fascicoli. Provato finora con Wrangler reale e un Cloudflare simulato (19.014 file, interruzione e ripresa).

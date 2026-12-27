@@ -22,7 +22,7 @@ async function setup({ issues = [1, 1, 12, 132], size = 1000, budget = 1e9, esti
     if (s.hold) return;
     return Core.settle({ result, records, store, crc32, clock: () => s.clock, registration: { matchAll: async () => job.urls.map(url => {
       const code = answer(url.replace('https://a/', '')), body = bodies.get(url.replace('https://a/', ''));
-      return { request: { url }, responseReady: code === 0 ? Promise.reject(Error('aborted')) : Promise.resolve(code === 'bad' ? new Response(new Blob([new Uint8Array(body.size)])) : new Response(code === 200 ? body : '', { status: code })) };
+      return { request: { url }, get responseReady() { return code === 0 ? Promise.reject(Error('aborted')) : Promise.resolve(code === 'bad' ? new Response(new Blob([new Uint8Array(body.size)])) : new Response(code === 200 ? body : '', { status: code })); } };
     }) } });
   };
   const manager = { get: async () => s.live || undefined, fetch: async (id, urls) => {
@@ -162,4 +162,22 @@ test('still for ever: when the Reader has downloaded everything the browser is s
 });
 test('without a connection the browser is only waiting', async () => {
   const s = await setup(); s.online = () => false; s.p.check(); await s.idle(); for (let i = 0; i < 4; i++) await s.wait(50000); assert.deepEqual([s.fetches.length, s.p.status().state], [1, 'running']);
+});
+
+test('with the Reader open the files are stored as they arrive, in any order; the end adds only the rest', async () => {
+  const s = await setup(), here = new Set(), read = []; s.p.check(); await s.idle(); const urls = s.live.urls, store = { generation: async () => 0, present: async u => new Set(u.filter(x => s.assets.has(x))), progress: async () => ({ bytes: s.assets.size * 1000 }), commit: async (i, b) => { s.assets.set(i.url, b); } };
+  const registration = { matchAll: async () => urls.map(url => ({ request: { url }, get responseReady() { read.push(url); return here.has(url) ? Promise.resolve(new Response(s.bodies.get(url.slice(10)))) : new Promise(() => {}); } })) };
+  let told = 0; const job = {}, go = more => Core.gather({ registration, records: s.records, store, crc32, job, late: 5, saved: () => told++, ...more });
+  await go(); assert.equal(s.assets.size, 0); here.add(urls[4]).add(urls[2]); await go(); assert.deepEqual([s.assets.size, told, s.meta.has(Core.PLAN)], [4, 2, true]);
+  read.length = 0; await go(); assert.deepEqual(read.sort(), [0, 1, 3].map(i => urls[i]).sort(), 'what is stored is not read again');
+  here.add(urls[0]); await go({ going: () => false }); assert.equal(s.assets.size, 4);
+  s.meta.get(Core.PLAN).stop = true; await go(); assert.equal(s.assets.size, 4); s.meta.get(Core.PLAN).stop = false;
+  s.meta.get(Core.PLAN).budget = 4500; await go(); assert.deepEqual([s.assets.size, job.full], [4, true]); s.meta.get(Core.PLAN).budget = 1e9;
+  const out = await s.finish('success'); assert.deepEqual([out.saved, s.assets.size, out.full], [6, 10, false]);
+});
+test('damaged or refused files are left to the end, which reports them; a withdrawn plan stores nothing', async () => {
+  const s = await setup(); s.p.check(); await s.idle(); const job = {}, store = { generation: async () => 0, present: async () => new Set(), progress: async () => ({ bytes: 0 }), commit: async i => { s.assets.set(i.url, 1); s.meta.delete(Core.PLAN); } };
+  const answer = [() => Promise.reject(Error('x')), () => Promise.resolve(new Response('', { status: 404 })), () => Promise.resolve(new Response('bad')), u => Promise.resolve(new Response(s.bodies.get(u.slice(10)))), () => new Promise(() => {})];
+  await assert.rejects(Core.gather({ registration: { matchAll: async () => s.live.urls.map((url, i) => ({ request: { url }, get responseReady() { return answer[i](url); } })) }, records: s.records, store, crc32, job, late: 5 }), { code: 'STALE' });
+  assert.deepEqual([s.assets.size, s.meta.has(Core.STATE), job.seen.size], [1, false, 3]);
 });

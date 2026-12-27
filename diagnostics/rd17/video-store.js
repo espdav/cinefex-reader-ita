@@ -5,7 +5,7 @@
   else root.CinefexRD17VideoStore = factory();
 })(typeof globalThis === 'undefined' ? this : globalThis, () => {
   'use strict';
-  const DATABASE = 'cinefex-rd17-videos-v1', LIMIT = 2e9, PART = 4 * 1048576;
+  const DATABASE = 'cinefex-rd17-videos-v1', WRITING = 'cinefex-rd17-video-writing', LIMIT = 2e9, PART = 4 * 1048576;
   const table = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
   const add = (crc, bytes) => { for (let i = 0; i < bytes.length; i++) crc = table[(crc ^ bytes[i]) & 255] ^ (crc >>> 8); return crc >>> 0; };
   const fail = (message, code) => Object.assign(Error(message), { code });
@@ -93,5 +93,5 @@
   // The issues opened longest ago lose their videos first; `keep` (the current issue) never does.
   function oldest(rows, use, keep) { return rows.filter(r => r.issue !== keep).sort((a, b) => (use[a.issue] || 0) - (use[b.issue] || 0) || a.at - b.at); }
   const bytes = rows => rows.reduce((sum, r) => sum + r.received, 0);
-  return { DATABASE, LIMIT, PART, open, create, matches, oldest, bytes, fail };
+  return { DATABASE, WRITING, LIMIT, PART, open, create, matches, oldest, bytes, fail };
 });
