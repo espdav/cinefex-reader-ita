@@ -11,7 +11,7 @@
   // without «index.html» are not sent to the shell.
   const direct = href => href.replace(/\/index\.html(?=[?#]|$)/, '/');
   if (parent !== window) { parent.location.replace(direct(location.href)); return; }
-  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-22', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, LIMIT = 25 * 1048576;
+  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-23', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, SLOW = 2000, LIMIT = 25 * 1048576;
   const cache = { database: 'cinefex-rd17-private-v1', old: 'cinefex-rd17-prototype-v1' /* Neutral files. */, enabledKey: 'cinefex-rd17-cache-enabled' };
   const original = { image: sources.image, release: sources.releaseImage };
   const table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0; });
@@ -62,17 +62,32 @@
   const OFFLINE = 'cinefex-rd17-offline-v1', offline = () => { try { return 'caches' in window && localStorage.getItem('cinefex-rd17-offline') !== '0'; } catch { return false; } };
   const remember = data => { if (offline()) caches.open(OFFLINE).then(cache => cache.put(BASE + 'index.json', new Response(JSON.stringify(data)))).catch(() => {}); };
   const remembered = async () => { try { return offline() && await caches.has(OFFLINE) ? await (await (await caches.open(OFFLINE)).match(BASE + 'index.json'))?.json() || null : null; } catch { return null; } };
+  // The stored files can be looked up / the cache accepts files. The page never waits more than a few seconds for the first.
+  let opened, started;
+  const storage = Promise.race([new Promise(done => { opened = done; }), new Promise(done => setTimeout(done, 5000))]), running = new Promise(done => { started = done; });
+  const cacheOn = () => { try { return localStorage.getItem(cache.enabledKey) === '1'; } catch { return false; } };
   let index = null, indexRetry = 0, without = new Map(), known = new Map(), groups = [];
   const files = () => {
     if (index || Date.now() < indexRetry) return index || Promise.resolve(without);
-    return index = get(address('index.json'), { cache: 'no-cache' }, r => r.json()).then(data => {
+    let settled = false;
+    const online = get(address('index.json'), { cache: 'no-cache' }, r => r.json()).then(data => {
+      settled = true;
       if (data.schemaVersion !== 1 || !data.private) throw fail('INDEX', 'OUTDATED');
       denied = outdated = false; remember(data);
-      return use(data);
-    }).catch(async error => { denied = error.status === 403; outdated = error.code === 'OUTDATED'; index = null; indexRetry = Date.now() + PAUSE; stats.errors++;
+      use(data);
+      return index = Promise.resolve(known), known;
+    }).catch(async error => { settled = true; denied = error.status === 403; outdated = error.code === 'OUTDATED'; stats.errors++;
       const copy = error.code === 'NETWORK' && await remembered();
-      return without = copy ? use(copy) : new Map();
+      without = copy ? use(copy) : new Map();
+      index = null; indexRetry = Date.now() + PAUSE; // Only now: whoever asks in the meantime waits for the copy too.
+      return without;
     });
+    // A network that is there but does not answer: after a moment the copy on this device is used.
+    const copy = new Promise(done => setTimeout(async () => {
+      const data = !settled && await remembered();
+      if (data && !settled) done(use(data));
+    }, navigator.onLine === false ? 0 : SLOW));
+    return index = Promise.race([online, copy]);
   };
   function use(data) {
     groups = data.groups; films.splice(0, films.length, ...data.videos || []);
@@ -130,18 +145,24 @@
   async function find(url) {
     const file = (await files()).get(url);
     if (!file) return null;
+    if (cacheOn()) await storage; // Asked too early, a stored file would be downloaded again.
     const stored = await window.CinefexRD17Cache?.lookup(url, file);
     if (stored) return { blob: stored, from: 'stored' };
     try {
       const bytes = await part(file);
+      keepAll(file);
       if (crc32(bytes) !== file.crc32) { stats.errors++; return null; }
       return { blob: new Blob([bytes], { type: /\.otf$/i.test(url) ? 'font/otf' : bytes[0] === 0x89 ? 'image/png' : 'image/jpeg' }), from: 'external' };
     } catch { return null; }
   }
+  // What has just been downloaded is stored at once, with the rules and the queue of the cache: this file first, then
+  // the others received with it.
+  // The background download is not asked for pages that are arriving, or that arrived a moment ago and are being stored.
+  const received = new Map(), arriving = url => { const group = known.get(url)?.group; return !!group && cacheOn() && (packs.has(group.page) || Date.now() - (received.get(group.page) || 0) < 30000); };
+  const keepAll = file => received.set(file.group.page, Date.now()) && running.then(() => { for (const f of [file, ...file.group.files.filter(other => other.url !== file.url)]) window.CinefexRD17Cache?.seen(f.url, f); });
   function count(url, from) {
     for (const name of ['archive', 'external', 'stored']) stats[name][name === from ? 'add' : 'delete'](url);
     show();
-    if (from === 'external') window.CinefexRD17Cache?.seen(url, known.get(url));
   }
 
   // Images of the Reader interface and of Reading Mode.
@@ -286,7 +307,7 @@
     return;
   }
   files();
-  window.CinefexRD17 = { address, code: () => code, denied: () => denied, outdated: () => outdated, cache, files, known: () => known, groups: () => groups, videos: () => films, part, folder, italian };
+  window.CinefexRD17 = { opened, started, arriving, address, code: () => code, denied: () => denied, outdated: () => outdated, cache, files, known: () => known, groups: () => groups, videos: () => films, part, folder, italian };
   const engine = new URL('../../assets/js/media-cache/', here);
   window.CinefexMediaCacheConfig = Object.freeze({ embedded: false, version: VERSION, catalogue: here.href, source: 'Cloudflare' });
   const style = document.createElement('link');

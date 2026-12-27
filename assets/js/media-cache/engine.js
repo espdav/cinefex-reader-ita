@@ -346,11 +346,9 @@
     async function seen(url, meta) {
       if (halted() || failed.has(url)) return;
       await loadCovers().catch(() => {}); // Tells covers from the other images.
-      if (halted()) return;
+      if (halted() || !enabled('seen')) return; // One active option is enough, whichever it is.
       const item = issue.items.get(url) || makeItem(url, meta?.size, meta?.crc);
       if (!item || lanes.reader.has(url) || active?.item.url === url) return;
-      // With only the covers option on, nothing but covers is stored.
-      if (!cacheOn() && (!enabled('covers') || !covers?.has(url))) return;
       if (Storage.matches(await store.get(url), item) || halted()) return;
       lanes.seen.set(url, item);
       emit();
@@ -547,7 +545,6 @@
       setLookup(!blocked && (cacheOn() || on('covers')));
       if (!blocked && !suspended && !clearing) {
         if (!enabled('seen')) emptyLane('seen');
-        else if (!cacheOn()) for (const url of [...lanes.seen.keys()]) if (!covers?.has(url)) lanes.seen.delete(url);
         if (!enabled('covers')) emptyLane('covers'); else if (!built.has('covers')) fillLane('covers', loadCovers);
         if (!enabled('prefetch') || !issue.number) emptyLane('prefetch'); else if (!built.has('prefetch')) fillLane('prefetch', prefetchItems);
         if (!enabled('reader') || !pageUrls.length) emptyLane('reader'); else if (!built.has('reader')) fillReader();

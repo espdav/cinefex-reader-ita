@@ -56,7 +56,7 @@
     PREFIX,
     CATEGORIES: [...Engine.CATEGORIES, 'videos'], // One more column in the diagnostics.
     createEngine(deps) {
-      store = deps.store;
+      store = deps.store; archive.opened?.();
       const prefs = { get: key => deps.prefs.get(own(key)), set: (key, value) => deps.prefs.set(own(key), value) };
       const read = (name, fallback) => deps.prefs.get(PREFIX + name) ?? fallback;
       // The neutral files of the first tests are thrown away once, and the catalogue is checked again from the start.
@@ -101,7 +101,7 @@
         const present = videos ? async urls => new Set([...await store.present(urls), ...await videos.present(urls)]) : store.present;
         const wanted = () => continues() ? { covers: read('covers') === '1', prefetch: read('prefetch') === '1', issue: visited(), videos: withVideos(), catalogue: everyVideo(), global: read('global') === '1' && read('globalState') === 'running' } : {};
         const group = (ids, more) => { const rest = ids === Core.IMAGES ? Core.VIDEOS : Core.IMAGES; return Precache.create({
-          ids, records, option, blocked, wanted, address: archive.address, store: { ...store, present }, other: () => records.get(rest.PLAN), trouble: () => archive.denied?.() ? 'denied' : archive.outdated?.() ? 'outdated' : null,
+          ids, records, option, blocked, wanted, address: archive.address, store: { ...store, present }, arriving: archive.arriving, other: () => records.get(rest.PLAN), trouble: () => archive.denied?.() ? 'denied' : archive.outdated?.() ? 'outdated' : null,
           budget: () => Math.max(1, Math.min(8, Number(read('budget', '6')) || 6)) * real.GB, from: start, estimate: () => navigator.storage.estimate(), manager: worker.manager,
           remove: async () => { if (!await records.get(rest.PLAN)) await worker.remove(); }, // Not while the other group is being put away.
           lock: navigator.locks ? work => navigator.locks.request(ids.ID, work) : undefined,
@@ -128,6 +128,7 @@
           if (worker.supported) refused = await background().catch(() => true);
           // The user chose to go on with the Reader closed: opening it again is not a new start.
           await real.start({ ...options, resumed: options?.resumed || (continues() && !refused) });
+          archive.started?.();
           real.subscribe(refresh);
           videos?.check();
           if (!precache) return;

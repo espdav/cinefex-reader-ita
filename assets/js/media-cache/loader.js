@@ -2,7 +2,7 @@
    ENABLED=false restores the plain Archive.org path everywhere and keeps the files already stored. */
 (() => {
   'use strict';
-  const ENABLED = true, VERSION = '11';
+  const ENABLED = true, VERSION = '12';
   const context = window.CinefexRD13Context;
   if (!context || context.prototype) return; // The prototype has its own loader, database and flag.
   if (!ENABLED) { try { localStorage.removeItem(context.enabledKey); } catch {} return; }
@@ -26,7 +26,11 @@
       image.src = src;
     }, { capture: true });
   }
-  const tell = (method, ...args) => { try { (embedded ? parent : window).CinefexMediaCache?.[method](...args)?.catch?.(() => {}); } catch {} };
+  const tell = (method, ...args) => { try {
+    const host = embedded ? parent : window;
+    if (host.CinefexMediaCache) host.CinefexMediaCache[method](...args)?.catch?.(() => {});
+    else host.addEventListener('cinefexmediacacheready', () => tell(method, ...args), { once: true }); // Shown while the cache was starting.
+  } catch {} };
   const sources = window.CinefexSources, showImage = sources?.image;
   if (showImage) sources.image = (image, url) => {
     if (/^https:/i.test(url)) {

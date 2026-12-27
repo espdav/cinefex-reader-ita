@@ -118,7 +118,7 @@
       const skip = last?.failed || [], asked = { ...want() };
       if ((asked.videos || asked.catalogue) && !deps.videosReady()) asked.videos = asked.catalogue = false; // The archive has just refused: later.
       const videoFree = asked.videos || asked.catalogue ? await deps.videoFree(asked.videos ? asked.issue : 0) : 0; // Only the open issue replaces older videos.
-      const next = Core.choose({ groups: list, want: asked, from: from(), stored: await store.present(files), skip: [...skip, ...(other?.packs || []).map(p => p.page)], room, videoFree, free: budget() - (await store.progress()).bytes });
+      const next = Core.choose({ groups: list, want: asked, from: from(), stored: new Set([...await store.present(files), ...files.filter(url => deps.arriving?.(url))]), skip: [...skip, ...(other?.packs || []).map(p => p.page)], room, videoFree, free: budget() - (await store.progress()).bytes });
       // What is left (too little space, unavailable files, or nothing) is up to the options themselves.
       if (!next.packs.length) { show({ state: 'foreground' }); again(WAIT); return; }
       if (blocked() || next.packs.some(p => !Core.keeps(p, want()))) { again(0); return; } // Changed while reading.

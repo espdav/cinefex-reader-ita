@@ -294,7 +294,7 @@ test('an image shown on any page is stored at once with every option; never whil
   for (const [prefs, name, expected] of [
     [{ prefetch: 1 }, 'c1.jpg', true], [{ prefetch: 1 }, 'p1.jpg', true],
     [{ global: 1, globalState: 'paused', limit: 'browser' }, 'p1.jpg', true],
-    [{ covers: 1 }, 'c2.jpg', true], [{ covers: 1 }, 'p1.jpg', false],
+    [{ covers: 1 }, 'c2.jpg', true], [{ covers: 1 }, 'p1.jpg', true],
     [{}, 'c1.jpg', false], [{ global: 1, globalState: 'paused' }, 'c1.jpg', false],
   ]) {
     const w = await browser({ prefs }), e = await w.tab();
@@ -613,7 +613,7 @@ test('clearing during a transfer rejects the late write', async () => {
 test('all 172 issues, home, Browse, Search and the session shell load the production cache; the prototype stays separate', () => {
   const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
   for (const file of pages) {
-    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=11');
+    const html = read(file), source = html.indexOf('local-source.js?v=rd13-1'), loader = html.indexOf('media-cache/loader.js?v=12');
     assert.ok(source > 0 && loader > source, file);
     assert.equal(html.split('media-cache/loader.js').length, 2, file);
   }

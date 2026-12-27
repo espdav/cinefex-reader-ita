@@ -56,6 +56,11 @@ test('covers only stores the covers', async () => {
   const s = await setup(); s.engine.setCovers(true); await s.settle();
   assert.deepEqual([s.packs, s.store.assets.size], [['page/home.bin'], 12]);
 });
+test('with one option on, whichever it is, an image just shown is stored', async () => {
+  const s = await setup(), group = s.groups.find(g => g.files.length > 1 && !g.id.startsWith('home')); s.engine.setCovers(true); await s.settle();
+  for (const f of group.files) s.w.CinefexRD17Cache.seen(f.url, s.known.get(f.url)); await s.settle();
+  assert.ok(group.files.every(f => s.store.assets.has(f.url))); assert.equal(s.packs.filter(p => p === group.page).length, 1);
+});
 test('with the local folder in use the cache rests and is kept', async () => {
   const s = await setup(); s.engine.setCovers(true); await s.settle();
   s.state.folder = true; s.engine.folderChanged(false); s.engine.setPrefetch(true); s.engine.setIssue(1, s.real(1)); await s.settle();

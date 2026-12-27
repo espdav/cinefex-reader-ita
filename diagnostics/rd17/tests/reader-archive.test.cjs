@@ -6,7 +6,7 @@ test.after(() => fs.rmSync(folder, { recursive: true, force: true }));
 const built = import('../build-neutral-files.mjs').then(m => { m.build(folder); const file = path.join(folder, 'index.json'), index = { ...JSON.parse(fs.readFileSync(file)), private: true }; fs.writeFileSync(file, JSON.stringify(index)); return index.groups; });
 const wait = (ms = 25) => new Promise(r => setTimeout(r, ms));
 
-async function page({ search = '?rd17-prototype=1', status = { connected: false, needsPermission: false }, answer, stored = {} } = {}) {
+async function page({ extra = {}, search = '?rd17-prototype=1', status = { connected: false, needsPermission: false }, answer, stored = {} } = {}) {
   const groups = await built, calls = [], shown = [], released = [], blobs = new Map(), listeners = {}, clicks = [], frame = { isConnected: true, contentWindow: { replies: [], postMessage(m) { this.replies.push(m); } } }, images = [];
   const fetch = async (url, options) => {
     const name = url.replace('https://cinefex-reader-db.pages.dev/', ''); calls.push(name);
@@ -16,7 +16,7 @@ async function page({ search = '?rd17-prototype=1', status = { connected: false,
   const element = () => Object.assign(new EventTarget(), { dataset: {}, style: {}, setAttribute() {}, textContent: '' });
   const context = { prototype: false, database: 'd', enabledKey: 'k' };
   const w = {
-    localStorage: { getItem: k => stored[k] ?? null, setItem() {} }, DOMException, Promise,
+    navigator: {}, Response, ...extra, localStorage: { getItem: k => stored[k] ?? null, setItem() {} }, DOMException, Promise,
     location: new URL('https://x.test/cinefex/issues/1/index.html' + search), fetch, performance, setTimeout, clearTimeout, AbortController, URLSearchParams, Blob, Uint8Array, Uint32Array, Error, Date,
     URL: Object.assign(function (...a) { return new URL(...a); }, { createObjectURL: b => { const u = 'blob:' + blobs.size; blobs.set(u, b); return u; }, revokeObjectURL: u => released.push(u) }),
     addEventListener: (type, fn, options) => (listeners[type] ??= []).push({ fn, options }), CinefexRD13Context: context,
@@ -118,4 +118,35 @@ test('private archive without the code: Archive.org, and the reason is shown', a
   assert.equal((await p.image(url)).src, url); assert.deepEqual(p.calls, ['index.json']); assert.match(p.w.badge.textContent, /codice mancante o errato/);
   const old = await page({ answer: name => name === 'index.json' ? Response.json({ schemaVersion: 1, neutral: true, groups: [] }) : null });
   assert.equal((await old.image(url)).src, url); assert.match(old.w.badge.textContent, /Archivio da aggiornare/); assert.deepEqual([old.w.CinefexRD17.outdated(), old.w.CinefexRD17.denied()], [true, false]);
+});
+
+const FLAG = 'cinefex-rd17-cache-enabled';
+test('a stored image waits for the storage to open instead of being downloaded again', async () => {
+  const p = await page({ stored: { [FLAG]: '1' } }), url = p.groups[1].files[0].url, shown = p.image(url);
+  await wait(60); assert.deepEqual(p.calls, ['index.json']);
+  p.w.CinefexRD17Cache = { lookup: async () => new Blob(['x']), seen() {} }; p.w.CinefexRD17.opened();
+  assert.match((await shown).src, /^blob:/); assert.deepEqual(p.calls, ['index.json']);
+});
+test('everything received is offered to the cache once it has started, the image on screen first', async () => {
+  const p = await page(), group = p.groups[1], seen = [];
+  await p.image(group.files[1].url); await wait(); assert.equal(seen.length, 0);
+  p.w.CinefexRD17Cache = { lookup: async () => null, seen: (url, f) => seen.push([url, f.size]) }; p.w.CinefexRD17.started(); await wait();
+  assert.deepEqual(seen, [group.files[1], ...group.files.filter((f, i) => i !== 1)].map(f => [f.url, f.size]));
+});
+test('a network that does not answer: the copy of the index on this device is used, then the new one', async () => {
+  const text = fs.readFileSync(path.join(folder, 'index.json'), 'utf8'), caches = { has: async () => true, open: async () => ({ match: async () => new Response(text), put: async () => {} }) };
+  let answer; const p = await page({ extra: { caches, navigator: { onLine: false } }, answer: n => n === 'index.json' && new Promise(done => { answer = done; }) });
+  const files = await p.w.CinefexRD17.files(); assert.equal(files.size, p.groups.flatMap(g => g.files).length);
+  answer(new Response(text)); await wait(); assert.notEqual(await p.w.CinefexRD17.files(), files); assert.deepEqual(p.calls, ['index.json']);
+});
+test('without a network every image waits for the copy of the index, also those asked while it is being read', async () => {
+  const text = fs.readFileSync(path.join(folder, 'index.json'), 'utf8'), caches = { has: async () => { await wait(40); return true; }, open: async () => ({ match: async () => new Response(text), put: async () => {} }) };
+  const p = await page({ extra: { caches }, answer: () => { throw new TypeError('offline'); } }); await wait(10);
+  assert.equal((await p.w.CinefexRD17.files()).size, p.groups.flatMap(g => g.files).length);
+});
+test('a page just received is not given to the background download, only while the cache is on', async () => {
+  const stored = { [FLAG]: '1' }, p = await page({ stored }), [a, b] = [p.groups[1].files[0].url, p.groups[2].files[0].url];
+  p.w.CinefexRD17.opened(); await p.image(a);
+  assert.deepEqual([p.w.CinefexRD17.arriving(a), p.w.CinefexRD17.arriving(b)], [true, false]);
+  delete stored[FLAG]; assert.equal(p.w.CinefexRD17.arriving(a), false);
 });
