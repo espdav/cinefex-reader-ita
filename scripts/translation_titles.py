@@ -8,6 +8,8 @@ from __future__ import annotations
 import json,re
 from pathlib import Path
 
+from translation_prompt import VFX_TERMS
+
 _DATA=json.loads((Path(__file__).with_name("official_titles_it.json")).read_text(encoding="utf-8"))
 WORKS:dict[str,str]=_DATA["works"]
 NAMES:list[str]=_DATA["names"]
@@ -28,9 +30,20 @@ _EXACT=dict(_WORKS)
 _KEPT=sorted({words(value) for value in [*NAMES,*WORKS.values()]},key=len,reverse=True)
 
 
+_TECHNICAL=sorted({words(term) for term in (*VFX_TERMS,*_DATA["technical_terms"])},key=len,reverse=True)
+
+
+def technical(source:str)->bool:
+    """A title made only of established VFX terms, which stay in English everywhere (RL-10)."""
+    rest=f" {words(source)} "
+    for term in _TECHNICAL:
+        while f" {term} " in rest: rest=rest.replace(f" {term} "," | ")
+    return "|" in rest and not re.search(r"[^\W_]",rest)
+
+
 def official(source:str)->str|None:
-    """The Italian title when the source is exactly the title of a known work."""
-    return _EXACT.get(words(source))
+    """The title to use when it is not the model's choice: that of a known work, or a technical term left as it is."""
+    return _EXACT.get(words(source)) or (source if technical(source) else None)
 
 
 def works_in(text:str,titles:bool=False)->list[tuple[str,str]]:

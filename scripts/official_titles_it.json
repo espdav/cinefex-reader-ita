@@ -1,5 +1,5 @@
 {
- "_note": "Titoli italiani ufficiali delle opere citate nei titoli di Cinefex (RL-10). Un valore uguale all'originale indica che in Italia il titolo resta quello. names: nomi e forme che restano invariati. Non viene modificato dall'agente. only_in_titles: opere con remake od omonimi, o nomi di personaggi, che nel testo degli articoli possono indicare altro: valgono solo nei fascicoli che le hanno nei titoli.",
+ "_note": "Titoli italiani ufficiali delle opere citate nei titoli di Cinefex (RL-10). Un valore uguale all'originale indica che in Italia il titolo resta quello. names: nomi e forme che restano invariati. technical_terms: termini tecnici VFX che si aggiungono a quelli delle istruzioni (VFX_TERMS); un titolo formato solo da questi termini resta in inglese. Non viene modificato dall'agente. only_in_titles: opere con remake od omonimi, o nomi di personaggi, che nel testo degli articoli possono indicare altro: valgono solo nei fascicoli che le hanno nei titoli.",
  "works": {
   "Star Trek: The Motion Picture": "Star Trek: Il film",
   "Star Wars": "Star Wars",
@@ -728,6 +728,9 @@
   "Vx3",
   "Walter Murch",
   "Willis O'Brien"
+ ],
+ "technical_terms": [
+  "Computer imaging"
  ],
  "only_in_titles": [
   "The Thing",

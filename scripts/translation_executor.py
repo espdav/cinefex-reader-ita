@@ -1037,7 +1037,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
             wrong=[(source,value,title_problem(source,value,story)) for source,value in zip(sources,values,strict=True)]
             wrong=[item for item in wrong if item[2]]
             if not wrong: return values
-            if attempt==MAX_TITLE_REQUESTS: raise ValueError(f"Issue {issue}: {len(wrong)} titles are not in Italian")
+            if attempt==MAX_TITLE_REQUESTS: raise ValueError(f"Issue {issue}: {len(wrong)} titles are not in Italian: "+", ".join(f"{'sidebar' if story else 'article'} {place+1}" for place,(source,value) in enumerate(zip(sources,values,strict=True)) if title_problem(source,value,story)))
             again=[source for source,_,_ in wrong]
             reasons="\n".join(f"- {source} → «{value}»: {problem}" for source,value,problem in wrong)
             fixed=dict(zip(again,ask_titles("Questi titoli sono stati rifiutati. Traducili in italiano, senza lasciare parole inglesi:\n"+reasons+"\n\n"+rule+build_story_titles_prompt(issue,again),

@@ -96,6 +96,14 @@ class TitleTests(unittest.TestCase):
    self.assertIsNone(title_problem(source,value,story),value)
   self.assertFalse([title for title in WORKS if title_problem(title,official(title),True) or "–" in official(title)])
 
+ def test_a_title_made_only_of_vfx_terms_stays_in_english(self):
+  for source in ("Computer imaging","COMPUTER IMAGING","Motion capture","Matte Painting & Compositing"):
+   self.assertEqual(official(source),source); self.assertIsNone(title_problem(source,source,True))
+  self.assertIsNotNone(title_problem("Computer imaging","Immagini al computer",True))
+  for source in ("Computer imaging today","Rendering the City","Virtual Reality","German special effects","–"):
+   self.assertIsNone(official(source)); self.assertIsNotNone(title_problem(source,source,True) if source!="–" else "")
+  self.assertIsNone(title_problem("Computer Imaging – An Apple for the Dreamsmiths","Computer imaging - Un apprendistato per i creatori di sogni"))
+
  def test_the_text_uses_official_titles_but_not_for_ordinary_words(self):
   self.assertEqual(glossary([],"The thing is, the day after we left. The Thing was remade. We saw The Right Stuff."),[{"original":"The Right Stuff","italian":"Uomini veri"}])
   works=glossary(["Outland"]); self.assertTrue(left_in_english("On Outland.","Per Outland.",works)); self.assertFalse(left_in_english("On Outland.","Per Atmosfera zero.",works))
