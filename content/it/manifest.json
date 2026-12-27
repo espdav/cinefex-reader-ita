@@ -293,7 +293,10 @@
         "30",
         "33",
         "34",
-        "37"
+        "37",
+        "41",
+        "41.2",
+        "43"
       ],
       "verified": false,
       "translation_complete": false,
@@ -319,7 +322,10 @@
         "30": "513410cdd884ed285e5f834aba70b9c9b5c9b3243a1c5ff0e00c86734f4549cd",
         "33": "bc060006365449b3370f9c0837b8845e0c766c092c239bcb5a765fceb492127f",
         "34": "69520c969db3ff7cebaddd7d450bc6472367e396825355f87b797b2360b75160",
-        "37": "f4deca91c2d2b709009d0e48ea9ddec27291d79ad14efecd7305e67e7bc5825c"
+        "37": "f4deca91c2d2b709009d0e48ea9ddec27291d79ad14efecd7305e67e7bc5825c",
+        "41": "43c2bab01369af94d2dbba327229ea260ab32fd223dcabd5b08d4c39d3ad4b2c",
+        "41.2": "4b21c0363ce25569eb860955a6c15aaad126764f47429c75057357025dfc3084",
+        "43": "10a2dfcc039dd659c3eec99563f78b4fbbe971a07df0e6debcc7429931c3e55b"
       }
     },
     "7": {
