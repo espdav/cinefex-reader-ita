@@ -7,7 +7,7 @@ Questo documento traduce in una procedura unica i gate manuali già definiti nel
 Il runtime di produzione è codice nuovo: i test 1–6, svolti sul prototipo, non lo coprono. Una sola sessione breve, dopo la pubblicazione, su PC e sui due Android. Aprire il sito **senza** `?rd13-prototype=1`.
 
 1. Con tutte le opzioni spente, sfogliare un fascicolo: deve comportarsi come prima.
-2. In «Informazioni» → «Spazio di archiviazione» attivare «Prefetch dei fascicoli visitati» e aprire un fascicolo diverso da 1, 12 e 132, per esempio il 130: il conteggio delle risorse deve salire mentre si legge, in Page e in Reading Mode.
+2. In «Informazioni» → «Spazio di archiviazione» attivare «Precaricamento dei fascicoli visitati» e aprire un fascicolo diverso da 1, 12 e 132, per esempio il 130: il conteggio delle risorse deve salire mentre si legge, in Page e in Reading Mode.
 3. Attivare «Download globale del catalogo» per circa un minuto, cambiare fascicolo, premere «Pausa» e poi «Riprendi». Non serve scaricare l'intero catalogo. Con Prefetch spento, in pausa le immagini devono arrivare da Archive.org e il conteggio non deve salire. Alla fine disattivarlo.
 4. Chiudere e riaprire il sito, tornare sullo stesso fascicolo e sfogliarlo: le pagine già scaricate devono apparire più rapidamente. Offline, le immagini scaricate devono essere visibili se la pagina è già aperta.
 5. In «Diagnostica download» annotare «Tempo medio per file»: Archive.org al passo 2, cache al passo 4. Ripetere una volta con un altro fascicolo.
@@ -36,7 +36,7 @@ Il runtime di produzione è codice nuovo: i test 1–6, svolti sul prototipo, no
 
 1. Sul PC aprire la [home con prototipo RD-13](https://espdav.github.io/cinefex-reader-ita/?rd13-prototype=1) e aprire «Diagnostica download». Se necessario, usare anche l'[issue 1 con prototipo](https://espdav.github.io/cinefex-reader-ita/issues/1/index.html?rd13-prototype=1).
 2. Verificare che non sia configurata una cartella locale attiva.
-3. Attivare «Prefetch dei fascicoli visitati».
+3. Attivare «Precaricamento dei fascicoli visitati».
 4. Attivare il toggle «Download globale»: il passaggio a ON deve avviare automaticamente la sessione. Non deve esserci un pulsante separato «Avvia».
 5. Attivare «Precaricamento copertine» se necessario per osservare tutte le code concorrenti.
 

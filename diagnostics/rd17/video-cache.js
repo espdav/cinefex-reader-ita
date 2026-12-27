@@ -1,4 +1,4 @@
-/* RD-17 prototype, «Includi video»: with «Prefetch dei fascicoli visitati» the videos of the open issue are stored after its
+/* RD-17 prototype, «Includi video»: with «Precaricamento dei fascicoli visitati» the videos of the open issue are stored after its
    images; with «Download globale del catalogo» those of every issue, after the images of the catalogue. One transfer at a time: it gives way to the images being read and to a video being played. */
 (function (root, factory) {
   const api = factory(typeof module === 'object' && module.exports ? require('./video-store.js') : root.CinefexRD17VideoStore);
@@ -179,7 +179,7 @@
         refused: t('controlla «CORS Rules» su Backblaze', 'check «CORS Rules» on Backblaze'),
         error: t('archivio non disponibile', 'storage unavailable'),
       }[s.state];
-      const about = t('Scarica anche i video: del fascicolo aperto con il prefetch, di tutto il catalogo con il download globale. Limite separato di 2 GB.', 'Downloads the videos too: of the open issue with the prefetch, of the whole catalogue with the global download. Separate limit of 2 GB.');
+      const about = t('Scarica anche i video: del fascicolo aperto con il precaricamento, di tutto il catalogo con il download globale. Limite separato di 2 GB.', 'Downloads the videos too: of the open issue with the prefetch, of the whole catalogue with the global download. Separate limit of 2 GB.');
       const usable = others() && !blocked();
       const text = !usable || !option.get() ? about : s.state === 'none' ? t('Nessun video in questo fascicolo', 'No videos in this issue')
         : (s.total ? `${s.done}/${s.total} ${t('video scaricati', 'videos downloaded')} (${mb(s.bytes)} MB)` : t('Video in attesa', 'Videos waiting')) + (why ? ' · ' + why : '');

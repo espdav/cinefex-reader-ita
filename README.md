@@ -31,7 +31,7 @@ Si attiva in **Informazioni → Spazio di archiviazione**. All'inizio è tutto s
 | Opzione | Cosa salva |
 | --- | --- |
 | **Precaricamento copertine** | Tutte le copertine e le miniature (circa 470 MB). |
-| **Prefetch dei fascicoli visitati** | Il fascicolo che apri, per intero. |
+| **Precaricamento dei fascicoli visitati** | Il fascicolo che apri, per intero. |
 | **Download globale del catalogo** | Tutti i fascicoli (circa 7,6 GB), entro il limite scelto da 1 a 8 GB. |
 
 La cache salva un file alla volta: prima la pagina che stai leggendo, poi le immagini già comparse sullo schermo, le pagine successive del fascicolo, quelle precedenti, le copertine e infine il catalogo, a partire dai fascicoli successivi a quello aperto. Ogni file viene controllato prima di essere salvato.

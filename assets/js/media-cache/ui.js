@@ -70,7 +70,7 @@
       const words = {
         title: t('Spazio di archiviazione', 'Storage'), storage: t('Archiviazione utilizzata dal sito', 'Storage used by this site'),
         localNote: t('La cartella locale ha la precedenza. La cache resta conservata ma non viene consultata né aggiornata.', 'The local folder takes priority. The cache is kept but is not checked or updated.'),
-        covers: t('Precaricamento copertine', 'Preload covers'), prefetch: t('Prefetch dei fascicoli visitati', 'Prefetch visited issues'),
+        covers: t('Precaricamento copertine', 'Preload covers'), prefetch: t('Precaricamento dei fascicoli visitati', 'Prefetch visited issues'),
         global: t('Download globale del catalogo', 'Download the whole catalogue'), limit: t('Limite download', 'Download limit'),
         diagnostics: t('Diagnostica download', 'Download diagnostics'), downloaded: t('Risorse già scaricate', 'Files already downloaded'), clear: t('Cancella cache', 'Clear cache'),
       };
@@ -121,7 +121,7 @@
       const mean = source => source.files ? `${Math.round(source.ms / source.files)} ms (${count(source.files)})` : '–';
       text('speed', `${t('Tempo medio per file in questa sessione', 'Average time per file in this session')}: ${ORIGIN} ${mean(s.speed.remote)} · cache ${mean(s.speed.cache)}`);
       const rows = { cached: t('Già in cache', 'Already cached'), transfers: t('Avviati', 'Started'), shared: t('Condivisi', 'Shared'), completed: t('Verificati', 'Verified'), aborted: t('Interrotti', 'Interrupted'), failed: t('Errori', 'Errors'), bytes: 'MB' };
-      const heads = { reader: 'Reader', prefetch: 'Prefetch', covers: t('Copertine', 'Covers'), global: t('Globale', 'Global'), videos: t('Video', 'Videos') /* Prototype RD-17 only. */ };
+      const heads = { reader: 'Reader', prefetch: t('Fascicoli', 'Prefetch'), covers: t('Copertine', 'Covers'), global: t('Globale', 'Global'), videos: t('Video', 'Videos') /* Prototype RD-17 only. */ };
       const cell = (tag, value) => { const el = document.createElement(tag); el.textContent = value; return el; };
       const line = cells => { const tr = document.createElement('tr'); tr.append(...cells); return tr; };
       box.querySelector('table').replaceChildren(line([cell('th', ''), ...Engine.CATEGORIES.map(lane => cell('th', heads[lane]))]),
