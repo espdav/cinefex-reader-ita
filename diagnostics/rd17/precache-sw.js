@@ -6,14 +6,15 @@ importScripts('../../assets/js/media-cache/storage.js' + version, '../../assets/
 const Videos = CinefexRD17VideoStore, Core = CinefexRD17PrecacheCore, Storage = CinefexMediaCacheStorage, Engine = CinefexMediaCacheEngine;
 addEventListener('install', () => skipWaiting());
 async function finish(event, result) {
-  if (event.registration.id !== Core.ID) return;
+  const ids = [Core.IMAGES, Core.VIDEOS].find(k => k.ID === event.registration.id);
+  if (!ids) return;
   const db = await Storage.open('cinefex-rd17-private-v1');
   let films = null;
   try {
-    const plan = await Core.records(db).get(Core.PLAN);
+    const plan = await Core.records(db).get(ids.PLAN);
     if (plan?.packs.some(p => p.video)) films = await Videos.open();
-    const out = await Core.settle({ videos: films && Videos.create(films), videoLimit: Videos.LIMIT, registration: event.registration, result, records: Core.records(db), store: Storage.create(db), crc32: Engine.crc32 });
-    if (out && result === 'success') await event.updateUI?.({ title: 'Cinefex Reader: pre-caching ✓' }).catch(() => {});
+    const out = await Core.settle({ ids, videos: films && Videos.create(films), videoLimit: Videos.LIMIT, registration: event.registration, result, records: Core.records(db), store: Storage.create(db), crc32: Engine.crc32 });
+    if (out && result === 'success') await event.updateUI?.({ title: `Cinefex Reader: ${ids === Core.VIDEOS ? 'video' : 'immagini'} ✓` }).catch(() => {});
   } finally { db.close(); films?.close(); }
   for (const client of await clients.matchAll({ type: 'window', includeUncontrolled: true })) client.postMessage({ cinefexPrecache: result });
 }

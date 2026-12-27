@@ -4,7 +4,8 @@
   else root.CinefexRD17PrecacheCore = factory();
 })(typeof globalThis === 'undefined' ? this : globalThis, () => {
   'use strict';
-  const ID = 'cinefex-rd17-precache', PLAN = 'precachePlan', STATE = 'precacheState';
+  // Two groups, so that the images are ready without waiting for the videos: the browser gives nothing until a group is finished.
+  const IMAGES = { ID: 'cinefex-rd17-precache', PLAN: 'precachePlan', STATE: 'precacheState' }, VIDEOS = { ID: 'cinefex-rd17-precache-video', PLAN: 'precacheVideoPlan', STATE: 'precacheVideoState' };
   const MAX_BYTES = 500e6, MAX_PACKS = 1500, RESERVE = 32 * 1048576;
 
   // Records kept next to the cache accounting: «Cancella cache» deletes them with everything else.
@@ -60,7 +61,7 @@
 
   // Runs in the Service Worker when the browser has finished, failed or been stopped, with the Reader open or closed.
   // No plan means that the page has withdrawn it (local folder, clear): nothing is stored.
-  async function settle({ registration, result, records: meta, store, videos, videoLimit = 0, crc32, clock = Date.now }) {
+  async function settle({ ids: { PLAN, STATE } = IMAGES, registration, result, records: meta, store, videos, videoLimit = 0, crc32, clock = Date.now }) {
     const plan = await meta.get(PLAN);
     if (!plan) return null;
     // A stop asked by the page (pause, option off) keeps what has arrived and is not a refusal by the user.
@@ -115,5 +116,5 @@
     }
     return out;
   }
-  return { ID, PLAN, STATE, RESERVE, records, choose, keeps, inOrder, settle };
+  return { ...IMAGES, IMAGES, VIDEOS, RESERVE, records, choose, keeps, inOrder, settle };
 });

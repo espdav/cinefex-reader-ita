@@ -94,18 +94,23 @@
       }
       async function background() {
         const db = await Storage.open(archive.cache.database), records = Core.records(db);
-        precache = Precache.create({
-          records, option, blocked, trouble: () => archive.denied?.() ? 'denied' : archive.outdated?.() ? 'outdated' : null, address: archive.address, link, linkFailed: error => videos?.problem({ OLD: 'old', DENIED: 'denied', SETUP: 'setup' }[error.code] || 'network'),
-          store: videos ? { ...store, present: async urls => new Set([...await store.present(urls), ...await videos.present(urls)]) } : store,
-          groups: () => { const list = archive.groups(); return list.length && videos ? [...list, ...videos.groups()] : list; }, videoFree: issue => videos.free(issue), videosReady: () => videos.usable(),
-          wanted: () => continues() ? { covers: read('covers') === '1', prefetch: read('prefetch') === '1', issue: visited(), videos: withVideos(), global: read('global') === '1' && read('globalState') === 'running' } : {},
-          budget: () => Math.max(1, Math.min(8, Number(read('budget', '6')) || 6)) * real.GB, from: () => Number(read('from', '1')) || 1,
-          estimate: () => navigator.storage.estimate(), manager: worker.manager, remove: worker.remove,
-          lock: navigator.locks ? work => navigator.locks.request('cinefex-rd17-precache', work) : undefined,
-          pause: () => real.pause(), taken: () => real.retryNow(), released: () => { real.refresh(); real.retryNow(); videos?.check(); }, changed: () => draw(),
-        });
+        const present = videos ? async urls => new Set([...await store.present(urls), ...await videos.present(urls)]) : store.present;
+        const wanted = () => continues() ? { covers: read('covers') === '1', prefetch: read('prefetch') === '1', issue: visited(), videos: withVideos(), global: read('global') === '1' && read('globalState') === 'running' } : {};
+        const group = (ids, more) => { const rest = ids === Core.IMAGES ? Core.VIDEOS : Core.IMAGES; return Precache.create({
+          ids, records, option, blocked, wanted, address: archive.address, store: { ...store, present }, other: () => records.get(rest.PLAN), trouble: () => archive.denied?.() ? 'denied' : archive.outdated?.() ? 'outdated' : null,
+          budget: () => Math.max(1, Math.min(8, Number(read('budget', '6')) || 6)) * real.GB, from: () => Number(read('from', '1')) || 1, estimate: () => navigator.storage.estimate(), manager: worker.manager,
+          remove: async () => { if (!await records.get(rest.PLAN)) await worker.remove(); }, // Not while the other group is being put away.
+          lock: navigator.locks ? work => navigator.locks.request(ids.ID, work) : undefined,
+          pause: () => { real.pause(); precache.check(); }, taken: () => real.retryNow(), released: () => { real.refresh(); real.retryNow(); videos?.check(); }, changed: () => draw(), ...more,
+        }); };
+        // `videos` stays in what the images want: a group made by an earlier version holds both, and it is kept.
+        const images = group(Core.IMAGES, { title: 'Cinefex Reader: immagini', groups: () => archive.groups(), videosReady: () => false });
+        precache = Precache.pair(images, videos && group(Core.VIDEOS, {
+          title: 'Cinefex Reader: video', aside: true, groups: () => archive.groups().length ? videos.groups() : [], wanted: () => { const w = wanted(); return w.videos ? { videos: true, issue: w.issue } : {}; },
+          queued: () => images.status().state === 'running', link, linkFailed: error => videos.problem({ OLD: 'old', DENIED: 'denied', SETUP: 'setup' }[error.code] || 'network'), videoFree: issue => videos.free(issue), videosReady: () => videos.usable(),
+        }));
         // Cancelled from the browser while the Reader was closed: the catalogue does not start again by itself.
-        return (await records.get(Core.STATE))?.result === 'aborted';
+        return (await Promise.all([Core.STATE, Core.VIDEOS.STATE].map(records.get))).some(r => r?.result === 'aborted');
       }
       engine = {
         ...real,

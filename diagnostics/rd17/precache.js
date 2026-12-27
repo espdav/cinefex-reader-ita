@@ -5,15 +5,17 @@
   else root.CinefexRD17Precache = api;
 })(typeof globalThis === 'undefined' ? this : globalThis, Core => {
   'use strict';
-  const { ID, PLAN, STATE, RESERVE } = Core, WAIT = 60000, POLL = 2000, STILL = 15000;
+  const { RESERVE } = Core, WAIT = 60000, POLL = 2000, STILL = 15000;
 
   // `wanted`: what the other options ask for now, { covers, prefetch, issue, global }; nothing while this one is off.
-  // `blocked`: the local folder is in use.
+  // `blocked`: the local folder is in use. `ids`: which of the two groups this is. `other`: the plan of the other group.
+  // `queued`: the browser is working on the other group, so this one is not still, it waits for its turn.
   function create(deps) {
+    const { ID, PLAN, STATE } = deps.ids || Core;
     const { records, store, groups, option, address, wanted, blocked, budget, from, changed = () => {}, clock = Date.now } = deps;
     const later = deps.setTimeout || setTimeout, cancelLater = deps.clearTimeout || clearTimeout, lock = deps.lock || (work => work());
     let active = new Set(), registration = null, queue = Promise.resolve(), timer = null, orphan = 0, asked = null, stopped = false, held = false;
-    const want = () => held ? {} : wanted(), idle = w => !w.covers && !w.prefetch && !w.global;
+    const want = () => held ? {} : wanted(), idle = w => !w.covers && !w.prefetch && !w.global && !w.videos;
     let status = { state: 'idle', done: 0, total: 0 };
     const show = next => { status = { done: 0, total: 0, ...next }; changed(); };
     const again = ms => { cancelLater(timer); if (!stopped) timer = later(() => apply(), ms); };
@@ -43,7 +45,7 @@
     const online = deps.online || (() => typeof navigator === 'undefined' || navigator.onLine !== false);
     async function still(plan, running) {
       const bytes = running?.downloaded || 0;
-      if (plan.seen?.bytes === bytes && online()) return clock() - plan.seen.at >= STILL;
+      if (plan.seen?.bytes === bytes && online() && !deps.queued?.()) return clock() - plan.seen.at >= STILL;
       await records.edit(PLAN, plan.at, p => ({ ...p, seen: { bytes, at: clock() } }));
       return false;
     }
@@ -87,7 +89,8 @@
             release(); show({ state: 'slow', done: running.downloaded || 0, total: plan.bytes }); again(POLL * 2);
             return;
           }
-          show({ state: 'running', done: running?.downloaded || 0, total: plan.bytes }); again(POLL);
+          // The browser has finished: the files are being checked and copied into the cache.
+          show({ state: 'running', done: running?.downloaded || 0, total: plan.bytes, saving: !running || !!running.result }); again(POLL);
           return;
         }
       } else if (running && !running.result) await running.abort().catch(() => {}); // Nobody would store its files.
@@ -99,11 +102,12 @@
       const list = groups(), files = list.flatMap(g => g.files.map(f => f.url));
       if (!files.length) { show({ state: deps.trouble?.() || 'waiting' }); again(WAIT); return; }
       // Free space only, and twice the size: the browser keeps its download until the files have been copied.
-      const space = await deps.estimate().catch(() => null), room = Number.isFinite(space?.quota) && Number.isFinite(space?.usage) ? (space.quota - space.usage - RESERVE) / 2 : Infinity;
+      const space = await deps.estimate().catch(() => null), other = await deps.other?.();
+      const room = Number.isFinite(space?.quota) && Number.isFinite(space?.usage) ? (space.quota - space.usage - RESERVE) / 2 - (other?.bytes || 0) : Infinity;
       const skip = last?.failed || [], asked = { ...want() };
       if (asked.videos && !deps.videosReady()) asked.videos = false; // The archive has just refused: later.
       const videoFree = asked.videos ? await deps.videoFree(asked.issue) : 0;
-      const next = Core.choose({ groups: list, want: asked, from: from(), stored: await store.present(files), skip, room, videoFree, free: budget() - (await store.progress()).bytes });
+      const next = Core.choose({ groups: list, want: asked, from: from(), stored: await store.present(files), skip: [...skip, ...(other?.packs || []).map(p => p.page)], room, videoFree, free: budget() - (await store.progress()).bytes });
       // What is left (too little space, unavailable files, or nothing) is up to the options themselves.
       if (!next.packs.length) { show({ state: 'foreground' }); again(WAIT); return; }
       if (blocked() || next.packs.some(p => !Core.keeps(p, want()))) { again(0); return; } // Changed while reading.
@@ -115,7 +119,7 @@
       plan = { key: PLAN, at: clock(), packs: next.packs, bytes: next.bytes, skip, budget: budget(), generation: await store.generation(), tries: last?.tries || 0 };
       await records.put(plan);
       try {
-        registration = await manager.fetch(ID, urls, { title: 'Cinefex Reader', downloadTotal: next.bytes });
+        registration = await manager.fetch(ID, urls, { title: deps.title || 'Cinefex Reader', downloadTotal: next.bytes });
       } catch (error) {
         await records.edit(PLAN, plan.at, () => null);
         if (error.name !== 'QuotaExceededError') await records.put({ key: STATE, at: clock(), result: 'failed', failed: skip, tries: plan.tries + 1 });
@@ -132,7 +136,7 @@
       apply,
       status: () => status,
       // The global download waits while the browser is working; the other options only leave it the files it has.
-      deferred: (page, lane) => active.size > 0 && lane !== 'reader' && lane !== 'seen' && (lane === 'global' || active.has(page)),
+      deferred: (page, lane) => active.size > 0 && lane !== 'reader' && lane !== 'seen' && ((lane === 'global' && !deps.aside) || active.has(page)),
       // Called at every change of the engine: acts only when the answer is different.
       check() { const w = want(), now = [!!w.covers, w.prefetch ? w.issue : 0, !!w.global, !!w.videos, blocked()].join(); if (now !== asked) { asked = now; apply(); } },
       // The page is about to use the other source: nothing goes on in the background, whatever option is on.
@@ -143,6 +147,23 @@
       withdraw: () => run(withdraw),
       settled: () => queue,
       stop() { stopped = true; cancelLater(timer); },
+    };
+  }
+
+  // The two groups as one option. The images are handed over first: the browser follows the order.
+  function pair(images, videos) {
+    const list = [images, videos].filter(Boolean), each = name => (...args) => Promise.all(list.map(c => c[name](...args)));
+    const after = name => () => { const first = images[name](); if (videos) images.settled().then(() => videos[name]()); return first; };
+    return {
+      apply: after('apply'), check: after('check'), hold: each('hold'), forgetFailures: each('forgetFailures'), setBudget: each('setBudget'), withdraw: each('withdraw'), settled: each('settled'), stop: each('stop'),
+      async set(value) { await images.set(value); await videos?.set(value); },
+      deferred: (page, lane) => list.some(c => c.deferred(page, lane)),
+      // What is moving, group by group; otherwise the state that says most.
+      status() {
+        const all = list.map((c, i) => ({ ...c.status(), kind: i ? 'videos' : 'images' })), moving = all.filter(s => s.state === 'running' || s.state === 'slow');
+        const said = all.find(s => s.state === 'cancelled') || (moving.length ? { state: moving.some(s => s.state === 'slow') ? 'slow' : 'running' } : all.find(s => !['idle', 'foreground'].includes(s.state)) || all[0]);
+        return { ...said, groups: moving };
+      },
     };
   }
 
@@ -182,10 +203,11 @@
     function draw() {
       const t = (it, en) => italian() ? it : en, s = control?.status?.(), mb = n => (n / 1e6).toLocaleString(italian() ? 'it-IT' : 'en-US', { maximumFractionDigits: 1 });
       const about = t('Continua i download delle opzioni attive anche a Reader chiuso. Può usare i dati mobili.', 'Goes on with the downloads of the active options with the Reader closed. It may use mobile data.');
+      const sizes = (s?.groups || []).map(g => `${g.kind === 'videos' ? t('Video', 'Videos') : t('Immagini', 'Images')}: ${g.saving ? t('salvataggio in corso', 'being stored') : `${mb(g.done)} / ${mb(g.total)} MB`}`).join(' · ');
       const words = {
         idle: completed() ? t('Tutti i file sono già scaricati.', 'Every file is already downloaded.') : paused() ? t('In attesa: riprendi il download globale o attiva un’altra opzione.', 'Waiting: resume the global download or turn on another option.') : about,
-        running: `${mb(s?.done || 0)} / ${mb(s?.total || 0)} MB. ${t('Puoi chiudere il Reader.', 'You can close the Reader.')}`,
-        slow: `${mb(s?.done || 0)} / ${mb(s?.total || 0)} MB. ${t('Il browser è fermo: intanto scarica il Reader.', 'The browser is not moving: the Reader downloads meanwhile.')}`,
+        running: `${sizes}. ${t('Puoi chiudere il Reader. Le risorse aumentano quando un gruppo è completo.', 'You can close the Reader. The resources go up when a group is complete.')}`,
+        slow: `${sizes}. ${t('Il browser è fermo: intanto scarica il Reader.', 'The browser is not moving: the Reader downloads meanwhile.')}`,
         stopping: t('Interruzione in corso…', 'Stopping…'),
         foreground: t('Nessun altro file da affidare al browser.', 'Nothing else to hand to the browser.'),
         waiting: t('Interrotto: riprova da solo più tardi. Intanto il download continua a Reader aperto.', 'Interrupted: it retries later. Meanwhile the download goes on with the Reader open.'),
@@ -206,5 +228,5 @@
     new MutationObserver(draw).observe(document.querySelector('#readerInfo'), { attributes: true, attributeFilter: ['open'] });
     return draw;
   }
-  return { create, browser, mount };
+  return { create, pair, browser, mount };
 });
