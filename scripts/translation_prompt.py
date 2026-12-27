@@ -3,20 +3,45 @@
 from __future__ import annotations
 import json,re
 
-VFX_TERMS=("motion capture","mocap","VFX","CGI","compositing","matte painting","matchmoving","rotoscoping","keying","chroma key","wire removal","motion control","photogrammetry","rendering","render pass","green screen")
+VFX_TERMS=("motion capture","mocap","VFX","CGI","compositing","matte painting","matchmoving","rotoscoping","keying","chroma key","wire removal","motion control","photogrammetry","rendering","render pass","green screen",
+           "greenscreen","blue screen","bluescreen","CG","matte painter")
+RENDERING_RULE=("Per rendering decide il contesto: resta in inglese quando è il calcolo delle immagini al computer; quando significa disegno "
+    "o illustrazione va tradotto così (disegno, illustrazione), mai lasciato in inglese.")
 VFX_PRESERVATION_INSTRUCTION=(
     "Conserva in inglese i termini tecnici VFX consolidati, senza tradurli o parafrasarli: "
     + ", ".join(VFX_TERMS) + ". Mantieni la forma inglese anche quando il resto della frase è tradotto. "
     "In particolare motion capture e mocap non diventano mai cattura movimento. "
+    "Al plurale la forma inglese resta al singolare: due matte painting. Bluescreen e greenscreen non diventano schermo blu e schermo verde. "
+    +RENDERING_RULE+" "
     "Applica la regola a paragrafi, titoli, didascalie, biografie, crediti e voci correlate."
 )
 
-def _validate_vfx_terms(source:str,translated:str,context:str)->None:
+# How each term may be written: the Italian text can use the singular for a plural, or another spelling of the same term.
+_VARIANTS={"motion capture":r"motion[- ]captur(?:e|ed)","motion control":r"motion[- ]control(?:led)?","matte painting":r"matte[- ]paintings?",
+           "wire removal":r"wire[- ]removals?","render pass":r"render[- ]pass(?:es)?","chroma key":r"chroma[- ]?key"}
+# Repeated in almost every sentence: Italian may say them once, but must keep them and not use a literal translation.
+_KEPT_ONCE=(("CG",r"CGI?",None),("matte painter",r"matte[- ]paint(?:er|ing)s?",None),
+            ("bluescreen",r"blue[- ]?screens?",r"(?:schermo|schermi|fondale|fondali) blu"),
+            ("greenscreen",r"green[- ]?screens?",r"(?:schermo|schermi|fondale|fondali) verd[ei]"))
+_ONCE={"CG","matte painter","bluescreen","blue screen","greenscreen","green screen"}
+
+def _count(pattern:str,text:str)->int:
+    return len(re.findall(r"(?<!\w)(?:"+pattern+r")(?!\w)",text,flags=re.IGNORECASE))
+
+def missing_vfx_terms(source:str,translated:str)->list[str]:
+    """Terms of the source that the translation does not keep in English. Rendering is left to the reviews: it can also be a drawing."""
+    missing=[]
     for term in VFX_TERMS:
-        count=len(re.findall(r"(?<!\w)"+re.escape(term)+r"(?!\w)",source,flags=re.IGNORECASE))
-        translated_count=len(re.findall(r"(?<!\w)"+re.escape(term)+r"(?!\w)",translated,flags=re.IGNORECASE))
-        if translated_count<count:
-            raise ValueError(f"{context}: technical VFX term must remain in English: {term}")
+        if term=="rendering" or term in _ONCE: continue
+        pattern=_VARIANTS.get(term,re.escape(term))
+        if _count(pattern,translated)<_count(pattern,source): missing.append(term)
+    for term,pattern,literal in _KEPT_ONCE:
+        if _count({"CG":"CG","matte painter":r"matte[- ]painters?"}.get(term,pattern),source) and (not _count(pattern,translated) or literal and _count(literal,translated)): missing.append(term)
+    return missing
+
+def _validate_vfx_terms(source:str,translated:str,context:str)->None:
+    missing=missing_vfx_terms(source,translated)
+    if missing: raise ValueError(f"{context}: technical VFX term must remain in English: {', '.join(missing)}")
 
 def build_translation_prompt(issue: int, article: dict, pages: list[dict]) -> str:
     if not pages: raise ValueError("A translation request must contain at least one source page")

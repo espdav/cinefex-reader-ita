@@ -1,6 +1,6 @@
 import json
 import unittest
-from translation_prompt import (build_translation_prompt,parse_translation_response,chunk_translation_pages,
+from translation_prompt import (missing_vfx_terms,build_translation_prompt,parse_translation_response,chunk_translation_pages,
  build_story_titles_prompt,parse_story_titles_response,build_article_titles_prompt,parse_article_titles_response,
  build_related_titles_prompt,parse_related_titles_response)
 
@@ -40,6 +40,17 @@ class TranslationPromptTests(unittest.TestCase):
   prompt=build_translation_prompt(3,{"id":"1","title":"Article","author":"Author"},source)
   self.assertIn("motion capture",prompt)
   self.assertIn("mocap",prompt)
+ def test_vfx_variants_context_and_literal_translations(self):
+  for source,value,missing in (("Two matte paintings and wire removals.","Due matte painting e wire removal.",[]),("Two matte paintings.","Due fondali dipinti.",["matte painting"]),
+    ("A motion-controlled camera.","Una camera in motion control.",[]),("A motion-control rig.","Un sistema di controllo del movimento.",["motion control"]),
+    ("The bluescreen, a blue screen.","Il bluescreen.",[]),("On bluescreen and bluescreen.","Su bluescreen e su schermo blu.",["bluescreen"]),("Greenscreens.","Schermi verdi.",["greenscreen"]),
+    ("A CG bull. The CG team.","Un toro in CG.",[]),("CG bull","Toro in CGI",[]),("A CG bull.","Un toro in computer grafica.",["CG"]),("The CGI bull.","Il toro in CG.",["CGI"]),
+    ("Three matte painters.","Tre artisti matte painting.",[]),("Three matte painters.","Tre pittori.",["matte painter"]),
+    ("Meade's rendering of the city.","Il disegno di Mead della città.",[]),("A garbage matte.","Una maschera di scarto.",[]),("A garbage matte.","Un garbage matte.",[])):
+   self.assertEqual(missing_vfx_terms(source,value),missing,value)
+  prompt=build_translation_prompt(3,{"id":"1","title":"Article","author":"Author"},[{"page":"4","source_heading":"","paragraphs":["A"],"captions":[],"footers":[]}])
+  self.assertIn("quando significa disegno",prompt)
+
  def test_vfx_terms_are_preserved_in_all_title_metadata_prompts_and_parsers(self):
   for build,parse in ((build_story_titles_prompt,parse_story_titles_response),
                       (build_article_titles_prompt,parse_article_titles_response),

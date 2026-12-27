@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 import json
 from typing import Callable
+from translation_prompt import RENDERING_RULE
+
 DIMENSIONS=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
 class EditorialReviewError(RuntimeError):
     """Fail-closed review error; messages never include source or translation text."""
@@ -194,7 +196,7 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
     while True:
         bilingual=("REVISIONE BILINGUE — Sei un revisore editoriale italiano. Confronta integralmente la fonte autorizzata "
         "e l'output candidato. Verifica omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, misure, citazioni, "
-        "terminologia VFX, titoli, didascalie, associazioni figura/testo e struttura. Non inventare contenuti. "
+        "terminologia VFX, titoli, didascalie, associazioni figura/testo e struttura. "+RENDERING_RULE+" Non inventare contenuti. "
         +_schema_instruction()+"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt+"\n\nOUTPUT CANDIDATO:\n"+candidate)
         corrected=candidate if bilingual_passed else _review_or_request_correction(bilingual,candidate,reviewer_call,corrector_call,"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt,"bilingual",findings,keep_findings)
         if corrected!=candidate:

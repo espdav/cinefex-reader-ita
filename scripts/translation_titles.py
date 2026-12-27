@@ -30,7 +30,7 @@ _EXACT=dict(_WORKS)
 _KEPT=sorted({words(value) for value in [*NAMES,*WORKS.values()]},key=len,reverse=True)
 
 
-_TECHNICAL=sorted({words(term) for term in (*VFX_TERMS,*_DATA["technical_terms"])},key=len,reverse=True)
+_TECHNICAL=sorted({words(form) for term in (*VFX_TERMS,*_DATA["technical_terms"]) for form in (term,term+"s")},key=len,reverse=True)
 
 
 def technical(source:str)->bool:
