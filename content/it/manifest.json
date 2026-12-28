@@ -389,7 +389,13 @@
         "15",
         "16",
         "19",
-        "20"
+        "20",
+        "23",
+        "24",
+        "27",
+        "28",
+        "31",
+        "32"
       ],
       "verified": false,
       "translation_complete": false,
@@ -403,7 +409,13 @@
         "15": "56b7fb0a99106d9c43640248d421857f6ad4830cec1dba084f32eeb2195395b3",
         "16": "3185c47040d532a91a7922c4704fcd935ade5c8eba90dee3dba678e849f26c62",
         "19": "4d6cb68adf78fbad76bbb934ff7fceff669cbb2090f795bdf1a6209d31df34e2",
-        "20": "8f6f0cf332cf8c80c421d72bb2f8d0a3c6b0a2248b29263f15cc48c1de1a2fbf"
+        "20": "8f6f0cf332cf8c80c421d72bb2f8d0a3c6b0a2248b29263f15cc48c1de1a2fbf",
+        "23": "cc4ed9201401b879aabac0842fd9f0955fbe6f7c01fdd336a001ade5d63446e9",
+        "24": "875aac7f222c0d71713c9a3f244e424bad57f94659ebd9d34e272c58e65dcd70",
+        "27": "a8dd84779c146faea37cd8e7e44ef364fe38a587fa2087b75859b612cd62e564",
+        "28": "61329a57961d41e172e5794511282f8c64a4da7a695dc62b28982f0ba85132cc",
+        "31": "f9be4ec91a6d7fd9ac4da4b11f203f0af221375607ccf39c91010517a6c4944d",
+        "32": "80f9fab849b998dbf85232bf5bbaf5f715bbdf04f4f8d8dd91dc5cdd19923d87"
       }
     },
     "9": {
