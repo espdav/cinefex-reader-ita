@@ -376,12 +376,35 @@
       "editorial_review_complete": true
     },
     "8": {
-      "status": "not_started",
+      "status": "in_progress",
       "source_file": "assets/data/search/text/8.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
-      "translated_pages": [],
+      "translated_pages": [
+        "4",
+        "6",
+        "7",
+        "8",
+        "11",
+        "12",
+        "15",
+        "16",
+        "19",
+        "20"
+      ],
       "verified": false,
-      "translation_complete": false
+      "translation_complete": false,
+      "reviewed_pages": {
+        "4": "8d9937dc6057e8416073838180454e3ef98c6e2e9ced31be0df7c00ffb326dd0",
+        "6": "260026aa46f49c4fcbe713fe88445d56e69b1e66340fb26d3a3e13d1e3585b06",
+        "7": "95dd3ca5edea90cfb268c7c0bf277574e512587572997a4e38d2b90f497ef635",
+        "8": "1cadc3658f5dcfb021fd96e3f7804d8c92a07677a805d3fd4e207304d380518e",
+        "11": "1cb8437268767af052e7d0380593116dd485b5d8adddd7520b8f6616b153c80c",
+        "12": "01cf5debddf393a86cd2de39ba9dce692ff7dc14b77213326a50d44da6145448",
+        "15": "56b7fb0a99106d9c43640248d421857f6ad4830cec1dba084f32eeb2195395b3",
+        "16": "3185c47040d532a91a7922c4704fcd935ade5c8eba90dee3dba678e849f26c62",
+        "19": "4d6cb68adf78fbad76bbb934ff7fceff669cbb2090f795bdf1a6209d31df34e2",
+        "20": "8f6f0cf332cf8c80c421d72bb2f8d0a3c6b0a2248b29263f15cc48c1de1a2fbf"
+      }
     },
     "9": {
       "status": "not_started",
