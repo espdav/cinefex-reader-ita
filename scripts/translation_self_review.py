@@ -3,47 +3,77 @@
 from __future__ import annotations
 import hashlib
 import json
+import re
 from typing import Callable
 from translation_prompt import RENDERING_RULE
 
 DIMENSIONS=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
 class EditorialReviewError(RuntimeError):
     """Fail-closed review error; messages never include source or translation text."""
-    result=None # The valid evaluation that came with an unusable correction: the next run starts from it.
-def _unusable_correction(message:str,result:dict)->EditorialReviewError:
-    error=EditorialReviewError(message)
-    error.result={**result,"issues":result["issues"] or ["La correzione proposta non era utilizzabile: controllare e correggere il testo mantenendo la struttura."]}
-    return error
 def _same_shape(original,corrected):
     if type(original) is not type(corrected): return False
     if isinstance(original,dict): return original.keys()==corrected.keys() and all(_same_shape(original[k],corrected[k]) for k in original)
     if isinstance(original,list): return len(original)==len(corrected) and all(_same_shape(a,b) for a,b in zip(original,corrected,strict=True))
     if isinstance(original,str): return True
     return original==corrected
-def _unwrap(before,after):
-    """The candidate is a list with a single page: the page alone, or one more level around it, is the same content."""
-    if _same_shape(before,after): return after
-    if isinstance(before,list) and len(before)==1 and isinstance(before[0],dict) and isinstance(after,dict):
-        if _same_shape(before[0],after): return [after]
-        # Only the fields that it has corrected: the others are unchanged.
-        if after and set(after)<set(before[0]) and all(_same_shape(before[0][key],after[key]) for key in after): return [{**before[0],**after}]
-    if isinstance(after,(list,dict)) and len(after)==1:
-        inner=next(iter(after.values())) if isinstance(after,dict) else after[0]
-        if isinstance(before,list) and _same_shape(before,inner): return inner
-    return after
-def _shape_difference(before,after,path=""):
-    """Where the structure differs: only types, counts and the names of the fields of the candidate, never contents."""
-    if not path and isinstance(before,list) and len(before)==1 and isinstance(before[0],dict) and isinstance(after,dict): return _shape_difference(before[0],after,"page")
-    if type(before) is not type(after): return f"{path or 'root'}: {type(before).__name__} -> {type(after).__name__}"
-    if isinstance(before,dict):
-        missing=sorted(set(before)-set(after))
-        if missing or set(after)-set(before): return f"{path or 'root'}: missing {','.join(missing) or 'none'}, extra {len(set(after)-set(before))}"
-        pairs=[(f"{path}.{key}",before[key],after[key]) for key in before]
-    elif isinstance(before,list):
-        if len(before)!=len(after): return f"{path or 'root'}: {len(before)} -> {len(after)} elements"
-        pairs=[(f"{path}[{index}]",a,b) for index,(a,b) in enumerate(zip(before,after,strict=True))]
-    else: return f"{path or 'root'}: fixed value changed" if not isinstance(before,str) and before!=after else ""
-    return next((found for found in (_shape_difference(a,b,name) for name,a,b in pairs) if found),"")
+# The model never rewrites the page: it receives numbered texts and answers with the number and the new text of those to
+# correct. The program puts them in their place, so an answer cannot change the structure, whatever it contains.
+FIXED_FIELDS={"issue","page","source_file","source_heading","translation_status","notes","type","class"}
+def _split_page(value)->bool:
+    return isinstance(value,dict) and isinstance(value.get("translation"),str)
+def _mirrored_blocks(value)->bool:
+    """An indexed page keeps every paragraph twice: in the whole text and in its blocks. It is numbered once."""
+    blocks=value.get("blocks")
+    return _split_page(value) and isinstance(blocks,list) and all(isinstance(block,dict) for block in blocks) and [block.get("translation",block.get("text")) for block in blocks]==value["translation"].split("\n\n")
+def _numbered(value)->list[tuple[tuple,str,str]]:
+    """The texts that a review can correct, in order: position, name of the field, text."""
+    found=[]
+    def walk(item,path,field):
+        if isinstance(item,str):
+            if item.strip(): found.append((path,field,item))
+        elif isinstance(item,list):
+            for index,child in enumerate(item): walk(child,(*path,index),field)
+        elif isinstance(item,dict):
+            for key,child in item.items():
+                if key in FIXED_FIELDS or key=="blocks" and _mirrored_blocks(item): continue
+                if key=="translation" and _split_page(item):
+                    for index,part in enumerate(child.split("\n\n")): walk(part,(*path,key,("paragraph",index)),"paragraph")
+                else: walk(child,(*path,key),key)
+    walk(value,(),"text")
+    return found
+def _numbered_text(candidate:str)->str:
+    return json.dumps([{"id":number,"field":field,"text":text} for number,(_,field,text) in enumerate(_numbered(json.loads(candidate)),1)],ensure_ascii=False)
+def _apply_corrections(candidate:str,corrections)->str:
+    """The candidate with the corrected texts. What cannot be used (unknown number, empty text) is left out: the text stays
+    as it was and the next review evaluates it again."""
+    value=json.loads(candidate); places={str(number):place for number,(place,_,_) in enumerate(_numbered(value),1)}; changed=False
+    mirrored=set()
+    def look(item,path):
+        if isinstance(item,dict):
+            if _mirrored_blocks(item): mirrored.add(path)
+            for key,child in item.items(): look(child,(*path,key))
+        elif isinstance(item,list):
+            for index,child in enumerate(item): look(child,(*path,index))
+    look(value,())
+    for item in corrections if isinstance(corrections,list) else []:
+        if not isinstance(item,dict) or not isinstance(item.get("text"),str): continue
+        place=places.get(str(item.get("id")).strip()); text=item["text"].replace("\r\n","\n").strip()
+        if place is None or not text: continue
+        paragraph=place[-1][1] if isinstance(place[-1],tuple) else None
+        if paragraph is not None: text=re.sub(r"\n\s*\n","\n",text) # An empty line would divide the paragraph.
+        keys=place if paragraph is None else place[:-1]; parent=value
+        for key in keys[:-1]: parent=parent[key]
+        if paragraph is None:
+            if parent[keys[-1]].strip()==text: continue
+            parent[keys[-1]]=text
+        else:
+            parts=parent["translation"].split("\n\n")
+            if parts[paragraph].strip()==item["text"].strip() or parts[paragraph].strip()==text: continue
+            parts[paragraph]=text; parent["translation"]="\n\n".join(parts)
+            if keys[:-1] in mirrored:
+                block=parent["blocks"][paragraph]; block["translation" if "translation" in block else "text"]=text
+        changed=True
+    return json.dumps(value,ensure_ascii=False) if changed else candidate
 def _strip_review_json_fence(raw):
     if not isinstance(raw,str):
         raise EditorialReviewError("Editorial reviewer returned malformed JSON")
@@ -66,7 +96,7 @@ def _parse_review(raw,candidate):
     scores=result.get("scores")
     if not isinstance(scores,dict) or set(scores)!=set(DIMENSIONS): raise EditorialReviewError("Editorial reviewer score dimensions are incomplete")
     if any(type(scores[k]) is not int or not 1<=scores[k]<=5 for k in DIMENSIONS): raise EditorialReviewError("Editorial reviewer scores must be integers from 1 to 5")
-    critical,issues,corrected=result.get("critical_errors"),result.get("issues"),result.get("corrected_output")
+    critical,issues=result.get("critical_errors"),result.get("issues")
     def normalise_findings(value,label):
         if isinstance(value,str):
             return [value] if value.strip() else []
@@ -84,51 +114,29 @@ def _parse_review(raw,candidate):
     critical=normalise_findings(critical,"critical_errors")
     issues=normalise_findings(issues,"issues")
     result["critical_errors"],result["issues"]=critical,issues
-    if "corrected_output" not in result: raise EditorialReviewError("Editorial reviewer omitted corrected_output")
-    if corrected is None:
-        return result,candidate
-    if not isinstance(corrected,str) or not corrected.strip(): raise EditorialReviewError("Editorial reviewer correction must be a non-empty JSON string")
-    try:
-        before=json.loads(candidate)
-    except json.JSONDecodeError:
-        raise EditorialReviewError("Translation candidate is not valid JSON") from None
-    try:
-        corrected_text=_strip_review_json_fence(corrected)
-        # The correction is JSON inside a JSON string: a line break in a block (a list of names) often arrives as a
-        # real one, which strict parsing refuses. The content is the same and is written again in the proper form.
-        after=json.loads(corrected_text,strict=False)
-        try: json.loads(corrected_text)
-        except json.JSONDecodeError: corrected_text=json.dumps(after,ensure_ascii=False)
-    except (TypeError,json.JSONDecodeError,EditorialReviewError):
-        raise _unusable_correction("Editorial correction is not valid JSON",result) from None
-    unwrapped=_unwrap(before,after)
-    if unwrapped is not after: after=unwrapped; corrected_text=json.dumps(after,ensure_ascii=False)
-    if not _same_shape(before,after): raise _unusable_correction(f"Editorial correction changed the structured output schema ({_shape_difference(before,after)})",result)
-    # The same content with another layout is not a correction.
-    return result,candidate if after==before else corrected_text
+    return result,_apply_corrections(candidate,result.get("corrections"))
 def _passed(result):
     return all(result["scores"][key]>=4 for key in DIMENSIONS) and not result["critical_errors"] and not result["issues"]
 def _schema_instruction():
     return ('Restituisci esclusivamente JSON valido con questa forma: '
-    '{"scores":{"completezza":1,"fedelta_semantica_fattuale":1,"italiano_naturale_corretto":1,"tono_registro":1,"terminologia_nomi_propri":1,"coerenza_interna":1,"precisione_numeri_misure_citazioni":1,"struttura_didascalie":1},"critical_errors":[],"issues":[],"corrected_output":null}. '
-    "Se tutti i criteri superano il gate e non ci sono problemi, corrected_output DEVE essere null: non ripetere il candidato. Se correggi qualcosa, inserisci in corrected_output l'intero JSON corretto come stringa. "
+    '{"scores":{"completezza":1,"fedelta_semantica_fattuale":1,"italiano_naturale_corretto":1,"tono_registro":1,"terminologia_nomi_propri":1,"coerenza_interna":1,"precisione_numeri_misure_citazioni":1,"struttura_didascalie":1},"critical_errors":[],"issues":[],"corrections":[{"id":1,"text":"testo corretto"}]}. '
+    "Il testo da valutare è un elenco di blocchi numerati. In corrections metti soltanto i blocchi da correggere, ciascuno con il suo id "
+    "e in text il nuovo testo completo di quel blocco; non riportare i blocchi che vanno bene. Se non c'è nulla da correggere, corrections è un elenco vuoto. "
+    "Non unire, dividere o spostare i blocchi e conserva gli a capo interni. "
     "Ogni voto è un intero 1–5. issues deve essere vuoto solo se non restano omissioni, aggiunte, incertezze o difetti; contiene soltanto difetti da correggere, mai commenti positivi o frasi come «nessun problema». "
-    "critical_errors elenca ogni errore critico. corrected_output mantiene esattamente struttura, chiavi, tipi, numero e ordine "
-    "delle unità dell'output candidato.")
+    "critical_errors elenca ogni errore critico.")
 def _correct_directly(context:str,candidate:str,details:dict,corrector_call:Callable[[str],str])->str:
-    """The reviewer found faults without correcting them: the translator corrects them, answering with the plain JSON.
+    """The reviewer found faults without correcting them: the translator corrects them, answering only with the corrected texts.
 
     The result is only a new candidate: both reviews evaluate it again from the start, with the same thresholds."""
-    prompt=("CORREZIONE EDITORIALE — Sei un traduttore editoriale italiano per Cinefex. Correggi nel JSON candidato tutti i problemi "
-        "segnalati dal revisore, senza omettere o aggiungere contenuti. Mantieni esattamente struttura, chiavi, numero e ordine degli "
-        "elementi, nomi propri, numeri e gli a capo. Restituisci soltanto il JSON corretto completo, senza commenti.\n\n"
-        "PROBLEMI SEGNALATI:\n"+json.dumps(details,ensure_ascii=False)+context+"\n\nJSON CANDIDATO:\n"+candidate)
-    before=json.loads(candidate)
-    try: after=json.loads(_strip_review_json_fence(corrector_call(prompt)),strict=False)
+    prompt=("CORREZIONE EDITORIALE — Sei un traduttore editoriale italiano per Cinefex. Correggi nei blocchi numerati tutti i problemi "
+        "segnalati dal revisore, senza omettere o aggiungere contenuti. Mantieni nomi propri, numeri e gli a capo interni. Restituisci "
+        'esclusivamente JSON con questa forma: {"corrections":[{"id":1,"text":"testo corretto"}]}, con i soli blocchi da cambiare e il nuovo '
+        "testo completo di ciascuno. Non unire, dividere o spostare i blocchi.\n\n"
+        "PROBLEMI SEGNALATI:\n"+json.dumps(details,ensure_ascii=False)+context+"\n\nBLOCCHI CANDIDATI:\n"+_numbered_text(candidate))
+    try: answer=json.loads(_strip_review_json_fence(corrector_call(prompt)),strict=False)
     except (TypeError,json.JSONDecodeError): raise EditorialReviewError("Editorial direct correction is not valid JSON") from None
-    after=_unwrap(before,after)
-    if not _same_shape(before,after): raise EditorialReviewError(f"Editorial direct correction changed the structured output schema ({_shape_difference(before,after)})")
-    return candidate if after==before else json.dumps(after,ensure_ascii=False)
+    return _apply_corrections(candidate,answer.get("corrections") if isinstance(answer,dict) else answer)
 def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callable[[str],str],
                                   corrector_call:Callable[[str],str]|None=None,context:str="",label:str="",
                                   findings:dict|None=None,keep_findings:Callable[[dict|None],None]=lambda value:None)->str:
@@ -145,11 +153,7 @@ def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callabl
     def summary(result):
         return {"scores":result["scores"],"critical_errors":result["critical_errors"],"issues":result["issues"],
                 "failed_dimensions":[key for key in DIMENSIONS if result["scores"][key]<4]}
-    def review(text):
-        try: return _parse_review(reviewer_call(text),candidate)
-        except EditorialReviewError as error:
-            if error.result is not None: keep_findings(summary(error.result))
-            raise
+    def review(text): return _parse_review(reviewer_call(text),candidate)
     result,corrected=review(prompt)
     if _passed(result) and corrected==candidate:
         return candidate
@@ -158,8 +162,8 @@ def _review_or_request_correction(prompt:str,candidate:str,reviewer_call:Callabl
     details=summary(result); keep_findings(details)
     correction_prompt=(prompt+"\n\nCORREZIONE OBBLIGATORIA — La valutazione precedente non ha superato il gate. "
         "Non restituire il candidato invariato e non dichiarare il lavoro superato senza correggerlo. "
-        "Risolvi tutti i problemi indicati, mantieni esattamente lo schema JSON e inserisci in corrected_output "
-        "l'intero JSON corretto come stringa. La risposta di correzione non sostituisce la nuova revisione: "
+        "Risolvi tutti i problemi indicati e inserisci in corrections "
+        "il nuovo testo di ogni blocco da correggere. La risposta di correzione non sostituisce la nuova revisione: "
         "il contenuto corretto sarà sottoposto di nuovo a entrambi i controlli.\nESITO PRECEDENTE: "
         +json.dumps(details,ensure_ascii=False))
     second,repaired=review(correction_prompt)
@@ -197,7 +201,7 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
         bilingual=("REVISIONE BILINGUE — Sei un revisore editoriale italiano. Confronta integralmente la fonte autorizzata "
         "e l'output candidato. Verifica omissioni, aggiunte, alterazioni di senso, fatti, nomi, numeri, misure, citazioni, "
         "terminologia VFX, titoli, didascalie, associazioni figura/testo e struttura. "+RENDERING_RULE+" Non inventare contenuti. "
-        +_schema_instruction()+"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt+"\n\nOUTPUT CANDIDATO:\n"+candidate)
+        +_schema_instruction()+"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt+"\n\nOUTPUT CANDIDATO:\n"+_numbered_text(candidate))
         corrected=candidate if bilingual_passed else _review_or_request_correction(bilingual,candidate,reviewer_call,corrector_call,"\n\nFONTE E CONTESTO AUTORIZZATI:\n"+source_prompt,"bilingual",findings,keep_findings)
         if corrected!=candidate:
             fingerprint=hashlib.sha256(corrected.encode('utf-8')).digest()
@@ -210,7 +214,7 @@ def iteratively_self_review(source_prompt:str,initial_output:str,reviewer_call:C
         monolingual=("REVISIONE MONOLINGUE ITALIANA — Esamina soltanto il testo italiano qui sotto, senza consultare o "
         "ricostruire il testo sorgente. Controlla naturalezza, grammatica, sintassi, scorrevolezza, registro editoriale, "
         "coerenza terminologica VFX e uniformità interna. Mantieni invariati fatti, nomi propri, numeri, misure e struttura; "
-        "non aggiungere informazioni. "+_schema_instruction()+"\n\nTESTO ITALIANO CANDIDATO:\n"+candidate)
+        "non aggiungere informazioni. "+_schema_instruction()+"\n\nTESTO ITALIANO CANDIDATO:\n"+_numbered_text(candidate))
         corrected=_review_or_request_correction(monolingual,candidate,reviewer_call,corrector_call,"","monolingual",findings,keep_findings)
         if corrected!=candidate:
             fingerprint=hashlib.sha256(corrected.encode('utf-8')).digest()

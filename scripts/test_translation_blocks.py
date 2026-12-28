@@ -17,8 +17,11 @@ import test_translation_executor as base
 
 ROOT=Path(__file__).resolve().parents[1]
 
-def review(corrected=None,score=5):
- return json.dumps({"scores":{key:score for key in DIMENSIONS},"critical_errors":[],"issues":[],"corrected_output":corrected})
+def blocks(prompt):
+ """The numbered texts at the end of a review or correction request."""
+ return json.loads(prompt.rsplit("CANDIDAT",1)[1].split(":\n",1)[1])
+def review(corrections=(),score=5):
+ return json.dumps({"scores":{key:score for key in DIMENSIONS},"critical_errors":[],"issues":[],"corrections":list(corrections)})
 
 class SourceTests(unittest.TestCase):
  def test_every_issue_can_be_read_before_its_turn_comes(self):
@@ -122,7 +125,7 @@ class PartReviewTests(unittest.TestCase):
   def reviewer(prompt):
    candidate=prompt.rsplit("CANDIDATO:\n",1)[1]; calls.append(candidate); self.assertLess(len(candidate),10000)
    if len(calls)==4: raise RuntimeError("quota")
-   return review(candidate.replace("p0 ","P0 ") if "p0 " in candidate else None)
+   return review({"id":item["id"],"text":item["text"].replace("p0 ","P0 ")} for item in blocks(prompt) if "p0 " in item["text"])
   with self.assertRaisesRegex(RuntimeError,"quota"): _review_page_batch({},[(source,record)],reviewer,resume=None,save=states.append)
   before=len(calls); result=_review_page_batch({},[(source,record)],reviewer,resume=json.loads(json.dumps(states[-1])),save=states.append)[0]
   self.assertEqual(result,{**record,"translation":record["translation"].replace("p0 ","P0 ")})
@@ -151,8 +154,7 @@ class DifficultPageTests(base.ExecutorTests):
   checkpoint=self.root/"cp"
   with patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":str(checkpoint)}):
    with self.assertRaises(RuntimeError) as stopped: execute_issue(self.root,translator,apply=True,reviewer=reviewer)
-   self.assertEqual((stopped.exception.failed_page,stopped.exception.failures),("4",1)); self.assertEqual(set(order),{"4"})
-   with self.assertRaises(RuntimeError): execute_issue(self.root,translator,apply=True,reviewer=reviewer)
+   self.assertEqual((stopped.exception.failed_page,stopped.exception.failures),("4",1)); self.assertEqual(set(order),{"4","5","6"},"the others go on in the same run")
    self.assertEqual({p.stem for p in (checkpoint/"issue-3/pages").glob("???.json") if json.loads(p.read_text())["stage"]=="reviewed"},{"005","006"})
    broken[0]=False; result=execute_issue(self.root,translator,apply=True,reviewer=reviewer)
    self.assertTrue(result["writes_performed"]); self.assertEqual(result["new_page_ids"],["4","5","6"]); self.assertEqual(json.loads((checkpoint/"issue-3/failures.json").read_text()),{})
@@ -183,6 +185,26 @@ class DifficultPageTests(base.ExecutorTests):
    self.assertFalse(any('"page": "5"' in prompt for prompt in asked)); self.assertEqual(result["new_page_ids"],["4"])
    self.assertTrue(saved["translation_complete"]); self.assertNotIn("pending_pages",saved); self.assertNotIn("reviewed_pages",saved)
  def many(self): self.pending(many=True)
+
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def in_a_row(self,audit,extract):
+  """One bad page costs only itself; three in a row are a fault, and the quota ends the run at once."""
+  page=self.articles[0]["pages"][0]; self.articles[0]["pages"]=[{**page,"page":str(n),"source_heading":"","paragraphs":[f"Paragraph {n}."]} for n in range(4,12)]
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
+  def run(broken,error=None):
+   seen=[]
+   def reviewer(prompt):
+    number=next((n for n in range(4,12) if f'"page": "{n}"' in prompt),None)
+    if number: seen.append(number)
+    if number in broken:
+     if error: raise error
+     return "not json"
+    return self.fake_reviewer(prompt)
+   with tempfile.TemporaryDirectory() as directory,patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":directory}):
+    with self.assertRaises(RuntimeError): execute_issue(self.root,self.fake_translator,apply=True,reviewer=reviewer)
+   return sorted(set(seen))
+  self.assertEqual(run({4,6,7,9}),[4,5,6,7,8,9,10,11]); self.assertEqual(run({5,6,7}),[4,5,6,7]); self.assertEqual(run({5},RuntimeError("quota")),[4,5])
 
  @patch("translation_executor.extract_issue_native_sources")
  @patch("translation_executor.audit")
@@ -222,10 +244,8 @@ class DifficultPageTests(base.ExecutorTests):
     if page["heading"]: page["heading"]=italian[article] if again and not stubborn else heading
    return json.dumps(answer)
   def reviewer(prompt):
-   candidate=json.loads(prompt.rsplit("CANDIDATO:\n",1)[1])
-   if isinstance(candidate,dict) and "story_titles" in candidate: candidate["story_titles"],candidate["article_titles"]=story,[article]
-   elif isinstance(candidate,list) and candidate[0].get("heading"): candidate[0]["heading"]=heading
-   return review(json.dumps(candidate,ensure_ascii=False))
+   english={"story_titles":list(story),"article_titles":[article],"heading":[heading]}
+   return review({"id":item["id"],"text":english[item["field"]].pop(0)} for item in blocks(prompt) if item["field"] in english)
   entry=lambda: json.loads((self.root/"content/it/manifest.json").read_text())["issues"]["3"]
   if stubborn:
    with self.assertRaisesRegex(ValueError,"not in Italian") as stopped: execute_issue(self.root,translator,apply=True,reviewer=reviewer)
@@ -246,7 +266,7 @@ class DifficultPageTests(base.ExecutorTests):
   self.articles[0]["pages"][0].update(source_heading="",paragraphs=["We saw The Right Stuff."]); audit.return_value={"candidate_issue":3}; extract.return_value=self.articles; asked=[]
   def translator(prompt):
    if prompt.startswith("CORREZIONE EDITORIALE"):
-    asked.append(prompt); return prompt.rsplit("JSON CANDIDATO:\n",1)[1].replace("The Right Stuff","Uomini veri")
+    asked.append(prompt); return json.dumps({"corrections":[{"id":item["id"],"text":item["text"].replace("The Right Stuff","Uomini veri")} for item in blocks(prompt) if "The Right Stuff" in item["text"]]})
    answer=json.loads(self.fake_translator(prompt))
    if "pages" in answer and answer["pages"][0]["paragraphs"]: answer["pages"][0]["paragraphs"]=["Abbiamo visto The Right Stuff."]
    return json.dumps(answer)
@@ -272,6 +292,7 @@ class ExecutorBlockTests(unittest.TestCase):
  def test_an_issue_with_titles_in_english_is_never_complete(self): self.run_case("stubborn")
  def test_after_five_runs_a_page_is_set_aside_and_later_completed(self): self.run_case("pending")
  def test_too_many_failing_pages_stop_the_agent(self): self.run_case("many")
+ def test_a_bad_page_does_not_end_the_run_but_three_in_a_row_do(self): self.run_case("in_a_row")
 
  def test_the_sequence_goes_on_and_comes_back_to_the_pages_set_aside(self):
   done=lambda: {"status":"in_progress","verified":False,"translation_complete":True}

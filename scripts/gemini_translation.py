@@ -8,6 +8,9 @@ ENDPOINT="https://generativelanguage.googleapis.com/v1beta/interactions"
 MAX_REQUESTS_PER_PROCESS = 300
 MIN_REQUEST_INTERVAL_SECONDS = 4.1
 MAX_OUTPUT_TOKENS = 8192
+# Only the texts to correct, by number: never the whole page as JSON inside a string.
+CORRECTIONS={"type":"array","items":{"type":"object","properties":{"id":{"type":"integer"},"text":{"type":"string"}},"required":["id","text"]}}
+CORRECTION_RESPONSE_SCHEMA={"type":"object","properties":{"corrections":CORRECTIONS},"required":["corrections"]}
 REVIEW_RESPONSE_SCHEMA={
     "type":"object",
     "properties":{
@@ -19,9 +22,9 @@ REVIEW_RESPONSE_SCHEMA={
         },"required":["completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie"]},
         "critical_errors":{"type":"array","items":{"type":"string"}},
         "issues":{"type":"array","items":{"type":"string"}},
-        "corrected_output":{"type":["string","null"]}
+        "corrections":CORRECTIONS
     },
-    "required":["scores","critical_errors","issues","corrected_output"]
+    "required":["scores","critical_errors","issues","corrections"]
 }
 _REQUEST_COUNT=0
 _LAST_REQUEST_AT:float|None=None

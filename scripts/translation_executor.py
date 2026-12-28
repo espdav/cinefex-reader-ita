@@ -577,6 +577,7 @@ MAX_SINGLE_REVIEW_CHARACTERS=20000
 # a few such pages in one issue are a fault to look into, not difficult texts: then the agent does not go on.
 MAX_PAGE_ATTEMPTS=5
 MAX_PENDING_PAGES=3
+MAX_FAILURES_IN_A_ROW=3
 REVIEW_PART_CHARACTERS=9000
 
 
@@ -722,7 +723,7 @@ def publish_reviewed_pages(root:Path,checkpoint_root:Path)->dict:
     return result
 
 
-def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,reviewer:Callable[[str],str]|None=None)->dict:
+def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,reviewer:Callable[[str],str]|None=None,corrector:Callable[[str],str]|None=None)->dict:
     report=audit(root); issue=report.get("candidate_issue")
     if report.get("source_coverage_blocked"):
         raise ValueError("Translation blocked: existing page records lack authorized source coverage")
@@ -857,6 +858,10 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         nonlocal calls
         calls+=1
         return translator(prompt)
+    def counted_corrector(prompt):
+        nonlocal calls
+        calls+=1
+        return (corrector or translator)(prompt)
     def counted_reviewer(prompt):
         nonlocal review_calls
         review_calls+=1
@@ -961,7 +966,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
                 write_checkpoint(page_id,source_page,current,"translated",True); clear_progress(page_id)
             heading=current.get("heading")
             current=_review_page_batch(item["article"],[(source_page,current)],
-                lambda prompt: counted_reviewer(prompt),counted_translator,article_context(position),
+                lambda prompt: counted_reviewer(prompt),counted_corrector,article_context(position),
                 read_progress(page_id,source_page,"review"),lambda state: write_progress(page_id,source_page,state,"review"),
                 failures.get(page_id,0))[0]
             _validate_existing_record(current,issue,item["source_file"],source_page,
@@ -979,7 +984,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         from translation_self_review import _correct_directly
         details={"issues":["Cita queste opere con il titolo italiano ufficiale, adattando articoli e preposizioni: "+"; ".join(wrong)]}
         try:
-            fixed=json.loads(_correct_directly("",json.dumps(record,ensure_ascii=False),details,counted_translator))
+            fixed=json.loads(_correct_directly("",json.dumps(record,ensure_ascii=False),details,counted_corrector))
             _validate_existing_record(fixed,issue,item["source_file"],source_page,allow_prefix_repair=(issue,str(source_page["page"])) in PREFIX_REPAIR_ALLOWLIST)
         except (ValueError,EditorialReviewError): return record
         except RuntimeError as error:
@@ -997,8 +1002,10 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
     sources={str(page["page"]):page for item in articles for page in item["pages"]}
     usable={page_id:record for page_id,record in existing.items()
             if not untranslated_blocks(sources[page_id],record) and not _heading_in_english(sources[page_id],record)}
-    # The numeric order, except that a page which has already stopped earlier runs waits for the others: a run still ends at
-    # the first unusable answer, but a difficult page no longer keeps all the following ones from being translated.
+    # The numeric order, except that a page which has already failed in earlier runs waits for the others. A page with an
+    # unusable answer is left for the next run and the others go on; several in a row are a fault, not difficult texts.
+    # Quota, network and availability still end the run at once.
+    failed=None; in_a_row=0
     order=[(position,page) for position,item in enumerate(articles) for page in item["pages"]]
     order.sort(key=lambda entry: failures.get(str(entry[1]["page"]),0))
     already_pending=pending_pages(load_json(root/"content/it/manifest.json")["issues"].get(str(issue),{}))
@@ -1011,9 +1018,14 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         except (ValueError,RuntimeError) as error:
             if isinstance(error,ValueError) or isinstance(error,EditorialReviewError) or getattr(error,"content_related",False):
                 failures[page_id]=failures.get(page_id,0)+1; save_failures()
-                error.failed_page=page_id; error.failures=failures[page_id]
+                error.failed_page=page_id; error.failures=failures[page_id]; in_a_row+=1
+                if failed is None or error.failures>failed.failures: failed=error
+                if in_a_row<MAX_FAILURES_IN_A_ROW: continue
+                error.failed_page=failed.failed_page; error.failures=failed.failures
             raise
+        in_a_row=0
         if failures.pop(page_id,None) is not None: save_failures()
+    if failed is not None: raise failed # The reviewed pages are published; titles and certificate need all of them.
     for _,source_page in [(position,page) for position,item in enumerate(articles) for page in item["pages"]]:
         page_id=str(source_page["page"])
         if page_id not in finished: continue
@@ -1100,7 +1112,7 @@ def execute_issue(root:Path,translator:Callable[[str],str],*,apply:bool=False,re
         else:
             metadata_source=json.dumps(metadata_source_value,ensure_ascii=False)
             metadata_candidate=json.dumps(metadata_candidate_value,ensure_ascii=False)
-            reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer,counted_translator,
+            reviewed_metadata=iteratively_self_review(metadata_source,metadata_candidate,counted_reviewer,counted_corrector,
                 (read_metadata_checkpoint("metadata-review",metadata_review_fingerprint) or {}).get("value"),
                 lambda state: write_metadata_checkpoint("metadata-review",metadata_review_fingerprint,state,"translated"))
             reviewed=json.loads(reviewed_metadata.replace("–","-"))
@@ -1186,14 +1198,18 @@ def main()->int:
         return 2
     calls=0
     try:
-        from gemini_translation import run_gemini_prompt,REVIEW_RESPONSE_SCHEMA
+        from gemini_translation import run_gemini_prompt,CORRECTION_RESPONSE_SCHEMA,REVIEW_RESPONSE_SCHEMA
         def counted_translator(prompt):
             nonlocal calls
             calls+=1
             return run_gemini_prompt(prompt)
+        def counted_corrector(prompt):
+            nonlocal calls
+            calls+=1
+            return run_gemini_prompt(prompt,response_schema=CORRECTION_RESPONSE_SCHEMA)
         def counted_reviewer(prompt):
             return run_gemini_prompt(prompt,response_schema=REVIEW_RESPONSE_SCHEMA)
-        result=execute_issue(ROOT,counted_translator,apply=True,reviewer=counted_reviewer)
+        result=execute_issue(ROOT,counted_translator,apply=True,reviewer=counted_reviewer,corrector=counted_corrector)
     except (OSError,ValueError,RuntimeError) as exc:
         print(json.dumps({"blocked":True,"error":str(exc),"model_invoked":calls>0,"translator_calls":calls,"writes_performed":False},ensure_ascii=False),file=sys.stderr)
         if getattr(exc,"failures",0)>=3:

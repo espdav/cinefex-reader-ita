@@ -78,7 +78,7 @@ class GeminiTests(unittest.TestCase):
  def test_synthetic_probe_translation_and_reviewer(self):
   tr={"translation":"La miniatura è stata illuminata dal basso, non dall'alto. Il wire rig non è mai stato eliminato dal negativo originale. La performance facciale è stata animata frame per frame; non è stata usata motion capture. Il movimento di camera è durato 2,4 secondi."}
   keys=("completezza","fedelta_semantica_fattuale","italiano_naturale_corretto","tono_registro","terminologia_nomi_propri","coerenza_interna","precisione_numeri_misure_citazioni","struttura_didascalie")
-  review={"scores":{k:5 for k in keys},"critical_errors":[],"issues":[],"corrected_output":None}
+  review={"scores":{k:5 for k in keys},"critical_errors":[],"issues":[],"corrections":[]}
   values=[json.dumps(tr,ensure_ascii=False),json.dumps(review),json.dumps(review)];seen=[]
   def op(req,timeout):
    body=json.loads(req.data);seen.append(body["input"])
