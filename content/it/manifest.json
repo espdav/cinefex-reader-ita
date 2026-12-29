@@ -420,12 +420,17 @@
       "editorial_review_complete": true
     },
     "9": {
-      "status": "not_started",
+      "status": "in_progress",
       "source_file": "assets/data/search/text/9.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
-      "translated_pages": [],
+      "translated_pages": [
+        "6"
+      ],
       "verified": false,
-      "translation_complete": false
+      "translation_complete": false,
+      "reviewed_pages": {
+        "6": "7d8defee508f94d387d2b09d159a544f4650bd8e0758d84ba723922ec680e6b6"
+      }
     },
     "10": {
       "status": "not_started",
