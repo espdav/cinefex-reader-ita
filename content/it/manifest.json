@@ -398,7 +398,9 @@
         "32",
         "35",
         "36",
-        "38"
+        "38",
+        "41",
+        "42"
       ],
       "verified": false,
       "translation_complete": false,
@@ -421,7 +423,9 @@
         "32": "80f9fab849b998dbf85232bf5bbaf5f715bbdf04f4f8d8dd91dc5cdd19923d87",
         "35": "b5b3ce43d5d69fe9b76259da32da434b5422c4dbe07c4d4b709811c107308900",
         "36": "f3e57d1d0f7976154aeecebdb4560c9b38ee3703d4b07528ad35fead18c00d5d",
-        "38": "e751ded1313044f2b7b96a6fa6da6940a7bf572f178cd42193ce523563a02eac"
+        "38": "e751ded1313044f2b7b96a6fa6da6940a7bf572f178cd42193ce523563a02eac",
+        "41": "d54ea6817ab9797c3a67503036ee084c04cfb8d36f2870007d2c882e590180fa",
+        "42": "f4086ac23f5d4cd8f31dca71abd46bc51672c5ba6ee801a80c7e8fc219c3e285"
       }
     },
     "9": {
