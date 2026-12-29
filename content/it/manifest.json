@@ -424,12 +424,24 @@
       "source_file": "assets/data/search/text/9.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [
-        "6"
+        "6",
+        "7",
+        "8",
+        "10",
+        "11",
+        "12",
+        "15"
       ],
       "verified": false,
       "translation_complete": false,
       "reviewed_pages": {
-        "6": "7d8defee508f94d387d2b09d159a544f4650bd8e0758d84ba723922ec680e6b6"
+        "6": "7d8defee508f94d387d2b09d159a544f4650bd8e0758d84ba723922ec680e6b6",
+        "7": "a3f0f9c9dbb7a9dd43207398c353cda1e802adbfe2dcb8f4dd02d06cd0f99065",
+        "8": "5cd8580dc7d8eae911bb26f8eea86d11f5de8a233497e6dd6abcd461d3ad44a7",
+        "10": "f2de27a9887c179eeb91c96903d77c618aa3a03e298f7d61772ac4bb027db517",
+        "11": "94b06544fd4a9491bbb5762bc9cc8736afd0150e5dedd249c39deb9e1791e1f4",
+        "12": "6233dbeace1135a085cd1de0da026dcc7d93576b2272fc96be0169989017d333",
+        "15": "b7dd5806c5f3155922780d25b0254cc153e1b829c6738e3822e3fbc919d7601a"
       }
     },
     "10": {
