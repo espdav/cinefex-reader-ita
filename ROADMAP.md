@@ -14,11 +14,10 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 |---|---|---|---|---|---|---|
 | **ADESSO** | | | | | | |
 | RD-14 | Attivare, collaudare e approvare l'agente progressivo Gemini 3.5 Flash-Lite | IN CORSO | 🟣 MASSIMA | fino al superamento dei gate di approvazione e alla chiusura documentata | Worker Cloudflare, GitHub Actions e pipeline traduttiva 1–172 | Gate A–E superati; manca l'approvazione finale (Gate F) |
-| RD-05 | Tradurre i fascicoli 4–10 | IN CORSO | 🟠 MEDIA | Dopo RD-03; un fascicolo alla volta | 4–10 | RD-03; ReadingView nativi dichiarati e verificati |
+| RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | IN CORSO | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
 | **PROSSIMO** | | | | | | |
 | RD-13 | Download globale manuale e cache locale di immagini/font | IN CORSO | 🔴 ALTA | Prove dell'utente; non blocca le traduzioni | Reader/PWA, issue 1–172; video esclusi (RD-16) | Runtime di produzione pubblicato; restano verifica breve e pilota sui dispositivi |
 | RD-15 | Implementare modalità offline autonoma: shell, testi e font sempre disponibili; media da cartella locale o download | IN CORSO | 🔴 ALTA | verifica del prototipo da parte dell'utente, poi estensione | PWA, UI, testi e font dei fascicoli 1–172, media locali/scaricati | Service Worker HTTPS, Cache API/IndexedDB, permessi cartella locale, budget storage e rollback |
-| RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | DA FARE | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
 | RD-17 | Valutare un archivio esterno gratuito e privato per immagini, font e video | IN CORSO | 🟠 MEDIA | Verifica di «Includi video», prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito | Prototipo: fascicoli 1, 12, 132 e home | Archivi privati Cloudflare e Backblaze attivi; costo zero (RL-29); diritti sui contenuti |
@@ -67,20 +66,27 @@ Situazione al 27 dicembre 2026, 19:10 CET. La copertura delle traduzioni cambia 
 **Fatto quando:**
 - [ ] L'utente approva la chiusura (Gate F).
 
-### RD-05 · Tradurre i fascicoli 4–10
+### RD-07 · Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti
 
-**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** dopo il fascicolo 3, in sequenza e un fascicolo alla volta · **Fascicoli:** 4–10.
+**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** dopo RD-05, in sequenza e un fascicolo alla volta · **Fascicoli:** 11–172.
 
-Tradurre i fascicoli 4–10 utilizzando i ReadingView HTML nativi dichiarati nei rispettivi `issues/<n>/reading.js` e catalogati in `READINGVIEW_SOURCES.md`. Le fonti locali sono già state caricate e sottoposte ai controlli byte/CRC32; prima della traduzione di ciascun articolo verificare che il file locale corrisponda ai metadati e che la fonte sia quella effettivamente dichiarata. Non sostituire le fonti con estrazioni, OCR o trascrizioni da immagini. Applicare il metodo editoriale standard con autovalutazione iterativa formalizzato in `AGENTS.md`; la verifica browser non è un prerequisito per proseguire.
+La fonte da usare dipende dalla tipologia effettivamente dichiarata in ciascun `issues/<n>/reading.js`; non uniformare i fascicoli né dedurre la fonte dal solo intervallo numerico.
 
-**Situazione al 27 dicembre 2026, 19:10 CET:** fascicoli 4, 5 e 6 tradotti; 7 in corso, 2 pagine su 40; 8–10 da iniziare. La copertura aggiornata è nel [manifest](content/it/manifest.json).
+- **Fascicoli 11–40:** usare esclusivamente il testo già ricostruito nel fork secondo RL-09. Non cercare fonti native ReadingView e non eseguire nuovo OCR.
+- **Fascicoli 41–126:** usare i ReadingView HTML nativi in formato ordinario, dichiarati nei rispettivi `reading.js`, caricati localmente e verificati rispetto a `sourceBytes` e `sourceCrc`.
+- **Fascicoli 127–172:** verificare fascicolo per fascicolo i ReadingView nativi in formato `interactive` e la loro effettiva compatibilità come fonte editoriale. I metadati non sono necessariamente omogenei in tutto l'intervallo: per esempio, l'issue 172 dichiara il formato speciale `mank`, non `interactive`. Per ogni formato speciale verificare struttura, contenuto testuale, didascalie e possibilità di confronto integrale prima di autorizzarne l'uso come fonte. Se una fonte interactive o speciale non è adeguata o non è verificabile, sospendere quel fascicolo e segnalarlo; non sostituirla con OCR, scansioni o fonti non dichiarate.
+
+Applicare a tutti i fascicoli la procedura editoriale standard formalizzata in `AGENTS.md`, mantenendo distinta la modalità di acquisizione della fonte. Procedere sempre un fascicolo alla volta.
 
 **Fatto quando**
-- [ ] Inventariati, per ciascun fascicolo 4–10, tutti gli articoli, i contenuti editoriali e le didascalie presenti nei ReadingView nativi.
-- [ ] Verificati i file HTML locali rispetto a `sourceBytes` e `sourceCrc` e usati come fonti primarie.
-- [ ] Tradotti integralmente tutti i contenuti editoriali e tutte le didascalie, senza omissioni.
-- [ ] Verificati mapping, confini dei paragrafi e associazioni figure/didascalie.
-- [ ] Eseguiti i controlli tecnici e la verifica browser consolidata per ciascun fascicolo.
+- [ ] Per ogni fascicolo 11–172 è identificata e verificata la fonte autorizzata in base ai metadati effettivi del relativo `reading.js`.
+- [ ] Per gli issue 11–40 sono usati esclusivamente i testi già ricostruiti nel fork, con mapping, patch e associazioni esistenti.
+- [ ] Per gli issue 41–126 i ReadingView HTML nativi ordinari sono verificati e usati integralmente come fonte.
+- [ ] Per gli issue 127–172 è completata la verifica individuale dei formati `interactive` e speciali, incluso `mank` dove presente; nessun formato è considerato idoneo per semplice appartenenza all'intervallo.
+- [ ] Tradotti integralmente i contenuti editoriali e tutte le didascalie della fonte autorizzata, senza omissioni.
+- [ ] Applicati mapping e patch necessari, mantenendo ordine, paragrafi e associazioni alle figure.
+- [ ] Superati i controlli statici e programmatici.
+- [ ] Superata l'autovalutazione editoriale iterativa e i controlli statici/programmatici per ogni fascicolo; la verifica browser resta separata e non blocca l'avanzamento.
 - [ ] Aggiornato il manifest esclusivamente per i record effettivamente presenti.
 
 ## PROSSIMO
@@ -145,29 +151,6 @@ Tradurre i fascicoli 4–10 utilizzando i ReadingView HTML nativi dichiarati nei
 - [ ] Rollback verificato su client con Service Worker già installato, ripristino percorso legacy senza cancellare dati locali o RD-13.
 - [ ] Ripetuta dall'utente la prova del prototipo senza rete: la prima, il 27 dicembre, lasciava vuote le copertine dopo la ricarica. Difetto corretto (`8106155a`) e provato solo in simulazione.
 - [ ] Compatibilità verificata su PC, Lenovo TB-8705F e Pixel 10a secondo RL-30; nessuna regressione nel Reader online.
-
-### RD-07 · Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti
-
-**Stato:** DA FARE · **Priorità:** 🟠 MEDIA · **Quando:** dopo RD-05, in sequenza e un fascicolo alla volta · **Fascicoli:** 11–172.
-
-La fonte da usare dipende dalla tipologia effettivamente dichiarata in ciascun `issues/<n>/reading.js`; non uniformare i fascicoli né dedurre la fonte dal solo intervallo numerico.
-
-- **Fascicoli 11–40:** usare esclusivamente il testo già ricostruito nel fork secondo RL-09. Non cercare fonti native ReadingView e non eseguire nuovo OCR.
-- **Fascicoli 41–126:** usare i ReadingView HTML nativi in formato ordinario, dichiarati nei rispettivi `reading.js`, caricati localmente e verificati rispetto a `sourceBytes` e `sourceCrc`.
-- **Fascicoli 127–172:** verificare fascicolo per fascicolo i ReadingView nativi in formato `interactive` e la loro effettiva compatibilità come fonte editoriale. I metadati non sono necessariamente omogenei in tutto l'intervallo: per esempio, l'issue 172 dichiara il formato speciale `mank`, non `interactive`. Per ogni formato speciale verificare struttura, contenuto testuale, didascalie e possibilità di confronto integrale prima di autorizzarne l'uso come fonte. Se una fonte interactive o speciale non è adeguata o non è verificabile, sospendere quel fascicolo e segnalarlo; non sostituirla con OCR, scansioni o fonti non dichiarate.
-
-Applicare a tutti i fascicoli la procedura editoriale standard formalizzata in `AGENTS.md`, mantenendo distinta la modalità di acquisizione della fonte. Procedere sempre un fascicolo alla volta.
-
-**Fatto quando**
-- [ ] Per ogni fascicolo 11–172 è identificata e verificata la fonte autorizzata in base ai metadati effettivi del relativo `reading.js`.
-- [ ] Per gli issue 11–40 sono usati esclusivamente i testi già ricostruiti nel fork, con mapping, patch e associazioni esistenti.
-- [ ] Per gli issue 41–126 i ReadingView HTML nativi ordinari sono verificati e usati integralmente come fonte.
-- [ ] Per gli issue 127–172 è completata la verifica individuale dei formati `interactive` e speciali, incluso `mank` dove presente; nessun formato è considerato idoneo per semplice appartenenza all'intervallo.
-- [ ] Tradotti integralmente i contenuti editoriali e tutte le didascalie della fonte autorizzata, senza omissioni.
-- [ ] Applicati mapping e patch necessari, mantenendo ordine, paragrafi e associazioni alle figure.
-- [ ] Superati i controlli statici e programmatici.
-- [ ] Superata l'autovalutazione editoriale iterativa e i controlli statici/programmatici per ogni fascicolo; la verifica browser resta separata e non blocca l'avanzamento.
-- [ ] Aggiornato il manifest esclusivamente per i record effettivamente presenti.
 
 ### RD-12 · Progettare e realizzare un MCP remoto multipiattaforma su fonti editoriali ufficiali
 
@@ -348,7 +331,7 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-02 | RITIRATO |
 | RD-03 | RITIRATO |
 | RD-04 | RITIRATO |
-| RD-05 | ATTIVO |
+| RD-05 | RITIRATO |
 | RD-06 | RITIRATO |
 | RD-07 | ATTIVO |
 | RD-08 | RITIRATO |

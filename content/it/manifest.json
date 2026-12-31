@@ -539,6 +539,9 @@
       ],
       "verified": false,
       "translation_complete": false,
+      "pending_pages": {
+        "53": 5
+      },
       "reviewed_pages": {
         "5": "42519f7fe55ef1ac4c81edcb0f04907b2b52d2e7eba3a1ac28fb501a1976ee47",
         "6": "7dbd1a21edbabc498950ba792aec2d2da08490e8ad91873a456d2f42c5bc18a2",
