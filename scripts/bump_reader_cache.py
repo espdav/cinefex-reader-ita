@@ -10,8 +10,8 @@ NEW_CONTENT="../../assets/js/reader-content.js?v=readerfix7"
 OLD_VIEW_OLDEST="../../assets/js/reading-view.js?v=complete3"
 OLD_VIEW="../../assets/js/reading-view.js?v=complete4"
 OLD_VIEW_EARLY="../../assets/js/reading-view.js?v=complete5"
-OLD_VIEW_LAST="../../assets/js/reading-view.js?v=complete6"
-NEW_VIEW="../../assets/js/reading-view.js?v=complete7"
+OLD_VIEW_LAST="../../assets/js/reading-view.js?v=complete7"
+NEW_VIEW="../../assets/js/reading-view.js?v=complete8"
 
 def bump_reader_cache(root:Path)->list[Path]:
     issues=root/"issues"

@@ -227,7 +227,7 @@ def main() -> int:
         if needs_index:
             if not any("reader-content.js?v=readerfix7" in src for src in sources):
                 fail(f"Issue {issue}: indexed Reader View still references a stale reader-content.js cache key")
-            expected_reading_key = "reading-view.js?v=complete7"
+            expected_reading_key = "reading-view.js?v=complete8"
             if not any(expected_reading_key in src for src in sources):
                 fail(f"Issue {issue}: Reader View must reference {expected_reading_key}")
             if not any("reader.js?v=inline3" in src for src in sources):

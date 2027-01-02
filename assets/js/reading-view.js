@@ -251,14 +251,17 @@
       applyPosition(); return;
     }
     if (builtArticle !== article) {
-      clearArticle(); status.textContent = 'Loading article…'; status.hidden = false;
+      // The notice is for a real wait only: an article already on this device opens without it.
+      clearArticle(); status.hidden = true;
+      const notice = setTimeout(() => { if (token === revision) { status.textContent = 'Loading article…'; status.hidden = false; } }, 1000);
       let phase = 'primary source';
       try {
+        const italian = loadItalianTranslations(article); italian.catch(() => {}); // Together with the source, not after it.
         let raw = await loadText(article); if (token !== revision) return;
         phase = 'supplementary sources';
         const documents = await Promise.all((article.extraSources || []).map(loadText));
         phase = 'Italian translations';
-        const translations = await loadItalianTranslations(article);
+        const translations = await italian;
         phase = 'indexed text';
         const index = article.needsIndex ? await CinefexSearchData.load('text/' + issue.issue) : null;
         if (token !== revision) return;
@@ -285,7 +288,7 @@
           clearArticle(); status.textContent = 'The article could not load.'; status.hidden = false; retry.hidden = false;
         }
         return;
-      }
+      } finally { clearTimeout(notice); }
     }
     if (token !== revision) return; status.hidden = true; applyPosition();
   }

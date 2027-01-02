@@ -75,3 +75,8 @@ test('the Reader and the two prototypes are independent, and what they have in c
 test('each page belongs to one of them', () => {
   for (const [query, owner] of [['?rd20-prototype=1', 'rd20'], ['', ''], ['?rd17-prototype=1', 'rd17'], ['?rd20-prototype=0', '']]) assert.equal(Core.ownerOf(BASE + 'issues/1/' + query), owner, query); assert.equal(Core.ownerOf(''), '');
 });
+test('the texts of the articles come from this device at once; the rest waits for the network, but not for long', () => {
+  for (const file of ['issues/41/assets/1.ReadingView.html', 'content/it/issues/11/pages/004.json', 'assets/data/search/text/11.js']) assert.equal(Core.patience('file', file), null, file);
+  assert.equal(Core.patience('font', ''), null);
+  for (const file of ['index.html', 'issues/1/index.html', 'assets/js/reader.js', 'content/it/manifest.json', 'assets/data/search/meta.js']) assert.ok(Core.patience('file', file) > 0 && Core.patience('file', file) <= 2500, file);
+});

@@ -106,5 +106,9 @@
     const file = fileOf(url, base);
     return file === null || file.startsWith(FOLDER) ? false : mode === 'navigate' ? 'page' : 'file';
   }
-  return { CACHE, OWNERS, ownerOf, leave, FOLDER, READY, fileOf, groupOf, packOf, ready, recent, read, prepare, mine, crc32 };
+  // The article and its fonts never wait for the network when they are on this device: null. For everything else the network
+  // comes first, to have the last version, but for this long at most: then the copy answers.
+  const TEXT = /^(?:issues\/\d+\/assets\/.+\.html|content\/it\/issues\/.+\.json|assets\/data\/search\/text\/.+\.js)$/;
+  const patience = (kind, file) => kind === 'font' || TEXT.test(file) ? null : file === 'content/it/manifest.json' ? 500 : 2500;
+  return { CACHE, OWNERS, ownerOf, leave, FOLDER, READY, fileOf, groupOf, packOf, ready, recent, read, prepare, mine, patience, crc32 };
 });
