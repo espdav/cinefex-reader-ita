@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 import zlib
 from pathlib import Path
 from urllib.parse import unquote,urlparse
@@ -113,7 +114,15 @@ def pending_pages(entry: dict) -> dict[str, int]:
     return {canonical_page_ref(page): attempts for page, attempts in value.items()}
 
 
-# A page set aside is tried again after the sequence; from here on it no longer keeps the retro-review waiting.
+def set_aside(entry: dict) -> int:
+    """Attempts already made on what was set aside in an issue, pages or titles; 0 when nothing is."""
+    titles = entry.get("pending_titles", 0) if isinstance(entry, dict) else 0
+    if not isinstance(titles, int) or isinstance(titles, bool) or titles < 0:
+        raise ValueError("pending_titles must be a number of attempts")
+    return max([titles, *pending_pages(entry).values()])
+
+
+# What was set aside is tried again after the sequence; from here on it no longer keeps the retro-review waiting.
 RETRO_REVIEW_AFTER_ATTEMPTS = 10
 
 
@@ -140,8 +149,8 @@ def select_next_issue(manifest: dict) -> int | None:
             raise ValueError(f"Issue {number}: translation_complete must be an explicit boolean")
         if verified and not translation_complete:
             raise ValueError(f"Issue {number}: verified issue cannot have incomplete translation")
-        if not translation_complete and pending_pages(entry):
-            continue # The other pages are complete: the user allowed the sequence to go on (RL-13).
+        if not translation_complete and set_aside(entry):
+            continue # Everything else is complete: the user allowed the sequence to go on (RL-13).
         if candidate is None and not translation_complete:
             candidate = number
         elif candidate is not None and translation_complete:
@@ -151,8 +160,8 @@ def select_next_issue(manifest: dict) -> int | None:
             )
     if candidate is not None:
         return candidate
-    waiting = sorted((max(pending_pages(issues[str(n)]).values()), n) for n in range(FIRST_ISSUE, TOTAL_ISSUES + 1)
-                     if not issues[str(n)].get("translation_complete") and pending_pages(issues[str(n)]))
+    waiting = sorted((set_aside(issues[str(n)]), n) for n in range(FIRST_ISSUE, TOTAL_ISSUES + 1)
+                     if not issues[str(n)].get("translation_complete") and set_aside(issues[str(n)]))
     if waiting and waiting[0][0] < RETRO_REVIEW_AFTER_ATTEMPTS:
         return waiting[0][1]
     for number in RETRO_REVIEW_ISSUES:
@@ -227,19 +236,14 @@ def validate_roadmap_phase(roadmap: str, candidate_issue: int | None, retry: boo
     raise ValueError(f"Issue {candidate_issue} is outside the active RD-05/RD-07 sequence")
 
 
-def audit(root: Path) -> dict:
-    required = ["AGENTS.md", "ROADMAP.md", "CHANGELOG.md", "content/it/manifest.json"]
-    missing = [name for name in required if not (root / name).is_file()]
-    if missing:
-        raise ValueError("Missing required governance files: " + ", ".join(missing))
-
-    agents = (root / "AGENTS.md").read_text(encoding="utf-8")
-    roadmap = (root / "ROADMAP.md").read_text(encoding="utf-8")
-    changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+def document_problems(root: Path, candidate_issue: int | None, retry: bool) -> tuple[str | None, list[str]]:
+    """Active roadmap task and what is wrong in the documents. The order of the issues depends only on the manifest: a sentence
+    changed in a document is a warning and never stops the translation (RL-20)."""
+    texts = {name: (root / name).read_text(encoding="utf-8") if (root / name).is_file() else None for name in ("AGENTS.md", "ROADMAP.md", "CHANGELOG.md")}
+    problems = [f"Missing required governance file: {name}" for name, text in texts.items() if text is None]
+    agents, roadmap, changelog = (texts[name] or "" for name in ("AGENTS.md", "ROADMAP.md", "CHANGELOG.md"))
     if any(rule not in agents for rule in ("RL-08", "RL-09", "RL-10", "RL-12", "RL-13")):
-        raise ValueError("AGENTS.md is missing one or more required translation rules")
-    if any(code not in roadmap for code in ("RD-14", "RD-05", "RD-07")):
-        raise ValueError("ROADMAP.md is missing the required active translation sequence")
+        problems.append("AGENTS.md is missing one or more required translation rules")
     intro = (
         "# CHANGELOG — Registro operativo per agenti\n\n"
         "Questo documento conserva il contesto tecnico necessario agli agenti che proseguono il progetto: "
@@ -247,16 +251,24 @@ def audit(root: Path) -> dict:
         "Le note storiche precedenti restano contesto e non richiedono riconciliazioni retroattive."
     )
     if not changelog.startswith(intro):
-        raise ValueError("CHANGELOG.md permanent heading/introduction mismatch")
+        problems.append("CHANGELOG.md permanent heading/introduction mismatch")
+    if "senza salti" not in roadmap or "ordine numerico" not in roadmap:
+        problems.append("ROADMAP.md does not declare strict sequential translation order")
+    active = None
+    try:
+        active = validate_roadmap_phase(roadmap, candidate_issue, retry)
+    except ValueError as exc:
+        problems.append(f"ROADMAP.md: {exc}")
+    return active, problems
 
+
+def audit(root: Path) -> dict:
     manifest = load_json(root / "content/it/manifest.json")
     if manifest.get("total_issues") != TOTAL_ISSUES or not isinstance(manifest.get("issues"), dict):
         raise ValueError("Translation manifest does not describe exactly 172 issues")
-    if "senza salti" not in roadmap or "ordine numerico" not in roadmap:
-        raise ValueError("ROADMAP.md does not declare strict sequential translation order")
 
     candidate_issue = select_next_issue(manifest)
-    active_roadmap_rd = validate_roadmap_phase(roadmap, candidate_issue, bool(candidate_issue and pending_pages(manifest["issues"][str(candidate_issue)])))
+    active_roadmap_rd, document_warnings = document_problems(root, candidate_issue, bool(candidate_issue and set_aside(manifest["issues"][str(candidate_issue)])))
     checkpoint_summary = {}
     source_review_blockers=[]
     for number in range(1, TOTAL_ISSUES + 1):
@@ -340,8 +352,8 @@ def audit(root: Path) -> dict:
         "mode": "dry-run", "writes_performed": False, "model_invoked": False,
         "candidate_issue": candidate_issue, "issue_status": issue.get("status"),
         "active_roadmap_rd": active_roadmap_rd,
+        "document_warnings": document_warnings,
         "retro_review_blockers":source_review_blockers,"source_coverage_blocked":False,
-        "retro_review_blockers":source_review_blockers,
         "existing_page_count": len(records), "existing_pages": records,
         "authorized_sources_checked": authorized_sources,
         "catalog_titles_present": bool(catalog_issue.get("stories")),
@@ -350,7 +362,7 @@ def audit(root: Path) -> dict:
         "reader_verification_is_non_blocking": True,
         "translation_complete_required_before_next_issue": True,
         "next_step": (
-            f"Work only on issue {candidate_issue} within {active_roadmap_rd}; complete the entire "
+            f"Work only on issue {candidate_issue} within {active_roadmap_rd or 'the translation sequence'}; complete the entire "
             "roadmap phase before advancing to the next RD. "
             "Reader verification may happen later and never blocks progression."
         ),
@@ -368,6 +380,8 @@ def main() -> int:
     except (ValueError, OSError) as exc:
         print(json.dumps({"mode": "dry-run", "blocked": True, "error": str(exc)}, ensure_ascii=False, indent=2))
         return 2
+    for problem in report.get("document_warnings", []):
+        print(f"::warning::{problem}", file=sys.stderr)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 

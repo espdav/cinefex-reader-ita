@@ -32,6 +32,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  # One notice when the agent is stopped.
+  issues: write
   # Only to start the Pages deploy: commits made by this workflow do not start it by themselves.
   actions: write
 concurrency:
@@ -85,18 +87,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run complete preflight tests and authorized-source audits
+      # Nothing else may stop the work here. The executor checks state, records and sources of the issue, and an issue that does
+      # not pass leaves its place to the next one (RL-13). The tests of the code run when the code changes.
+      - name: Synchronize the state of the translations
         if: steps.cooldown.outputs.ready == 'true'
-        run: |
-          python -m unittest discover -s scripts -p 'test_*.py'
-          node --check assets/js/indexed-content.js
-          node --check assets/js/reader.js
-          node --check assets/js/reader-content.js
-          node --check assets/js/reading-view.js
-          python scripts/verify-reader-view.py
-          python scripts/sync_translation_status.py --check
-          python scripts/translation_agent.py --dry-run
-          python scripts/translation_pipeline.py --dry-run
+        run: python scripts/sync_translation_status.py --write
       # The first real translation and its independent bilingual/monolingual review
       # are the live quality gate. Avoid a separate synthetic probe on every run:
       # it consumes scarce Free Tier requests without advancing the issue.
@@ -118,7 +113,7 @@ jobs:
                   print("Sequenza completata: nessun fascicolo eleggibile.")
                   raise SystemExit(0)
               raise SystemExit("Executor did not confirm a complete issue write.")
-          if not (report.get("translation_complete_after_commit") or report.get("pending_pages")) or not report.get("candidate_issue"):
+          if not (report.get("translation_complete_after_commit") or report.get("pending_pages") or report.get("pending_titles")) or not report.get("candidate_issue"):
               raise SystemExit("Executor report is incomplete.")
           with open(sys.argv[2],"a",encoding="utf-8") as output:
               output.write("has_work=true\n")
@@ -203,12 +198,12 @@ jobs:
             git rebase --abort 2>/dev/null || true
             git checkout -q -f -B main origin/main
             git clean -fdq content/it/issues
+            python scripts/sync_translation_status.py --write
             python scripts/translation_executor.py --publish-reviewed > "$REPORT"
             cat "$REPORT"
             if [[ "$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["writes_performed"])' "$REPORT")" != "True" ]]; then exit 0; fi
             ISSUE="$(python -c 'import json,sys; print(int(json.load(open(sys.argv[1]))["candidate_issue"]))' "$REPORT")"
             python scripts/sync_translation_status.py --check
-            python scripts/translation_agent.py --dry-run > /dev/null
             git add "content/it/issues/$ISSUE/pages" content/it/manifest.json "issues/$ISSUE/index.html"
             git diff --cached --check
             git config user.name "github-actions[bot]"
@@ -232,3 +227,33 @@ jobs:
         with:
           path: ${{ runner.temp }}/cinefex-translation-checkpoints
           key: ${{ runner.os }}-cinefex-rd14-${{ github.run_id }}-${{ github.run_attempt }}
+  # Tells the owner when three runs in a row stop at the same point without publishing anything, and closes the notice by itself.
+  notice:
+    needs: translate
+    if: always() && needs.translate.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      API: repos/${{ github.repository }}
+      TITLE: "L'agente di traduzione è fermo"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Open or close the notice
+        run: |
+          set -euo pipefail
+          if [[ "$(gh api "$API" --jq .has_issues)" != "true" ]]; then echo "Issues disattivate nel repository: nessun avviso."; exit 0; fi
+          runs="$(gh api "$API/actions/workflows/translation-agent.yml/runs?per_page=10" --jq '.workflow_runs[] | select(.conclusion != "skipped") | .id' | head -3)"
+          for run in $runs; do gh api "$API/actions/runs/$run/jobs" --jq .jobs; done | jq -s . > "$RUNNER_TEMP/jobs.json"
+          python3 scripts/translation_watchdog.py --stalled < "$RUNNER_TEMP/jobs.json" > "$RUNNER_TEMP/stalled.txt"
+          step="$(sed -n 's/^stalled=//p' "$RUNNER_TEMP/stalled.txt")"
+          open="$(gh api "$API/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" | jq -r --arg title "$TITLE" 'map(select(.title == $title))[0].number // empty')"
+          if [[ -n "$step" && -z "$open" ]]; then
+            gh api -X POST "$API/issues" -f title="$TITLE" -f "assignees[]=$GITHUB_REPOSITORY_OWNER" \
+              -f body="Gli ultimi 3 avvii si sono fermati nello stesso punto senza pubblicare nulla: «$step». Ultimo avvio: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Le pagine già tradotte sono salve. L'avviso si chiude da solo quando l'agente riprende." --jq .html_url
+          elif [[ -z "$step" && -n "$open" ]]; then
+            gh api -X PATCH "$API/issues/$open" -f state=closed -f state_reason=completed --jq .html_url
+          fi

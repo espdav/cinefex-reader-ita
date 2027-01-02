@@ -470,7 +470,8 @@ class ExecutorTests(unittest.TestCase):
  def test_mock_executor_runs_full_real_issue3_without_writing(self,audit):
   audit.return_value={"candidate_issue":3}
   from translation_executor import execute_issue
-  root=Path(__file__).resolve().parents[1]
+  from repository_copy import linked_repository
+  root=linked_repository(self.root/"real",{3:{"translation_complete":True}},keep_pages=(3,))
   paths=["content/it/manifest.json","issues/3/data.js","assets/data/catalog.js",
          "assets/data/index-related.js","scripts/indexing/data/franchise-translations-it.json","issues/3/reading.js"]
   before={name:(root/name).read_bytes() for name in paths}

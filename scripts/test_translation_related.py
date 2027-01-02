@@ -18,7 +18,8 @@ class RelatedTranslationTests(unittest.TestCase):
   self.assertIn("related_source_titles",plan["prompt"])
  def test_parser_preserves_star_wars_and_rejects_bad_values(self):
   self.assertEqual(parse_related_titles_response('{"titles":["Star Wars","La mosca"]}',["Star Wars","The Fly"]),["Star Wars","La mosca"])
-  with self.assertRaisesRegex(ValueError,"Star Wars"): parse_related_titles_response('{"titles":["Guerre stellari"]}',["Star Wars"])
+  # Names and technical terms are put back: an answer that changes them must not stop the issue.
+  self.assertEqual(parse_related_titles_response('{"titles":["Guerre stellari","Roberto Zemeckis","Cattura movimento"]}',["Star Wars","Robert Zemeckis","Motion capture"]),["Star Wars","Robert Zemeckis","Motion capture"])
   with self.assertRaisesRegex(ValueError,"Long dash"): parse_related_titles_response('{"titles":["Star Wars","Titolo – altro"]}',["Star Wars","The Fly"])
  def test_reviewed_correction_can_replace_existing_franchise_label(self):
   mapping_path=self.root/"scripts/indexing/data/franchise-translations-it.json"

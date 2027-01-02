@@ -249,7 +249,17 @@ class DifficultPageTests(base.ExecutorTests):
   entry=lambda: json.loads((self.root/"content/it/manifest.json").read_text())["issues"]["3"]
   if stubborn:
    with self.assertRaisesRegex(ValueError,"not in Italian") as stopped: execute_issue(self.root,translator,apply=True,reviewer=reviewer)
-   self.assertFalse(entry()["translation_complete"]); self.assertNotIn("Altered",str(stopped.exception)); return
+   self.assertFalse(entry()["translation_complete"]); self.assertNotIn("Altered",str(stopped.exception))
+   # The pages are all there but a title never passes: after five runs the titles are set aside, never published in English.
+   self.articles[0]["pages"][0]["source_heading"]=""
+   with patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":str(self.root/"cp")}):
+    for _ in range(4):
+     with self.assertRaises(ValueError): execute_issue(self.root,translator,apply=True,reviewer=reviewer)
+    result=execute_issue(self.root,translator,apply=True,reviewer=reviewer); saved=entry()
+    self.assertEqual((result["pending_titles"],result["translation_complete_after_commit"],saved["pending_titles"],saved["translation_complete"],saved["translated_pages"],sorted(saved["reviewed_pages"])),(5,False,5,False,["4"],["4"]))
+    self.assertNotIn("title_it",(self.root/"issues/3/data.js").read_text()); self.assertNotIn("stories_it",(self.root/"assets/data/catalog.js").read_text())
+    shutil.rmtree(self.root/"cp"); stubborn=False; result=execute_issue(self.root,translator,apply=True,reviewer=reviewer); saved=entry()
+   self.assertTrue(saved["translation_complete"]); self.assertNotIn("pending_titles",saved); self.assertNotIn("reviewed_pages",saved); return
   execute_issue(self.root,translator,apply=True,reviewer=reviewer); self.assertTrue(entry()["translation_complete"]); self.assertIn(True,refused)
   issue=load_assignment(self.root/"issues/3/data.js","ISSUE"); catalog=load_assignment(self.root/"assets/data/catalog.js","CATALOG")
   self.assertEqual([s["title_it"] for s in issue["stories"]],["Stati di allucinazione","Il gigante delle miniature"]); self.assertEqual(catalog[0]["stories_it"],["Stati di allucinazione","Il gigante delle miniature"])
@@ -277,8 +287,35 @@ class DifficultPageTests(base.ExecutorTests):
    saved=self.root/"cp/issue-3/pages/004.json"; value=json.loads(saved.read_text()); value["titles"]=False; value["record"]["translation"]="Abbiamo visto The Right Stuff."; saved.write_text(json.dumps(value))
    run(); self.assertEqual(json.loads(path.read_text())["translation"],"Abbiamo visto Uomini veri."); run(); self.assertEqual(len(asked),2)
  def stubborn(self): self.titles(stubborn=True)
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def terms(self,audit,extract):
+  """A technical term translated by the model is corrected in its block; the page is not translated again in the next runs."""
+  self.articles[0]["pages"][0].update(source_heading="",paragraphs=["A frontlit blue screen."]); audit.return_value={"candidate_issue":3}; extract.return_value=self.articles; asked=[]; able=[False]
+  def translator(prompt):
+   if prompt.startswith("CORREZIONE EDITORIALE"):
+    asked.append("correct"); self.assertIn("bluescreen",prompt); return json.dumps({"corrections":[{"id":item["id"],"text":item["text"].replace("schermo blu","bluescreen")} for item in blocks(prompt)] if able[0] else []})
+   answer=json.loads(self.fake_translator(prompt))
+   if "pages" in answer and answer["pages"][0]["paragraphs"]: asked.append("translate"); answer["pages"][0]["paragraphs"]=["Uno schermo blu illuminato."]
+   return json.dumps(answer)
+  with patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":str(self.root/"cp")}):
+   with self.assertRaisesRegex(ValueError,"technical terms not kept in English: paragraph 1: bluescreen"): execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer)
+   self.assertEqual(asked,["translate"]*2+["correct"]*3); asked.clear(); able[0]=True
+   execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer); self.assertEqual(asked,["correct"])
+  self.assertEqual(json.loads((self.root/"content/it/issues/3/pages/004.json").read_text())["translation"],"Uno bluescreen illuminato.")
+ @patch("translation_executor.extract_issue_native_sources")
+ @patch("translation_executor.audit")
+ def unreadable(self,audit,extract):
+  """An article whose preliminary reading never works is translated without it, and no page is blamed."""
+  audit.return_value={"candidate_issue":3}; extract.return_value=self.articles
+  translator=lambda prompt: "{}" if '"context_article"' in prompt else self.fake_translator(prompt)
+  with patch.dict(os.environ,{"CINEFEX_CHECKPOINT_DIR":str(self.root/"cp")}):
+   for _ in range(2):
+    with self.assertRaisesRegex(ValueError,"Article context"): execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer)
+   self.assertEqual(json.loads((self.root/"cp/issue-3/failures.json").read_text()),{"article-0":2})
+   self.assertTrue(execute_issue(self.root,translator,apply=True,reviewer=self.fake_reviewer)["translation_complete_after_commit"])
 
-from translation_executor import execute_issue
+from translation_executor import execute_issue,_translate_page_units
 class ExecutorBlockTests(unittest.TestCase):
  def run_case(self,name):
   case=DifficultPageTests(name); case.setUp()
@@ -290,8 +327,29 @@ class ExecutorBlockTests(unittest.TestCase):
  def test_titles_in_english_are_corrected_everywhere(self): self.run_case("titles")
  def test_works_named_in_english_in_the_text_are_corrected(self): self.run_case("works")
  def test_an_issue_with_titles_in_english_is_never_complete(self): self.run_case("stubborn")
+ def test_a_translated_technical_term_is_corrected_in_its_block(self): self.run_case("terms")
+ def test_an_article_that_cannot_be_read_first_is_translated_anyway(self): self.run_case("unreadable")
+ def test_one_answer_too_long_does_not_block_a_short_text_for_ever(self):
+  page={"page":"4","source_heading":"","paragraphs":["Short."],"captions":[],"footers":[]}; saved=[]
+  def stop(prompt): raise RuntimeError("Gemini answer reached max_completion_tokens")
+  with self.assertRaisesRegex(ValueError,"indivisible"): _translate_page_units(3,{},page,stop,progress=saved.append)
+  self.assertEqual(saved,[]) # Nothing remembers that it was divided: the next run asks again.
  def test_after_five_runs_a_page_is_set_aside_and_later_completed(self): self.run_case("pending")
- def test_too_many_failing_pages_stop_the_agent(self): self.run_case("many")
+ def test_with_many_failing_pages_the_agent_insists(self): self.run_case("many")
+ def test_an_issue_that_does_not_advance_leaves_its_place_whatever_the_reason(self):
+  from repository_copy import linked_repository
+  from translation_agent import select_next_issue
+  from translation_executor import count_run_without_progress,set_aside_issue
+  with tempfile.TemporaryDirectory() as directory:
+   root=linked_repository(Path(directory)/"real",{n:{"translation_complete":True} for n in range(3,11)}); saved=Path(directory)/"cp"
+   manifest=lambda: json.loads((root/"content/it/manifest.json").read_text())
+   self.assertEqual([count_run_without_progress(root,saved) for _ in range(5)],[1,2,3,4,5])
+   page=saved/"issue-11/pages/005.json"; page.parent.mkdir(parents=True); page.write_text(json.dumps({"stage":"reviewed","page":"5"}))
+   self.assertEqual([count_run_without_progress(root,saved) for _ in range(2)],[1,2],"one more page starts the count again")
+   for name in ("audit","_load_extracted"):
+    with self.subTest(name),patch("translation_executor."+name,side_effect=KeyError("unexpected")): # Not even what is missing can be known.
+     issue=select_next_issue(manifest()); result=set_aside_issue(root,saved); self.assertEqual(result["candidate_issue"],issue)
+     entry=manifest()["issues"][str(issue)]; self.assertEqual((entry["pending_titles"],entry["translation_complete"]),(5,False)); self.assertEqual(select_next_issue(manifest()),issue+1)
  def test_a_bad_page_does_not_end_the_run_but_three_in_a_row_do(self): self.run_case("in_a_row")
 
  def test_the_sequence_goes_on_and_comes_back_to_the_pages_set_aside(self):

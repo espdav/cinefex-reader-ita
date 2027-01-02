@@ -19,7 +19,27 @@ def decide(runs:list[dict],now:datetime)->tuple[bool,str]:
     return True,f"last start {minutes} minutes ago: the clock is silent"
 
 
+# Runs in a row stopped at the same point without publishing anything. A quota is waited for with runs that end well, and a
+# difficult page does not count, because the other pages are published.
+STALLED_RUNS=3
+
+
+def stopped_at(jobs:list[dict])->str|None:
+    """The step at which a run has stopped without publishing anything; None when it has worked."""
+    steps=[step for job in jobs if job["name"]=="translate" for step in job.get("steps") or []]
+    if any(step["name"]=="Refresh the site after a publication" and step["conclusion"]=="success" for step in steps): return None
+    return next((step["name"] for step in steps if step["conclusion"] in ("failure","cancelled","timed_out")),None)
+
+
+def stalled(runs:list[list[dict]])->str|None:
+    """The step at which the latest runs, newest first, have all stopped; None when there is nothing to report."""
+    points=[stopped_at(jobs) for jobs in runs[:STALLED_RUNS]]
+    return points[0] if len(points)==STALLED_RUNS and points[0] and len(set(points))==1 else None
+
+
 def main()->int:
+    if sys.argv[1:]==["--stalled"]:
+        print(f"stalled={stalled(json.load(sys.stdin)) or ''}"); return 0
     start,reason=decide(json.load(sys.stdin)["workflow_runs"],datetime.now(timezone.utc))
     print(f"start={str(start).lower()}"); print(reason,file=sys.stderr)
     return 0

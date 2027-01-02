@@ -2,6 +2,7 @@ import json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 import translation_pipeline
+from repository_copy import linked_repository
 
 class PipelineTests(unittest.TestCase):
  def setUp(self):
@@ -103,7 +104,7 @@ class PipelineTests(unittest.TestCase):
  @patch("translation_pipeline.audit")
  def test_prepares_real_interactive_issue127_without_side_effects(self,audit):
   audit.return_value={"candidate_issue":127}
-  root=Path(__file__).resolve().parents[1]
+  root=linked_repository(self.root/"real")
   result=translation_pipeline.prepare_issue(root)
   self.assertEqual(result["candidate_issue"],127)
   self.assertGreater(result["pending_page_count"],0)
@@ -115,7 +116,7 @@ class PipelineTests(unittest.TestCase):
  @patch("translation_pipeline.audit")
  def test_prepares_real_mank_issue172_without_side_effects(self,audit):
   audit.return_value={"candidate_issue":172}
-  root=Path(__file__).resolve().parents[1]
+  root=linked_repository(self.root/"real")
   result=translation_pipeline.prepare_issue(root)
   self.assertEqual(result["candidate_issue"],172)
   self.assertGreater(result["pending_page_count"],0)
@@ -124,20 +125,23 @@ class PipelineTests(unittest.TestCase):
   self.assertFalse(result["model_invoked"])
   self.assertFalse(result["writes_performed"])
 
- def test_the_pipeline_prepares_the_first_incomplete_issue(self):
-  root=Path(__file__).resolve().parents[1]
-  result=translation_pipeline.prepare_issue(root)
-  manifest=json.loads((root/"content/it/manifest.json").read_text(encoding="utf-8"))
-  self.assertTrue(manifest["issues"]["3"]["translation_complete"])
-  self.assertTrue(manifest["issues"]["3"]["editorial_review_complete"])
-  # Whatever the issue is today: a fixed number here would stop the agent as soon as that issue is complete.
-  self.assertEqual(result["candidate_issue"],next((n for n in range(3,173) if not manifest["issues"][str(n)]["translation_complete"]),result["candidate_issue"]))
-  self.assertFalse(result["source_coverage_blocked"])
-  self.assertFalse(result["model_invoked"])
-  self.assertFalse(result["writes_performed"])
+ def test_the_pipeline_prepares_the_next_issue_whatever_has_been_set_aside(self):
+  done=lambda last:{n:{"translation_complete":True} for n in range(3,last+1)}
+  for name,states,expected in (("in order",done(10),11),("a page set aside",{**done(10),10:{"pending_pages":{"53":5}}},11),("titles set aside",{**done(11),11:{"pending_titles":5}},12),
+                               ("after the sequence",{**done(172),11:{"pending_titles":5}},11)):
+   with self.subTest(name):
+    root=linked_repository(self.root/name,states); result=translation_pipeline.prepare_issue(root)
+    self.assertEqual(result["candidate_issue"],expected); self.assertFalse(result["source_coverage_blocked"]); self.assertFalse(result["model_invoked"]); self.assertFalse(result["writes_performed"])
+
+ def test_a_sentence_changed_in_a_document_is_only_a_warning(self):
+  root=linked_repository(self.root/"real",{n:{"translation_complete":True} for n in range(3,11)})
+  for name in ("AGENTS.md","ROADMAP.md","CHANGELOG.md"): (root/name).write_text("Rewritten",encoding="utf-8")
+  self.assertEqual(translation_pipeline.prepare_issue(root)["candidate_issue"],11)
+  import translation_agent
+  self.assertGreaterEqual(len(translation_agent.audit(root)["document_warnings"]),3)
 
  def test_every_issue_passes_the_preflight_before_its_turn_comes(self):
-  root=Path(__file__).resolve().parents[1]
+  root=linked_repository(self.root/"real")
   for issue in range(3,173):
    with self.subTest(issue=issue),patch("translation_pipeline.audit",return_value={"candidate_issue":issue}):
     self.assertGreater(translation_pipeline.prepare_issue(root)["source_page_count"],0)

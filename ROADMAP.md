@@ -28,13 +28,13 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 
 ## Stato del progetto
 
-Situazione al 27 dicembre 2026, 19:10 CET. La copertura delle traduzioni cambia ogni ora: il dato aggiornato è nel [manifest](content/it/manifest.json).
+Situazione al 2 gennaio 2027. La copertura delle traduzioni cambia ogni ora: il dato aggiornato è nel [manifest](content/it/manifest.json).
 
 | Parte | Situazione | Cosa manca |
 |---|---|---|
-| Traduzioni | Fascicoli 1–6 tradotti; 7 in corso | Fascicoli 7–172 |
+| Traduzioni | Fascicoli 1–9 tradotti; 10 senza la pagina 53, in sospeso | Fascicoli 11–172, poi la pagina 53 del 10 |
 | Verifica nel Reader | 1–7 verificati (2 gennaio 2027) | 8 e 9; gli altri quando sono tradotti |
-| Agente di traduzione | Funziona e passa da solo al fascicolo successivo | Approvazione dell'utente alla chiusura di RD-14 |
+| Agente di traduzione | Fermo dal 31 dicembre per un test; riparte con la correzione del 2 gennaio | Approvazione dell'utente alla chiusura di RD-14 |
 | Cache delle immagini | Pubblicata su tutto il Reader | Prove su PC, Lenovo e Pixel |
 | Archivio privato | Prototipo con i file veri di 1, 12, 132 e le copertine | Prove; poi decisione sull'estensione |
 | Modalità offline | Solo nel prototipo; errore delle copertine corretto | Nuova prova senza rete; poi estensione |
@@ -53,11 +53,11 @@ Situazione al 27 dicembre 2026, 19:10 CET. La copertura delle traduzioni cambia 
 
 **Sequenza operativa:** procedere in ordine numerico rigoroso, senza salti; un fascicolo per run; scegliere il primo issue 3–172 non translation_complete; dopo la sequenza 3–172, effettuare la retro-review degli issue 1–2 secondo RL-10. Ogni unità passa per traduzione, confronto bilingue e revisione monolingue iterativa; prima di certificare il fascicolo l'agente deve inoltre tradurre e verificare tutti i titoli delle storie e installare `issue-localization.js` prima di `reader.js` e `i18n.js` dopo la costruzione dell'interfaccia in ogni `issues/<n>/index.html`; il commit deve includere anche l'indice HTML localizzato; tutte le otto dimensioni devono raggiungere almeno 4/5 senza errori critici. Il revisore è una chiamata distinta. I rilievi possono essere restituiti come testo o oggetti JSON strutturati e vengono normalizzati senza perdere dettagli. Se rileva difetti ma non restituisce una correzione, l'agente formula una richiesta di correzione esplicita; la versione corretta deve poi superare da capo entrambe le revisioni indipendenti. Le pagine che hanno superato entrambe le revisioni si pubblicano a ogni run; metadati, titoli e certificazione solo a fascicolo completo (RL-13). Il commit viene riconciliato con l'ultimo main, senza force-push.
 
-**Workflow e scheduler effettivo:** `.github/workflows/translation-agent.yml` resta il motore batch: mantiene `push` e `workflow_dispatch`, checkout di `main`, concorrenza seriale senza cancellare un run attivo, gate di costo/privacy, preflight, audit, planner, checkpoint e commit atomico. Il trigger `schedule` è stato rimosso il 26 dicembre su decisione dell'utente. Il coordinamento è affidato al Worker Cloudflare `cinefex-agent-clock`, con Cron Trigger `*/15 * * * *`; il Worker interroga GitHub e invia `workflow_dispatch` solo se non trova run attive e se dall'ultima run è trascorso l'intervallo minimo di 55 minuti. La riserva `translation-agent-reserve.yml` controlla ogni 30 minuti (GitHub può saltare molti controlli) e avvia l'agente solo dopo due ore di silenzio. Il Worker non chiama Gemini e non conserva la chiave Gemini: il secret `GEMINI_API_KEY` resta esclusivamente in GitHub Actions. Il cooldown persistente Gemini viene controllato prima di ogni chiamata e prevale su qualsiasi dispatch, anche manuale. Il workflow read-only `translation-agent-dry-run.yml` resta separato. Nessun provider Copilot, Cloudflare Workers AI o Hy-MT3 è autorizzato per la traduzione.
+**Workflow e scheduler effettivo:** `.github/workflows/translation-agent.yml` resta il motore batch: mantiene `push` e `workflow_dispatch`, checkout di `main`, concorrenza seriale senza cancellare un run attivo, gate di costo/privacy, allineamento del manifest, planner, checkpoint e commit atomico. Il trigger `schedule` è stato rimosso il 26 dicembre su decisione dell'utente. Il coordinamento è affidato al Worker Cloudflare `cinefex-agent-clock`, con Cron Trigger `*/15 * * * *`; il Worker interroga GitHub e invia `workflow_dispatch` solo se non trova run attive e se dall'ultima run è trascorso l'intervallo minimo di 55 minuti. La riserva `translation-agent-reserve.yml` controlla ogni 30 minuti (GitHub può saltare molti controlli) e avvia l'agente solo dopo due ore di silenzio. Il Worker non chiama Gemini e non conserva la chiave Gemini: il secret `GEMINI_API_KEY` resta esclusivamente in GitHub Actions. Il cooldown persistente Gemini viene controllato prima di ogni chiamata e prevale su qualsiasi dispatch, anche manuale. Il workflow read-only `translation-agent-dry-run.yml` resta separato. Nessun provider Copilot, Cloudflare Workers AI o Hy-MT3 è autorizzato per la traduzione.
 
 **Checkpoint e ripresa:** il workflow ripristina una cache Actions con chiave univoca per run e prefisso stabile RD-14, quindi salva esplicitamente lo stato con `if: always()` anche quando traduzione/revisione terminano per quota o errore provider. L'executor salva atomicamente ogni gruppo editoriale completato dentro una pagina, la pagina tradotta in attesa di revisione, ogni pagina revisionata e i singoli blocchi di metadati; conserva anche lo stato della revisione dei metadati. I checkpoint contengono candidati italiani, stati, impronte SHA-256 delle fonti, schede degli articoli e difetti segnalati dal revisore (questi ultimi due possono citare parole della fonte): nessun prompt, articolo sorgente intero o secret. Al run successivo vengono validati contro le fonti correnti e ripresi senza ripetere le unità già completate. Dopo il commit atomico dell'intero fascicolo, la directory viene svuotata prima del salvataggio della cache. Nessun checkpoint viene pubblicato in `main`. Dal 26 dicembre si salvano anche la scheda dell'articolo (parte per parte se è lungo), le parti di un gruppo diviso, la revisione a metà con il testo corretto e i difetti trovati, e le riparazioni. Il manifest conserva in `reviewed_pages` l'impronta delle pagine pubblicate e certificate, così non si ripetono neppure se la cache sparisce; il campo viene tolto a fascicolo completo.
 
-**Stato al 27 dicembre 2026, 19:10 CET:** issue 3–6 con `translation_complete: true`; issue 7 in corso, 2 pagine su 40.
+**Stato al 2 gennaio 2027:** issue 3–9 con `translation_complete: true`; issue 10 con la pagina 53 in sospeso; issue 11 da iniziare.
 - **Passaggio automatico dimostrato:** la run #175 del Worker ha completato l'issue 5 e la successiva, #176, sempre del Worker, ha iniziato il 6 senza interventi.
 - **Limite gratuito:** la run #186 si è fermata per un 429 dopo aver pubblicato 2 pagine dell'issue 7. La ripresa dopo l'attesa è automatica.
 
@@ -266,7 +266,8 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 **Fatto quando**
 - [ ] L'utente ha verificato nel Reader ogni fascicolo tradotto, che risulta `verified: true` nel manifest.
-- [ ] Dopo il fascicolo 172 l'agente ha ritentato le eventuali pagine rimaste in `pending_pages` (RL-13).
+- [ ] Prima della retro-review dei fascicoli 1 e 2 (RL-10) è risolta la differenza tra i loro record e la struttura attuale delle fonti: 5 pagine del fascicolo 1 e 15 del 2 oggi la fermerebbero. Non tocca i fascicoli 3–172.
+- [ ] Dopo il fascicolo 172 l'agente ha ritentato le eventuali pagine e i titoli rimasti in `pending_pages` e `pending_titles` (RL-13).
 - [ ] Dopo il fascicolo 172 l'agente ha riesaminato gli issue 1 e 2 (RL-10); se cambia un testo serve una nuova verifica dell'utente.
 
 ### RD-18 · Mostrare nel Reader le traduzioni dei fascicoli 127–172
