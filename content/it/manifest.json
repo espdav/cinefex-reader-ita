@@ -612,10 +612,43 @@
       "source_file": "assets/data/search/text/11.js",
       "target_file": "content/it/issues/{issue}/pages/{page}.json",
       "translated_pages": [
-        "5"
+        "5",
+        "6",
+        "7",
+        "9",
+        "10",
+        "13",
+        "14",
+        "15",
+        "17",
+        "18",
+        "21",
+        "22",
+        "25",
+        "26",
+        "28",
+        "29"
       ],
       "verified": false,
-      "translation_complete": false
+      "translation_complete": false,
+      "reviewed_pages": {
+        "5": "4927abd1d50700e3080f63541fdf23449e65421d753a83a415315d5e866f6543",
+        "6": "7d30b5799283b41c89b6db1126656a140dfb65561a29d4996036a0b8176100dd",
+        "7": "7bac2e5c29b6fe500c782ca20ff36ab6dace3389973a4b00d5b18647a16b3cb4",
+        "9": "4ac01643d9525a652eb1e76b93344cac8451ba9fd67b889ba80a495e0ce3010b",
+        "10": "f43ebb3e80b8ac7b0eb86ead4c6a7e5a1fa60f2f27a5eba3ddcefa577cb9e1da",
+        "13": "04f71a32d68a1be2bf1ca48f9c1f2a04790e9d5d939e47486c3fb7d0cea789bc",
+        "14": "c6bfb53bda1092dc2a18a2f32b77ee5ed1077f15de6540db5ccfa97ff2a7f3d5",
+        "15": "9f56c3c664e725ca9cf3a71f6a07d84f6dc81f07fefe44dd6be63f61600ad69d",
+        "17": "c08f6f89d869bbb8ebd5a05ee93620d2a7c3569810a1197686a4026672fb4d8e",
+        "18": "cc0fa34e3baddd6b2ed2ac4c73f5f1fdd2b63cd2480bfc4f94a02ac8649e9f7a",
+        "21": "907095b697a964b37a6a9ba138224d701ac8689749656bd8a8b3afeca116a0e5",
+        "22": "c15649fcceb7306f4dd74aff89ed90e5df4c9059bf01d6a119bbfe1a2a4a561f",
+        "25": "802b599b97044f94c5a92fc058e84d7e76d6292ef3a92a8084e083a8a62bfaa3",
+        "26": "23d3236ddc3ab28f6aff8f88f963087d07a7de03b7abf3ca8699a1537245043b",
+        "28": "f2895e2012afa8da07207ea6a395193242630da77cf15226ff2df89a5d56fd8b",
+        "29": "6d0544094acf32b163c5f202f39019238bd4b2983223c48e54940c417d5e592d"
+      }
     },
     "12": {
       "status": "not_started",
