@@ -37,4 +37,4 @@ scripts/indexing/data/image-text/
 diagnostics/rd13/manifests/
 
 # RD-15 offline packs, generated during the Pages build.
-diagnostics/rd17/offline/
+/offline/

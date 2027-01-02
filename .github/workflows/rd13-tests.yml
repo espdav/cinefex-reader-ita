@@ -8,6 +8,9 @@ on:
       - 'diagnostics/rd17/**'
       - 'scripts/rd13/**'
       - 'assets/js/media-cache/**'
+      - 'assets/js/offline*.js'
+      - 'offline-sw.js'
+      - 'scripts/offline/**'
       - 'assets/js/local-source.js'
       - 'assets/js/font-source.js'
       - 'index.html'
@@ -41,4 +44,4 @@ jobs:
         with:
           node-version: 20
       - name: Test RD-13 scheduler, storage and integration
-        run: node --test diagnostics/rd13/tests/*.test.cjs diagnostics/rd17/tests/*.test.cjs scripts/rd13/tests/*.test.cjs
+        run: node --test diagnostics/rd13/tests/*.test.cjs diagnostics/rd17/tests/*.test.cjs scripts/rd13/tests/*.test.cjs scripts/offline/tests/*.test.cjs

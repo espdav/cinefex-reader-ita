@@ -17,7 +17,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-07 | Tradurre i fascicoli 11–172 secondo la tipologia effettiva delle fonti | IN CORSO | 🟠 MEDIA | Dopo RD-05, in sequenza e un fascicolo alla volta | 11–172 | RD-05; fonti indicizzate o ReadingView native da verificare |
 | **PROSSIMO** | | | | | | |
 | RD-13 | Download globale manuale e cache locale di immagini/font | IN CORSO | 🔴 ALTA | Prove dell'utente; non blocca le traduzioni | Reader/PWA, issue 1–172; video esclusi (RD-16) | Runtime di produzione pubblicato; restano verifica breve e pilota sui dispositivi |
-| RD-15 | Implementare modalità offline autonoma: shell, testi e font sempre disponibili; media da cartella locale o download | IN CORSO | 🔴 ALTA | verifica del prototipo da parte dell'utente, poi estensione | PWA, UI, testi e font dei fascicoli 1–172, media locali/scaricati | Service Worker HTTPS, Cache API/IndexedDB, permessi cartella locale, budget storage e rollback |
+| RD-15 | Implementare modalità offline autonoma: shell, testi e font sempre disponibili; media da cartella locale o download | IN CORSO | 🔴 ALTA | Verifica dell'utente su PC, Lenovo e Pixel | PWA, UI, testi e font dei fascicoli 1–172, media locali/scaricati | Service Worker HTTPS, Cache API/IndexedDB, permessi cartella locale, budget storage e rollback |
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
 | RD-17 | Valutare un archivio esterno gratuito e privato per immagini, font e video | IN CORSO | 🟠 MEDIA | Verifica di «Includi video», prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito | Prototipo: fascicoli 1, 12, 132 e home | Archivi privati Cloudflare e Backblaze attivi; costo zero (RL-29); diritti sui contenuti |
@@ -37,7 +37,7 @@ Situazione al 2 gennaio 2027. La copertura delle traduzioni cambia ogni ora: il 
 | Agente di traduzione | Fermo dal 31 dicembre per un test; riparte con la correzione del 2 gennaio | Approvazione dell'utente alla chiusura di RD-14 |
 | Cache delle immagini | Pubblicata su tutto il Reader | Prove su PC, Lenovo e Pixel |
 | Archivio privato | Prototipo con i file veri di 1, 12, 132 e le copertine | Prove; poi decisione sull'estensione |
-| Modalità offline | Solo nel prototipo; errore delle copertine corretto | Nuova prova senza rete; poi estensione |
+| Modalità offline | Realizzata in tutto il Reader | Prova senza rete su PC, Lenovo e Pixel |
 
 ---
 
@@ -112,7 +112,7 @@ Applicare a tutti i fascicoli la procedura editoriale standard formalizzata in `
 
 **Stato:** IN CORSO · **Priorità:** 🔴 ALTA · **Quando:** dopo la definizione dell'architettura e del piano di compatibilità; coordinare con RD-13 senza dipendenze operative né condivisione di codice/cache · **Ambito:** PWA Cinefex Reader su GitHub Pages, home, catalogo, ricerca/navigazione, UI EN/IT, testi e font dei fascicoli 1–172, contenuti e media locali o già scaricati · **Dipendenze:** HTTPS e Service Worker con scope radice; Cache API/IndexedDB per shell, testi e font; verifica permessi File System Access API; budget storage e rollback compatibile con worker già installati.
 
-**Prototipo:** realizzato solo con `?rd17-prototype=1` per home e fascicoli 1, 12 e 132 (5,5 MB, 1,1 da trasferire); da verificare dall'utente su PC, Lenovo e Pixel. `scripts/offline/build_offline.py` prepara alla pubblicazione un file per la parte comune e uno per fascicolo; `rd17-offline-sw.js` risponde solo al prototipo e solo senza rete. Per tutto il Reader servirebbero circa 230 MB (85 da trasferire), compresa la ricerca: prima dell'estensione decidere se scaricarli da soli anche con i dati mobili. Restano fuori dal prototipo Sfoglia, Cerca, gli altri fascicoli e l'avvio della PWA installata.
+**Stato attuale:** estesa a tutto il Reader il 2 gennaio 2027 su richiesta dell'utente, con 238 MB sul dispositivo (circa 55 da scaricare). `scripts/offline/build_offline.py` prepara alla pubblicazione 179 pacchetti da 4 MB al massimo; `assets/js/offline.js` li scarica uno alla volta e `offline-sw.js` risponde solo quando manca la rete. Ogni parte è utilizzabile appena arriva. Provata in Chromium senza rete: home, Sfoglia, Cerca, fascicoli, ricarica, disattivazione e dati mobili. Mancano le prove su dispositivi reali.
 
 **Verifica preliminare di fattibilità:** la modalità offline è realizzabile senza APK Android o app Windows. Il Service Worker può intercettare navigazioni e richieste e restituire HTML, CSS, JavaScript, dati e risorse conservati con Cache API; IndexedDB può contenere dati strutturati. GitHub Pages HTTPS soddisfa il requisito secure context. Il Service Worker può funzionare anche nella normale scheda browser, senza installazione PWA. La prima preparazione richiede rete; lo storage browser è soggetto a quota/eviction; la cartella locale usa File System Access API e i permessi possono richiedere riconnessione/gesto utente dopo il riavvio. Il Service Worker non può aggirare tali permessi.
 
@@ -149,7 +149,7 @@ Applicare a tutti i fascicoli la procedura editoriale standard formalizzata in `
 - [ ] RD-15 funziona con RD-13 disattivato e non modifica scheduler, cache, controlli, database o API RD-13/File locali.
 - [ ] Aggiornamento online, cache versionata, quote/eviction e recupero da installazione interrotta verificati.
 - [ ] Rollback verificato su client con Service Worker già installato, ripristino percorso legacy senza cancellare dati locali o RD-13.
-- [ ] Ripetuta dall'utente la prova del prototipo senza rete: la prima, il 27 dicembre, lasciava vuote le copertine dopo la ricarica. Difetto corretto (`8106155a`) e provato solo in simulazione.
+- [ ] Prova senza rete ripetuta dall'utente, anche nel prototipo: la prima, il 27 dicembre, lasciava vuote le copertine dopo la ricarica (corretto in `8106155a`).
 - [ ] Compatibilità verificata su PC, Lenovo TB-8705F e Pixel 10a secondo RL-30; nessuna regressione nel Reader online.
 
 ### RD-12 · Progettare e realizzare un MCP remoto multipiattaforma su fonti editoriali ufficiali

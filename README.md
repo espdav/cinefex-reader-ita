@@ -24,7 +24,7 @@ Con l'app in italiano, **Cerca** trova solo i testi già tradotti. Per cercare i
 
 ## Stato del progetto
 
-Al 27 dicembre 2026 sono tradotti i fascicoli 1–6 e la traduzione continua, un fascicolo alla volta. La cache delle immagini è disponibile in tutto il sito; l'archivio privato e la modalità offline sono ancora in prova.
+Al 27 dicembre 2026 sono tradotti i fascicoli 1–6 e la traduzione continua, un fascicolo alla volta. La cache delle immagini e la modalità offline sono disponibili in tutto il sito; l'archivio privato è ancora in prova.
 
 La situazione aggiornata è nella [ROADMAP](ROADMAP.md), la cronologia nel [CHANGELOG](CHANGELOG.md).
 

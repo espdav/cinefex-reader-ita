@@ -37,8 +37,8 @@ jobs:
         run: node scripts/rd13/build-sharded-manifests.mjs
       - name: Build Italian search index
         run: python scripts/indexing/build-search-it.py
-      # Prototype only: a problem here must not stop the publication of the site.
-      - name: Build the offline packs of the RD-17 prototype
+      # After the Italian index, which is part of them. A problem here must not stop the publication of the site.
+      - name: Build the offline packs of the Reader
         continue-on-error: true
         run: python scripts/offline/build_offline.py
       - name: Configure GitHub Pages
