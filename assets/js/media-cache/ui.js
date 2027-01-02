@@ -165,7 +165,11 @@
       await engine.clear();
       measure();
     };
+  }
 
+  function watchFolder(engine) {
+    const dialog = document.querySelector('#readerInfo');
+    if (!dialog) return;
     // Stops transfers as soon as a folder is being chosen; the buttons and their handlers are untouched.
     for (const id of ['chooseLocalFolder', 'refreshLocalFolder']) dialog.querySelector('#' + id)?.addEventListener('click', () => engine.folderChanged(true), { capture: true });
     const actions = dialog.querySelector('.folder-actions');
@@ -209,7 +213,8 @@
       document.addEventListener('DOMContentLoaded', () => setTimeout(resolve, 0), { once: true });
       addEventListener('load', resolve, { once: true });
     });
-    mount(engine);
+    watchFolder(engine);
+    if (window.CinefexRD20Panel) window.CinefexRD20Panel.mount(engine, { origin: ORIGIN }); else mount(engine); // The prototype RD-20 has a panel of its own.
     window.CinefexMediaCache = engine;
     dispatchEvent(new Event('cinefexmediacacheready'));
   }

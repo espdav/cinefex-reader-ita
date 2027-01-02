@@ -6,6 +6,7 @@ on:
     paths:
       - 'diagnostics/rd13/**'
       - 'diagnostics/rd17/**'
+      - 'diagnostics/rd20/**'
       - 'scripts/rd13/**'
       - 'assets/js/media-cache/**'
       - 'assets/js/offline*.js'
@@ -44,4 +45,4 @@ jobs:
         with:
           node-version: 20
       - name: Test RD-13 scheduler, storage and integration
-        run: node --test diagnostics/rd13/tests/*.test.cjs diagnostics/rd17/tests/*.test.cjs scripts/rd13/tests/*.test.cjs scripts/offline/tests/*.test.cjs
+        run: node --test diagnostics/rd13/tests/*.test.cjs diagnostics/rd17/tests/*.test.cjs diagnostics/rd20/tests/*.test.cjs scripts/rd13/tests/*.test.cjs scripts/offline/tests/*.test.cjs

@@ -11,7 +11,8 @@
   const italian = () => { try { return localStorage.getItem('cinefex-language') === 'it'; } catch { return false; } }, t = (it, en) => italian() ? it : en;
   const digest = async bytes => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
   let Core, state = supported ? 'checking' : 'unsupported', progress = null, control = null, timer = null, work = Promise.resolve(), complete = false, draw = () => {};
-  const show = (next, value = null) => { state = next; progress = value; draw(); };
+  const listeners = new Set();
+  const show = (next, value = null) => { state = next; progress = value; draw(); for (const listener of listeners) listener(); };
   const own = async () => (await navigator.serviceWorker.getRegistrations()).find(r => r.scope === base);
 
   const load = () => new Promise((done, failed) => {
@@ -25,9 +26,9 @@
   const metered = () => navigator.connection?.type === 'cellular' || !!navigator.connection?.saveData;
   // «Scarica adesso» holds until the preparation ends, from one page to the next.
   const anyway = () => { try { return localStorage.getItem(NOW) === '1'; } catch { return false; } }, decide = now => { try { if (now) localStorage.setItem(NOW, '1'); else localStorage.removeItem(NOW); } catch {} };
-  // In the prototype, from the private archive when it is in use, otherwise from Archive.org.
+  // In the prototypes, from the private archive when it is in use, otherwise from Archive.org.
   async function font(item) {
-    const archive = window.CinefexRD17, file = archive && !archive.folder() && (await archive.files()).get(item.url);
+    const archive = window.CinefexRD17 || window.CinefexRD20, file = archive && !archive.folder() && (await archive.files()).get(item.url);
     return file ? archive.part(file) : null;
   }
   async function start() {
@@ -64,16 +65,16 @@
     clearTimeout(timer); control?.abort(); complete = false; show('off');
     work = work.then(async () => { if (on()) return; await caches.delete(CACHE); await (await own())?.unregister(); }).catch(() => {});
   }
-  function toggle() {
-    const value = !on();
+  function set(value) {
     try { localStorage.setItem(KEY, value ? '1' : '0'); } catch { return; }
     if (value) { show('preparing'); again(); } else stop();
   }
-  function press() { if (state === 'metered') { decide(true); show('preparing'); again(); } else toggle(); }
+  function now() { if (state === 'metered') { decide(true); show('preparing'); again(); } }
+  function press() { if (state === 'metered') now(); else set(!on()); }
 
   function mount() {
     const view = document.querySelector('#readerInfo .view-preference');
-    if (!view) return;
+    if (!view || window.CinefexRD20Panel) return; // The panel of the prototype RD-20 includes this section.
     const box = document.createElement('section');
     box.className = 'offline-mode';
     box.innerHTML = '<h3></h3><p class="offline-status" role="status" aria-live="polite"></p><progress hidden></progress><div class="offline-actions"><button type="button"></button></div>';
@@ -108,7 +109,7 @@
     new MutationObserver(draw).observe(document.querySelector('#readerInfo'), { attributes: true, attributeFilter: ['open'] });
     draw();
   }
-  window.CinefexOffline = { on, settled: () => work };
+  window.CinefexOffline = { on, set, now, status: () => ({ state, done: progress?.done || 0, total: progress?.total || 0 }), subscribe: listener => listeners.add(listener), settled: () => work };
   const ready = () => { if (ENABLED) setTimeout(mount, 0); }; // The dialog is created on DOMContentLoaded.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true }); else ready();
   if (!supported) return;

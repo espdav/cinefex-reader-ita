@@ -21,6 +21,7 @@ Le sezioni ADESSO, PROSSIMO e PIÙ AVANTI indicano l'ordine operativo. «Quando�
 | RD-12 | Progettare e realizzare un MCP remoto su sole fonti editoriali autorizzate | DA FARE | 🔴 ALTA | Dopo le priorità di traduzione RD-03, RD-05 e RD-07; gate delle fonti già superato | ReadingView nativi; testi 11–40 | Gate fonti superato; priorità operative di traduzione |
 | **PIÙ AVANTI** | | | | | | |
 | RD-17 | Valutare un archivio esterno gratuito e privato per immagini, font e video | IN CORSO | 🟠 MEDIA | Verifica di «Includi video», prove su Android e pre-caching a Reader chiuso; il resto dopo il loro esito | Prototipo: fascicoli 1, 12, 132 e home | Archivi privati Cloudflare e Backblaze attivi; costo zero (RL-29); diritti sui contenuti |
+| RD-20 | Semplificare il caching: una sola sezione «Leggere senza internet» | IN CORSO | 🟠 MEDIA | Prova dell'utente, poi decisione sull'estensione | Prototipo separato: fascicoli 1, 12, 132 e home | RD-15 e motore di RD-17 |
 | RD-18 | Mostrare nel Reader le traduzioni dei fascicoli 127–172 | DA FARE | 🔴 ALTA | Prima che l'agente arrivi al fascicolo 127 | 127–172, formati `interactive` e `mank` | Nessuna |
 | RD-19 | Verifiche dell'utente nel Reader e passaggi finali delle traduzioni | IN CORSO | 🟡 BASSA | Verifiche quando l'utente vuole; passaggi finali dopo il 172 | Fascicoli 1–172 | Traduzione dei rispettivi fascicoli |
 | RD-16 | Estendere la cache locale ai video | DA FARE | ⚪ MINIMA | Upgrade futuro, dopo la chiusura di RD-13 | Video e relativi poster dei fascicoli 1–172 | RD-13 completata; inventario e limiti di spazio/RAM da definire |
@@ -37,7 +38,8 @@ Situazione al 2 gennaio 2027. La copertura delle traduzioni cambia ogni ora: il 
 | Agente di traduzione | Fermo dal 31 dicembre per un test; riparte con la correzione del 2 gennaio | Approvazione dell'utente alla chiusura di RD-14 |
 | Cache delle immagini | Pubblicata su tutto il Reader | Prove su PC, Lenovo e Pixel |
 | Archivio privato | Prototipo con i file veri di 1, 12, 132 e le copertine | Prove; poi decisione sull'estensione |
-| Modalità offline | Realizzata in tutto il Reader | Prova senza rete su PC, Lenovo e Pixel |
+| Semplificazione del caching | Prototipo RD-20, separato da RD-17 | Prova dell'utente; poi estensione |
+| Modalità offline | Pubblicata in tutto il Reader | Prova senza rete su PC, Lenovo e Pixel |
 
 ---
 
@@ -270,6 +272,20 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 - [ ] Dopo il fascicolo 172 l'agente ha ritentato le eventuali pagine e i titoli rimasti in `pending_pages` e `pending_titles` (RL-13).
 - [ ] Dopo il fascicolo 172 l'agente ha riesaminato gli issue 1 e 2 (RL-10); se cambia un testo serve una nuova verifica dell'utente.
 
+### RD-20 · Semplificare il caching con «Leggere senza internet»
+
+**Stato:** IN CORSO · **Priorità:** 🟠 MEDIA · **Quando:** prova dell'utente, poi decisione sull'estensione · **Ambito:** prototipo `?rd20-prototype=1` su home e fascicoli 1, 12 e 132 · **Dipendenze:** modalità offline (RD-15); motore e archivio privato di RD-17.
+
+**Motivo:** nel prototipo RD-17 i comandi sono 12 e dipendono l'uno dall'altro, non si capisce cosa avviene in background e il limite predefinito di 6 GB impedisce di completare il catalogo, che ne pesa 7,6.
+
+**Stato attuale:** realizzato in `diagnostics/rd20`, pagina di ingresso `prototype.html`. Il motore è una copia di quello di RD-17, così le due prove restano confrontabili. I comandi sono 6; regole in AGENTS, RL-30. Provato in Chromium con un archivio simulato: scelte, pausa, «Libera spazio», fonte Archive.org e nessuna modifica ai dati di RD-17.
+
+**Fatto quando:**
+- [ ] L'utente prova su PC, Pixel e Lenovo le tre scelte, la pausa, «Libera spazio» e la chiarezza della frase di stato.
+- [ ] Download a Reader chiuso e «Anche i video» funzionano con l'archivio vero.
+- [ ] L'utente approva o rifiuta l'estensione al Reader normale.
+- [ ] Prima dell'estensione: convertire le scelte già fatte nel Reader, portare il limite dei video oltre 2 GB (in tutto sono 7) e rivedere quello di 8 GB per le immagini.
+
 ### RD-18 · Mostrare nel Reader le traduzioni dei fascicoli 127–172
 
 **Stato:** DA FARE · **Priorità:** 🔴 ALTA · **Quando:** prima che l'agente arrivi al fascicolo 127 · **Ambito:** articoli `interactive` (127–172) e `mank` (172) · **Dipendenze:** nessuna.
@@ -347,3 +363,4 @@ Questo registro conserva esclusivamente gli identificatori assegnati e il loro s
 | RD-17 | ATTIVO |
 | RD-18 | ATTIVO |
 | RD-19 | ATTIVO |
+| RD-20 | ATTIVO |

@@ -61,7 +61,7 @@ def fonts(root: Path) -> list[dict]:
 
 def groups_of(root: Path) -> list[tuple[str, list[Path]]]:
     """The order of the download. The names must match `groupOf` in assets/js/offline-core.js."""
-    prototype = [p.relative_to(root).as_posix() for p in (root / "diagnostics/rd17").glob("*.js")]
+    prototype = [p.relative_to(root).as_posix() for name in ("rd17", "rd20") for p in (root / "diagnostics" / name).glob("*.js")]
     groups = [("shell", files_in(root, SHELL + prototype))]
     data = [p.relative_to(root).as_posix() for p in (root / "assets/data").iterdir() if p.is_file() and p.name != "catalog.js"]
     groups.append(("data", files_in(root, data)))

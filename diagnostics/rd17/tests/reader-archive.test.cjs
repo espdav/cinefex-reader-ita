@@ -89,7 +89,7 @@ test('links keep the prototype on its own pages only', async () => {
 test('the Reader loads the prototype only behind its parameter, before the production cache', () => {
   for (const f of ['index.html', 'issues/1/index.html', 'issues/12/index.html', 'issues/132/index.html']) {
     const html = fs.readFileSync(path.join(root, f), 'utf8'), at = html.indexOf('rd17');
-    assert.equal(html.split('reader-archive.js').length, 2);
+    assert.equal(html.split('rd17/reader-archive.js').length, 2);
     assert.match(html.slice(at - 40, at + 60), /<script>if\(.*rd17-prototype=1/);
     assert.ok(html.indexOf('local-source.js') < at && at < html.indexOf('media-cache/loader.js'), f);
   }
