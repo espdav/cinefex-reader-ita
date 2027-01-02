@@ -11,7 +11,7 @@
   // without «index.html» are not sent to the shell.
   const direct = href => href.replace(/\/index\.html(?=[?#]|$)/, '/');
   if (parent !== window) { parent.location.replace(direct(location.href)); return; }
-  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-24', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, SLOW = 2000, LIMIT = 25 * 1048576;
+  const BASE = 'https://cinefex-reader-db.pages.dev/', SOURCE = 'cinefex-rd17-source', NAME = 'Cloudflare + Backblaze', VERSION = 'rd17-25', REOPEN = 'cinefex-rd17-reopen', TIMEOUT = 15000, PAUSE = 60000, SLOW = 2000, LIMIT = 25 * 1048576;
   const cache = { database: 'cinefex-rd17-private-v1', old: 'cinefex-rd17-prototype-v1' /* Neutral files. */, enabledKey: 'cinefex-rd17-cache-enabled' };
   const original = { image: sources.image, release: sources.releaseImage };
   const table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n >>> 0; });
@@ -59,7 +59,7 @@
 
   const films = []; // Filled once: who holds it sees the videos when the index arrives.
   // «Modalità offline»: a copy of the index, without the code, so that the images already stored are found without a network.
-  const OFFLINE = 'cinefex-offline-v1', offline = () => { try { return 'caches' in window && localStorage.getItem('cinefex-offline') !== '0'; } catch { return false; } };
+  const OFFLINE = 'cinefex-offline-v1', offline = () => { try { return 'caches' in window && localStorage.getItem('cinefex-rd17-offline') !== '0'; } catch { return false; } };
   const remember = data => { if (offline()) caches.open(OFFLINE).then(cache => cache.put(BASE + 'index.json', new Response(JSON.stringify(data)))).catch(() => {}); };
   const remembered = async () => { try { return offline() && await caches.has(OFFLINE) ? await (await (await caches.open(OFFLINE)).match(BASE + 'index.json'))?.json() || null : null; } catch { return null; } };
   // The stored files can be looked up / the cache accepts files. The page never waits more than a few seconds for the first.

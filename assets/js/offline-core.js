@@ -6,7 +6,12 @@
   else root.CinefexOfflineCore = factory();
 })(typeof globalThis === 'undefined' ? this : globalThis, () => {
   'use strict';
-  const CACHE = 'cinefex-offline-v1', FOLDER = 'offline/', READY = FOLDER + 'ready.json', DAY = 86400000;
+  // Three offline modes, each with its own choice and its own list: the Reader and the prototypes RD-17 and RD-20, which
+  // hold their pages only. The packs are stored once and stay until the person turns the mode off; those that another
+  // mode needs stay for it.
+  const PAGES = ['shell', 'data', 'issue-1', 'issue-12', 'issue-132'], OWNERS = { '': null, rd17: PAGES, rd20: PAGES };
+  const ownerOf = url => { try { const q = new URL(url).searchParams; return ['rd17', 'rd20'].find(name => q.get(name + '-prototype') === '1') || ''; } catch { return ''; } };
+  const CACHE = 'cinefex-offline-v1', FOLDER = 'offline/', READY = owner => `${FOLDER}ready${owner ? '-' + owner : ''}.json`, DAY = 86400000;
   const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png' };
   const fail = (message, code) => Object.assign(Error(message), { code });
   const table = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
@@ -27,11 +32,18 @@
   }
   // A large group is divided into more packs, in order: the file is in the last one that starts before it.
   const packOf = (packs, file) => { const group = groupOf(file); return packs.filter(p => p.group === group && p.first <= file).pop(); };
-  const ready = async (cache, base) => (await cache.match(base + READY))?.json() || null;
+  const ready = async (cache, base, owner = '') => (await cache.match(base + READY(owner)))?.json() || null;
+  // Removes what no list names: old versions, and the packs of a mode just turned off. True while another mode is on.
+  async function tidy(cache, base) {
+    const all = (await Promise.all(Object.keys(OWNERS).map(owner => ready(cache, base, owner)))).filter(Boolean), keep = new Set(all.flatMap(list => list.packs.map(p => base + FOLDER + p.file)));
+    for (const { url } of await cache.keys()) if (url.startsWith(base + FOLDER) && url.endsWith('.txt') && !keep.has(url)) await cache.delete(url);
+    return all.length > 0;
+  }
+  const leave = async (cache, base, owner = '') => { await cache.delete(base + READY(owner)); return tidy(cache, base); };
 
   const lists = new Map(); // Of the packs already read: the address of a pack changes with its content.
-  async function read(cache, base, file) {
-    const pack = packOf((await ready(cache, base))?.packs || [], file), blob = pack && await (await cache.match(base + FOLDER + pack.file))?.blob();
+  async function read(cache, base, file, owner = '') {
+    const pack = packOf((await ready(cache, base, owner))?.packs || [], file), blob = pack && await (await cache.match(base + FOLDER + pack.file))?.blob();
     if (!blob) return null;
     if (!lists.has(pack.file)) {
       const length = Number(await blob.slice(0, 10).text());
@@ -44,7 +56,7 @@
   }
 
   // Downloads what is missing, one pack at a time. `font(item)`: its bytes from another source, or null.
-  async function prepare({ cache, base, fetch, digest, font = async () => null, signal, progress = () => {}, now = Date.now }) {
+  async function prepare({ cache, base, fetch, digest, font = async () => null, signal, progress = () => {}, now = Date.now, owner = '' }) {
     const get = async (url, options) => {
       let response;
       try { response = await fetch(url, { signal, priority: 'low', ...options }); } catch (error) { throw signal?.aborted ? fail('Stopped', 'STOPPED') : fail(error.message, 'NETWORK'); }
@@ -52,11 +64,12 @@
       return response;
     };
     const go = () => { if (signal?.aborted) throw fail('Stopped', 'STOPPED'); };
-    const declare = (packs, more) => { go(); return cache.put(base + READY, new Response(JSON.stringify({ packs, ...more }), { headers: { 'content-type': 'application/json' } })); };
+    const declare = (packs, more) => { go(); return cache.put(base + READY(owner), new Response(JSON.stringify({ packs, ...more }), { headers: { 'content-type': 'application/json' } })); };
     const wanted = await (await get(base + FOLDER + 'index.json', { cache: 'no-cache' })).json();
     if (wanted.schemaVersion !== 2 || !wanted.packs?.length) throw fail('Invalid list', 'UNAVAILABLE');
+    if (OWNERS[owner]) wanted.packs = wanted.packs.filter(p => OWNERS[owner].includes(p.group));
     const total = wanted.packs.reduce((n, p) => n + p.size, 0), have = new Set((await cache.keys()).map(r => r.url));
-    const before = await ready(cache, base), update = !!before?.complete, usable = [];
+    const before = await ready(cache, base, owner), update = !!before?.complete, usable = [];
     let done = 0;
     for (const pack of wanted.packs) {
       progress({ done, total });
@@ -71,8 +84,7 @@
       if (!update) await declare(usable);
     }
     await declare(wanted.packs, { complete: true, at: now() });
-    const keep = new Set(wanted.packs.map(p => base + FOLDER + p.file).concat(base + READY));
-    for (const url of have) if (url.startsWith(base + FOLDER) && !keep.has(url)) await cache.delete(url);
+    await tidy(cache, base);
     progress({ done, total });
     for (const item of wanted.fonts || []) {
       if (have.has(item.url)) continue;
@@ -94,5 +106,5 @@
     const file = fileOf(url, base);
     return file === null || file.startsWith(FOLDER) ? false : mode === 'navigate' ? 'page' : 'file';
   }
-  return { CACHE, FOLDER, READY, fileOf, groupOf, packOf, ready, recent, read, prepare, mine, crc32 };
+  return { CACHE, OWNERS, ownerOf, leave, FOLDER, READY, fileOf, groupOf, packOf, ready, recent, read, prepare, mine, crc32 };
 });

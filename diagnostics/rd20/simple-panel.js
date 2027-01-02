@@ -1,6 +1,7 @@
 /* RD-20 prototype, «Leggere senza internet»: one choice instead of the separate options of the cache, and one sentence that
-   says what is happening. It takes the place of «Modalità offline» and «Spazio di archiviazione» in this prototype.
-   The offline mode belongs to the whole Reader: here it is shown, and turned off or on only from the normal Reader.
+   says what is happening. It takes the place of «Spazio di archiviazione» in this prototype and comes
+   after «Modalità offline», the section drawn by assets/js/offline.js. In this prototype
+   it has a choice and a copy of its own.
    It only asks the engines for what they already do: levels are combinations of their options. */
 (function (root, factory) {
   const api = factory(root);
@@ -57,7 +58,7 @@
       if (videos?.on && videos.state === 'full') return say(t('Spazio esaurito per i video', 'No space left for the videos'));
     }
     if (offline.state === 'waiting' || offline.state === 'failed') return say(t('Testi non ancora pronti', 'Texts not ready yet'), t('Riprovo da solo tra poco.', 'It tries again by itself shortly.'));
-    if (offline.state === 'off' || offline.state === 'unsupported') return say(offline.state === 'off' ? t('Lettura senza internet spenta', 'Reading without internet is off') : t('Questo browser non può aprire il Reader senza internet', 'This browser cannot open the Reader without internet'), offline.state === 'off' ? t('Puoi riaccenderla nel Reader normale, in «Modalità offline».', 'You can turn it on again in the normal Reader, in “Offline mode”.') : '');
+    if (offline.state === 'off' || offline.state === 'unsupported') return say(offline.state === 'off' ? t('Lettura senza internet spenta', 'Reading without internet is off') : t('Questo browser non può aprire il Reader senza internet', 'This browser cannot open the Reader without internet'), offline.state === 'off' ? t('Puoi riaccenderla qui sopra, in «Modalità offline».', 'You can turn it on again above, in “Offline mode”.') : '');
     if (preparing) return say(t('Controllo in corso…', 'Checking…'));
     return level === 'all' ? say(t('Tutto pronto', 'Everything is ready'), t('Tutta la rivista si legge anche senza internet.', 'The whole magazine can be read without internet.'))
       : level === 'texts' ? say(t('Testi pronti', 'Texts ready'), t('Senza internet le immagini non si vedono.', 'Without internet the images are not shown.'))
@@ -113,7 +114,7 @@
     function render() {
       scheduled = false;
       if (!dialog.open) return;
-      const x = state(), free = { texts: ['240 MB', '240 MB'], issues: ['circa 45 MB a fascicolo', 'about 45 MB an issue'], all: ['circa ' + size(whole()), 'about ' + size(whole())] };
+      const x = state(), texts = more ? size(x.offline.size || 10e6) + t(' · nella prova: fascicoli 1, 12 e 132', ' · in this trial: issues 1, 12 and 132') : '240 MB', free = { texts: [texts, texts], issues: ['circa 45 MB a fascicolo', 'about 45 MB an issue'], all: ['circa ' + size(whole()), 'about ' + size(whole())] };
       const names = { texts: t('Solo i testi', 'Texts only'), issues: t('Testi e fascicoli che apro', 'Texts and the issues I open'), all: t('Tutta la rivista', 'The whole magazine') };
       put($('h3'), t('Leggere senza internet', 'Reading without internet')); put($('legend'), t('Cosa tenere su questo dispositivo', 'What to keep on this device'));
       for (const radio of radios) {

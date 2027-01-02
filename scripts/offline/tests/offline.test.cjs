@@ -52,7 +52,7 @@ test('every page loads the offline mode once, in the prototype too, and one work
   const read = file => fs.readFileSync(path.join(root, file), 'utf8');
   for (const file of ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)]) assert.equal(read(file).split('assets/js/offline.js?v=').length, 2, file);
   assert.ok(!read('diagnostics/rd17/reader-archive.js').includes("'offline.js'")); assert.ok(!fs.existsSync(path.join(root, 'rd17-offline-sw.js')));
-  assert.equal(/CACHE = '([^']+)'/.exec(read('assets/js/offline.js'))[1], Core.CACHE); assert.ok(read('diagnostics/rd17/reader-archive.js').includes(`'${Core.CACHE}'`));
+  for (const name of ['rd17', 'rd20']) { const code = read(`diagnostics/${name}/reader-archive.js`); assert.ok(code.includes(`'${Core.CACHE}'`)); assert.ok(code.includes(`getItem('cinefex-${name}-offline')`)); } assert.ok(read('assets/js/offline.js').includes(`'${Core.CACHE}'`));
 });
 test('the packs of the site hold every page and every file that the pages name, each where it is looked for', t => {
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'offline-')); t.after(() => fs.rmSync(copy, { recursive: true, force: true }));
@@ -63,4 +63,15 @@ test('the packs of the site hold every page and every file that the pages name, 
   assert.equal(list.fonts.length, 4);
   const pages = ['index.html', 'titles.html', 'search.html', 'session.html', ...Array.from({ length: 172 }, (_, i) => `issues/${i + 1}/index.html`)];
   for (const page of pages) for (const [, link] of fs.readFileSync(path.join(root, page), 'utf8').matchAll(/<(?:script|link)[^>]*?(?:src|href)="([^"]+)"/g)) { const file = Core.fileOf(new URL(link, BASE + page).href, BASE); assert.ok(names.has(file), `${page}: ${file}`); }
+});
+test('the Reader and the two prototypes are independent, and what they have in common is stored once', async () => {
+  const s = await site({ ...FIRST, 'issue-5.0': { 'issues/5/index.html': 'cinque' } }), cache = storage(), packs = () => [...cache.map.keys()].filter(u => u.endsWith('.txt')).length, get = (file, owner) => Core.read(cache, BASE, file, owner).then(r => r?.text());
+  await prepare(cache, s, { owner: 'rd20' }); assert.equal(packs(), 2); assert.equal(await get('issues/1/index.html', 'rd20'), 'uno'); assert.equal(await get('issues/1/index.html'), undefined); assert.equal(await get('issues/1/index.html', 'rd17'), undefined);
+  s.asked.length = 0; await prepare(cache, s); assert.equal(packs(), 5); assert.equal(s.asked.filter(f => /^(?:shell|issue-1)\./.test(f)).length, 0, 'not downloaded twice'); assert.equal(await get('issues/5/index.html', 'rd20'), undefined);
+  s.asked.length = 0; await prepare(cache, s, { owner: 'rd17' }); assert.deepEqual([s.asked, packs()], [['index.json'], 5]);
+  assert.equal(await Core.leave(cache, BASE, 'rd20'), true); assert.equal(packs(), 5); assert.equal(await get('issues/1/index.html', 'rd20'), undefined); assert.equal(await get('issues/1/index.html', 'rd17'), 'uno');
+  assert.equal(await Core.leave(cache, BASE), true); assert.equal(packs(), 2); assert.equal(await get('issues/1/index.html', 'rd17'), 'uno'); assert.equal(await Core.leave(cache, BASE, 'rd17'), false); assert.equal(packs(), 0);
+});
+test('each page belongs to one of them', () => {
+  for (const [query, owner] of [['?rd20-prototype=1', 'rd20'], ['', ''], ['?rd17-prototype=1', 'rd17'], ['?rd20-prototype=0', '']]) assert.equal(Core.ownerOf(BASE + 'issues/1/' + query), owner, query); assert.equal(Core.ownerOf(''), '');
 });
