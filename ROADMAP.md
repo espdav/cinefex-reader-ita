@@ -33,7 +33,7 @@ Situazione al 27 dicembre 2026, 19:10 CET. La copertura delle traduzioni cambia 
 | Parte | Situazione | Cosa manca |
 |---|---|---|
 | Traduzioni | Fascicoli 1–6 tradotti; 7 in corso | Fascicoli 7–172 |
-| Verifica nel Reader | 1 e 2 verificati | 3, 4, 5 e 6 |
+| Verifica nel Reader | 1–7 verificati (2 gennaio 2027) | 8 e 9; gli altri quando sono tradotti |
 | Agente di traduzione | Funziona e passa da solo al fascicolo successivo | Approvazione dell'utente alla chiusura di RD-14 |
 | Cache delle immagini | Pubblicata su tutto il Reader | Prove su PC, Lenovo e Pixel |
 | Archivio privato | Prototipo con i file veri di 1, 12, 132 e le copertine | Prove; poi decisione sull'estensione |
@@ -262,7 +262,7 @@ La funzione prevista da RD-12 è un servizio MCP remoto esterno al sito, non una
 
 **Motivo:** RD-05 e RD-07 si chiudono da sole quando i fascicoli sono tradotti; verifiche e passaggi finali vengono dopo e altrimenti nessuna scheda li seguirebbe.
 
-**Situazione al 27 dicembre 2026:** fascicoli 1 e 2 verificati; 3, 4, 5 e 6 tradotti e da verificare.
+**Situazione al 2 gennaio 2027:** fascicoli 1–7 verificati; 8 e 9 tradotti e da verificare.
 
 **Fatto quando**
 - [ ] L'utente ha verificato nel Reader ogni fascicolo tradotto, che risulta `verified: true` nel manifest.
